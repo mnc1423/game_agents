@@ -1,6 +1,6 @@
-"""Smoke-test a local vLLM server with a constrained NPC decision."""
+"""Generate constrained NPC dialogue through an OpenAI-compatible chat endpoint."""
 import json
-import sys
+import argparse
 import re
 from difflib import SequenceMatcher
 from urllib.request import Request, urlopen
@@ -8,7 +8,6 @@ from urllib.request import Request, urlopen
 from attributes import dialogue_details
 from personalities import KNIGHT, WIZARD, MISSIONS, invitation
 
-BASE = "http://127.0.0.1:8000/v1"
 
 
 BACKUP = {
@@ -51,7 +50,7 @@ def similar(a, b):
     return match.ratio() >= .76 or match.find_longest_match().size >= 5
 
 
-def decide(model, state, history=(), fatigue=None, mission="patrol", votes=None, world=None):
+def decide(model, state, history=(), fatigue=None, mission="patrol", votes=None, world=None, *, base, token=None):
     if fatigue is None:
         fatigue = {"exhausted": 100, "fully rested": 0}[state]
     votes = votes or invitation(fatigue, mission)
@@ -111,15 +110,17 @@ def decide(model, state, history=(), fatigue=None, mission="patrol", votes=None,
     body = {
         "model": model,
         "messages": [{"role": "user", "content": prompt}],
-        "structured_outputs": {"json": schema},
-        "chat_template_kwargs": {"enable_thinking": False},
+        "response_format": {"type": "json_schema", "json_schema": {
+            "name": "dialogue", "strict": True, "schema": schema}},
         "temperature": 0.7,
         "top_p": 0.9,
         "max_tokens": 96,
     }
-    req = Request(BASE + "/chat/completions", json.dumps(body).encode(),
+    req = Request(base + "/chat/completions", json.dumps(body).encode(),
                   {"Content-Type": "application/json"})
-    with urlopen(req, timeout=90) as response:
+    if token:
+        req.add_header("Authorization", "Bearer " + token)
+    with urlopen(req, timeout=180) as response:
         reply = json.load(response)["choices"][0]["message"]["content"]
     try:
         result = json.loads(reply)
@@ -151,14 +152,32 @@ def decide(model, state, history=(), fatigue=None, mission="patrol", votes=None,
     return result
 
 
-def check(model, tired):
-    state = "exhausted" if tired else "fully rested"
-    result = decide(model, state)
-    print(state, result)
-    if result["action"] != ("rest" if tired else "join") or not result["line"].strip():
-        raise ValueError("Unexpected decision or missing dialogue")
+def main():
+    from model_catalog import discover, runner
+
+    parser = argparse.ArgumentParser(description="List or smoke-test one local GGUF model.")
+    parser.add_argument("model", nargs="?", help="Model ID from the list")
+    args = parser.parse_args()
+    models = discover()
+    if not args.model:
+        for key, model in models.items():
+            print(key, model.label)
+        if not models:
+            print("No GGUF files found in the Hugging Face cache or local models folder.")
+        return
+    if args.model not in models:
+        parser.error("Unknown model ID. Run without arguments to list cached models.")
+    model = models[args.model]
+    try:
+        base = runner.endpoint(model)
+        for state, expected in (("exhausted", "rest"), ("fully rested", "join")):
+            result = decide(model.name, state, base=base, token=runner.token)
+            print(state, result)
+            if result["action"] != expected or result.get("fallback"):
+                raise ValueError("Expected a valid model-generated response")
+    finally:
+        runner.stop()
 
 
 if __name__ == "__main__":
-    for tired in (True, False):
-        check(sys.argv[1] if len(sys.argv) > 1 else "npc-9b", tired)
+    main()

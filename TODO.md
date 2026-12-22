@@ -28,7 +28,7 @@ Working means available in the current backend for the stated purpose. Partial m
 | Autonomous actions | Initiate training, rest, study, work, help and social contact. | Planned |
 | Consequences and self-reflection | Learn from outcomes and adjust future priorities. | Partial — event effects and caution changes exist. Goal review is pending. |
 | Loop prevention | Stop repeated interactions and rapid goal switching. | Partial — live dialogue checks repetition. Autonomous turn limits are prototypes. |
-| Dialogue | Express decisions in each character’s voice. | Partial — live Qwen dialogue supports Wizard and Knight. |
+| Dialogue | Express decisions in each character’s voice. | Partial — live GGUF dialogue supports Wizard and Knight. |
 | Simulation inspector | Inspect needs, goals, decisions and activity history over time. | Planned — extend the existing Campfire editor. |
 
 ### Implementation order
@@ -49,7 +49,7 @@ Module outlines are available in [simulation](simulation/), [motivation](motivat
 4. **Actions and feedback** — `actions/` and `simulation/consequences.py`
    - [ ] Implement training, studying, gathering, eating, resting, helping and socializing. Define duration, requirements, cost and effects for each.
    - [ ] Reduce satisfied needs, apply fatigue and update relationships only for relevant participants. Review repeated outcomes for gradual personality changes.
-   - [ ] Add cooldowns, diminishing returns, interruption thresholds and goal expiry. Enforce the [conversation safeguards](#loop-prevention-belongs-in-the-backend). Keep routine simulation independent of Qwen.
+   - [ ] Add cooldowns, diminishing returns, interruption thresholds and goal expiry. Enforce the [conversation safeguards](#loop-prevention-belongs-in-the-backend). Keep routine simulation independent of inference.
 5. **Autonomous Simulation page** — Campfire
    - [ ] Add play, pause, single-step, speed controls and a 30-day batch run. Show the selected NPC’s needs, active goal, progress, ranked alternatives and journal.
    - [ ] Compare runs from the same starting snapshot without overwriting the player’s save.
@@ -83,7 +83,7 @@ flowchart TD
     G -->|Repeat or budget exhausted| S[Reuse outcome or stay silent]
     G -->|Yes| D{Needs language or judgment?}
     D -->|Routine action| A[Backend selects action]
-    D -->|Yes| L[Shared local Qwen3.5 9B via vLLM]
+    D -->|Yes| L[Selected GGUF via llama.cpp]
     L -->|Action ID and dialogue| V{Valid reply within deadline?}
     V -->|No| F[Use authored fallback]
     V -->|Yes| T[Commit allowed effects once]
@@ -152,13 +152,13 @@ In the ProjectNF opening, Lumi asks for space (00:01), the journal shows Yayo sl
 
 ## 1. Choose and measure the local model
 
-Target the cached LM Studio Qwen3.5 9B Q4_K_M GGUF through vLLM on localhost. See [local setup](README.md) for the text-only adapter and decision test. Benchmark the 2B model separately if needed.
+Select a local GGUF using the [Campfire dashboard](README.md#select-a-local-model). The dashboard manages one llama.cpp process and supplies an authenticated local endpoint.
 
-- [ ] Record vLLM version and model revision. Query `GET /v1/models` for the served name. Default base URL is `http://127.0.0.1:8000/v1`.
-- [ ] Use `POST /v1/chat/completions` with a private prompt per speaker. Start with one concurrent request, 2,048 total tokens, up to 96 output tokens and temperature 0.4. For Qwen3.5 set `chat_template_kwargs.enable_thinking` to false.
-- [ ] Test handwritten scenarios using [vLLM structured outputs](https://docs.vllm.ai/en/latest/features/structured_outputs/). Pass the JSON schema in `structured_outputs.json` and validate the returned choice ID and dialogue against the current allowed actions. Disable automatic client retries.
+- [ ] Record the llama.cpp build, model filename, quantization and revision for each benchmark.
+- [ ] Test one request at a time with 2,048 tokens of context, a 96-token response limit and reasoning disabled.
+- [ ] Verify structured replies using `response_format.json_schema`. Check the action against the backend vote and evaluate both lines separately from scripted replacements.
 - [ ] Measure cold start separately. After warm-up, record peak VRAM, GPU residency, time per speaker and total time for three replies. Target p95 under 5 seconds per invitation. This is a proposed target, not a measured result.
-- [ ] If slow, shorten prompts first, then compare Qwen/Qwen3.5-2B using identical cases. If dialogue quality is weak, try two contrasting examples per personality before changing models.
+- [ ] If slow, shorten prompts first, then compare a smaller GGUF using identical cases. If dialogue quality is weak, try two contrasting examples per personality before changing models.
 
 ## 2. Define the characters and what they know
 
@@ -251,4 +251,4 @@ Run each case ten times. Require every binding decision to respect the rules aft
 | Repeat the same request after restart | Same decision, no duplicate trust change |
 | Model offline | Valid decisions and authored explanations still return |
 
-**First deliverable after planning** — A local model evaluation report with example replies, failure counts, latency and GPU memory. Use those results to decide whether to keep 9B before implementing the full simulation.
+**First deliverable after planning** — A local model evaluation report with example replies, failure counts, latency and GPU memory. Use those results to select a model before implementing the full simulation.

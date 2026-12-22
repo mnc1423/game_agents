@@ -12,9 +12,9 @@ class Reactions(unittest.TestCase):
         reply = dict(previous, line="Wizard: Time to sleep!")
         request.return_value.__enter__.return_value.read.return_value = json.dumps(
             {"choices": [{"message": {"content": json.dumps(reply)}}]})
-        result = decide("npc-9b", "tired", [previous], 50)
+        result = decide("campfire", "tired", [previous], 50, base="http://localhost/v1")
         body = json.loads(request.call_args.args[0].data)
-        self.assertEqual(body["structured_outputs"]["json"]["properties"]["action"]["enum"], ["rest"])
+        self.assertEqual(body["response_format"]["json_schema"]["schema"]["properties"]["action"]["enum"], ["rest"])
         self.assertTrue(result["fallback"])
         self.assertNotEqual(result["knight"], previous["knight"])
         self.assertEqual(request.call_count, 1)
@@ -24,7 +24,7 @@ class Reactions(unittest.TestCase):
         reply = {"action": "join", "line": "Wizard:", "knight": "Knight:"}
         request.return_value.__enter__.return_value.read.return_value = json.dumps(
             {"choices": [{"message": {"content": json.dumps(reply)}}]})
-        result = decide("npc-9b", "fully rested")
+        result = decide("campfire", "fully rested", base="http://localhost/v1")
         self.assertTrue(result["fallback"])
         self.assertEqual(result["action"], "join")
 

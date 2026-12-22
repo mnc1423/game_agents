@@ -35,7 +35,7 @@
 <text x="600" y="706" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Routine action</text>
 <text x="600" y="735" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Apply a fixed rule</text>
 <rect x="810" y="670" width="348" height="88" rx="15" fill="#eee9ff" stroke="#553694" stroke-opacity=".35"/>
-<text x="984" y="706" font-size="21" font-weight="700" text-anchor="middle" fill="#553694">vLLM / Qwen3.5 9B</text>
+<text x="984" y="706" font-size="21" font-weight="700" text-anchor="middle" fill="#553694">llama.cpp / GGUF</text>
 <text x="984" y="735" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Choose an allowed action</text>
 <path d="M216 758V778H216V798" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
 <path d="M600 758V778H600V798" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>

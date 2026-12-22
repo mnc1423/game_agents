@@ -1,18 +1,19 @@
 """Local-only party invitation test bench."""
 import json
+import os
 from collections import OrderedDict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
 from time import monotonic
-from urllib.request import urlopen
+import signal
+from model_catalog import ModelError, discover, runner, server_binary
 
 import world
 from scenarios import suite, evaluate
 from personalities import MISSIONS
-from check_model import BASE, decide
+from check_model import decide
 
-MODEL = "npc-9b"
 PAGE = Path(__file__).with_name("dashboard.html")
 lock = Lock()
 sessions = OrderedDict()
@@ -41,15 +42,24 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/":
             return self.reply(PAGE.read_bytes())
         if self.path == "/state":
-            try:
-                with urlopen(BASE + "/models", timeout=3) as response:
-                    online = any(m["id"] == MODEL for m in json.load(response)["data"])
-            except (OSError, ValueError, KeyError):
-                online = False
-            return self.reply({"online": online, "model": MODEL})
+            items = discover()
+            binary = server_binary()
+            available = bool(binary and binary.is_file() and os.access(binary, os.X_OK))
+            choices = [{"id": m.key, "label": m.label, "ready": runner.ready(m),
+                        "available": available} for m in items.values()]
+            loaded = next((item["id"] for item in choices if item["ready"]), None)
+            return self.reply({"online": loaded is not None, "model": loaded, "models": choices})
         self.send_error(404)
 
     def do_POST(self):
+        if self.path == "/unload" and self.headers.get("Content-Type") == "application/json":
+            if not lock.acquire(False):
+                return self.reply({"error": "Wait for the current reply before unloading."}, 409)
+            try:
+                runner.stop()
+                return self.reply({"unloaded": True})
+            finally:
+                lock.release()
         if self.path in ("/world", "/votes") and self.headers.get("Content-Type") == "application/json":
             try:
                 size = int(self.headers.get("Content-Length", 0))
@@ -80,7 +90,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send_error(400)
         try:
             size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 128:
+            if not 0 < size <= 512:
                 raise ValueError
             data = json.loads(self.rfile.read(size))
             fatigue = data["fatigue"]
@@ -97,7 +107,14 @@ class Handler(BaseHTTPRequestHandler):
         if not lock.acquire(False):
             return self.reply({"error": "Another test is running. Try again shortly."}, 409)
         try:
+            items = discover()
+            key = data.get("model")
+            if not isinstance(key, str) or key not in items:
+                return self.reply({"error": "Model unavailable. Refresh the list and select a model."}, 400)
+            model = items[key]
+            session = (session, key)
             start = monotonic()
+            base = runner.endpoint(model)
             saved = world.snapshot()
             fatigue = max(fatigue, saved["characters"]["Knight"]["fatigue"])
             state = {0: "fully rested", 100: "exhausted"}.get(
@@ -107,18 +124,26 @@ class Handler(BaseHTTPRequestHandler):
             if len(sessions) > 64:
                 sessions.popitem(last=False)
             votes = world.votes(saved, fatigue, mission)
-            result = decide(MODEL, state, history, fatigue, mission, votes, saved)
+            result = decide(model.name, state, history, fatigue, mission, votes, saved,
+                            base=base, token=runner.token)
+            result["model"] = model.label
             result["revision"] = saved["revision"]
             result.update(seconds=round(monotonic() - start, 2), fatigue=fatigue)
             history.append(result.copy())
+        except ModelError as exc:
+            return self.reply({"error": str(exc)}, 502)
         except (OSError, ValueError, KeyError, IndexError, TypeError):
             self.log_error("Model request failed")
-            return self.reply({"error": "No valid reply. Check vLLM on port 8000 and try again."}, 502)
+            return self.reply({"error": "No valid reply from the selected model. Check the server log or select another model."}, 502)
         finally:
             lock.release()
         self.reply(result)
 
 
 if __name__ == "__main__":
+    def shutdown(*_):
+        raise SystemExit
+
+    signal.signal(signal.SIGTERM, shutdown)
     world.init()
     ThreadingHTTPServer(("127.0.0.1", 8765), Handler).serve_forever()

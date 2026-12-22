@@ -20,8 +20,18 @@ select{width:100%;margin:5px 0 18px;background:#252f41;border:1px solid #43516a;
 .reason{color:#bdcada;font-size:14px;margin-top:5px}
 #action{display:block;margin-bottom:13px}
 article small{letter-spacing:.4px}
+#models{padding:14px 20px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#models select{margin:0;flex:1 1 365px;min-width:0;width:100%}
+#models button{font-size:14px}#models small{flex-basis:100%;line-height:1.5;letter-spacing:0}
+.entry span{overflow-wrap:anywhere}
 </style>
 <header><h1><span style="color:#ffb565">◆</span> Campfire <small> / NPC LAB</small></h1><a href="/graph" style="color:#94f6d0">Relationships →</a><a href="/scenarios" style="color:#ffbe80">Scenario Lab →</a><small id="status">Connecting…</small></header>
+<section id="models">
+<label for="model">Dialogue model</label>
+<select id="model" disabled><option>Finding models…</option></select>
+<button id="refresh">Refresh</button><button id="unload" disabled>Unload GGUF</button>
+<small id="modelInfo" role="status"></small>
+</section>
 <main>
 <section>
 <div class="scene"><canvas width="360" height="140" aria-label="Wizard and Knight at a forest campfire at sunset"></canvas><span class="name" style="left:33%;color:#94f6d0">Wizard</span><span class="name" style="left:67%">Knight</span></div>
@@ -98,19 +108,54 @@ function update(){
 }
 slider.oninput=update
 document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{slider.value=b.dataset.n;update()})
-async function health(){
- let online=false
- try{online=(await (await fetch('/state')).json()).online}catch{}
- el('status').textContent=online?'● Qwen3.5 9B · Online':'○ Model offline · Run ./serve.sh'
- el('status').style.color=online?'#94e3b8':'#ffb07c'
+let models=[]
+const picker=el('model')
+function showModel(){
+ const selected=models.find(m=>m.id===picker.value)
+ el('ask').disabled=!selected?.available
+ el('unload').disabled=!models.some(m=>m.ready)
+ el('status').textContent=selected?.ready?'● Model online':'○ '+(selected?'On demand':'No models')
+ el('status').style.color=selected?.ready?'#94e3b8':'#ffb07c'
+ el('modelInfo').textContent=!selected?'No GGUF files found. Check your Hugging Face cache or ~/models and refresh.':
+   !selected.available?'Set LLAMA_SERVER to a llama-server executable and restart Campfire.':
+   'llama.cpp · '+(selected.ready?'Ready for dialogue.':'Ask both to load this model. The first reply includes loading time.')
 }
+async function health(){
+ el('refresh').disabled=true
+ try{
+  const state=await (await fetch('/state',{cache:'no-store'})).json()
+  const preferred=picker.value||localStorage.getItem('campfire.model')
+  models=state.models
+  picker.replaceChildren(...models.map(m=>new Option(m.label,m.id)))
+  picker.disabled=!models.length
+  const next=models.find(m=>m.id===preferred)||models.find(m=>m.ready)||models[0]
+  if(next)picker.value=next.id
+  showModel()
+ }catch(e){el('status').textContent='Dashboard offline';el('ask').disabled=true}
+ finally{el('refresh').disabled=false}
+}
+picker.onchange=()=>{
+ localStorage.setItem('campfire.model',picker.value)
+ reset();showModel()
+}
+el('refresh').onclick=health
+el('unload').onclick=async()=>{
+ el('unload').disabled=true
+ try{
+  const r=await fetch('/unload',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'})
+  if(!r.ok)throw Error((await r.json()).error)
+  await health()
+ }catch(e){el('modelInfo').textContent=e.message;el('unload').disabled=false}
+}
+el('ask').disabled=true
 el('ask').onclick=async()=>{
  const controls=document.querySelectorAll('button,input,select')
  controls.forEach(b=>b.disabled=true)
  reset();el('response').hidden=true
+ el('modelInfo').textContent='Running '+picker.selectedOptions[0].text
  el('speech').textContent='Waiting for both votes…';el('action').textContent=''
  try{
- const r=await fetch('/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fatigue:+slider.value,session,mission:el("mission").value})})
+ const r=await fetch('/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fatigue:+slider.value,session,model:picker.value,mission:el("mission").value})})
  const d=await r.json()
  if(!r.ok)throw Error(d.error)
  const mission=el('mission').selectedOptions[0].text
@@ -125,7 +170,7 @@ el('ask').onclick=async()=>{
  el('response').hidden=false
  el('action').textContent=d.action.toUpperCase()+' · '+mission+' · '+d.fatigue+'% fatigue'+(d.fallback?' · scripted':'')
  const row=document.createElement('div');row.className='entry'
- for(let [tag,text] of [['b',d.fatigue+'% fatigue'],['strong',d.action.toUpperCase()],['span',mission+'\nWizard ('+d.votes.wizard.vote+'): '+d.line+'\nKnight ('+d.votes.knight.vote+'): '+d.knight+(d.fallback?' · scripted':'')],['small',d.seconds+' s']]){
+ for(let [tag,text] of [['b',d.fatigue+'% fatigue'],['strong',d.action.toUpperCase()],['span',d.model+' · '+mission+'\nWizard ('+d.votes.wizard.vote+'): '+d.line+'\nKnight ('+d.votes.knight.vote+'): '+d.knight+(d.fallback?' · scripted':'')],['small',d.seconds+' s']]){
  const item=document.createElement(tag);item.textContent=text;row.append(item)}
  el('log').prepend(row)
  }catch(e){el('speech').textContent=e.message}

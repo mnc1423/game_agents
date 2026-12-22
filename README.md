@@ -1,22 +1,31 @@
-# Local NPC inference
+# Campfire
 
-These scripts target the existing Linux environment at `~/vllm-env` (vLLM 0.35.0, Transformers 5.25.1) and the cached LM Studio Qwen3.5-9B Q4_K_M GGUF on this machine. They set up model serving and a decision smoke test. See the [backend roadmap](TODO.md) for planned additions.
+Campfire runs NPC decisions locally. The [relationship editor](http://127.0.0.1:8765/graph) and [Scenario Lab](http://127.0.0.1:8765/scenarios) work without a language model. For dialogue, the dashboard starts one private llama.cpp process on demand.
 
 ## Start
 
-1. On a fresh checkout run `./setup_model.sh` once. This needs internet access for the plugin, tokenizer and model configuration. It reuses the local weights.
-2. Run `./serve.sh` in a terminal. Wait for application startup to complete.
-3. In another terminal run `python3 check_model.py`. Wizard should request rest for exhausted Knight and join when he is rested.
+From this project directory, run `./run.sh` and open [Campfire](http://127.0.0.1:8765/). Select **Dialogue model**, then **Ask both**. No separate server command is needed. Ctrl+C stops the dashboard and its managed model.
 
-The local API is `http://127.0.0.1:8000/v1`. The server uses a single sequence, 2,048 total tokens, eager execution 576-token prefill batches and a fixed 320 MiB KV cache. Stop a foreground server with Ctrl+C. Running a second server on this GPU may exhaust memory.
+### First-time setup on Linux
 
-## Compatibility
+1. Create the Python environment with `python3 -m venv .venv` and install dependencies with `.venv/bin/pip install -r requirements.txt`.
+2. For dialogue, install a compatible `llama-server` executable on PATH, under `~/.local/llama-*/`, or set `LLAMA_SERVER` to its absolute path. This project was tested with llama.cpp build b13435.
+3. Place a supported single-file GGUF in `~/models` or use an existing Hugging Face cache. The dashboard does not download weights or run raw safetensors.
 
-The released GGUF plugin 0.0.5 lacks a Qwen3.5 adapter. The setup script combines its CUDA extension with pinned upstream Python code, imports Qwen configs from Transformers and selects the text-only architecture. The files live under the ignored `.runtime/` directory. This is a local compatibility configuration. Recheck both responses after upgrades. The server runs with Hugging Face offline mode enabled.
+## Select a local model
+
+Campfire scans `HF_HUB_CACHE` (default `~/.cache/huggingface/hub`, respecting `HF_HOME`) and `CAMPFIRE_MODELS` (default `~/models`). It skips split shards and vision projectors. **Refresh** rescans these locations. Discovery checks the GGUF signature. The installed llama.cpp build must support the model.
+
+The first request loads the selected model with a 2,048-token context. Choosing another model and asking again replaces the currently loaded one. **Unload GGUF** releases it immediately. The browser remembers the selection, and each response records its model. Repetition checks are separate per model.
+
+llama.cpp selects GPU offload automatically. On this RTX 4060 setup, the CUDA 13 build uses project-local libraries under `.runtime/llama-cuda/nvidia/cu13/lib`. To reproduce those libraries on a compatible machine, run `.venv/bin/pip install --target .runtime/llama-cuda --no-deps nvidia-cuda-runtime==13.3.29 nvidia-cublas==13.1.1.3`. CPU builds do not need these packages.
+
+### Troubleshooting
+
+- Check `.runtime/campfire-llama.log` if a model fails to load.
+- Run `.venv/bin/python check_model.py` to list local model IDs. To smoke-test a model, unload any active dashboard model first, then run `.venv/bin/python check_model.py MODEL_ID` with a listed ID. The test starts its own temporary server, checks two replies and releases it.
 
 ## Relationships and persistent state
-
-The project environment is separate from vLLM. On a new checkout, run `python3 -m venv .venv` then `.venv/bin/pip install -r requirements.txt`. Start the dashboard with `./run.sh`. The [relationship editor](http://127.0.0.1:8765/graph) works without inference.
 
 Select a character and a partner. See the [personality layers and attribute reference](docs/personality/README.md) for all six tabs. **Save changes** commits edits across tabs. **Swap** reverses the direction of the relationship. Recording an experience saves it immediately from the selected character’s perspective. Values persist until an edit or event changes them. There is no automatic decay.
 
@@ -26,11 +35,11 @@ SQLite stores profiles, edges and a journal in `campfire.sqlite3`. A NetworkX di
 
 ## Campfire dashboard
 
-With vLLM running, start `./run.sh` in a separate terminal and open [Campfire](http://127.0.0.1:8765/). Select a mission, set Knight’s fatigue and click **Ask both**. At 50% compare Forest patrol to Lost child. At 85% compare Forest patrol to Arena challenge.
+Start `./run.sh` in a separate terminal and open [Campfire](http://127.0.0.1:8765/). Select a mission, set Knight’s fatigue and click **Ask both**. At 50% compare Forest patrol to Lost child. At 85% compare Forest patrol to Arena challenge.
 
 Both characters must vote to join. Live votes use saved profiles and relationships. [Scenario Lab](#scenario-lab) uses the original baseline profiles so edits do not change its expected results. You can preview any pair in the relationship editor. Live dialogue currently supports Wizard and Knight.
 
-Qwen writes the dialogue for these votes. The dashboard checks the last four exchanges for repetition. Scripted replacements are labeled. Clear or reload to start over.
+The selected model writes the dialogue for these votes. The dashboard checks the last four exchanges for repetition. Scripted replacements are labeled. Clear or reload to start over.
 
 ## Scenario Lab
 

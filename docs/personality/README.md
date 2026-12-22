@@ -156,6 +156,6 @@ Each value belongs to one direction. **Wizard → Knight** describes Wizard’s 
 
 ### How dialogue uses attributes
 
-The backend decides the votes before asking Qwen to speak. The prompt includes mood, confidence, trust and resentment, plus up to five other numeric attributes that differ most from their catalog defaults. It also includes nonempty ambitions, likes and dislikes. A dialogue cue may influence wording without appearing explicitly in a reply.
+The backend decides the votes before asking the selected model to speak. The prompt includes mood, confidence, trust and resentment, plus up to five other numeric attributes that differ most from their catalog defaults. It also includes nonempty ambitions, likes and dislikes. A dialogue cue may influence wording without appearing explicitly in a reply.
 
 See [attributes.py](../../attributes.py) for defaults and weights, [personalities.py](../../personalities.py) for the base vote, [world.py](../../world.py) for saved state and event effects, and [check_model.py](../../check_model.py) for dialogue generation.

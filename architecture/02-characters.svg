@@ -35,7 +35,7 @@
 <text x="600" y="605" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">One isolated prompt per speaker when dialogue is needed</text>
 <path d="M600 628V648H600V668" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
 <rect x="145" y="670" width="910" height="88" rx="15" fill="#eee9ff" stroke="#553694" stroke-opacity=".35"/>
-<text x="600" y="706" font-size="21" font-weight="700" text-anchor="middle" fill="#553694">vLLM  /  Qwen3.5 9B</text>
+<text x="600" y="706" font-size="21" font-weight="700" text-anchor="middle" fill="#553694">llama.cpp / GGUF</text>
 <text x="600" y="735" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Return one permitted action ID and a line of dialogue</text>
 <path d="M600 758V778H600V798" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
 <rect x="145" y="800" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
