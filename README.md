@@ -10,13 +10,13 @@ From this project directory, run `./run.sh` and open [Campfire](http://127.0.0.1
 
 1. Create the Python environment with `python3 -m venv .venv` and install dependencies with `.venv/bin/pip install -r requirements.txt`.
 2. For dialogue, install a compatible `llama-server` executable on PATH, under `~/.local/llama-*/`, or set `LLAMA_SERVER` to its absolute path. This project was tested with llama.cpp build b13435.
-3. Place a supported single-file GGUF in `~/models` or use an existing Hugging Face cache. The dashboard does not download weights or run raw safetensors.
+3. Place a supported GGUF in `~/models` or use an existing Hugging Face cache. Keep all shards of a split GGUF together. The dashboard does not download weights or run raw safetensors.
 
 ## Select a local model
 
-Campfire scans `HF_HUB_CACHE` (default `~/.cache/huggingface/hub`, respecting `HF_HOME`) and `CAMPFIRE_MODELS` (default `~/models`). It skips split shards and vision projectors. **Refresh** rescans these locations. Discovery checks the GGUF signature. The installed llama.cpp build must support the model.
+Campfire scans `HF_HUB_CACHE` (default `~/.cache/huggingface/hub`, respecting `HF_HOME`), `CAMPFIRE_MODELS` (default `~/models`), and the project's `.runtime/qwen4` download directory. **Refresh** rescans these locations. A split GGUF appears once all shards are present and pass the GGUF signature check. Vision projectors are skipped. The installed llama.cpp build must support the model.
 
-The first request loads the selected model with a 2,048-token context. Choosing another model and asking again replaces the currently loaded one. **Unload GGUF** releases it immediately. The browser remembers the selection, and each response records its model. Repetition checks are separate per model.
+The first request loads the selected model with a 2,048-token context. Qwen4-35B-A3B uses a 4,096-token context, with its expert weights and Engram table in system RAM and a 3 GiB GPU expert cache tuned for the RTX 4060. Choosing another model and asking again replaces the currently loaded one. **Unload GGUF** releases it immediately. The browser remembers the selection, and each response records its model. Repetition checks are separate per model.
 
 llama.cpp selects GPU offload automatically. On this RTX 4060 setup, the CUDA 13 build uses project-local libraries under `.runtime/llama-cuda/nvidia/cu13/lib`. To reproduce those libraries on a compatible machine, run `.venv/bin/pip install --target .runtime/llama-cuda --no-deps nvidia-cuda-runtime==13.3.29 nvidia-cublas==13.1.1.3`. CPU builds do not need these packages.
 

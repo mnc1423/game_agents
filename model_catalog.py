@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path
+import re
 import shutil
 import secrets
 import socket
@@ -14,6 +15,8 @@ from urllib.request import Request, urlopen
 
 
 LOG = Path(__file__).with_name(".runtime") / "campfire-llama.log"
+QWEN4_DOWNLOAD = LOG.parent / "qwen4"
+GGUF_SHARD = re.compile(r"(.+)-(\d{5})-of-(\d{5})\.gguf")
 
 
 class ModelError(Exception):
@@ -38,29 +41,48 @@ def server_binary():
     return next(iter(sorted((Path.home()/".local").glob("llama-*/llama-server"), reverse=True)), None)
 
 
+def gguf_shards(path):
+    split = GGUF_SHARD.fullmatch(path.name)
+    if not split:
+        return [path]
+    stem, index, count = split.groups()
+    if index != "00001" or int(count) < 2:
+        return []
+    return [path.with_name(f"{stem}-{i:05d}-of-{count}.gguf")
+            for i in range(1, int(count) + 1)]
+
+
 def local_files():
     home = Path(os.environ.get("HF_HOME", "~/.cache/huggingface")).expanduser()
     hub = Path(os.environ.get("HF_HUB_CACHE", home / "hub")).expanduser()
     extra = Path(os.environ.get("CAMPFIRE_MODELS", "~/models")).expanduser()
     seen = set()
-    roots = list(hub.glob("models--*/snapshots/*")) + [extra]
-    for root in sorted(roots):
+    roots = [(root, root.parent.parent.name.split("--")[1])
+             for root in sorted(hub.glob("models--*--*/snapshots/*"))]
+    roots.extend([(extra, "local"), (QWEN4_DOWNLOAD, "local")])
+    for root, owner in roots:
         for path in sorted(root.rglob("*.gguf")):
-            if "mmproj" in path.name.lower() or "-of-" in path.name:
+            if "mmproj" in path.name.lower():
+                continue
+            shards = gguf_shards(path)
+            if not shards:
                 continue
             try:
-                real = path.resolve(strict=True)
-                if real in seen or not path.is_file():
+                real = tuple(shard.resolve(strict=True) for shard in shards)
+                if real in seen or not all(shard.is_file() for shard in real):
                     continue
-                with path.open("rb") as file:
-                    if file.read(4) != b"GGUF":
-                        continue
-                size = path.stat().st_size
+                for shard in real:
+                    with shard.open("rb") as file:
+                        if file.read(4) != b"GGUF":
+                            break
+                else:
+                    size = sum(shard.stat().st_size for shard in real)
+                    seen.add(real)
+                    split = GGUF_SHARD.fullmatch(path.name)
+                    name = split[1] if split else path.stem
+                    yield Model(f"{name} · {owner} · {size/1e9:.2f} GB", path)
             except (OSError, RuntimeError):
                 continue
-            seen.add(real)
-            owner = root.parent.parent.name.split("--")[1] if root != extra else "local"
-            yield Model(f"{path.stem} · {owner} · {size/1e9:.2f} GB", path)
 
 
 def discover():
@@ -99,9 +121,16 @@ class LocalRunner:
             sock.bind(("127.0.0.1", 0))
             port = sock.getsockname()[1]
         base = f"http://127.0.0.1:{port}/v1"
+        qwen4 = "qwen4-35b-a3b" in model.path.name.lower()
         args = [str(binary), "-m", str(model.path), "--alias", model.name,
                 "--host", "127.0.0.1", "--port", str(port), "--offline",
-                "--no-mmproj", "--reasoning", "off", "-c", "2048", "-np", "1"]
+                "--no-mmproj", "--reasoning", "off", "-c", "4096" if qwen4 else "2048",
+                "-np", "1"]
+        if qwen4:
+            args.extend(["--cpu-moe", "--gpu-layers", "99", "--fit", "off",
+                         "--override-tensor", "per_layer_token_embd=CPU",
+                         "--load-mode", "mmap", "--lazy-mode", "off",
+                         "--moe-cache-mib", "3072", "--moe-cache-cpu-share", "0.9"])
         LOG.parent.mkdir(exist_ok=True)
         self.token = secrets.token_urlsafe(32)
         env = dict(os.environ, LLAMA_API_KEY=self.token)

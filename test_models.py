@@ -14,7 +14,7 @@ class CatalogTests(unittest.TestCase):
     def test_discovery_is_offline(self, mock):
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {
             "HF_HUB_CACHE": tmp, "CAMPFIRE_MODELS": tmp + "/other"
-        }):
+        }), patch("model_catalog.QWEN4_DOWNLOAD", Path(tmp) / "staged"):
             root = Path(tmp) / "models--owner--test/snapshots/abc"
             root.mkdir(parents=True)
             for name in ["good.gguf", "mmproj-test.gguf", "part-00001-of-00002.gguf"]:
@@ -27,6 +27,11 @@ class CatalogTests(unittest.TestCase):
             self.assertNotIn("/", key)
             mock.assert_not_called()
             self.assertIsNone(runner.process)
+            (root / "part-00002-of-00002.gguf").write_bytes(b"GGUF")
+            self.assertEqual(
+                {model.path.name for model in discover().values()},
+                {"good.gguf", "part-00001-of-00002.gguf"},
+            )
 
     @patch("check_model.urlopen")
     def test_gguf_schema_and_token(self, mock):

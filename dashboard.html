@@ -13,9 +13,19 @@ button:hover{filter:brightness(1.16)}button:disabled{opacity:.6;cursor:wait}.pre
 #ask{width:100%;margin-top:24px;background:#ffb565;color:#291c18;border:none;padding:13px}
 .note{font-size:14px;color:#b7c1d2;margin-top:19px}output{color:#ffc38d;font-size:18px}
 .history{margin-top:20px;padding:18px 22px}.history h2{margin:0;font-size:18px}#clear{padding:3px 10px;font-size:13px}#log:empty:before{content:"Run a test to compare their decisions here.";color:#aab6c9;display:block;margin-top:15px}
-.entry{display:grid;grid-template-columns:95px 64px 1fr 70px;gap:12px;align-items:start;font-size:14px;padding:14px 0;border-top:1px solid #364153;margin-top:12px}.entry strong{color:#ffbe80}.entry small{text-align:right}
-@media(max-width:800px){main{grid-template-columns:1fr}.entry{grid-template-columns:1fr auto auto}.entry span{grid-row:2;grid-column:1/-1}header{flex-wrap:wrap}body{padding:16px 0}.name{font-size:11px;top:33%}}
-#response{margin-top:14px}.entry span{white-space:pre-line}
+#log{list-style:none;margin:0;padding:0}
+.entry{padding:16px 0;border-top:1px solid #364153;margin-top:14px}
+.entry-heading,.entry-meta,.entry-speaker{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px}
+.entry-heading h3{font-size:16px;margin:0}
+.entry .vote{font-size:13px;font-weight:650;color:#94f6d0}
+.entry .vote.rest{color:#ffbe80}
+.entry-meta{margin-top:4px;color:#acb8cc;font-size:13px;overflow-wrap:anywhere}
+.entry-dialogue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.entry-line{background:#161e2b;border-radius:8px;padding:10px 12px;font-size:14px}
+.entry-line p{margin-top:4px;overflow-wrap:anywhere;white-space:pre-line}
+@media(max-width:800px){main{grid-template-columns:1fr}header{flex-wrap:wrap}body{padding:16px 0}.name{font-size:11px;top:33%}}
+@media(max-width:540px){.entry-dialogue{grid-template-columns:1fr;gap:8px}.history{padding:16px}}
+#response{margin-top:14px}
 select{width:100%;margin:5px 0 18px;background:#252f41;border:1px solid #43516a;padding:9px;color:inherit;font:inherit;border-radius:8px}
 .reason{color:#bdcada;font-size:14px;margin-top:5px}
 #action{display:block;margin-bottom:13px}
@@ -23,7 +33,6 @@ article small{letter-spacing:.4px}
 #models{padding:14px 20px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #models select{margin:0;flex:1 1 365px;min-width:0;width:100%}
 #models button{font-size:14px}#models small{flex-basis:100%;line-height:1.5;letter-spacing:0}
-.entry span{overflow-wrap:anywhere}
 </style>
 <header><h1><span style="color:#ffb565">◆</span> Campfire <small> / NPC LAB</small></h1><a href="/graph" style="color:#94f6d0">Relationships →</a><a href="/scenarios" style="color:#ffbe80">Scenario Lab →</a><small id="status">Connecting…</small></header>
 <section id="models">
@@ -55,7 +64,7 @@ article small{letter-spacing:.4px}
 <p class="note">Both must agree to leave. The highest fatigue across the slider and both saved profiles applies.</p>
 </aside></section>
 </main>
-<section class="history"><div class="row"><h2>Decision history</h2><button id="clear">Clear</button></div><div id="log"></div></section>
+<section class="history"><div class="row"><h2>Decision history</h2><button id="clear" aria-label="Clear decision history">Clear</button></div><ul id="log"></ul></section>
 <script>
 let session=crypto.randomUUID()
 const el=id=>document.getElementById(id),slider=el('fatigue'),ctx=document.querySelector('canvas').getContext('2d')
@@ -148,6 +157,34 @@ el('unload').onclick=async()=>{
  }catch(e){el('modelInfo').textContent=e.message;el('unload').disabled=false}
 }
 el('ask').disabled=true
+function addDecision(decision, mission){
+ function item(tag, className, text){
+  const node=document.createElement(tag)
+  node.className=className
+  node.textContent=text
+  return node
+ }
+ const entry=item('li','entry','')
+ const heading=item('div','entry-heading','')
+ heading.append(item('h3','',mission),
+                item('span','vote '+decision.action,decision.action==='join'?'Party leaves':'Party rests'))
+ const meta=item('div','entry-meta','')
+ meta.append(item('span','',decision.fatigue+'% fatigue'),
+             item('span','',decision.seconds+' s'),item('span','',decision.model))
+ if(decision.fallback)meta.append(item('span','','Scripted dialogue'))
+ const dialogue=item('div','entry-dialogue','')
+ for(const [key,name,line] of [['wizard','Wizard',decision.line],['knight','Knight',decision.knight]]){
+  const vote=decision.votes[key].vote
+  const speaker=item('div','entry-speaker','')
+  speaker.append(item('strong','',name),
+                 item('span','vote '+vote,vote==='join'?'Join':'Rest'))
+  const turn=item('div','entry-line','')
+  turn.append(speaker,item('p','',line))
+  dialogue.append(turn)
+ }
+ entry.append(heading,meta,dialogue)
+ el('log').prepend(entry)
+}
 el('ask').onclick=async()=>{
  const controls=document.querySelectorAll('button,input,select')
  controls.forEach(b=>b.disabled=true)
@@ -169,10 +206,7 @@ el('ask').onclick=async()=>{
  el('knight').textContent=d.knight
  el('response').hidden=false
  el('action').textContent=d.action.toUpperCase()+' · '+mission+' · '+d.fatigue+'% fatigue'+(d.fallback?' · scripted':'')
- const row=document.createElement('div');row.className='entry'
- for(let [tag,text] of [['b',d.fatigue+'% fatigue'],['strong',d.action.toUpperCase()],['span',d.model+' · '+mission+'\nWizard ('+d.votes.wizard.vote+'): '+d.line+'\nKnight ('+d.votes.knight.vote+'): '+d.knight+(d.fallback?' · scripted':'')],['small',d.seconds+' s']]){
- const item=document.createElement(tag);item.textContent=text;row.append(item)}
- el('log').prepend(row)
+ addDecision(d,mission)
  }catch(e){el('speech').textContent=e.message}
  finally{controls.forEach(b=>b.disabled=false);health()}
 }
