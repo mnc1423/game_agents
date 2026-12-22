@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1060" font-family="DejaVu Sans,sans-serif"><title>Party decision engine</title><desc>Evaluate the proposed roster from each member’s perspective.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#527186"/></marker></defs><rect width="100%" height="100%" fill="#f6f9fc"/>
+<text x="40" y="33" font-size="15" font-weight="700" text-anchor="start" fill="#067665">PARTY SIMULATION     /     05     •     DESIGN</text>
+<text x="40" y="80" font-size="36" font-weight="700" text-anchor="start" fill="#142f4c">Party decision engine</text>
+<text x="40" y="116" font-size="19" font-weight="400" text-anchor="start" fill="#354965">Evaluate the proposed roster from each member’s perspective.</text>
+<rect x="145" y="150" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="186" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Invitation</text>
+<text x="600" y="215" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Activity, location, time, risk, reward and proposed companions</text>
+<path d="M600 238V258H600V278" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="280" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="316" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Eligibility check</text>
+<text x="600" y="345" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Availability, safety requirements and unresolved boundaries</text>
+<path d="M600 368V388H600V408" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="410" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="446" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Eligible rosters</text>
+<text x="600" y="475" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Compare only feasible options with staying home</text>
+<path d="M600 498V518H216V538" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 498V518H600V538" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 498V518H984V538" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="42" y="540" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="216" y="576" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Task fit</text>
+<text x="216" y="605" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Goals, energy and risk</text>
+<rect x="426" y="540" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="576" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Companion preference</text>
+<text x="600" y="605" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Trust, affection and history</text>
+<rect x="810" y="540" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="984" y="576" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Role coverage</text>
+<text x="984" y="605" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Protection or healing</text>
+<path d="M216 628V648H600V668" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 628V648H600V668" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M984 628V648H600V668" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="670" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="706" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Individual decision</text>
+<text x="600" y="735" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Combine scores, cap companion bonuses and break ties consistently</text>
+<path d="M600 758V778H216V798" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 758V778H600V798" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 758V778H984V798" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="42" y="800" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="216" y="836" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Accept</text>
+<text x="216" y="865" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Join the proposed team</text>
+<rect x="426" y="800" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="836" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Counteroffer</text>
+<text x="600" y="865" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Suggest another companion</text>
+<rect x="810" y="800" width="348" height="88" rx="15" fill="#fff0d9" stroke="#864708" stroke-opacity=".35"/>
+<text x="984" y="836" font-size="21" font-weight="700" text-anchor="middle" fill="#864708">Decline</text>
+<text x="984" y="865" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Explain the unmet need</text>
+<path d="M216 888V908H600V928" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 888V908H600V928" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M984 888V908H600V928" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="930" width="910" height="88" rx="15" fill="#e4f5ef" stroke="#075d50" stroke-opacity=".35"/>
+<text x="600" y="966" font-size="21" font-weight="700" text-anchor="middle" fill="#075d50">Roster resolution</text>
+<text x="600" y="995" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Only unanimous acceptance forms a party. Changes need a new invitation.</text></svg>

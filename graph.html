@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · Relationships</title>
+<style>
+*{box-sizing:border-box}body{margin:24px auto;width:min(1140px,94%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif}
+header,.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}header{margin-bottom:20px}
+a{color:#ffc586}h1,h2,p{margin:0}h1{font-size:24px}h2{font-size:19px;margin-bottom:10px}small{color:#a6b9d3;letter-spacing:1px;font: bold 12px monospace}
+main{display:grid;grid-template-columns:1.45fr 1fr;gap:16px}section{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:20px;margin-bottom:15px}p{font-size:14px;color:#b8c6db;margin:8px 0}
+button,select{padding:9px 13px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;cursor:pointer}
+button:hover{border-color:#ffbf7a}button:disabled{opacity:.45;cursor:default}.primary{background:#ffb565;color:#182135;font-weight:700}
+#map{width:100%;display:block}g[role]{cursor:pointer}g[role]:hover circle,g[role]:focus circle{stroke:white;stroke-width:3}
+input{accent-color:#94edd0;min-width:0}label.slider{display:grid;grid-template-columns:105px 1fr 32px;gap:6px;margin:9px 0}output{color:#95f0ce;text-align:right;font-weight:bold}
+hr{border:0;border-top:1px solid #364458;margin:18px 0}#notice{color:#ffca8b}#notice:not(:empty){padding:8px 0}
+#journal div{padding:10px 0;border-bottom:1px solid #334153;font-size:14px}#journal{max-height:260px;overflow:auto}
+#events{display:flex;gap:7px;flex-wrap:wrap}#events button{font-size:14px}
+@media(max-width:800px){main{grid-template-columns:1fr}section{padding:15px}}
+#tabs{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 16px}
+#tabs button{font-size:13px;padding:6px 9px}
+#tabs button[aria-pressed=true]{color:#92efce;border-color:#92efce;background:#193b3d}
+label.slider{grid-template-columns:115px minmax(40px,1fr) 32px}
+#personal input{display:block;width:100%;border:1px solid #52657d;padding:8px;background:#111c2d;color:#f4f6ff;font:inherit;border-radius:6px;margin:4px 0 10px}
+#hint{font-size:13px;min-height:40px}
+#notice{overflow-wrap:anywhere}
+#traits label[hidden]{display:none}
+@media(max-width:400px){label.slider{font-size:13px;grid-template-columns:95px 1fr 27px}}
+</style>
+<header><h1><span style="color:#ffbb76">◆</span> Campfire <small> / RELATIONSHIPS</small></h1><div class="row"><a href="/">Live dialogue</a><a href="/scenarios">Scenario Lab</a></div></header>
+<div id="notice" role="status"></div>
+<main><div>
+<section><div class="row"><h2>Social graph</h2><select id="metric" aria-label="Relationship attribute"></select></div>
+<p>Choose a character to inspect their outgoing relationships. Select a partner below to compare both directions.</p>
+<svg viewBox="0 0 520 290" id="map" aria-label="Directed social graph"></svg>
+<div class="row"><select id="actor" aria-label="Character"></select><button id="swap">⇄ Swap</button><select id="target" aria-label="Partner"></select></div>
+</section>
+<section><h2>Test a decision</h2>
+<div class="row"><select id="mission" aria-label="Mission"><option value="patrol">Forest patrol</option><option value="rescue">Lost child</option><option value="duel">Arena challenge</option></select><small>SAVED VALUES</small></div>
+<label class="slider"><span id="tired"></span><input type="range" id="testFatigue" value="50"><output id="level"></output></label>
+<div id="votes" aria-live="polite"></div>
+<p>The higher of saved and test fatigue applies. At 95% either person can stop the trip. A zero health or energy score forces rest.</p>
+</section>
+</div><div>
+<section><div class="row"><h2 id="profile"></h2><small id="rev"></small></div>
+<nav id="tabs" aria-label="Attribute groups"></nav>
+<div id="traits"></div><div id="personal"></div>
+<div id="relationships"><h2 id="relation"></h2><div id="bonds"></div><p id="reverse"></p></div>
+<p id="hint"></p>
+<div class="row"><button id="reset">Discard edits</button><button id="save" class="primary">Save changes</button></div></section>
+<section><h2>Record an experience</h2><p id="context"></p>
+<div id="events"></div><p id="growth"></p></section>
+</div></main>
+<section><h2>Recent history</h2><div id="journal"></div></section>
+<script>
+const $=id=>document.getElementById(id), actor=()=>$('actor').value,target=()=>$('target').value
+const caps=s=>s[0].toUpperCase()+s.slice(1).replaceAll('_',' ')
+const hints={
+ Personality:'Long-term traits. Forgivingness affects apology events. Honesty informs dialogue.',
+ Emotions:'Current feelings. Positive and negative emotions can coexist.',
+ 'Mental state':'Confidence, motivation and stress influence willingness to join.',
+ 'Physical state':'Zero health or energy forces rest. Saved fatigue is a minimum in test scenarios.',
+ Interests:'Rate preferences from 0 to 100. Ambitions, likes and dislikes guide dialogue.',
+ Relationships:'Only this direction changes. Swap to edit the reverse relationship. Attraction informs dialogue.'
+}
+let selectedGroup='Personality'
+function changeGroup(name){
+ selectedGroup=name
+ $('traits').hidden=name==='Relationships'
+ $('relationships').hidden=name!=='Relationships'
+ $('personal').hidden=name!=='Interests'
+ for(const label of $('traits').children)label.hidden=!(label.querySelector('input').id in (world.groups[name]||{}))
+ for(const tab of $('tabs').children)tab.setAttribute('aria-pressed',tab.textContent===name)
+ $('traits').scrollTop=0
+ $('hint').textContent=hints[name]
+}
+function modified(){
+ dirty=true;controls()
+ $('notice').textContent='Unsaved changes. Save or discard before switching characters.'
+}
+function personal(values){
+ $('personal').replaceChildren()
+ for(const key of world.text){
+  const label=document.createElement('label'),input=document.createElement('input')
+  label.textContent=caps(key);input.id=key;input.maxLength=120;input.value=values[key]
+  input.placeholder='Optional · up to 120 characters';input.oninput=modified
+  label.append(input);$('personal').append(label)
+ }
+}
+let world,dirty=false,busy=false,ticket=0
+async function api(path,body){
+ const res=await fetch(path,body?{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}:{})
+ const json=await res.json()
+ if(!res.ok)throw Error(json.error)
+ return json
+}
+function map(){
+ const names=Object.keys(world.characters),points=[[78,65],[442,65],[78,225],[442,225]]
+ const metric=$('metric').value,a=actor(),b=target()
+ const svg=$('map')
+ svg.innerHTML='<defs><marker id="end" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#a6bdce"/></marker></defs>'
+ function edge(from,to,reverse){
+  const [x,y]=points[names.indexOf(from)],[u,v]=points[names.indexOf(to)]
+  const length=Math.hypot(u-x,v-y),dx=(u-x)/length,dy=(v-y)/length
+  const shift=reverse||to===b?15:0
+  const value=world.edges[from][to][metric],color=reverse?'#ffbd7c':to===b?'#92efce':'#a6bdce'
+  const tx=(x+u)/2-dy*shift,ty=(y+v)/2+dx*shift
+  svg.insertAdjacentHTML('beforeend',`<path d="M${x+dx*40-dy*shift} ${y+dy*40+dx*shift} L${u-dx*45-dy*shift} ${v-dy*45+dx*shift}" stroke="${color}" stroke-width="${1+value/50}" marker-end="url(#end)"/><rect x="${tx-17}" y="${ty-12}" width="34" height="24" fill="#10151e" rx="6"/><text x="${tx}" y="${ty+5}" text-anchor="middle" font-size="15" fill="${color}">${value}</text>`)
+ }
+ for(const name of names)if(name!==a)edge(a,name,false)
+ edge(b,a,true)
+ names.forEach((n,i)=>{
+  const [x,y]=points[i],color=n===a?'#92efce':n===b?'#ffbd7c':'#c5d4eb'
+  svg.insertAdjacentHTML('beforeend',`<g role="button" tabindex="0" aria-label="Inspect ${n}" transform="translate(${x} ${y})"><circle r="38" fill="#243246" stroke="${color}" stroke-width="2"/><text y="6" text-anchor="middle" font-size="17" font-weight="bold" fill="${color}">${n}</text></g>`)
+  const g=svg.lastElementChild
+  g.onclick=()=>{if(!dirty&&!busy)choose(n,n===b?a:b)}
+  g.onkeydown=e=>{if(e.key==='Enter')g.onclick()}
+ })
+}
+function controls(){
+ for(const c of document.querySelectorAll('#actor,#target,#swap,#events button'))c.disabled=dirty||busy
+ for(const c of document.querySelectorAll('#traits input,#bonds input,#personal input'))c.disabled=busy
+ $('save').disabled=$('reset').disabled=!dirty||busy
+}
+function sliders(id,values){
+ $(id).replaceChildren()
+ for(const key of world[id]){
+  const label=document.createElement('label')
+  label.className='slider'
+  label.innerHTML=`<span>${caps(key)}</span><input type="range" id="${key}" value="${values[key]}"><output>${values[key]}</output>`
+  label.querySelector('input').oninput=e=>{
+   label.lastElementChild.value=e.target.value;modified()
+  }
+  $(id).append(label)
+ }
+}
+async function preview(){
+ const id=++ticket
+ $('level').value=$('testFatigue').value
+ $('tired').textContent=target()+' fatigue'
+ try{
+  const data=await api('/votes',{actor:actor(),target:target(),mission:$('mission').value,fatigue:+$('testFatigue').value})
+  if(id!==ticket)return
+  $('votes').replaceChildren()
+  for(const [name,v] of Object.entries(data)){
+   const strong=document.createElement('strong'),p=document.createElement('p')
+   strong.textContent=caps(name)+' · '+v.vote.toUpperCase()
+   strong.style.color=v.vote==='join'?'#92efce':'#ffbd7c'
+   p.textContent=v.reason;$('votes').append(strong,p)
+  }
+ }catch(e){$('notice').textContent=e.message}
+}
+function choose(a,b){
+ $('actor').value=a
+ $('target').replaceChildren(...Object.keys(world.characters).filter(n=>n!==a).map(n=>new Option(n,n)))
+ $('target').value=b
+ dirty=false
+ $('profile').textContent=a+' · character'
+ $('rev').textContent='REV '+world.revision
+ $('relation').textContent=a+' → '+b
+ $('reverse').textContent=b+' → '+a+'  ·  '+world.bonds.map(k=>k+' '+world.edges[b][a][k]).join('  ·  ')
+ sliders('traits',world.characters[a]);sliders('bonds',world.edges[a][b]);personal(world.characters[a]);changeGroup(selectedGroup)
+ $('context').textContent='Each click saves one event from '+a+'’s perspective with '+b+'.'
+ $('growth').textContent='Three net failures raise caution by 2. Three net successes lower it by 2. Current balance: '+world.characters[a].experience+' (positive = failures).'
+ const labels={rest:'Rest at camp',rescued:'Rescued by '+b,betrayed:'Betrayed by '+b,repair:'Accept apology',failure:'Quest failure',success:'Quest success',help:'Help villagers'}
+ $('events').replaceChildren()
+ for(const [kind,label] of Object.entries(labels)){
+  const btn=document.createElement('button');btn.textContent=label;btn.id=kind;btn.onclick=()=>record(kind);$('events').append(btn)
+ }
+ $('journal').replaceChildren()
+ for(const row of world.journal){
+  const d=document.createElement('div');d.textContent='#'+row.id+' · '+row.note;$('journal').append(d)
+ }
+ if(!world.journal.length)$('journal').textContent='No changes yet.'
+ controls();map();preview()
+}
+async function record(kind){
+ if(busy)return
+ const a=actor(),b=target(),values={}
+ if(kind==='edit'){
+  for(const key of [...world.traits,...world.bonds]){
+   if(+$(key).value!==(world.characters[a][key]??world.edges[a][b][key]))values[key]=+$(key).value
+  }
+  for(const key of world.text){
+   if($(key).value.trim()!==world.characters[a][key])values[key]=$(key).value.trim()
+  }
+  if(!Object.keys(values).length){$('reset').click();return}
+ }
+ busy=true;controls()
+ try{
+  world=await api('/world',{revision:world.revision,actor:a,target:b,kind,values})
+  choose(a,b);$('notice').textContent='Saved · '+world.journal[0].note
+ }catch(e){$('notice').textContent=e.message}
+ finally{busy=false;controls()}
+}
+$('actor').onchange=()=>choose(actor(),actor()===target()?Object.keys(world.characters).find(n=>n!==actor()):target())
+$('target').onchange=()=>choose(actor(),target())
+$('swap').onclick=()=>choose(target(),actor())
+$('metric').onchange=map
+$('save').onclick=()=>record('edit')
+$('reset').onclick=()=>{choose(actor(),target());$('notice').textContent=''}
+$('mission').onchange=preview
+$('testFatigue').oninput=()=>{$('level').value=$('testFatigue').value}
+$('testFatigue').onchange=preview
+api('/world').then(data=>{
+ world=data
+ for(const name of [...Object.keys(data.groups),'Relationships']){
+  const tab=document.createElement('button')
+  tab.textContent=name;tab.onclick=()=>changeGroup(name);$('tabs').append(tab)
+ }
+ for(const name of Object.keys(data.characters))$('actor').add(new Option(name,name))
+ for(const key of data.bonds)$('metric').add(new Option(caps(key),key))
+ choose('Wizard','Knight')
+}).catch(e=>$('notice').textContent=e.message)
+</script></html>

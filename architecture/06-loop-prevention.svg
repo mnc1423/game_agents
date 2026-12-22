@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" font-family="DejaVu Sans,sans-serif"><title>Loop prevention</title><desc>Example of a repeated apology while Wizard is resting.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#527186"/></marker></defs><rect width="100%" height="100%" fill="#f6f9fc"/>
+<text x="40" y="33" font-size="15" font-weight="700" text-anchor="start" fill="#067665">PARTY SIMULATION     /     06     •     DESIGN</text>
+<text x="40" y="80" font-size="36" font-weight="700" text-anchor="start" fill="#142f4c">Loop prevention</text>
+<text x="40" y="116" font-size="19" font-weight="400" text-anchor="start" fill="#354965">Example of a repeated apology while Wizard is resting.</text>
+<rect x="145" y="150" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="186" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Incoming request</text>
+<text x="600" y="215" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Ranger asks to apologize again</text>
+<path d="M600 238V258H600V278" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="280" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="316" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Check stored facts</text>
+<text x="600" y="345" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Speaker, recipient, incident, action and relevant changes</text>
+<path d="M600 368V388H216V408" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 368V388H600V408" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 368V388H984V408" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="42" y="410" width="348" height="88" rx="15" fill="#fff0d9" stroke="#864708" stroke-opacity=".35"/>
+<text x="216" y="446" font-size="21" font-weight="700" text-anchor="middle" fill="#864708">Already addressed</text>
+<text x="216" y="475" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Rest is still pending</text>
+<rect x="426" y="410" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="446" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">New information</text>
+<text x="600" y="475" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Rest has finished</text>
+<rect x="810" y="410" width="348" height="88" rx="15" fill="#fff0d9" stroke="#864708" stroke-opacity=".35"/>
+<text x="984" y="446" font-size="21" font-weight="700" text-anchor="middle" fill="#864708">Budget exhausted</text>
+<text x="984" y="475" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Four NPC lines used</text>
+<path d="M216 498V518H216V538" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 498V518H600V538" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M984 498V518H984V538" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="42" y="540" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="216" y="576" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Reuse outcome</text>
+<text x="216" y="605" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">No model call</text>
+<rect x="426" y="540" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="576" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Unlock follow-up once</text>
+<text x="600" y="605" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Allow one generation attempt</text>
+<rect x="810" y="540" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="984" y="576" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Stop the encounter</text>
+<text x="984" y="605" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Resume scheduled activity</text>
+<path d="M216 628V648H600V668" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 628V648H600V668" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M984 628V648H600V668" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="670" width="910" height="88" rx="15" fill="#e4f5ef" stroke="#075d50" stroke-opacity=".35"/>
+<text x="600" y="706" font-size="21" font-weight="700" text-anchor="middle" fill="#075d50">End turn</text>
+<text x="600" y="735" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Use authored dialogue on timeout. Do not retry or repeat relationship effects.</text></svg>

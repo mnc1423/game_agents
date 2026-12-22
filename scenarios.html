@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · Scenario Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:28px 0 55px;width:min(1180px,94%);font:15px/1.5 system-ui,sans-serif;background:#10151e;color:#f5f2ea}
+h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-.7px}h2{font-size:21px;margin:8px 0}a{color:#ffc386;text-underline-offset:4px}
+header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header{margin-bottom:24px}small,.tag{font:600 12px monospace;letter-spacing:1px;color:#a8bad2}
+button,input,select{font:inherit;color:inherit;background:#242f41;border:1px solid #42536b;border-radius:8px;padding:9px 12px;min-width:0}
+button,select{cursor:pointer}button:hover{background:#36465c}
+input[type=checkbox]{accent-color:#ffb565;width:18px;height:18px}
+button:disabled{opacity:.5}#all,#run{background:#ffb565;color:#201914;font-weight:bold;border:0}
+section,aside{background:#1b2331;border:1px solid #334053;border-radius:14px;padding:20px;min-width:0}
+p{color:#b8c6d9;font-size:14px}.pass{color:#93ebc2}.fail,#error{color:#ff918a}.custom,.tag{color:#ffc384}
+#summary{font-size:24px;font-weight:bold}nav{margin:18px 0;justify-content:start;gap:6px}nav button{font-size:14px;border-color:transparent;padding:8px 11px}
+[aria-pressed=true]{border-color:#ffbc79;color:#ffbc79;background:#382d29}
+main{display:grid;grid-template-columns:300px 1fr 1fr;gap:14px;align-items:start}
+aside{padding:12px}#search{width:100%;margin-bottom:7px}#list{max-height:445px;overflow:auto;scrollbar-color:#586d86 #172030}
+#list button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;margin:3px 0;padding:9px;background:transparent;border-color:transparent;font-size:14px}
+#list button[aria-current=true]{background:#323e52;color:white}#list button:hover{border-color:#52617c}
+#fields{margin:18px 0}#fields label{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:11px}#fields select{max-width:54%}
+#fields input[type=number]{width:85px}#run{flex:1}#results{margin:20px 0}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:12px 3px;border-bottom:1px solid #364459;overflow-wrap:anywhere}th{color:#b4c2d6;font-size:12px}
+#live{display:block;margin-top:16px}#live[hidden]{display:none}footer{margin-top:18px}
+@media(max-width:950px){main{grid-template-columns:1fr 1fr}aside{grid-column:1/-1}#list{max-height:150px}}
+@media(max-width:650px){main{grid-template-columns:1fr}section{padding:14px}nav button{font-size:13px}h1{font-size:21px}}
+#report:not(:empty){margin:14px 0;padding:14px 18px;background:#1b2331;border:1px solid #42536b;border-radius:12px}
+#report div{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0}
+</style>
+<header><h1><span class="custom">◆</span> Campfire <small> / SCENARIO LAB</small></h1><a href="/graph" style="color:#94f6d0">Relationships →</a><a href="/">Live dialogue →</a></header>
+<section class="row"><div><div id="summary" aria-live="polite">Loading checks…</div><p id="scope"></p></div>
+<div class="row"><label><input type="checkbox" id="failed"> Failures only</label><button id="all">Run all checks</button></div></section>
+<div id="report" role="status" aria-live="polite"></div>
+<div id="error" role="alert"></div>
+<nav aria-label="Scenario groups"></nav>
+<main>
+<aside><input type="search" id="search" placeholder="Search this group" aria-label="Find preset"><div id="list"></div></aside>
+<section><div class="tag" id="kind"></div><h2 id="name"></h2><p id="hint"></p>
+<form><div id="fields"></div><div class="row"><button id="reset" type="button">Reset</button><button id="run">Run case →</button></div></form>
+</section>
+<section aria-live="polite"><small>OUTCOME</small><h2 id="status"></h2><div id="results"></div><p id="detail"></p>
+<a id="live" hidden>Open in live dialogue →</a></section>
+</main>
+<footer><p>Runs local rules without calling Qwen. Prototype checks use independent snapshots. No game saves are changed.</p><button id="download">Export suite JSON</button></footer>
+<script>
+const $=id=>document.getElementById(id)
+const hints=[
+'Both must agree. Compare a patrol and a rescue at 50% fatigue.',
+'Scout only reacts to fatigue he has observed. Present means Knight is on the roster. Pay is per person.',
+'Wizard avoids Ranger after a conflict. Test an apology, an honored rest period and a willing follow-up.',
+'Select available companions for the mage. The ranger objects to sharing a dungeon.',
+'Test a week of setbacks and recovery. Compare helping villagers with practicing magic.',
+'Simulate one encounter. Cleric offers help, Wizard keeps her plans, or a recipient responds to a compliment or gift.',
+'Simulate repeated model actions. Calls are simulated, including timeouts.'
+]
+const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice'}
+let data,group,index=0,version=0
+const cases=()=>data[group].cases
+function node(tag,text,cls=''){
+ const n=document.createElement(tag);n.textContent=text;n.className=cls;return n
+}
+function show(r,values){
+ $('results').replaceChildren()
+ $('live').hidden=true
+ $('detail').textContent=''
+ if(!r){$('status').textContent='Inputs changed';$('status').className='custom';$('detail').textContent='Run this case to see the new result.';return}
+ const graded=r.passed!==null
+ $('status').textContent=graded?(r.passed?'Passed':'Failed'):'Custom · ungraded'
+ $('status').className=graded?(r.passed?'pass':'fail'):'custom'
+ const table=node('table',''),head=table.insertRow()
+ for(const col of ['Check','Expected','Actual'])head.append(node('th',col))
+ Object.entries(r.actual).forEach(([key,value],i)=>{
+  const row=table.insertRow(),expected=r.expected?.[i]
+  row.insertCell().textContent=key;row.insertCell().textContent=expected??'—'
+  const cell=row.insertCell();cell.textContent=value;cell.className=!graded?'custom':expected===value?'pass':'fail'
+ })
+ $('results').append(table)
+ $('detail').textContent=graded?'Compared against a saved expectation.':'No preset matches these inputs. The suite totals are unchanged.'
+ if(group==='Party votes'){
+  $('detail').textContent+=' Party decision: '+(Object.values(r.actual).includes('rest')?'stay at camp.':'leave together.')
+  $('live').hidden=false;$('live').href='/#mission='+values[0]+'&fatigue='+values[1]
+ }
+}
+function list(){
+ const box=$('list');box.replaceChildren()
+ cases().forEach((c,i)=>{
+  if(($('failed').checked&&c.passed)||!c.name.toLowerCase().includes($('search').value.toLowerCase()))return
+  const b=node('button',c.name)
+  b.prepend(node('b',c.passed?'✓':'×',c.passed?'pass':'fail'))
+  b.setAttribute('aria-current',String(i===index))
+  b.onclick=()=>select(i)
+  box.append(b)
+ })
+ if(!box.childElementCount)box.append(node('p','No matching cases in this group.'))
+}
+function select(i){
+ version++;index=i;list()
+ const c=cases()[i],g=Object.keys(data).indexOf(group)
+ $('kind').textContent=g?'PROTOTYPE RULES':'LIVE DECISION RULES'
+ $('name').textContent=c.name;$('hint').textContent=hints[g]
+ $('fields').replaceChildren()
+ Object.entries(data[group].fields).forEach(([key,spec],j)=>{
+  let field
+  if(Array.isArray(spec)){
+   field=node('select','')
+   for(const v of spec)field.add(new Option(({patrol:'Forest patrol',rescue:'Lost child',duel:'Arena challenge'})[v]||v,v))
+   field.value=c.values[j]
+  }else{
+   field=node('input','')
+   if(typeof spec==='boolean'){field.type='checkbox';field.checked=c.values[j]}
+   else{field.type='number';field.required=true;field.min=0;field.max=spec;field.value=c.values[j]}
+  }
+  field.oninput=()=>{version++;show(null)}
+  const l=node('label',labels[key]||key[0].toUpperCase()+key.slice(1));l.append(field);$('fields').append(l)
+ })
+ show(c,c.values)
+}
+function tab(k,i=0){
+ group=k;$('search').value='';$('list').scrollTop=0
+ const nav=document.querySelector('nav');nav.replaceChildren()
+ for(const [name,g] of Object.entries(data)){
+  const b=node('button',name+' · '+g.cases.length)
+  b.setAttribute('aria-pressed',String(name===k));b.onclick=()=>tab(name);nav.append(b)
+ }
+ select(i)
+}
+let runs=0
+async function load(manual=false){
+ const start=performance.now()
+ const button=$('all'),report=$('report')
+ button.disabled=true;button.textContent='Running…';$('error').textContent=''
+ if(manual)report.textContent='Running all saved checks…'
+ try{
+  const r=await fetch('/suite',{cache:'no-store'})
+  if(!r.ok)throw Error()
+  data=await r.json()
+  const checks=Object.values(data).flatMap(g=>g.cases),ok=checks.filter(c=>c.passed).length
+  $('summary').textContent=ok+' / '+checks.length+' checks passed'
+  $('summary').className=ok===checks.length?'pass':'fail'
+  const count=data['Party votes'].cases.length
+  $('scope').textContent=count+' party decisions · '+(checks.length-count)+' prototype cases · '+new Date().toLocaleTimeString()
+  if(!group)tab('Party votes')
+  else{
+   list()
+   const current=cases()[index]
+   if(JSON.stringify(inputs())===JSON.stringify(current.values))show(current,current.values)
+  }
+  if(manual){
+   const ms=Math.round(performance.now()-start)
+   const failed=checks.length-ok
+   const line=node('strong','Run #'+(++runs)+' complete · '+ok+' passed · '+failed+' failed · '+ms+' ms',failed?'fail':'pass')
+   const groups=node('div','')
+   for(const [name,g] of Object.entries(data)){
+    const passed=g.cases.filter(c=>c.passed).length
+    groups.append(node('span',name+' '+passed+'/'+g.cases.length,passed===g.cases.length?'':'fail'))
+   }
+   report.replaceChildren(line,groups,node('p','Saved presets only. Use Run case for edited inputs.'))
+  }
+ }catch(e){
+  report.replaceChildren()
+  $('error').textContent='Checks could not run. '+(data?'Showing previous results. ':'')+'Check dashboard.py and try again.'
+ }
+ finally{button.disabled=false;button.textContent='Run all checks'}
+}
+function inputs(){
+ return Array.from($('fields').querySelectorAll('input,select'),f=>f.type==='number'?f.valueAsNumber:f.type==='checkbox'?f.checked:f.value)
+}
+document.querySelector('form').onsubmit=async e=>{
+ e.preventDefault()
+ const ticket=++version
+ const values=inputs()
+ $('error').textContent=''
+ try{
+  const res=await fetch('/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({group,values})})
+  if(!res.ok)throw Error()
+  const r=await res.json()
+  if(ticket===version)show(r,values)
+ }catch(e){$('error').textContent='Case failed to run. Check the inputs and try again.'}
+}
+$('search').oninput=list;$('failed').onchange=list;$('all').onclick=()=>load(true);$('reset').onclick=()=>select(index)
+$('download').onclick=()=>{
+ const a=node('a','');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}))
+ a.download='campfire-suite.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+load()
+</script></html>

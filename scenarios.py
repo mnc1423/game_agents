@@ -1,0 +1,170 @@
+"""Scenario fixtures, independent expectations and small previews of planned rules."""
+from personalities import MISSIONS, invitation
+
+
+def party(mission, fatigue):
+    votes = invitation(fatigue, mission)
+    return {name.title(): v["vote"] for name, v in votes.items()}
+
+
+def negotiation(fatigue, bond, observed, present, pay, danger):
+    protect = present and observed and fatigue >= 70 and bond >= 60
+    return {"Scout": "object" if protect else "join",
+            "Knight": "absent" if not present else "rest" if fatigue >= 90 else "join",
+            "Rogue": "decline" if danger > 70 else "counter" if pay < 40 else "join"}
+
+
+def conflict(location, apologies, rested, followup, truce):
+    ready = apologies > 0 and rested
+    resolved = ready and followup
+    return {"Wizard": "join" if resolved or location != "Together" else
+            "truce" if truce else "avoid",
+            "Conflict": "resolved" if resolved else "ready" if ready else
+            "waiting" if apologies else "open",
+            "Apologies credited": min(1, apologies), "Memory": "retained"}
+
+
+def companions(activity, knight, scholar, guard, ranger):
+    if ranger and activity == "Dungeon":
+        return {"Choice": "separate trips"}
+    if activity == "Library" and scholar:
+        return {"Choice": "scholar"}
+    if knight:
+        return {"Choice": "knight"}
+    if guard:
+        return {"Choice": "guard"}
+    if activity == "Dungeon":
+        return {"Choice": "seek defender"}
+    return {"Choice": "scholar" if scholar else "solo"}
+
+
+def growth(failures, chores, practice, rescues, rest):
+    mood = min(100, max(0, 70 - 15*failures) + 10*chores + 10*rescues + 10*rest)
+    confidence = min(100, max(0, 70 - 15*failures) + 10*practice + 20*rescues)
+    return {"Mood": mood, "Confidence": confidence,
+            "Caution": 42 if failures >= 3 else 40,
+            "Mage": "ask for help" if confidence < 45 else "join"}
+
+
+def social(together, ticks, interaction, accept):
+    seen = set()
+    lines = 0
+    for _ in range(ticks):
+        if not together or interaction in seen:
+            break
+        seen.add(interaction)
+        lines += 2
+    outcome = "quiet"
+    if lines:
+        if interaction == "Help":
+            outcome = "Wizard declines"
+        elif interaction == "Schedule change":
+            outcome = "keep plans"
+        else:
+            outcome = "accepted" if accept else "declined"
+    return {"Exchanges": len(seen), "Lines": lines, "Outcome": outcome}
+
+
+def loop(mode, ticks):
+    sequence = {"Repeat": ["offer"], "Alternate": ["offer", "decline"],
+                "New lines": list("abcdef"), "Timeout": ["timeout"]}[mode]
+    seen = set()
+    stop = "idle"
+    for i in range(ticks):
+        action = sequence[i % len(sequence)]
+        if action in seen:
+            stop = "repeat"
+            break
+        seen.add(action)
+        if action == "timeout":
+            stop = "fallback"
+            break
+        if len(seen) == 4:
+            stop = "budget"
+            break
+    return {"Calls": len(seen), "Stop": stop}
+
+
+# Fields are ordered to match the preset inputs. Numeric limits are inclusive.
+GROUPS = {
+    "Party votes": (party, dict(mission=list(MISSIONS), fatigue=100), []),
+    "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
+        present=True, pay=200, danger=100), [
+        ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
+        ("Unseen fatigue", [80,90,False,True,60,20], ["join","join","join"]),
+        ("Weak bond", [80,20,True,True,60,20], ["join","join","join"]),
+        ("After rest", [30,90,True,True,60,20], ["join","join","join"]),
+        ("Leave Knight home", [80,90,True,False,60,20], ["join","absent","join"]),
+        ("Double pay", [80,90,True,True,120,20], ["object","join","join"]),
+        ("Low pay", [30,90,True,True,15,20], ["join","join","counter"]),
+        ("High danger", [30,90,True,True,60,90], ["join","join","decline"]),
+        ("Knight exhausted", [95,90,True,True,60,20], ["object","rest","join"])]),
+    "Reconciliation": (conflict, dict(location=["Together","Apart","Later"], apologies=10,
+        rested=True, followup=True, truce=True), [
+        ("Shared location", ["Together",0,False,False,False], ["avoid","open",0,"retained"]),
+        ("Apart", ["Apart",0,False,False,False], ["join","open",0,"retained"]),
+        ("Different times", ["Later",0,False,False,False], ["join","open",0,"retained"]),
+        ("Repeated apologies", ["Together",5,False,True,False], ["avoid","waiting",1,"retained"]),
+        ("Break honored", ["Together",1,True,False,False], ["avoid","ready",1,"retained"]),
+        ("Forgive", ["Together",1,True,True,False], ["join","resolved",1,"retained"]),
+        ("Temporary truce", ["Together",0,False,False,True], ["truce","open",0,"retained"])]),
+    "Companions": (companions, dict(activity=["Dungeon","Library","Easy trip"],
+        knight=True, scholar=True, guard=True, ranger=True), [
+        ("Dungeon partner", ["Dungeon",True,True,False,False], ["knight"]),
+        ("Research partner", ["Library",True,True,False,False], ["scholar"]),
+        ("Knight resting", ["Easy trip",False,True,False,False], ["scholar"]),
+        ("Other defender", ["Dungeon",False,True,True,False], ["guard"]),
+        ("No defender", ["Dungeon",False,True,False,False], ["seek defender"]),
+        ("Ranger objects", ["Dungeon",True,False,False,True], ["separate trips"])]),
+    "Growth": (growth, dict(failures=10, chores=10, practice=10, rescues=10, rest=True), [
+        ("Starting out", [0,0,0,0,False], [70,70,40,"join"]),
+        ("Three defeats", [3,0,0,0,False], [25,25,42,"ask for help"]),
+        ("Rest alone", [3,0,0,0,True], [35,25,42,"ask for help"]),
+        ("Help villagers", [3,3,0,0,False], [55,25,42,"ask for help"]),
+        ("Train and rescue", [3,3,2,1,False], [65,65,42,"join"])]),
+    "Guild life": (social, dict(together=True, ticks=100,
+        interaction=["Help","Schedule change","Compliment","Bouquet"],accept=True), [
+        ("Offer help once", [True,100,"Help",False], [1,2,"Wizard declines"]),
+        ("Different places", [False,100,"Help",False], [0,0,"quiet"]),
+        ("Keep schedule", [True,10,"Schedule change",False], [1,2,"keep plans"]),
+        ("Accept compliment", [True,10,"Compliment",True], [1,2,"accepted"]),
+        ("Decline gift", [True,10,"Bouquet",False], [1,2,"declined"])]),
+    "Loop guard": (loop, dict(mode=["Repeat","Alternate","New lines","Timeout"],ticks=100), [
+        ("Same offer", ["Repeat",100], [1,"repeat"]),
+        ("Back and forth", ["Alternate",100], [2,"repeat"]),
+        ("Four-line limit", ["New lines",100], [4,"budget"]),
+        ("Model timeout", ["Timeout",100], [1,"fallback"])])
+}
+
+# Freeze baseline thresholds separately from the utility calculation.
+for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.items():
+    for fatigue in [50, 0, 85, 100] + [n for n in range(101) if n not in (50,0,85,100)]:
+        GROUPS["Party votes"][2].append((
+            f"{MISSIONS[mission].name} · {fatigue}%", [mission, fatigue],
+            ["join" if fatigue <= limit else "rest" for limit in limits]))
+
+
+def evaluate(group, values):
+    fn, fields, cases = GROUPS[group]
+    if not isinstance(values, list) or len(values) != len(fields):
+        raise ValueError
+    for value, spec in zip(values, fields.values()):
+        if isinstance(spec, list):
+            valid = value in spec
+        elif type(spec) is bool:
+            valid = type(value) is bool
+        else:
+            valid = type(value) is int and 0 <= value <= spec
+        if not valid:
+            raise ValueError
+    actual = fn(**dict(zip(fields, values)))
+    expected = next((e for _, inputs, e in cases if inputs == values), None)
+    return {"actual": actual, "expected": expected,
+            "passed": list(actual.values()) == expected if expected else None}
+
+
+def suite():
+    return {name: {"fields": fields, "cases": [
+        {"name": label, "values": args, **evaluate(name, args)}
+        for label, args, _ in cases]}
+        for name, (_, fields, cases) in GROUPS.items()}

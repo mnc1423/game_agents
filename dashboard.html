@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · Party test</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;width:min(1080px,93%);background:#10151e;color:#f4f1e7;font:16px/1.5 system-ui,sans-serif;padding:30px 0}
+header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:24px}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-1px}h2{font-size:22px;margin:5px 0 20px}
+small,.tag,output{font:bold 13px monospace;letter-spacing:1px;color:#acb8cc}.tag{color:#ffbb77}#status{letter-spacing:0}
+main{display:grid;grid-template-columns:2fr 1fr;gap:18px}section{background:#1b2331;border:1px solid #334053;border-radius:16px;overflow:hidden}
+canvas{display:block;width:100%;image-rendering:pixelated}.scene{position:relative}.name{position:absolute;top:38%;transform:translateX(-50%);padding:2px 9px;background:#101525dc;color:#ffceb0;font:bold 14px monospace;border-radius:5px}
+article,aside{padding:22px}article{min-height:139px}p{margin-top:8px;color:#d9dfeb}#action{color:#89e7c3}
+input{width:100%;accent-color:#ffb565;cursor:pointer;margin:18px 0 10px}button{font:inherit;font-weight:650;cursor:pointer;border:1px solid #43516a;border-radius:8px;padding:9px;background:#252f41;color:inherit}
+button:hover{filter:brightness(1.16)}button:disabled{opacity:.6;cursor:wait}.presets{display:flex;gap:6px}.presets button{font-size:13px;flex:1}.active{border-color:#ffb565;color:#ffbc79}
+#ask{width:100%;margin-top:24px;background:#ffb565;color:#291c18;border:none;padding:13px}
+.note{font-size:14px;color:#b7c1d2;margin-top:19px}output{color:#ffc38d;font-size:18px}
+.history{margin-top:20px;padding:18px 22px}.history h2{margin:0;font-size:18px}#clear{padding:3px 10px;font-size:13px}#log:empty:before{content:"Run a test to compare their decisions here.";color:#aab6c9;display:block;margin-top:15px}
+.entry{display:grid;grid-template-columns:95px 64px 1fr 70px;gap:12px;align-items:start;font-size:14px;padding:14px 0;border-top:1px solid #364153;margin-top:12px}.entry strong{color:#ffbe80}.entry small{text-align:right}
+@media(max-width:800px){main{grid-template-columns:1fr}.entry{grid-template-columns:1fr auto auto}.entry span{grid-row:2;grid-column:1/-1}header{flex-wrap:wrap}body{padding:16px 0}.name{font-size:11px;top:33%}}
+#response{margin-top:14px}.entry span{white-space:pre-line}
+select{width:100%;margin:5px 0 18px;background:#252f41;border:1px solid #43516a;padding:9px;color:inherit;font:inherit;border-radius:8px}
+.reason{color:#bdcada;font-size:14px;margin-top:5px}
+#action{display:block;margin-bottom:13px}
+article small{letter-spacing:.4px}
+</style>
+<header><h1><span style="color:#ffb565">◆</span> Campfire <small> / NPC LAB</small></h1><a href="/graph" style="color:#94f6d0">Relationships →</a><a href="/scenarios" style="color:#ffbe80">Scenario Lab →</a><small id="status">Connecting…</small></header>
+<main>
+<section>
+<div class="scene"><canvas width="360" height="140" aria-label="Wizard and Knight at a forest campfire at sunset"></canvas><span class="name" style="left:33%;color:#94f6d0">Wizard</span><span class="name" style="left:67%">Knight</span></div>
+<article aria-live="polite">
+<small id="action"></small>
+<div class="row"><small style="color:#94f6d0">WIZARD · CAUTIOUS</small><b id="lv"></b></div>
+<p id="speech">Wizard weighs the mission against the risk to Knight. Saved traits and relationships affect her vote.</p>
+<div class="reason" id="lr"></div>
+<div id="response"><div class="row"><small style="color:#ffbe80">KNIGHT · PROUD</small><b id="bv"></b></div>
+<p id="knight">Knight values duty and pride. His confidence and trust in Wizard can change his answer.</p>
+<div class="reason" id="br"></div></div></article>
+</section>
+<section><aside>
+<div class="tag">01 / PARTY INVITATION</div><h2>Ready for a quest?</h2>
+<label for="mission">Mission</label>
+<select id="mission"><option value="patrol">Forest patrol</option><option value="rescue">Lost child</option><option value="duel">Arena challenge</option></select>
+<div class="row"><label for="fatigue">Knight’s fatigue</label><output id="value" for="fatigue"></output></div>
+<input id="fatigue" type="range" min="0" max="100" value="50">
+<div class="presets"><button data-n="0">Rested</button><button data-n="50">Tired</button><button data-n="100">Exhausted</button></div>
+<button id="ask">Ask both →</button>
+<p class="note">Both must agree to leave. The highest fatigue across the slider and both saved profiles applies.</p>
+</aside></section>
+</main>
+<section class="history"><div class="row"><h2>Decision history</h2><button id="clear">Clear</button></div><div id="log"></div></section>
+<script>
+let session=crypto.randomUUID()
+const el=id=>document.getElementById(id),slider=el('fatigue'),ctx=document.querySelector('canvas').getContext('2d')
+function paint(){
+ let seed=31
+ const rand=n=>Math.floor((seed=seed*16807%2147483647)/2147483647*n)
+ function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),w,h)}
+ const sky=ctx.createLinearGradient(0,0,0,90)
+ ;['#444784','#ab6995','#f8957d','#ffd284'].forEach((c,i)=>sky.addColorStop(i/3,c))
+ rect(0,0,360,140,sky)
+ for(let i=0;i<60;i++)rect(rand(360),rand(32),1,1,'#fff4d9')
+ for(let y=-14;y<=14;y++){let w=Math.round(Math.sqrt(200-y*y));rect(180-w,42+y,2*w,1,'#ffe5a1')}
+ for(let i=0;i<38;i++)rect(rand(360),23+rand(36),rand(40)+5,rand(2)+1,'#ffb89b77')
+ for(let j=0;j<3;j++)for(let x=0;x<360;x+=2){
+ let y=57+j*13+Math.floor(11*Math.sin(x/24+j)+6*Math.sin(x/9+j)+rand(4))
+ rect(x,y,2,110-y,['#995a78','#57496d','#303957'][j])}
+ function pine(x,y,h,c){
+ rect(x-1,y-h,3,h,c)
+ for(let j=0;j<5;j++)for(let k=0;k<h*.26;k+=2){
+ let w=Math.floor((k+1)*(.38+j*.1))+rand(2)
+ rect(x-w,y-h+j*h*.14+k,2*w,2,c)}}
+ for(let x=0;x<360;x+=6)pine(x,96,rand(34)+12,'#222d46')
+ for(let x of [0,22,42,65,292,310,338,358])pine(x,108,140-Math.min(x,360-x)*1.3,'#141f33')
+ rect(0,101,360,40,'#161e30')
+ for(let i=0;i<450;i++)rect(rand(360),101+rand(40),rand(7)+1,1,['#303047','#483348','#243247'][rand(3)])
+ for(let r=82;r>1;r-=3){ctx.fillStyle='#ff792307';ctx.beginPath();ctx.ellipse(180,108,r,r*.38,0,0,7);ctx.fill()}
+ for(let x of [116,242])rect(x-14,111,32,3,'#181725')
+ function sprite(x,y,rows,palette,s=2){rows.forEach((row,j)=>[...row].forEach((n,i)=>{if(palette[n])rect(x+s*i,y+s*j,s,s,palette[n])}))}
+ const base={k:'#19192e',f:'#f4b580',w:'#ffdda0',g:'#ffbe54',b:'#73414a',e:'#322033'}
+ sprite(101,70,[
+ '     kkkkk','   kklllllk','  klllaalllk','  kllaalllllk','  klallaawalk','wklallwffwwlk w',' fllawweffweff','  klawweffwek','  klaffwwwffk','  kalllggllak','  kkalwggwalk','  klkllwwllak','  kaklaaalaak','  klkgbbbbgak',' klaallwwllaak',' klalalwwlaaak','klaaaalwwlaaaak','kakkkkkkkkkkkak','    kbk  kbk','   kbbk  kbbk','   kkkk  kkkk'],{...base,a:'#2c8b82',l:'#82e7b2'})
+ const tired=+slider.value>=70
+ sprite(225,tired?74:72,[
+ '    kkk  kk','  kkrookkork',' krrrooooorok',' krrroorooorrk','kkrrorrrrrorrk',' krrrfffffrrk',' krfwffffwfok',tired?' kfkeefffeekf':' kfwfefffefwk',tired?' kfffffffffk':' kfffefffefk','  kkffffffkk','  rrrrgggrrr',' kaaaarrraaak',' klllakgklllak',' kaaaalllaaaak',' kbfkalllakfbk',' kffkbbggbkffk','  kkkaaaaakkk','    kbk kbk','   kbbk kbbk','   kkkk kkkk'],{...base,r:'#9c3f3b',o:'#fa784e',a:'#637293',l:'#b7c7db'})
+ sprite(168,86,['      y','     yy','     yo  y','  y yoo  y','  oyooy yo','  ooyyyyoor',' rooywwyoor',' royywwwyrr','  royyyyor','   rrrrrr',' bbkkkkkkbb','kkbbbbbbbbkk',' bbkkkkkkbb'],{y:'#ffb632',o:'#ff6e27',r:'#d9412e',w:'#fff2a2',b:'#ac6544',k:'#452538'})
+ for(let i=0;i<13;i++)rect(170+rand(20),73+rand(23),1,2,'#ffd48a')
+}
+const initial=[el('speech').textContent,el('knight').textContent]
+function reset(){
+ for(const id of ['lv','bv','br','lr','action'])el(id).textContent=''
+ el('speech').textContent=initial[0];el('knight').textContent=initial[1]
+ el('response').hidden=false
+}
+el('mission').onchange=reset
+function update(){
+ reset()
+ el('value').textContent=slider.value+'%'
+ document.querySelectorAll('[data-n]').forEach(b=>b.classList.toggle('active',b.dataset.n===slider.value))
+ paint()
+}
+slider.oninput=update
+document.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>{slider.value=b.dataset.n;update()})
+async function health(){
+ let online=false
+ try{online=(await (await fetch('/state')).json()).online}catch{}
+ el('status').textContent=online?'● Qwen3.5 9B · Online':'○ Model offline · Run ./serve.sh'
+ el('status').style.color=online?'#94e3b8':'#ffb07c'
+}
+el('ask').onclick=async()=>{
+ const controls=document.querySelectorAll('button,input,select')
+ controls.forEach(b=>b.disabled=true)
+ reset();el('response').hidden=true
+ el('speech').textContent='Waiting for both votes…';el('action').textContent=''
+ try{
+ const r=await fetch('/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fatigue:+slider.value,session,mission:el("mission").value})})
+ const d=await r.json()
+ if(!r.ok)throw Error(d.error)
+ const mission=el('mission').selectedOptions[0].text
+ for(const [key,id] of [['wizard','l'],['knight','b']]){
+   const {vote,reason}=d.votes[key]
+   el(id+'v').textContent=vote.toUpperCase()
+   el(id+'v').style.color=vote==='rest'?'#ffbe80':'#94f6d0'
+   el(id+'r').textContent=reason
+ }
+ el('speech').textContent=d.line
+ el('knight').textContent=d.knight
+ el('response').hidden=false
+ el('action').textContent=d.action.toUpperCase()+' · '+mission+' · '+d.fatigue+'% fatigue'+(d.fallback?' · scripted':'')
+ const row=document.createElement('div');row.className='entry'
+ for(let [tag,text] of [['b',d.fatigue+'% fatigue'],['strong',d.action.toUpperCase()],['span',mission+'\nWizard ('+d.votes.wizard.vote+'): '+d.line+'\nKnight ('+d.votes.knight.vote+'): '+d.knight+(d.fallback?' · scripted':'')],['small',d.seconds+' s']]){
+ const item=document.createElement(tag);item.textContent=text;row.append(item)}
+ el('log').prepend(row)
+ }catch(e){el('speech').textContent=e.message}
+ finally{controls.forEach(b=>b.disabled=false);health()}
+}
+el('clear').onclick=()=>{
+ session=crypto.randomUUID()
+ el('log').replaceChildren()
+ reset()
+}
+const preset=new URLSearchParams(location.hash.slice(1))
+if(['patrol','rescue','duel'].includes(preset.get('mission'))){
+ el('mission').value=preset.get('mission')
+ slider.value=preset.get('fatigue')
+}
+update();health()
+</script></html>

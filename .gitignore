@@ -1,0 +1,8 @@
+.runtime/
+__pycache__/
+*.sqlite3
+
+.venv/
+*.sqlite3-*
+
+*.mp4

@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1060" font-family="DejaVu Sans,sans-serif"><title>Individual character architecture</title><desc>Each speaker has private knowledge. All speakers share one local model.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#527186"/></marker></defs><rect width="100%" height="100%" fill="#f6f9fc"/>
+<text x="40" y="33" font-size="15" font-weight="700" text-anchor="start" fill="#067665">PARTY SIMULATION     /     02     •     DESIGN</text>
+<text x="40" y="80" font-size="36" font-weight="700" text-anchor="start" fill="#142f4c">Individual character architecture</text>
+<text x="40" y="116" font-size="19" font-weight="400" text-anchor="start" fill="#354965">Each speaker has private knowledge. All speakers share one local model.</text>
+<rect x="42" y="150" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="216" y="186" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Wizard</text>
+<text x="216" y="215" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Wants space</text>
+<rect x="426" y="150" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="186" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Ranger</text>
+<text x="600" y="215" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Wants to apologize</text>
+<rect x="810" y="150" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="984" y="186" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Cleric</text>
+<text x="984" y="215" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Offers help</text>
+<path d="M216 238V258H216V278" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 238V258H600V278" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M984 238V258H984V278" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="42" y="280" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="216" y="316" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Wizard’s view</text>
+<text x="216" y="345" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Her memories and goals</text>
+<rect x="426" y="280" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="316" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Ranger’s view</text>
+<text x="600" y="345" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Past actions</text>
+<rect x="810" y="280" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="984" y="316" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Cleric’s view</text>
+<text x="984" y="345" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Only witnessed events</text>
+<path d="M216 368V388H600V408" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M600 368V388H600V408" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<path d="M984 368V388H600V408" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="410" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="446" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Character decision engine</text>
+<text x="600" y="475" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Evaluate each view separately using personality, needs, trust and constraints</text>
+<path d="M600 498V518H600V538" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="540" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="576" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Inference queue</text>
+<text x="600" y="605" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">One isolated prompt per speaker when dialogue is needed</text>
+<path d="M600 628V648H600V668" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="670" width="910" height="88" rx="15" fill="#eee9ff" stroke="#553694" stroke-opacity=".35"/>
+<text x="600" y="706" font-size="21" font-weight="700" text-anchor="middle" fill="#553694">vLLM  /  Qwen3.5 9B</text>
+<text x="600" y="735" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Return one permitted action ID and a line of dialogue</text>
+<path d="M600 758V778H600V798" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="800" width="910" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="600" y="836" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Backend validator</text>
+<text x="600" y="865" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Check the choice against that speaker’s allowed actions</text>
+<path d="M600 888V908H600V928" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<rect x="145" y="930" width="910" height="88" rx="15" fill="#e4f5ef" stroke="#075d50" stroke-opacity=".35"/>
+<text x="600" y="966" font-size="21" font-weight="700" text-anchor="middle" fill="#075d50">SQLite</text>
+<text x="600" y="995" font-size="17" font-weight="400" text-anchor="middle" fill="#354965">Save the world event and update only the memories of people who know about it</text></svg>

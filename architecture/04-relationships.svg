@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="930" font-family="DejaVu Sans,sans-serif"><title>Directional relationship graph</title><desc>Example values describe one moment in time. Each arrow belongs to its source.</desc><defs><marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#527186"/></marker></defs><rect width="100%" height="100%" fill="#f6f9fc"/>
+<text x="40" y="33" font-size="15" font-weight="700" text-anchor="start" fill="#067665">PARTY SIMULATION     /     04     •     DESIGN</text>
+<text x="40" y="80" font-size="36" font-weight="700" text-anchor="start" fill="#142f4c">Directional relationship graph</text>
+<text x="40" y="116" font-size="19" font-weight="400" text-anchor="start" fill="#354965">Example values describe one moment in time. Each arrow belongs to its source.</text>
+<path d="M390 198H808" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<text x="600" y="185" font-size="20" font-weight="700" text-anchor="middle" fill="#354965">Affection +80</text>
+<rect x="42" y="150" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="216" y="201" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Mage</text>
+<rect x="810" y="150" width="348" height="88" rx="15" fill="#e4f5ef" stroke="#075d50" stroke-opacity=".35"/>
+<text x="984" y="201" font-size="21" font-weight="700" text-anchor="middle" fill="#075d50">Knight</text>
+<path d="M390 328H808" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<text x="600" y="315" font-size="20" font-weight="700" text-anchor="middle" fill="#354965">Trust +65</text>
+<rect x="42" y="280" width="348" height="88" rx="15" fill="#e4f5ef" stroke="#075d50" stroke-opacity=".35"/>
+<text x="216" y="331" font-size="21" font-weight="700" text-anchor="middle" fill="#075d50">Knight</text>
+<rect x="810" y="280" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="984" y="331" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Mage</text>
+<path d="M390 458H808" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<text x="600" y="445" font-size="20" font-weight="700" text-anchor="middle" fill="#354965">Friendship +50</text>
+<rect x="42" y="410" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="216" y="461" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Mage</text>
+<rect x="810" y="410" width="348" height="88" rx="15" fill="#fff0d9" stroke="#864708" stroke-opacity=".35"/>
+<text x="984" y="461" font-size="21" font-weight="700" text-anchor="middle" fill="#864708">Healer</text>
+<path d="M390 588H808" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<text x="600" y="575" font-size="20" font-weight="700" text-anchor="middle" fill="#354965">Affection +75</text>
+<rect x="42" y="540" width="348" height="88" rx="15" fill="#fff0d9" stroke="#864708" stroke-opacity=".35"/>
+<text x="216" y="591" font-size="21" font-weight="700" text-anchor="middle" fill="#864708">Healer</text>
+<rect x="810" y="540" width="348" height="88" rx="15" fill="#e4f5ef" stroke="#075d50" stroke-opacity=".35"/>
+<text x="984" y="591" font-size="21" font-weight="700" text-anchor="middle" fill="#075d50">Knight</text>
+<path d="M390 718H808" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<text x="600" y="705" font-size="20" font-weight="700" text-anchor="middle" fill="#354965">Friendship +90</text>
+<rect x="42" y="670" width="348" height="88" rx="15" fill="#e4f5ef" stroke="#075d50" stroke-opacity=".35"/>
+<text x="216" y="721" font-size="21" font-weight="700" text-anchor="middle" fill="#075d50">Knight</text>
+<rect x="810" y="670" width="348" height="88" rx="15" fill="#eee9ff" stroke="#553694" stroke-opacity=".35"/>
+<text x="984" y="721" font-size="21" font-weight="700" text-anchor="middle" fill="#553694">Ranger</text>
+<path d="M390 848H808" fill="none" stroke="#527186" stroke-width="2" marker-end="url(#a)"/>
+<text x="600" y="835" font-size="20" font-weight="700" text-anchor="middle" fill="#354965">Dislike −60</text>
+<rect x="42" y="800" width="348" height="88" rx="15" fill="#eee9ff" stroke="#553694" stroke-opacity=".35"/>
+<text x="216" y="851" font-size="21" font-weight="700" text-anchor="middle" fill="#553694">Ranger</text>
+<rect x="810" y="800" width="348" height="88" rx="15" fill="#dfecff" stroke="#154a89" stroke-opacity=".35"/>
+<text x="984" y="851" font-size="21" font-weight="700" text-anchor="middle" fill="#154a89">Mage</text></svg>
