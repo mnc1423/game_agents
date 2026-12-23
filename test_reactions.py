@@ -1,8 +1,12 @@
 import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from check_model import decide
+import world
+from attributes import WEIGHTS
+from check_model import NEUTRAL, REFUSALS, decide
 
 
 class Reactions(unittest.TestCase):
@@ -27,6 +31,47 @@ class Reactions(unittest.TestCase):
         result = decide("campfire", "fully rested", base="http://localhost/v1")
         self.assertTrue(result["fallback"])
         self.assertEqual(result["action"], "join")
+
+    def ask(self, edits, fatigue, mission="patrol", knight="Lead on."):
+        """Run one decision on a fresh world. Return the prompt and the result."""
+        with TemporaryDirectory() as tmp, patch("check_model.urlopen") as request:
+            path = Path(tmp) / "test.sqlite3"
+            world.init(path)
+            state = world.snapshot(path)
+            if edits:
+                state = world.snapshot(path, dict(actor="Wizard", target="Knight", kind="edit",
+                                                  revision=0, values=edits))
+            votes = world.votes(state, fatigue, mission)
+            action = "join" if all(v["vote"] == "join" for v in votes.values()) else "rest"
+            reply = {"action": action, "line": "", "knight": knight}
+            request.return_value.__enter__.return_value.read.return_value = json.dumps(
+                {"choices": [{"message": {"content": json.dumps(reply)}}]})
+            result = decide("campfire", "", (), fatigue, mission, votes, state, base="http://localhost/v1")
+            return json.loads(request.call_args.args[0].data)["messages"][0]["content"], result
+
+    def test_tired_knight_admits_it(self):
+        prompt, _ = self.ask({}, 85)
+        self.assertIn("Refuse to go because Knight needs sleep", prompt)
+        self.assertIn("admit YOU need sleep", prompt)
+        self.assertNotIn("doubts", prompt)
+
+    def test_tired_wizard_is_not_blamed_on_knight(self):
+        prompt, result = self.ask({"fatigue": 96}, 0)
+        self.assertIn("Knight is fresh. Wizard is barely standing.", prompt)
+        self.assertIn("YOU are exhausted", prompt)
+        self.assertIn("because Wizard needs sleep", prompt)
+        self.assertNotIn("Knight needs sleep", prompt)
+        self.assertIn(result["line"], NEUTRAL["wizard"]["rest"])
+
+    def test_distrust_is_the_stated_reason(self):
+        prompt, result = self.ask({"trust": 0, "resentment": 60}, 40)
+        self.assertIn("doubts about working with Knight", prompt)
+        self.assertNotIn("needs sleep", prompt)
+        self.assertIn(result["line"], NEUTRAL["wizard"]["rest"])
+
+    def test_every_cause_has_a_direction(self):
+        causes = set(WEIGHTS) | {"relationship", "morale", "caution", "health", "energy"}
+        self.assertEqual(causes, set(REFUSALS))
 
 
 class PersonalityTests(unittest.TestCase):
