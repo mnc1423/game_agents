@@ -64,16 +64,19 @@ def init(path=DB):
             db.execute("INSERT OR IGNORE INTO characters VALUES (?,?)", (name, json.dumps(attrs)))
             for other in PROFILES.keys() - {name}:
                 db.execute("INSERT OR IGNORE INTO relations VALUES (?,?,?)",
-                           (name, other, json.dumps(RELATIONS)))
+                           (name, other, json.dumps(RELATIONS | {"grievances": 0})))
         # Merge missing keys only. Existing field values and journal revisions win.
         for table, column, defaults in [
             ("characters", "profile", {**DEFAULTS, **dict.fromkeys(TEXT, ""), "experience": 0}),
-            ("relations", "bond", RELATIONS),
+            ("relations", "bond", RELATIONS | {"grievances": 0}),
         ]:
             rows = db.execute(f"SELECT rowid, {column} FROM {table}").fetchall()
             for rowid, raw in rows:
                 saved = json.loads(raw)
                 if defaults.keys() - saved.keys():
+                    # Saves from before grievances were counted can still accept one apology.
+                    if table == "relations" and saved.get("resentment", 0) > 0:
+                        saved.setdefault("grievances", 1)
                     db.execute(f"UPDATE {table} SET {column}=? WHERE rowid=?",
                                (json.dumps(defaults | saved), rowid))
 
@@ -105,12 +108,20 @@ def apply(graph, data):
                 continue
             if key not in TRAITS + BONDS or type(value) is not int or not 0 <= value <= 100:
                 raise ValueError
+            if key == "resentment" and value > edge[key]:
+                edge["grievances"] = max(1, edge["grievances"])
             (node if key in TRAITS else edge)[key] = value
         return f"{actor} → {target} · edited " + ", ".join(edits)
     verb, changes = EVENTS[kind]
     changes = changes.copy()
     changes["familiarity"] = 1
+    if kind == "betrayed":
+        edge["grievances"] += 1
     if kind == "repair":
+        # Each grievance accepts one apology. Extra apologies change nothing.
+        if not edge["grievances"]:
+            return f"{actor} has no open grievance with {target} · apology changed nothing"
+        edge["grievances"] -= 1
         changes["resentment"] -= round((node["forgivingness"]-50)/5)
     if kind in ("success", "failure"):
         node["experience"] += 1 if kind == "failure" else -1
@@ -167,5 +178,6 @@ def votes(world, fatigue, mission, a="Wizard", b="Knight"):
                                        social=social, morale=morale, tired=tired,
                                        modifiers=modifiers(attrs, bond, mission))
         if attrs["health"] == 0 or attrs["energy"] == 0:
-            result[name.lower()] = {"vote": "rest", "reason": f"{name} has no health or energy left."}
+            result[name.lower()] = {"vote": "rest", "reason": f"{name} has no health or energy left.",
+                                    "cause": "health" if attrs["health"] == 0 else "energy"}
     return result
