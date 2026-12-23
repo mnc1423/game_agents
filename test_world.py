@@ -109,3 +109,44 @@ class WorldTest(unittest.TestCase):
         world.init(self.path)
         world.init(self.path)
         self.assertEqual(world.snapshot(self.path),state)
+
+    def test_one_apology_per_grievance(self):
+        start = world.snapshot(self.path)["edges"]["Wizard"]["Knight"]
+        state = self.event("repair")
+        self.assertEqual(state["edges"]["Wizard"]["Knight"], start)
+        self.assertIn("changed nothing", state["journal"][0]["note"])
+        self.event("betrayed", 1)
+        state = self.event("repair", 2)
+        bond = state["edges"]["Wizard"]["Knight"]
+        self.assertEqual((bond["trust"], bond["resentment"]), (25, 15))
+        world.init(self.path)
+        state = self.event("repair", 3)
+        self.assertEqual(state["edges"]["Wizard"]["Knight"], bond)
+        state = self.event("edit", 4, values={"resentment": 40})
+        state = self.event("repair", 5)
+        self.assertEqual(state["edges"]["Wizard"]["Knight"]["resentment"], 25)
+
+    def test_old_resentment_accepts_one_apology(self):
+        import sqlite3
+        self.event("betrayed")
+        with sqlite3.connect(self.path) as db:
+            db.execute("UPDATE relations SET bond=json_remove(bond, '$.grievances')")
+        world.init(self.path)
+        edges = world.snapshot(self.path)["edges"]
+        self.assertEqual(edges["Wizard"]["Knight"]["grievances"], 1)
+        self.assertEqual(edges["Knight"]["Wizard"]["grievances"], 0)
+
+    def test_refusal_causes(self):
+        def vote(fatigue, name="wizard"):
+            return world.votes(world.snapshot(self.path), fatigue, "patrol")[name]
+        self.assertNotIn("cause", vote(0))
+        self.assertEqual((vote(85, "knight")["cause"], vote(85, "knight")["tired"]), ("fatigue", "Knight"))
+        self.event("betrayed")
+        self.assertEqual(vote(40)["cause"], "relationship")
+        self.assertEqual(vote(85)["cause"], "fatigue")
+        self.event("edit", 1, values={"caution": 100, "trust": 50, "resentment": 0})
+        self.assertEqual(vote(0)["cause"], "caution")
+        self.event("edit", 2, values={"fatigue": 96})
+        self.assertEqual((vote(0, "knight")["cause"], vote(0, "knight")["tired"]), ("fatigue", "Wizard"))
+        self.event("edit", 3, values={"energy": 0})
+        self.assertEqual(vote(0)["cause"], "energy")
