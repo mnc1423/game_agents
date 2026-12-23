@@ -35,16 +35,38 @@ MISSIONS = {
 }
 
 
+def refusal_cause(margin, fatigue, caution, social, morale, modifiers):
+    """Name what drove a refusal so dialogue can state the same reason as the vote."""
+    drags = {"relationship": social + modifiers.get("bond", 0), "morale": morale,
+             **{k: v for k, v in modifiers.items() if k != "bond"}}
+    worst = min(drags, key=drags.get)
+    # A strong personal objection wins if the character would have joined without it.
+    if drags[worst] <= -10 and margin - drags[worst] >= 0:
+        return worst
+    if margin + fatigue >= 0:
+        return "fatigue"
+    # Even a rested pair would be refused.
+    drags["caution"] = -caution
+    return min(drags, key=drags.get)
+
+
 def evaluate(person, mission, fatigue, *, social=0, morale=0, tired="Knight", modifiers=None):
+    """Score one vote. A refusal has a cause. Fatigue also names who is tired."""
     modifiers = modifiers or {}
     motivation = getattr(person, mission.value)
     margin = 65 + motivation - person.caution - fatigue + social + morale + sum(modifiers.values())
     if fatigue >= 95:
-        return {"vote": "rest", "reason": f"{tired} can barely stand."}
+        return {"vote": "rest", "reason": f"{tired} can barely stand.",
+                "cause": "fatigue", "tired": tired}
     extras = "".join(f" {value:+d} {key}" for key,value in modifiers.items())
     detail = (f"65 base + {motivation} {mission.value} − {person.caution} caution "
               f"− {fatigue} fatigue {social:+d} relationship {morale:+d} morale{extras} = {margin}")
-    return {"vote": "rest" if margin < 0 else "join", "reason": detail, "social": social, "morale": morale, "margin": margin}
+    result = {"vote": "rest" if margin < 0 else "join", "reason": detail, "social": social, "morale": morale, "margin": margin}
+    if margin < 0:
+        result["cause"] = refusal_cause(margin, fatigue, person.caution, social, morale, modifiers)
+        if result["cause"] == "fatigue":
+            result["tired"] = tired
+    return result
 
 
 def invitation(fatigue, mission_id):
