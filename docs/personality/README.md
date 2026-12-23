@@ -32,7 +32,7 @@ With a fresh profile, select **Cleric → Knight** and record **Betrayed by Knig
 | Cleric’s trust in Knight | 50 | 20 | Relationships |
 | Knight’s trust in Cleric | 50 | 50 | Reverse relationship |
 
-At the default forgivingness of 50, **Accept apology** then raises the Cleric’s trust to 25 and lowers resentment from 30 to 15. The journal keeps the original betrayal.
+At the default forgivingness of 50, **Accept apology** then raises the Cleric’s trust to 25 and lowers resentment from 30 to 15. The journal keeps the original betrayal. Each betrayal accepts one apology. Further apologies change nothing until there is a new grievance. Raising resentment in the editor also opens one.
 
 ## Starting profiles
 
@@ -156,6 +156,6 @@ Each value belongs to one direction. **Wizard → Knight** describes Wizard’s 
 
 ### How dialogue uses attributes
 
-The backend decides the votes before asking the selected model to speak. The prompt includes mood, confidence, trust and resentment, plus up to five other numeric attributes that differ most from their catalog defaults. It also includes nonempty ambitions, likes and dislikes. A dialogue cue may influence wording without appearing explicitly in a reply.
+The backend decides the votes before asking the selected model to speak. Each refusal records its cause, such as fatigue, relationship or caution, and the prompt asks the character to give that reason. The prompt includes mood, confidence, trust and resentment, plus up to five other numeric attributes that differ most from their catalog defaults. It also includes nonempty ambitions, likes and dislikes. A dialogue cue may influence wording without appearing explicitly in a reply.
 
 See [attributes.py](../../attributes.py) for defaults and weights, [personalities.py](../../personalities.py) for the base vote, [world.py](../../world.py) for saved state and event effects, and [check_model.py](../../check_model.py) for dialogue generation.
