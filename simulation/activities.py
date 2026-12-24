@@ -39,3 +39,31 @@ def advance(db, until) -> tuple[Event, ...]:
                 return tuple(finished)
             if apply_once(db, due[0]):
                 finished.append(due[0])
+
+
+def overview(db) -> dict:
+    if not db.in_transaction:
+        with db:
+            db.execute("BEGIN")
+            return overview(db)
+
+    minute = Clock(db).minute
+    graph = world.load(db)
+    pending = db.execute("""
+        SELECT actor, kind, event_id, minute FROM events WHERE done=0 ORDER BY minute, seq
+    """).fetchall()
+    busy = {actor: dict(kind=kind, started=int(event_id.rsplit(":", 1)[1]), ends=end)
+            for actor, kind, event_id, end in pending if kind in ACTIVITIES}
+    fields = ("fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
+              "motivation", "health", "mood")
+    characters = []
+    for name, attrs in graph.nodes.items():
+        view = Perspective(name, minute, "camp", attrs, graph[name])
+        options = [] if name in busy else [
+            kind for kind, action in ACTIVITIES.items() if action.propose(view)
+        ]
+        characters.append(dict(name=name, activity=busy.get(name), options=options,
+                               **{key: attrs[key] for key in fields}))
+    journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
+    return dict(minute=minute, characters=characters, next=pending[0][3] if pending else None,
+                journal=[row[0] for row in journal])

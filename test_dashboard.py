@@ -1,0 +1,102 @@
+import json
+import tempfile
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from http.client import HTTPConnection
+from pathlib import Path
+from threading import Barrier, Thread
+from unittest.mock import patch
+
+import dashboard
+import world
+
+
+class Simulation(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        db = Path(folder.name) / "save.db"
+        self.enterContext(patch.object(world, "DB", db))
+        world.init(db)
+        self.server = dashboard.ThreadingHTTPServer(("127.0.0.1", 0), dashboard.Handler)
+        self.addCleanup(self.server.server_close)
+        thread = Thread(target=self.server.serve_forever, args=(0.01,))
+        thread.start()
+        self.addCleanup(thread.join)
+        self.addCleanup(self.server.shutdown)
+
+    def request(self, path, data=None):
+        conn = HTTPConnection(*self.server.server_address, timeout=5)
+        try:
+            if data is None:
+                conn.request("GET", path)
+            else:
+                conn.request("POST", path, json.dumps(data), {"Content-Type": "application/json"})
+            response = conn.getresponse()
+            body = response.read()
+            return response.status, body if path == "/simulation" else json.loads(body)
+        finally:
+            conn.close()
+
+    def start(self):
+        return self.request("/sim/start", dict(actor="Wizard", kind="study"))
+
+    def test_page_and_state(self):
+        status, page = self.request("/simulation")
+        self.assertEqual(status, 200)
+        self.assertIn(b"Next finish", page)
+        status, state = self.request("/sim")
+        self.assertEqual(status, 200)
+        self.assertEqual(state["minute"], 0)
+        self.assertIsNone(state["next"])
+        self.assertEqual(state["journal"], [])
+        self.assertEqual([c["name"] for c in state["characters"]], list(world.PROFILES))
+        wizard = state["characters"][0]
+        self.assertIsNone(wizard["activity"])
+        self.assertEqual(wizard["options"], ["study", "train"])
+        for key in "fatigue energy sleepiness stress pain confidence motivation health mood".split():
+            self.assertEqual(wizard[key], world.DEFAULTS[key])
+
+    def test_advance(self):
+        status, state = self.start()
+        self.assertEqual(status, 200)
+        self.assertEqual(state["next"], 120)
+        self.assertEqual(state["characters"][0]["activity"], dict(kind="study", started=0, ends=120))
+        status, state = self.request("/sim/advance", dict(minutes=180))
+        self.assertEqual(status, 200)
+        self.assertEqual(state["minute"], 180)
+        self.assertEqual(state["finished"], [dict(actor="Wizard", kind="study", minute=120)])
+        self.assertIn("Wizard study", state["journal"][0])
+        self.assertIsNone(state["characters"][0]["activity"])
+
+    def test_next(self):
+        self.assertEqual(self.request("/sim/advance", dict(to="next"))[0], 400)
+        self.start()
+        status, state = self.request("/sim/advance", dict(to="next"))
+        self.assertEqual(status, 200)
+        self.assertEqual(state["minute"], 120)
+        self.assertIsNone(state["next"])
+
+    def test_errors(self):
+        for minutes in (True, 0, 1441, 1.5, "30"):
+            status, data = self.request("/sim/advance", dict(minutes=minutes))
+            self.assertEqual(status, 400)
+            self.assertTrue(data["error"])
+        for kind, reason in (("rest", "infeasible"), ("study", "busy")):
+            if reason == "busy":
+                self.start()
+            status, data = self.request("/sim/start", dict(actor="Wizard", kind=kind))
+            self.assertEqual(status, 400)
+            self.assertIn(reason, data["error"])
+
+    def test_concurrent_start(self):
+        gate = Barrier(2)
+        def submit(kind):
+            gate.wait(timeout=5)
+            return self.request("/sim/start", dict(actor="Wizard", kind=kind))[0]
+
+        with ThreadPoolExecutor(2) as pool:
+            self.assertEqual(sorted(pool.map(submit, ["study", "train"])), [200, 400])
+        state = self.request("/sim/advance", dict(to="next"))[1]
+        self.assertEqual(len(state["finished"]), 1)
+        self.assertIsNone(state["next"])

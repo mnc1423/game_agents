@@ -50,3 +50,7 @@ Start the same dashboard and visit [Scenario Lab](http://127.0.0.1:8765/scenario
 Party votes exercise the same Python decision engine as Campfire with default profiles for all 101 fatigue levels and three missions. **Open in live dialogue** transfers the inputs to the camp screen. Select **Ask both** there to generate dialogue.
 
 The other six groups use isolated prototype rules in scenarios.py. They illustrate planned behavior and do not test saved games, actual conversations, model timeouts, or state across restarts. The suite runs without a GPU. Run the tests from a terminal with `.venv/bin/python -m unittest`.
+
+## Simulation
+
+Open [Simulation](http://127.0.0.1:8765/simulation) to assign Rest, Study or Train. Advance game time in steps or use **Next finish** to reach the earliest pending event. Finished activities update your saved characters and journal.

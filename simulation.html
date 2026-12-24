@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · Simulation</title>
+<style>
+*{box-sizing:border-box}
+body{margin:24px auto;width:min(1140px,94%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header,.clock{justify-content:space-between}
+a,span,#notice{color:#ffc586}
+h1{font-size:24px}small{color:#a6b9d3;font:bold 12px monospace;letter-spacing:1px}
+h2{font-size:19px;margin:0}
+section,article{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:16px;min-width:0}
+strong{font-size:clamp(26px,4vw,40px);font-variant-numeric:tabular-nums}
+button{padding:9px 12px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;cursor:pointer}
+button:hover,:focus-visible{outline:2px solid #ffbf7a}
+button:disabled{opacity:.5;cursor:default}
+#next{color:#ffc586}
+p{color:#bdcbe0;margin:8px 0;font-size:14px}
+#notice{min-height:1.5em}
+#party{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:12px;margin-bottom:16px}
+label{display:grid;grid-template-columns:90px 1fr 30px;align-items:center;text-align:right;gap:8px;margin:6px 0;font-size:14px}
+label:first-letter{text-transform:uppercase}
+meter,progress{width:100%;min-width:0;accent-color:#ffb565}
+meter::-webkit-meter-bar{background:#2f3d54;border:0}
+meter::-webkit-meter-optimum-value{background:#94edd0}
+article .row{margin-top:15px;gap:6px}
+li{padding:8px 0;border-bottom:1px solid #354358;overflow-wrap:anywhere}
+ul{list-style:none;padding:0;margin:0}
+</style>
+<header>
+<h1><span>◆</span> Campfire <small> / SIMULATION</small></h1>
+<nav><a href="/">Campfire</a><a href="/graph">Relationships</a><a href="/scenarios">Scenario Lab</a></nav>
+</header>
+<main>
+<section>
+<div class="row clock">
+<strong id="time">Day 1 · 00:00</strong>
+<div class="row">
+<button data-minutes="30">+30 min</button>
+<button data-minutes="60">+1 h</button>
+<button data-minutes="240">+4 h</button>
+<button data-minutes="480">+8 h</button>
+<button id="next" disabled>Next finish</button>
+</div>
+</div>
+<p>You choose activities for now. NPCs will choose for themselves later. Changes are saved to your game.</p>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+<div id="party"></div>
+<section><h2>Journal</h2><ul id="journal"></ul></section>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const kinds = {rest:'Resting', study:'Studying', train:'Training'}
+const pad = n => String(n).padStart(2,'0')
+function time(minute, separator=' · ') {
+  return 'Day '+(1+Math.floor(minute/1440))+separator+pad(Math.floor(minute/60)%24)+':'+pad(minute%60)
+}
+function add(parent, tag, value) {
+  const element = document.createElement(tag)
+  element.textContent = value
+  parent.append(element)
+  return element
+}
+function card(person, minute) {
+  const panel = add(byId('party'),'article','')
+  add(panel,'h2',person.name)
+  const activity = person.activity
+  add(panel,'p',activity ? kinds[activity.kind]+' until '+time(activity.ends,' ') : 'Idle')
+  if (activity) {
+    const progress = add(panel,'progress','')
+    progress.max = activity.ends - activity.started
+    progress.value = minute - activity.started
+    progress.setAttribute('aria-label',kinds[activity.kind])
+  }
+  for (const key of ['fatigue','energy','sleepiness','stress','pain','confidence']) {
+    const label = add(panel,'label',key[0].toUpperCase()+key.slice(1))
+    const meter = add(label,'meter','')
+    meter.max = 100
+    meter.value = person[key]
+    add(label,'output',person[key])
+  }
+  const actions = add(panel,'div','')
+  actions.className = 'row'
+  const reasons = new Set()
+  for (const kind of Object.keys(kinds)) {
+    const button = add(actions,'button',kind[0].toUpperCase()+kind.slice(1))
+    button.onclick = () => request('/sim/start',{actor:person.name,kind})
+    button.disabled = !person.options.includes(kind)
+    if (button.disabled) {
+      button.title = activity ? 'Busy' : kind === 'rest' ? 'Already fully rested' : 'Too tired, hurt or low on energy'
+      reasons.add(button.title)
+    }
+  }
+  if (reasons.size) add(panel,'p',[...reasons].join(' · '))
+}
+function render(state) {
+  byId('time').textContent = time(state.minute)
+  byId('next').disabled = state.next === null
+  byId('party').replaceChildren()
+  for (const person of state.characters) card(person,state.minute)
+  byId('journal').replaceChildren()
+  for (const note of state.journal) add(byId('journal'),'li',note)
+  byId('notice').textContent = (state.finished || []).map(
+    event => event.actor+' finished '+kinds[event.kind].toLowerCase()+' at '+time(event.minute,' ')
+  ).join('. ')
+}
+async function request(path,data) {
+  const focus = document.activeElement
+  const enabled = document.querySelectorAll('button:enabled')
+  for (const button of enabled) button.disabled = true
+  try {
+    const response = await fetch(path,data && {
+      method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)
+    })
+    const state = await response.json()
+    if (!response.ok) throw new Error(state.error)
+    for (const button of enabled) button.disabled = false
+    render(state)
+  } catch (error) {
+    for (const button of enabled) button.disabled = false
+    byId('notice').textContent = error.message
+  }
+  if (focus.tagName === 'BUTTON') {
+    if (focus.isConnected && !focus.disabled) focus.focus()
+    else document.querySelector('[data-minutes]').focus()
+  }
+}
+for (const button of document.querySelectorAll('[data-minutes]')) {
+  button.onclick = () => request('/sim/advance',{minutes:Number(button.dataset.minutes)})
+}
+byId('next').onclick = () => request('/sim/advance',{to:'next'})
+request('/sim')
+</script>
+</html>

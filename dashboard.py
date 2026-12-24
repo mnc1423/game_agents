@@ -1,4 +1,6 @@
 """Local-only party invitation test bench."""
+from contextlib import closing
+import sqlite3
 import json
 import os
 from collections import OrderedDict, deque
@@ -10,13 +12,44 @@ import signal
 from model_catalog import ModelError, discover, runner, server_binary
 
 import world
+from simulation import activities
 from scenarios import suite, evaluate
 from personalities import MISSIONS
 from check_model import decide
 
 PAGE = Path(__file__).with_name("dashboard.html")
 lock = Lock()
+advance_lock = Lock()
 sessions = OrderedDict()
+
+
+def simulate(path, data):
+    if path == "/sim/start":
+        if set(data) != {"actor", "kind"} or not all(isinstance(v, str) for v in data.values()):
+            raise ValueError("Expected an actor and activity kind.")
+        with closing(sqlite3.connect(world.DB)) as db:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                activities.start(db, data["kind"], data["actor"])
+            return activities.overview(db)
+
+    minutes = data.get("minutes")
+    if data != {"to": "next"} and (
+        set(data) != {"minutes"} or type(minutes) is not int or not 1 <= minutes <= 1440
+    ):
+        raise ValueError("Expected integer minutes from 1 to 1440 or a request for the next finish.")
+    with advance_lock, closing(sqlite3.connect(world.DB)) as db:
+        clock = activities.Clock(db)
+        if minutes is None:
+            target = db.execute("SELECT min(minute) FROM events WHERE done=0").fetchone()[0]
+            if target is None:
+                raise ValueError("No pending event.")
+        else:
+            target = clock.minute + minutes
+        finished = activities.advance(db, target)
+        result = activities.overview(db)
+        result["finished"] = [dict(actor=e.actor, kind=e.kind, minute=e.minute) for e in finished]
+        return result
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -31,6 +64,11 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/simulation":
+            return self.reply(PAGE.with_name("simulation.html").read_bytes())
+        if self.path == "/sim":
+            with closing(sqlite3.connect(world.DB)) as db:
+                return self.reply(activities.overview(db))
         if self.path == "/graph":
             return self.reply(PAGE.with_name("graph.html").read_bytes())
         if self.path == "/world":
@@ -52,6 +90,20 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
+        if self.path in ("/sim/start", "/sim/advance"):
+            try:
+                size = int(self.headers.get("Content-Length", 0))
+                if self.headers.get("Content-Type") != "application/json" or not 0 < size <= 4096:
+                    raise ValueError
+                data = json.loads(self.rfile.read(size))
+                if not isinstance(data, dict):
+                    raise ValueError
+            except ValueError:
+                return self.reply({"error": "Expected a JSON object up to 4096 bytes."}, 400)
+            try:
+                return self.reply(simulate(self.path, data))
+            except ValueError as exc:
+                return self.reply({"error": str(exc)}, 400)
         if self.path == "/unload" and self.headers.get("Content-Type") == "application/json":
             if not lock.acquire(False):
                 return self.reply({"error": "Wait for the current reply before unloading."}, 409)
