@@ -37,7 +37,7 @@ article small{letter-spacing:.4px}
 <header><h1><span style="color:#ffb565">◆</span> Campfire <small> / NPC LAB</small></h1><a href="/graph" style="color:#94f6d0">Relationships →</a><a href="/scenarios" style="color:#ffbe80">Scenario Lab →</a><small id="status">Connecting…</small></header>
 <section id="models">
 <label for="model">Dialogue model</label>
-<select id="model" disabled><option>Finding models…</option></select>
+<select id="model" disabled><option value="">Finding models…</option></select>
 <button id="refresh">Refresh</button><button id="unload" disabled>Unload GGUF</button>
 <small id="modelInfo" role="status"></small>
 </section>
@@ -121,13 +121,14 @@ let models=[]
 const picker=el('model')
 function showModel(){
  const selected=models.find(m=>m.id===picker.value)
- el('ask').disabled=!selected?.available
+ const votesOnly=picker.value==='none'
+ el('ask').disabled=!votesOnly&&!selected?.available
  el('unload').disabled=!models.some(m=>m.ready)
- el('status').textContent=selected?.ready?'● Model online':'○ '+(selected?'On demand':'No models')
+ el('status').textContent=selected?.ready?'● Model online':'○ '+(votesOnly?'Votes only':selected?'On demand':'No models')
  el('status').style.color=selected?.ready?'#94e3b8':'#ffb07c'
- el('modelInfo').textContent=!selected?'No GGUF files found. Check your Hugging Face cache or ~/models and refresh.':
+ el('modelInfo').textContent=votesOnly?(models.length?'No model will be loaded. Pick one to hear dialogue.':'No GGUF files found. Votes still work.'):!selected?'No GGUF files found. Check your Hugging Face cache or ~/models and refresh.':
    !selected.available?'Set LLAMA_SERVER to a llama-server executable and restart Campfire.':
-   'llama.cpp · '+(selected.ready?'Ready for dialogue.':'Ask both to load this model. The first reply includes loading time.')
+   'llama.cpp · '+(selected.ready?'Ready for dialogue.':'Votes appear at once. The first dialogue also waits for the model to load.')
 }
 async function health(){
  el('refresh').disabled=true
@@ -135,10 +136,10 @@ async function health(){
   const state=await (await fetch('/state',{cache:'no-store'})).json()
   const preferred=picker.value||localStorage.getItem('campfire.model')
   models=state.models
-  picker.replaceChildren(...models.map(m=>new Option(m.label,m.id)))
-  picker.disabled=!models.length
-  const next=models.find(m=>m.id===preferred)||models.find(m=>m.ready)||models[0]
-  if(next)picker.value=next.id
+  picker.replaceChildren(new Option('Votes only (no model)','none'),...models.map(m=>new Option(m.label,m.id)))
+  picker.disabled=false
+  const next=models.find(m=>m.id===preferred)||models.find(m=>m.ready)||models.find(m=>m.available)
+  picker.value=preferred==='none'||!next?'none':next.id
   showModel()
  }catch(e){el('status').textContent='Dashboard offline';el('ask').disabled=true}
  finally{el('refresh').disabled=false}
@@ -185,26 +186,41 @@ function addDecision(decision, mission){
  entry.append(heading,meta,dialogue)
  el('log').prepend(entry)
 }
-el('ask').onclick=async()=>{
- const controls=document.querySelectorAll('button,input,select')
- controls.forEach(b=>b.disabled=true)
- reset();el('response').hidden=true
- el('modelInfo').textContent='Running '+picker.selectedOptions[0].text
- el('speech').textContent='Waiting for both votes…';el('action').textContent=''
- try{
- const r=await fetch('/decide',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({fatigue:+slider.value,session,model:picker.value,mission:el("mission").value})})
- const d=await r.json()
- if(!r.ok)throw Error(d.error)
- const mission=el('mission').selectedOptions[0].text
+function showVotes(votes){
  for(const [key,id] of [['wizard','l'],['knight','b']]){
-   const {vote,reason}=d.votes[key]
+   const {vote,reason}=votes[key]
    el(id+'v').textContent=vote.toUpperCase()
    el(id+'v').style.color=vote==='rest'?'#ffbe80':'#94f6d0'
    el(id+'r').textContent=reason
  }
+ el('response').hidden=false
+}
+async function post(path,data){
+ const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ const d=await r.json()
+ if(!r.ok)throw Error(d.error)
+ return d
+}
+el('ask').onclick=async()=>{
+ const controls=document.querySelectorAll('button,input,select')
+ controls.forEach(b=>b.disabled=true)
+ reset();el('response').hidden=true
+ el('speech').textContent='Waiting for both votes…';el('knight').textContent=''
+ try{
+ const mission=el('mission').selectedOptions[0].text,fatigue=+slider.value
+ const model=picker.value,choice={fatigue,mission:el('mission').value}
+ // Votes come from the backend rules, so show them before any model loads.
+ const votes=await post('/votes',{...choice,actor:'Wizard',target:'Knight'})
+ showVotes(votes)
+ const joins=Object.values(votes).every(v=>v.vote==='join')
+ el('action').textContent=(joins?'JOIN':'REST')+' · '+mission
+ if(model==='none'){el('speech').textContent='Votes only. Pick a dialogue model to hear them speak.';return}
+ el('speech').textContent='Waiting for dialogue…'
+ el('modelInfo').textContent='Running '+picker.selectedOptions[0].text
+ const d=await post('/decide',{...choice,session,model})
+ showVotes(d.votes)
  el('speech').textContent=d.line
  el('knight').textContent=d.knight
- el('response').hidden=false
  el('action').textContent=d.action.toUpperCase()+' · '+mission+' · '+d.fatigue+'% fatigue'+(d.fallback?' · scripted':'')
  addDecision(d,mission)
  }catch(e){el('speech').textContent=e.message}

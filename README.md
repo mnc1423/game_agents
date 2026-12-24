@@ -4,7 +4,7 @@ Campfire runs NPC decisions locally. The [relationship editor](http://127.0.0.1:
 
 ## Start
 
-From this project directory, run `./run.sh` and open [Campfire](http://127.0.0.1:8765/). Select **Dialogue model**, then **Ask both**. No separate server command is needed. Ctrl+C stops the dashboard and its managed model.
+From this project directory, run `./run.sh` and open [Campfire](http://127.0.0.1:8765/). Select **Dialogue model**, then **Ask both**. Votes appear at once and the dialogue follows when the model is ready. Choose **Votes only (no model)** to skip loading a model. No separate server command is needed. Ctrl+C stops the dashboard and its managed model.
 
 ### First-time setup on Linux
 
