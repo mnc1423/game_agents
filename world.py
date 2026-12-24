@@ -1,7 +1,9 @@
 """SQLite owns character state. Each operation works on one directed graph snapshot."""
 from contextlib import closing
 from dataclasses import asdict
+import hashlib
 import json
+import secrets
 from pathlib import Path
 import sqlite3
 
@@ -54,12 +56,14 @@ def init(path=DB):
         CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,
             event_id TEXT NOT NULL UNIQUE, minute INTEGER NOT NULL, kind TEXT NOT NULL,
             actor TEXT NOT NULL, location TEXT NOT NULL, target TEXT, done INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS characters(name TEXT PRIMARY KEY, profile TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS relations(source TEXT, target TEXT, bond TEXT NOT NULL,
             PRIMARY KEY(source,target), CHECK(source <> target));
         CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY, actor TEXT, target TEXT,
             note TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
+        db.execute("INSERT OR IGNORE INTO meta VALUES ('seed', ?)", (secrets.token_hex(16),))
         migrate_names(db)
         for name, profile in PROFILES.items():
             attrs = {**DEFAULTS, **dict.fromkeys(TEXT, ""), **asdict(profile), "experience": 0}
@@ -157,12 +161,20 @@ def snapshot(path=DB, change=None):
                                   (a, b, note)).lastrowid
         notes = [dict(id=i, note=n, created=t) for i,n,t in db.execute(
             "SELECT id,note,created FROM journal ORDER BY id DESC LIMIT 25")]
-        return {"revision": revision, "characters": dict(graph.nodes(data=True)),
+        seed = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()[0]
+        return {"seed": seed, "revision": revision, "characters": dict(graph.nodes(data=True)),
                 "edges": nx.to_dict_of_dicts(graph), "journal": notes,
                 "traits": TRAITS, "bonds": BONDS, "groups": GROUPS, "text": TEXT}
 
 
-def votes(world, fatigue, mission, a="Wizard", b="Knight"):
+def impulse(seed, voter, partner, mission, attrs, bond):
+    traits = {key: attrs[key] for key in TRAITS if key != "fatigue"}
+    bonds = {key: bond[key] for key in BONDS}
+    data = json.dumps([seed, voter, partner, mission, traits, bonds], sort_keys=True)
+    return int(hashlib.sha256(data.encode()).hexdigest(), 16) % 11 - 5
+
+
+def votes(world, fatigue, mission, a="Wizard", b="Knight", seed=None):
     result = {}
     if a == b:
         raise ValueError
@@ -177,9 +189,10 @@ def votes(world, fatigue, mission, a="Wizard", b="Knight"):
         profile = Personality(PROFILES[name].voice, **{k: attrs[k] for k in ("caution", "compassion", "pride", "duty")})
         social = round((bond["trust"]-50)/4 + (bond["friendship"]-50)/5 - bond["resentment"]/3)
         morale = round((attrs["confidence"]-50)/3 + (attrs["mood"]-50)/6)
+        roll = 0 if seed is None else impulse(seed, name, other, mission, attrs, bond)
         result[name.lower()] = evaluate(profile, MISSIONS[mission], fatigue,
                                        social=social, morale=morale, tired=tired,
-                                       modifiers=modifiers(attrs, bond, mission))
+                                       modifiers=modifiers(attrs, bond, mission), roll=roll)
         if attrs["health"] == 0 or attrs["energy"] == 0:
             result[name.lower()] = {"vote": "rest", "reason": f"{name} has no health or energy left.",
                                     "cause": "health" if attrs["health"] == 0 else "energy"}

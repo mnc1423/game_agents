@@ -39,6 +39,8 @@ Start `./run.sh` in a separate terminal and open [Campfire](http://127.0.0.1:876
 
 Both characters must vote to join. Live votes use saved profiles and relationships. [Scenario Lab](#scenario-lab) uses the original baseline profiles so edits do not change its expected results. You can preview any pair in the relationship editor. Live dialogue currently supports Wizard and Knight.
 
+Live votes with a margin from −5 to +5 can gain or lose up to 5 points from impulse. The save, pair, mission, voter’s numeric traits and bonds toward the partner determine the roll. Changing fatigue or restarting never rerolls it. Scenario Lab is roll-free.
+
 The selected model writes the dialogue for these votes. The dashboard checks the last four exchanges for repetition. Scripted replacements are labeled. Clear or reload to start over.
 
 ## Scenario Lab

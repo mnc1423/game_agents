@@ -17,6 +17,38 @@ class WorldTest(unittest.TestCase):
         return world.snapshot(self.path, dict(actor="Wizard",target="Knight",
                                               kind=kind,revision=revision,**kwargs))
 
+    def test_impulse(self):
+        state = world.snapshot(self.path)
+        def vote(state, fatigue, seed):
+            return world.votes(state, fatigue, "patrol", seed=seed)["wizard"]
+
+        seed = state["seed"]
+        first = vote(state, 45, seed)
+        world.init(self.path)
+        self.assertEqual(first, vote(world.snapshot(self.path), 45, seed))
+        rolls = [vote(state, 45, str(i)).get("roll", 0) for i in range(20)]
+        self.assertGreater(len(set(rolls)), 1)
+        seed = str(next(i for i, roll in enumerate(rolls) if roll))
+        for i, values in enumerate([{"fatigue":40}, {"likes":"rain"}, {"trust":50}]):
+            state = self.event("edit", i, values=values)
+            self.assertEqual(vote(state, 46, seed)["roll"], vote(state, 45, seed)["roll"])
+            self.assertEqual(vote(state, 45, seed)["roll"], rolls[int(seed)])
+
+    def test_impulse_limits(self):
+        from personalities import evaluate, WIZARD
+        def score(margin, roll, social=0):
+            return evaluate(WIZARD, MISSIONS["patrol"], 45 + social - margin,
+                            social=social, roll=roll)
+
+        for margin in (-6, 6):
+            self.assertEqual(score(margin, 3), score(margin, 0))
+        for margin in (-5, 5):
+            self.assertEqual(score(margin, 3)["margin"], margin + 3)
+        self.assertEqual(score(-1, 5, -12), score(-1, 0, -12))
+        joined = score(-1, 3)
+        self.assertNotIn("cause", joined)
+        self.assertTrue(joined["reason"].endswith("+3 impulse = 2"))
+
     def test_defaults(self):
         state = world.snapshot(self.path)
         for mission in MISSIONS:
@@ -70,10 +102,14 @@ class WorldTest(unittest.TestCase):
         import sqlite3
         self.event("edit",values={"pride":73,"friendship":74})
         with sqlite3.connect(self.path) as db:
+            db.execute("DROP TABLE meta")
             db.execute("UPDATE characters SET profile=json_remove(profile, '$.energy', '$.likes')")
             db.execute("UPDATE relations SET bond=json_remove(bond, '$.rivalry')")
         world.init(self.path)
         state = world.snapshot(self.path)
+        self.assertRegex(state["seed"], "^[0-9a-f]{32}$")
+        world.init(self.path)
+        self.assertEqual(world.snapshot(self.path), state)
         self.assertEqual(state["revision"],1)
         self.assertEqual(state["characters"]["Wizard"]["pride"],73)
         self.assertEqual(state["characters"]["Wizard"]["energy"],100)

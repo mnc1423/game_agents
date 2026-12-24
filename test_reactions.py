@@ -69,8 +69,15 @@ class Reactions(unittest.TestCase):
         self.assertNotIn("needs sleep", prompt)
         self.assertIn(result["line"], NEUTRAL["wizard"]["rest"])
 
+    def test_impulse_direction(self):
+        from check_model import refusal
+        from personalities import evaluate, WIZARD, MISSIONS
+        vote = evaluate(WIZARD, MISSIONS["patrol"], 45, roll=-1)
+        self.assertEqual(vote["cause"], "impulse")
+        self.assertIn("something about today does not feel right", refusal("Wizard", "Knight", vote))
+
     def test_every_cause_has_a_direction(self):
-        causes = set(WEIGHTS) | {"relationship", "morale", "caution", "health", "energy"}
+        causes = set(WEIGHTS) | {"relationship", "morale", "caution", "health", "energy", "impulse"}
         self.assertEqual(causes, set(REFUSALS))
 
 

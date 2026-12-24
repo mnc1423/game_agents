@@ -72,7 +72,7 @@ class Handler(BaseHTTPRequestHandler):
                 if type(fatigue) is not int or not 0 <= fatigue <= 100:
                     raise ValueError
                 state = world.snapshot()
-                return self.reply(world.votes(state, fatigue, data["mission"], data["actor"], data["target"]))
+                return self.reply(world.votes(state, fatigue, data["mission"], data["actor"], data["target"], seed=state["seed"]))
             except world.StaleState:
                 return self.reply({"error": "World changed. Reload before editing."}, 409)
             except (ValueError, KeyError, TypeError):
@@ -123,7 +123,7 @@ class Handler(BaseHTTPRequestHandler):
             sessions.move_to_end(session)
             if len(sessions) > 64:
                 sessions.popitem(last=False)
-            votes = world.votes(saved, fatigue, mission)
+            votes = world.votes(saved, fatigue, mission, seed=saved["seed"])
             result = decide(model.name, state, history, fatigue, mission, votes, saved,
                             base=base, token=runner.token)
             result["model"] = model.label

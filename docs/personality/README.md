@@ -53,6 +53,8 @@ The [relationship editor](http://127.0.0.1:8765/graph) has **43 numeric fields p
 
 ### Reading a vote
 
+Live votes with a margin from −5 to +5 can gain or lose up to 5 points from impulse. The save, pair, mission, voter’s numeric traits and bonds toward the partner determine the roll. Changing fatigue or restarting never rerolls it. Scenario Lab is roll-free.
+
 Each character starts with 65 points, adds the mission trait, then subtracts caution and the highest fatigue value among both characters and the test slider. The backend adds the remaining personal and relationship adjustments. A total of **zero or more** means join, subject to the physical limits below. Small edits may leave the score unchanged because the backend rounds groups of adjustments.
 
 For example, at 50 fatigue with original profiles, Wizard scores 65 + 10 duty − 30 caution − 50 fatigue = **−5** on Forest patrol. Switching to Lost child replaces 10 duty with 36 compassion, bringing her to **+21**.

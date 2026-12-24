@@ -60,6 +60,7 @@ NEUTRAL = {
 
 # Why the speaker refuses, for every cause except fatigue.
 REFUSALS = {
+    "impulse": "something about today does not feel right",
     "relationship": "you have doubts about working with {other}",
     "caution": "the risk seems too high",
     "morale": "your spirits and confidence are low",

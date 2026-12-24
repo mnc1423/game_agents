@@ -50,7 +50,7 @@ def refusal_cause(margin, fatigue, caution, social, morale, modifiers):
     return min(drags, key=drags.get)
 
 
-def evaluate(person, mission, fatigue, *, social=0, morale=0, tired="Knight", modifiers=None):
+def evaluate(person, mission, fatigue, *, social=0, morale=0, tired="Knight", modifiers=None, roll=0):
     """Score one vote. A refusal has a cause. Fatigue also names who is tired."""
     modifiers = modifiers or {}
     motivation = getattr(person, mission.value)
@@ -58,12 +58,20 @@ def evaluate(person, mission, fatigue, *, social=0, morale=0, tired="Knight", mo
     if fatigue >= 95:
         return {"vote": "rest", "reason": f"{tired} can barely stand.",
                 "cause": "fatigue", "tired": tired}
+    cause = refusal_cause(margin, fatigue, person.caution, social, morale, modifiers) if margin < 0 else None
     extras = "".join(f" {value:+d} {key}" for key,value in modifiers.items())
+    if roll and -5 <= margin <= 5 and cause != "relationship":
+        margin += roll
+        extras += f" {roll:+d} impulse"
+    else:
+        roll = 0
     detail = (f"65 base + {motivation} {mission.value} − {person.caution} caution "
               f"− {fatigue} fatigue {social:+d} relationship {morale:+d} morale{extras} = {margin}")
     result = {"vote": "rest" if margin < 0 else "join", "reason": detail, "social": social, "morale": morale, "margin": margin}
+    if roll:
+        result["roll"] = roll
     if margin < 0:
-        result["cause"] = refusal_cause(margin, fatigue, person.caution, social, morale, modifiers)
+        result["cause"] = cause or "impulse"
         if result["cause"] == "fatigue":
             result["tired"] = tired
     return result
