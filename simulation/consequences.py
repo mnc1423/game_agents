@@ -1,10 +1,40 @@
-"""Commit completed actions at a single boundary with persistent world state."""
+"""Apply saved activities within the caller's transaction."""
+import json
 from sqlite3 import Connection
 
-from actions.base import Action
+from actions import resting, studying, training
+from .clock import Clock
 from .events import Event
 
+ACTIVITIES = {"rest": resting, "study": studying, "train": training}
 
-def apply_once(db: Connection, event: Event, action: Action) -> bool:
-    """Commit effects, progress and journal together. Return False for a replayed ID."""
-    raise NotImplementedError
+
+def apply_once(db: Connection, event: Event) -> bool:
+    row = db.execute("""
+        SELECT event_id, minute, kind, actor, location, target, done FROM events WHERE event_id=?
+    """, (event.event_id,)).fetchone()
+    if not row or Event(*row[:6]) != event or event.kind not in ACTIVITIES:
+        raise ValueError("invalid activity event")
+    if event.minute > Clock(db).minute:
+        raise ValueError("activity is not due")
+    if row[6]:
+        return False
+
+    saved = db.execute("SELECT profile FROM characters WHERE name=?", (event.actor,)).fetchone()
+    if not saved:
+        raise ValueError("unknown actor")
+    profile = json.loads(saved[0])
+    changes = []
+    for key, delta in ACTIVITIES[event.kind].EFFECTS.items():
+        old = profile[key]
+        profile[key] = max(0, min(100, old + delta))
+        if profile[key] != old:
+            changes.append(f"{key} {profile[key]-old:+d}")
+    day, minute = divmod(event.minute, 1440)
+    note = f"Day {day+1} {minute//60:02d}:{minute%60:02d} · {event.actor} {event.kind}"
+    if changes:
+        note += " · " + ", ".join(changes)
+    db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(profile), event.actor))
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)", (event.actor, note))
+    db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    return True
