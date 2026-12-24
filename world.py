@@ -51,6 +51,9 @@ def migrate_names(db):
 def init(path=DB):
     with closing(sqlite3.connect(path)) as db, db:
         db.executescript("""
+        CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,
+            event_id TEXT NOT NULL UNIQUE, minute INTEGER NOT NULL, kind TEXT NOT NULL,
+            actor TEXT NOT NULL, location TEXT NOT NULL, target TEXT, done INTEGER NOT NULL DEFAULT 0);
         CREATE TABLE IF NOT EXISTS characters(name TEXT PRIMARY KEY, profile TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS relations(source TEXT, target TEXT, bond TEXT NOT NULL,
             PRIMARY KEY(source,target), CHECK(source <> target));
