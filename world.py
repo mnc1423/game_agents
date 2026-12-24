@@ -64,6 +64,7 @@ def init(path=DB):
             note TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
         db.execute("INSERT OR IGNORE INTO meta VALUES ('seed', ?)", (secrets.token_hex(16),))
+        db.execute("INSERT OR IGNORE INTO meta VALUES ('minute', '0')")
         migrate_names(db)
         for name, profile in PROFILES.items():
             attrs = {**DEFAULTS, **dict.fromkeys(TEXT, ""), **asdict(profile), "experience": 0}
