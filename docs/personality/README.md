@@ -6,20 +6,18 @@
 
 A Cleric can care deeply about injured travelers and still distrust the Knight who betrayed them. **Compassion** describes the Cleric’s general priorities. **Trust** describes how the Cleric feels about one particular partner. **Anger** describes how the Cleric feels right now.
 
-The six editor tabs group fields by subject. The layers below explain how those fields change and what persists. All saved values survive a restart. Time passing alone does not change them.
+The six editor tabs group fields by subject. The layers below explain how those fields change and what persists. All saved values survive a restart.
 
-| Layer | What it represents | Current behavior |
+| Layer | Fields | How they change |
 |---|---|---|
-| Core personality | The character’s starting disposition, such as the Cleric’s compassion | Class defaults seed a new profile. The saved traits remain editable. A separately protected core is planned. |
-| Learned personality | Habits shaped by repeated experiences | Three net failures raise saved caution by 2. Three net successes lower it by 2. The counter resets after either change. Other personality traits currently change through edits. |
-| Emotions | Immediate reactions such as anger, fear or gratitude | Events can change several feelings at once. A rescue raises gratitude, while betrayal raises anger and sadness. |
-| Mental state | Confidence and ability to cope | A failed quest lowers confidence and raises stress. Success helps rebuild confidence. Rest relieves stress. |
-| Physical state | Readiness to act | Fatigue affects the pair. Zero health or energy forces that individual to rest. |
-| Interests and goals | Activities the character prefers and what they want to achieve | Numeric preferences affect votes. Ambitions, likes and dislikes guide dialogue. |
-| Relationships | Feelings toward a specific person | Each direction has its own scores. A change from Cleric to Knight leaves Knight to Cleric unchanged. |
-| Episodic memory | What happened, who was involved and what the NPC remembers | The journal records events and edits. Votes use the resulting scores. Personal recall of specific incidents is planned. |
+| Long | Personality and numeric interests | Current equals core plus learning, limited to ±20 from core and 0–100 overall. Editing a trait sets its core and clears its learning. Old saves use current values as core. |
+| Medium | Confidence, motivation, resilience, self-esteem and hope | Every 360 game minutes they recover 12% of the gap to normal. Activity gains shrink above normal. |
+| Short | Emotions and stress | Every 60 game minutes they recover 11% of the gap. Feelings also affect activity choices. |
+| Persistent | Physical values and directed relationships | Time alone leaves them unchanged. |
 
-**Planned separation of core and learned traits.** A future version could store the original disposition and learned changes separately, limit how far traits drift, and gradually move them back toward baseline. Today the editor shows one saved value per trait. Only caution currently evolves automatically through repeated quest outcomes.
+Recovery rounds each step to at least one point and stops at normal. Normal uses catalog defaults. Each point above or below 50 in optimism shifts mood and happiness by 0.3 and hope by 0.4. Courage shifts confidence by 0.3 per point from 50.
+
+Three net failures teach +2 caution and three net successes teach −2. The hidden harm counter adds one per betrayal and subtracts one per rescue. At +3 it teaches +2 caution and −2 forgivingness. At −3 it does the reverse. Each counter resets when it teaches. The editor shows core and learned amounts for changed traits.
 
 ### Example of a betrayal
 
@@ -65,7 +63,7 @@ These traits describe how a character usually approaches decisions. The first fo
 
 | Attribute | Meaning | Effect of a higher value |
 |---|---|---|
-| Caution | Concern about risk | Subtracts one point per unit on every mission. Three net quest failures raise it by two. Three net successes lower it by two. |
+| Caution | Concern about risk | Subtracts one point per unit on every mission. Three net quest failures can raise it by two. Three net successes can lower it by two. |
 | Duty | Commitment to responsibilities | Adds one point per unit on Forest patrol. |
 | Compassion | Concern for others in need | Adds one point per unit on Lost child. |
 | Pride | Desire to prove oneself | Adds one point per unit on Arena challenge. |

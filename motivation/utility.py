@@ -20,6 +20,7 @@ def score(view, action, recent) -> Score:
     if kind == "rest":
         tired = max(a["fatigue"], a["sleepiness"], 100 - a["energy"])
         parts = dict(need=.7*tired + .1*a["stress"] + .1*a["pain"])
+        parts["feelings"] = .1*a["sadness"] + .1*a["anxiety"]
     else:
         if kind == "study":
             interest = .25*a["curiosity"] + .25*a["knowledge"]
@@ -30,6 +31,12 @@ def score(view, action, recent) -> Score:
         parts = dict(interest=interest, personality=personality,
                      growth=.1*(100-a["confidence"]), cost=-(action.cost/100)*a["fatigue"],
                      repeat=-5*recent.count(kind))
+        feelings = .1*(a["motivation"]-50) - .1*a["sadness"] - .1*a["fear"]
+        if kind == "study":
+            feelings -= .15*a["anger"]
+        else:
+            feelings += .15*a["anger"] + .1*a["excitement"]
+        parts["feelings"] = feelings
     parts = {key: round(value) for key, value in parts.items() if round(value)}
     return Score(kind, sum(parts.values()), parts)
 

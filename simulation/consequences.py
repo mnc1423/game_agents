@@ -2,6 +2,7 @@
 import json
 from sqlite3 import Connection
 
+from layers import MEDIUM, normal
 from actions import resting, studying, training
 from .clock import Clock
 from .events import Event
@@ -31,6 +32,10 @@ def apply_once(db: Connection, event: Event) -> bool:
     changes = []
     for key, delta in ACTIVITIES[event.kind].EFFECTS.items():
         old = profile[key]
+        if delta > 0 and key in MEDIUM:
+            baseline = normal(profile, key)
+            if old >= baseline:
+                delta = round(delta * (100-old) / (100-baseline)) if baseline < 100 else 0
         profile[key] = max(0, min(100, old + delta))
         if profile[key] != old:
             changes.append(f"{key} {profile[key]-old:+d}")

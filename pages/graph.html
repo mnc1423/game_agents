@@ -126,7 +126,14 @@ function sliders(id,values){
   label.className='slider'
   label.innerHTML=`<span>${caps(key)}</span><input type="range" id="${key}" value="${values[key]}"><output>${values[key]}</output>`
   label.querySelector('input').oninput=e=>{
-   label.lastElementChild.value=e.target.value;modified()
+   label.querySelector("output").value=e.target.value;modified()
+  }
+  const core=values.core?.[key], learned=values[key]-core
+  if(learned){
+   const hint=document.createElement('small')
+   hint.style.gridColumn='1 / -1'
+   hint.textContent='core '+core+', learned '+(learned>0?'+':'')+learned
+   label.append(hint)
   }
   $(id).append(label)
  }
@@ -158,7 +165,7 @@ function choose(a,b){
  $('reverse').textContent=b+' → '+a+'  ·  '+world.bonds.map(k=>k+' '+world.edges[b][a][k]).join('  ·  ')
  sliders('traits',world.characters[a]);sliders('bonds',world.edges[a][b]);personal(world.characters[a]);changeGroup(selectedGroup)
  $('context').textContent='Each click saves one event from '+a+'’s perspective with '+b+'.'
- $('growth').textContent='Three net failures raise caution by 2. Three net successes lower it by 2. Current balance: '+world.characters[a].experience+' (positive = failures).'
+ $('growth').textContent='Three net failures raise caution by 2. Three net successes lower it by 2. Current balance: '+world.characters[a].experience+' (positive = failures). Three net betrayals raise caution and lower forgivingness by 2. Three net rescues do the reverse. Current balance: '+world.characters[a].harm+' (positive = betrayals).'
  const labels={rest:'Rest at camp',rescued:'Rescued by '+b,betrayed:'Betrayed by '+b,repair:'Accept apology',failure:'Quest failure',success:'Quest success',help:'Help villagers'}
  $('events').replaceChildren()
  for(const [kind,label] of Object.entries(labels)){

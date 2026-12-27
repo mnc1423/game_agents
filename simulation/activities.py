@@ -1,6 +1,7 @@
 """Schedule and finish solo activities in game time."""
 import json
 import world
+from layers import fade
 from motivation.utility import choose, score
 from .clock import Clock, MOTIVATION_INTERVAL
 from .consequences import ACTIVITIES, apply_once
@@ -62,8 +63,13 @@ def choose_next(db, actor):
     details = []
     for item in sorted(scores, key=lambda s: -s.total):
         detail = f"{item.kind} {item.total}"
+        extras = []
+        if "feelings" in item.parts:
+            extras.append(f"{item.parts['feelings']:+d} feelings")
         if item.kind in impulses:
-            detail += f" ({impulses[item.kind]:+d} impulse)"
+            extras.append(f"{impulses[item.kind]:+d} impulse")
+        if extras:
+            detail += " (" + ", ".join(extras) + ")"
         details.append(detail)
     reason = kind + " · " + ", ".join(details)
     choice = json.dumps(dict(event_id=event.event_id, reason=reason))
@@ -90,7 +96,14 @@ def advance(db, until) -> tuple[Event, ...]:
     while True:
         with db:
             db.execute("BEGIN IMMEDIATE")
+            before = clock.minute
             due = clock.advance_to(until)
+            after = clock.minute
+            if before // 60 != after // 60:
+                for name, node in world.load(db).nodes.items():
+                    if fade(node, before, after):
+                        db.execute("UPDATE characters SET profile=? WHERE name=?",
+                                   (json.dumps(node), name))
             if not due:
                 return tuple(finished)
             if apply_once(db, due[0]):

@@ -10,6 +10,7 @@ import sqlite3
 import networkx as nx
 
 from attributes import DEFAULTS, GROUPS, RELATIONS, TEXT, modifiers
+from layers import LONG, learn
 from personalities import WIZARD, KNIGHT, MISSIONS, Personality, evaluate
 
 DB = Path(__file__).with_name("campfire.sqlite3")
@@ -76,18 +77,22 @@ def init(path=DB):
                            (name, other, json.dumps(RELATIONS | {"grievances": 0})))
         # Merge missing keys only. Existing field values and journal revisions win.
         for table, column, defaults in [
-            ("characters", "profile", {**DEFAULTS, **dict.fromkeys(TEXT, ""), "experience": 0}),
+            ("characters", "profile", {**DEFAULTS, **dict.fromkeys(TEXT, ""), "experience": 0, "harm": 0}),
             ("relations", "bond", RELATIONS | {"grievances": 0}),
         ]:
             rows = db.execute(f"SELECT rowid, {column} FROM {table}").fetchall()
             for rowid, raw in rows:
                 saved = json.loads(raw)
-                if defaults.keys() - saved.keys():
-                    # Saves from before grievances were counted can still accept one apology.
-                    if table == "relations" and saved.get("resentment", 0) > 0:
-                        saved.setdefault("grievances", 1)
-                    db.execute(f"UPDATE {table} SET {column}=? WHERE rowid=?",
-                               (json.dumps(defaults | saved), rowid))
+                if table == "characters" and "core" not in saved:
+                    attrs = defaults | saved
+                    saved["core"] = {key: attrs[key] for key in LONG}
+                elif not defaults.keys() - saved.keys():
+                    continue
+                # Saves from before grievances were counted can still accept one apology.
+                if table == "relations" and saved.get("resentment", 0) > 0:
+                    saved.setdefault("grievances", 1)
+                db.execute(f"UPDATE {table} SET {column}=? WHERE rowid=?",
+                           (json.dumps(defaults | saved), rowid))
 
 
 def load(db):
@@ -119,6 +124,8 @@ def apply(graph, data):
                 raise ValueError
             if key == "resentment" and value > edge[key]:
                 edge["grievances"] = max(1, edge["grievances"])
+            if key in LONG:
+                node["core"][key] = value
             (node if key in TRAITS else edge)[key] = value
         return f"{actor} → {target} · edited " + ", ".join(edits)
     verb, changes = EVENTS[kind]
@@ -137,8 +144,17 @@ def apply(graph, data):
         if abs(node["experience"]) >= 3:
             changes["caution"] = 2 if node["experience"] > 0 else -2
             node["experience"] = 0
+    if kind in ("betrayed", "rescued"):
+        node["harm"] += 1 if kind == "betrayed" else -1
+        if abs(node["harm"]) >= 3:
+            amount = 2 if node["harm"] > 0 else -2
+            changes.update(caution=amount, forgivingness=-amount)
+            node["harm"] = 0
     effects = []
     for key, delta in changes.items():
+        if key in LONG:
+            effects.append(f"{key} {learn(node, key, delta):+d}")
+            continue
         values = node if key in TRAITS else edge
         old = values[key]
         values[key] = max(0, min(100, old + delta))
