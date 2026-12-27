@@ -18,6 +18,10 @@ class Observation:
     event_id: str
     minute: int
     source: str
+    kind: str
+    subject: str
+    other: str | None
+    place: str
     fact: str
 
 
@@ -31,6 +35,22 @@ class Perspective:
     memories: tuple[Observation, ...] = ()
 
 
+def whereabouts(name, place):
+    article = "" if place == "camp" else "the "
+    return f"{name} is at {article}{place}"
+
+
 def perceive(event: Event, observer: Perspective) -> Observation | None:
     """Return only what the observer witnessed or learned through a report."""
-    raise NotImplementedError
+    if observer.actor in (event.actor, event.target):
+        source = "self"
+    elif observer.location == event.location:
+        source = "seen"
+    else:
+        return None
+    if event.kind in ("betrayed", "rescued"):
+        fact = f"{event.actor} was {event.kind} by {event.target}"
+    else:
+        fact = whereabouts(event.actor, event.location)
+    return Observation(event.event_id, event.minute, source, event.kind, event.actor,
+                       event.target, event.location, fact)

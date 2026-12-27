@@ -6,28 +6,27 @@ from motivation.utility import choose, score
 from .clock import Clock, MOTIVATION_INTERVAL
 from .consequences import ACTIVITIES, apply_once
 from .lines import line
-from .events import Event, Perspective
+from .events import Event
+from .perception import move, perspective, memories
 
 
-def start(db, kind, actor, location="camp") -> Event:
+def start(db, kind, actor) -> Event:
     if kind not in ACTIVITIES:
         raise ValueError("unknown activity")
-    graph = world.load(db)
-    if actor not in graph:
-        raise ValueError("unknown actor")
+    view = perspective(db, actor)
     pending = db.execute("SELECT kind FROM events WHERE actor=? AND done=0", (actor,))
     if any(row[0] in ACTIVITIES for row in pending):
         raise ValueError("actor already busy")
     clock = Clock(db)
-    view = Perspective(actor, clock.minute, location, graph.nodes[actor], graph[actor])
     options = ACTIVITIES[kind].propose(view)
     if not options:
         raise ValueError("infeasible activity")
     action = options[0]
     event = Event(f"{kind}:{actor}:{view.minute}", view.minute + action.duration_minutes,
-                  action.kind, actor, location)
+                  action.kind, actor, action.place)
     db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind='idle'", (actor,))
     clock.queue.schedule(event)
+    move(db, view, event)
     return event
 
 
@@ -49,6 +48,10 @@ def choice_cause(scores, kind):
     if any(s.kind != kind and s.total >= winner.total for s in scores):
         return "impulse"
     parts = winner.parts
+    # Would someone else's presence elsewhere, or here, have changed the pick?
+    alone = {s.kind: s.total - s.parts.get("company", 0) for s in scores}
+    if any(total > alone[kind] for total in alone.values()):
+        return "join" if parts.get("company", 0) > 0 else "avoid"
     if parts.get("feelings", 0) >= 3:
         return "feelings"
     if kind == "rest":
@@ -59,14 +62,14 @@ def choice_cause(scores, kind):
 def choose_next(db, actor):
     if db.execute("SELECT 1 FROM events WHERE actor=? AND done=0", (actor,)).fetchone():
         return
-    graph = world.load(db)
+    view = perspective(db, actor)
     clock = Clock(db)
     minute = clock.minute
-    scores = scores_for(db, Perspective(actor, minute, "camp", graph.nodes[actor], graph[actor]))
+    scores = scores_for(db, view)
     seed = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()[0]
     kind, impulses = choose(scores, seed, actor, minute)
     if kind is None:
-        event = Event(f"idle:{actor}:{minute}", minute + MOTIVATION_INTERVAL, "idle", actor, "camp")
+        event = Event(f"idle:{actor}:{minute}", minute + MOTIVATION_INTERVAL, "idle", actor, view.location)
         clock.queue.schedule(event)
         # Re-enable a review canceled by a toggle in this same minute.
         db.execute("UPDATE events SET done=0 WHERE event_id=?", (event.event_id,))
@@ -79,6 +82,8 @@ def choose_next(db, actor):
         extras = []
         if "feelings" in item.parts:
             extras.append(f"{item.parts['feelings']:+d} feelings")
+        if "company" in item.parts:
+            extras.append(f"{item.parts['company']:+d} company")
         if item.kind in impulses:
             extras.append(f"{impulses[item.kind]:+d} impulse")
         if extras:
@@ -95,7 +100,7 @@ def choose_next(db, actor):
 def set_auto(db, on):
     db.execute("UPDATE meta SET value=? WHERE key='autonomous'", (str(int(on)),))
     if on:
-        for actor in world.load(db):
+        for actor, in db.execute("SELECT name FROM characters ORDER BY rowid"):
             choose_next(db, actor)
     else:
         db.execute("UPDATE events SET done=1 WHERE kind='idle' AND done=0")
@@ -155,10 +160,11 @@ def overview(db) -> dict:
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
-        view = Perspective(name, minute, "camp", attrs, graph[name])
+        view = perspective(db, name)
         scores = {} if name in busy else {s.kind: s.total for s in scores_for(db, view)}
         speech = current.get(name) or line(name, "idle", None, f"{name}:{minute // 1440 + 1}")
-        characters.append(dict(name=name, line=speech, activity=busy.get(name), options=list(scores),
+        characters.append(dict(name=name, line=speech, location=view.location, memories=memories(db, name),
+                               activity=busy.get(name), options=list(scores),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")

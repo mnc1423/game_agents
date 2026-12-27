@@ -22,13 +22,17 @@ ACTIONS = {
 }
 
 REASONS = {
-    "Wizard": dict(tired=("I'm tired.", "Running low."), personality=("Habit dictates.", "Method suits me."), interest=("Curious.", "Intriguing."),
+    "Wizard": dict(avoid=("Avoiding someone.", "Better without them."), join=("Tolerable company.", "Good company."),
+                   tired=("I'm tired.", "Running low."), personality=("Habit dictates.", "Method suits me."), interest=("Curious.", "Intriguing."),
                    impulse=("A whim.", "Sudden fancy.")),
-    "Knight": dict(tired=("I'm weary.", "I'm tired."), personality=("Duty calls!", "Pride demands it!"), interest=("I'm keen!", "I'm curious!"),
+    "Knight": dict(avoid=("Not near them!", "Not with them!"), join=("Good company!", "My friends await!"),
+                   tired=("I'm weary.", "I'm tired."), personality=("Duty calls!", "Pride demands it!"), interest=("I'm keen!", "I'm curious!"),
                    impulse=("Sudden urge!", "A whim!")),
-    "Cleric": dict(tired=("I'm tired.", "I feel weary."), personality=("Care comes naturally.", "Patience suits me."), interest=("I'm curious.", "I'm drawn here."),
+    "Cleric": dict(avoid=("I need some distance.", "Best apart today."), join=("Friends are near.", "Good company."),
+                   tired=("I'm tired.", "I feel weary."), personality=("Care comes naturally.", "Patience suits me."), interest=("I'm curious.", "I'm drawn here."),
                    impulse=("A little whim.", "A sudden fancy.")),
-    "Ranger": dict(tired=("I'm spent.", "I'm worn out."), personality=("Adventure calls!", "I'm restless!"), interest=("Looks exciting!", "I'm hooked!"),
+    "Ranger": dict(avoid=("Keeping my distance!", "Dodging someone!"), join=("Good company!", "Friends ahead!"),
+                   tired=("I'm spent.", "I'm worn out."), personality=("Adventure calls!", "I'm restless!"), interest=("Looks exciting!", "I'm hooked!"),
                    impulse=("Wild whim!", "Sudden urge!")),
 }
 

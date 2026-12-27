@@ -10,5 +10,5 @@ EFFECTS = {"fatigue": 20, "energy": -20, "pain": 3, "confidence": 4, "stress": -
 def propose(view: Perspective, goal: Goal | None = None) -> tuple[Action, ...]:
     a = view.attributes
     if a["health"] >= 30 and a["fatigue"] < 60 and a["energy"] >= 30 and a["pain"] < 50:
-        return (Action("train", view.actor, 120, {Need.COMPETENCE: 30, Need.ACHIEVEMENT: 10}, 20, EFFECTS),)
+        return (Action("train", view.actor, 120, {Need.COMPETENCE: 30, Need.ACHIEVEMENT: 10}, 20, EFFECTS, "training ground"),)
     return ()

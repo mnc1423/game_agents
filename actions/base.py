@@ -13,5 +13,6 @@ class Action:
     expected_relief: Mapping[Need, int]
     cost: float
     effects: Mapping[str, int]
+    place: str
     target: str | None = None
     cooldown_minutes: int = 0

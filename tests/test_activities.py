@@ -37,9 +37,11 @@ class Activities(unittest.TestCase):
             minute = Clock(self.db).minute
             with self.db:
                 event = start(self.db, kind, "Wizard")
-            self.assertEqual(event, Event(f"{kind}:Wizard:{minute}", minute+duration, kind, "Wizard", "camp"))
+            self.assertEqual(event, Event(f"{kind}:Wizard:{minute}", minute+duration, kind, "Wizard",
+                                          {"study": "library", "train": "training ground", "rest": "camp"}[kind]))
             self.assertEqual(advance(self.db, event.minute), (event,))
             attrs = before["characters"]["Wizard"]
+            attrs["location"] = event.location
             for key, delta in changes.items():
                 attrs[key] += delta
             after = world.snapshot(self.path)

@@ -38,6 +38,15 @@ def score(view, action, recent) -> Score:
             feelings += .15*a["anger"] + .1*a["excitement"]
         parts["feelings"] = feelings
     parts = {key: round(value) for key, value in parts.items() if round(value)}
+    tenths = 0
+    for memory in view.memories:
+        if memory.kind != "whereabouts" or memory.place != action.place:
+            continue
+        bond = view.relationships[memory.subject]
+        tenths += bond["trust"] + bond["friendship"] - 100 - 2*bond["resentment"]
+    company = round(max(-20, min(10, tenths/10)))
+    if company:
+        parts["company"] = company
     return Score(kind, sum(parts.values()), parts)
 
 

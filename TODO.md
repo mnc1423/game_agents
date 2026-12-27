@@ -15,11 +15,11 @@ Working means available in the current backend for the stated purpose. Partial m
 | System | Purpose | Status |
 |---|---|---|
 | Identity and personality | Give each NPC distinct priorities and a stable disposition. | Partial — editable class defaults exist. Separate core and learned traits are planned. |
-| Emotions and mental state | Make outcomes affect mood, confidence and stress. | Partial — events update values. Time-based recovery is pending. |
+| Emotions and mental state | Make outcomes affect mood, confidence and stress. | Working — events change feelings, which fade toward each character’s normal. |
 | Physical needs and self-preservation | Seek food, rest and safety before exhaustion. | Partial — health, energy and fatigue restrict invitations. NPCs can choose to rest. Food and safety are pending. |
 | Relationships | Track how each character feels about each other character. | Working — directed scores persist and influence votes. |
-| Perception and beliefs | Restrict decisions to what the NPC has seen, heard or inferred. | Prototype — negotiation can test observed fatigue. Individual beliefs are pending. |
-| Personal memory | Recall relevant encounters and their consequences. | Partial — SQLite records events. Personal recall and interpretation are pending. |
+| Perception and beliefs | Restrict decisions to what the NPC has seen, heard or inferred. | Partial — NPCs have places and know only what they did, saw or were told. Inference is pending. |
+| Personal memory | Recall relevant encounters and their consequences. | Partial — each NPC keeps private memories of betrayals and rescues. Interpretation is pending. |
 | Values and interests | Weight competing needs according to character traits. | Partial — interests affect votes and ambitions inform dialogue. |
 | Simulation clock and scheduler | Advance time, queue events and finish activities. | Working — time and pending events persist, and each result applies once. |
 | Needs and desires | Calculate what each NPC currently lacks and wants to satisfy. | Planned |

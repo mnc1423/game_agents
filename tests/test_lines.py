@@ -15,7 +15,7 @@ class Lines(unittest.TestCase):
     def test_variants(self):
         for name in world.PROFILES:
             for kind in ("rest", "study", "train", "idle"):
-                causes = [None, "impulse", "feelings"]
+                causes = [None, "impulse", "feelings", "avoid", "join"]
                 causes += ["tired"] if kind == "rest" else ["interest", "personality"]
                 for cause in ([None] if kind == "idle" else causes):
                     variants = {line(name, kind, cause, str(i)) for i in range(64)}
@@ -34,9 +34,12 @@ class Lines(unittest.TestCase):
             ("study", dict(personality=5, interest=4), 19, "personality"),
             ("train", dict(personality=5, interest=5), 19, "interest"),
             ("study", dict(interest=6), 19, "interest"),
+            ("train", dict(company=4), 18, "join"),
         ]:
             scores = [Score(kind, 20, parts), Score("other", other, {})]
             self.assertEqual(activities.choice_cause(scores, kind), expected)
+        scores = [Score("train", 20, {}), Score("study", 15, dict(company=-9))]
+        self.assertEqual(activities.choice_cause(scores, "train"), "avoid")
 
     def test_overview(self):
         with tempfile.TemporaryDirectory() as folder:

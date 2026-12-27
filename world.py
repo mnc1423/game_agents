@@ -59,6 +59,10 @@ def init(path=DB):
         CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,
             event_id TEXT NOT NULL UNIQUE, minute INTEGER NOT NULL, kind TEXT NOT NULL,
             actor TEXT NOT NULL, location TEXT NOT NULL, target TEXT, done INTEGER NOT NULL DEFAULT 0);
+        CREATE TABLE IF NOT EXISTS observations(id INTEGER PRIMARY KEY, observer TEXT NOT NULL,
+            event_id TEXT NOT NULL, minute INTEGER NOT NULL, source TEXT NOT NULL, kind TEXT NOT NULL,
+            subject TEXT NOT NULL, other TEXT, place TEXT NOT NULL, fact TEXT NOT NULL,
+            UNIQUE(observer,event_id,kind));
         CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS characters(name TEXT PRIMARY KEY, profile TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS relations(source TEXT, target TEXT, bond TEXT NOT NULL,
@@ -79,7 +83,7 @@ def init(path=DB):
                            (name, other, json.dumps(RELATIONS | {"grievances": 0})))
         # Merge missing keys only. Existing field values and journal revisions win.
         for table, column, defaults in [
-            ("characters", "profile", {**DEFAULTS, **dict.fromkeys(TEXT, ""), "experience": 0, "harm": 0}),
+            ("characters", "profile", {**DEFAULTS, **dict.fromkeys(TEXT, ""), "experience": 0, "harm": 0, "location": "camp"}),
             ("relations", "bond", RELATIONS | {"grievances": 0}),
         ]:
             rows = db.execute(f"SELECT rowid, {column} FROM {table}").fetchall()
@@ -210,6 +214,12 @@ def snapshot(path=DB, change=None):
                        (json.dumps(graph[a][b]), a, b))
             revision = db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
                                   (a, b, note)).lastrowid
+            if change["kind"] in ("betrayed", "rescued"):
+                from simulation.perception import record
+                from simulation.clock import Clock
+                from simulation.events import Event
+                record(db, Event(f"journal:{revision}", Clock(db).minute, change["kind"],
+                                 a, graph.nodes[a]["location"], b))
         notes = [dict(id=i, note=n, created=t) for i,n,t in db.execute(
             "SELECT id,note,created FROM journal ORDER BY id DESC LIMIT 25")]
         seed = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()[0]
