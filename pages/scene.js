@@ -1,4 +1,13 @@
-function paintCamp(ctx,tired=false,party=false){
+// Characters are PNG files in art/characters, one image pixel per dot with a transparent background.
+const art={}
+const artReady=Promise.all(['wizard','knight','cleric','ranger'].flatMap(name=>[name,name+'-rest']).map(name=>{
+ art[name]=new Image()
+ art[name].src='/art/'+name+'.png'
+ return art[name].decode().catch(()=>console.error('Missing art/characters/'+name+'.png'))
+}))
+// The canvas has four real pixels per scene unit. party lists [name, resting] from left to right.
+function paintCamp(ctx,tired=false,party=null){
+ ctx.setTransform(4,0,0,4,0,0)
  let seed=31
  const rand=n=>Math.floor((seed=seed*16807%2147483647)/2147483647*n)
  function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),w,h)}
@@ -21,19 +30,19 @@ function paintCamp(ctx,tired=false,party=false){
  rect(0,101,360,40,'#161e30')
  for(let i=0;i<450;i++)rect(rand(360),101+rand(40),rand(7)+1,1,['#303047','#483348','#243247'][rand(3)])
  for(let r=82;r>1;r-=3){ctx.fillStyle='#ff792307';ctx.beginPath();ctx.ellipse(180,108,r,r*.38,0,0,7);ctx.fill()}
- for(let x of party?[45,135,225,315]:[116,242])rect(x-14,111,32,3,'#181725')
+ for(let x of party?[45,135,225,315]:[116,242])rect(x-17,111,34,3,'#181725')
  function sprite(x,y,rows,palette,s=2){rows.forEach((row,j)=>[...row].forEach((n,i)=>{if(palette[n])rect(x+s*i,y+s*j,s,s,palette[n])}))}
- const base={k:'#19192e',f:'#f4b580',w:'#ffdda0',g:'#ffbe54',b:'#73414a',e:'#322033'}
- sprite(party?30:101,70,[
- '     kkkkk','   kklllllk','  klllaalllk','  kllaalllllk','  klallaawalk','wklallwffwwlk w',' fllawweffweff','  klawweffwek','  klaffwwwffk','  kalllggllak','  kkalwggwalk','  klkllwwllak','  kaklaaalaak','  klkgbbbbgak',' klaallwwllaak',' klalalwwlaaak','klaaaalwwlaaaak','kakkkkkkkkkkkak','    kbk  kbk','   kbbk  kbbk','   kkkk  kkkk'],{...base,a:'#2c8b82',l:'#82e7b2'})
- sprite(party?121:225,tired?74:72,[
- '    kkk  kk','  kkrookkork',' krrrooooorok',' krrroorooorrk','kkrrorrrrrorrk',' krrrfffffrrk',' krfwffffwfok',tired?' kfkeefffeekf':' kfwfefffefwk',tired?' kfffffffffk':' kfffefffefk','  kkffffffkk','  rrrrgggrrr',' kaaaarrraaak',' klllakgklllak',' kaaaalllaaaak',' kbfkalllakfbk',' kffkbbggbkffk','  kkkaaaaakkk','    kbk kbk','   kbbk kbbk','   kkkk kkkk'],{...base,r:'#9c3f3b',o:'#fa784e',a:'#637293',l:'#b7c7db'})
- if(party){
- sprite(211,70,[
- '     kkkkk','    kwwwwwk','   kwwgggwwk','  kwwrrgrrwwk','  kwrrrgrrrwk','  kwbfffffbwk','  kwfefwfefwk','  kwfffffffwk','  kwwffbffwwk','   kwwrrrwwk','  krwwrgrwwrk',' krrawrgwrarrk',' kwwawwrwwawwk',' kffkwgggwkffk','  kkawwrwwakk','  kawwwrwwwak',' kawwwwrwwwwak',' karrrrrrrrrak',' kkkkkkkkkkkkk','   kbbk kbbk','   kkkk kkkk'],{...base,w:'#fff2cd',a:'#cba398',r:'#e56846'})
- sprite(300,70,[
- '       kkkk','     kkllllkk','    kllaaalllk','   klaaaaaaalk','  klakkkkkkak','  kakbffffbkak','  kakfeffefkak','  kakffffffkak','  klaaffffaal k','   kllaggallk kb','  klaaallaaak kwb',' klakbbgbbkak kwb',' klakabbbakakkw b',' klfkaabbakffkw b',' kllkggbbgkk kw b',' klaaabbbaak kwb','klaakbbbbkalk kb','kakkkaakkkaak k','kk  kbk kbk kk','   kbbk kbbk','   kkkk kkkk'],{...base,l:'#90c960',a:'#39715a'})
- }
+ const cast=party||[['wizard',false],['knight',tired]]
+ const spots=party?[45,135,225,315]:[116,242]
+ ctx.imageSmoothingEnabled=false
+ cast.forEach(([name,resting],i)=>{
+  const image=art[name+(resting?'-rest':'')]
+  if(!image?.naturalWidth)return
+  // Whole canvas pixels per dot keep the art sharp; every character ends up about 60 units tall.
+  const dot=(Math.round(240/image.naturalHeight)||240/image.naturalHeight)/4
+  const w=image.naturalWidth*dot,h=image.naturalHeight*dot
+  ctx.drawImage(image,Math.round(spots[i]-w/2),113-h,w,h)
+ })
  sprite(168,86,['      y','     yy','     yo  y','  y yoo  y','  oyooy yo','  ooyyyyoor',' rooywwyoor',' royywwwyrr','  royyyyor','   rrrrrr',' bbkkkkkkbb','kkbbbbbbbbkk',' bbkkkkkkbb'],{y:'#ffb632',o:'#ff6e27',r:'#d9412e',w:'#fff2a2',b:'#ac6544',k:'#452538'})
  for(let i=0;i<13;i++)rect(170+rand(20),73+rand(23),1,2,'#ffd48a')
 }
@@ -44,6 +53,6 @@ function paintIcon(ctx,kind,center){
   rest:['       wwww','         w ','        w  ','wwwww  wwww','   w       ','  w        ',' w         ','wwwww      '],
  }[kind],colors={k:'#19192e',w:'#fff5cf',b:'#8a5a3c',r:'#9c3f3b',s:'#dce6f5',g:'#ffbe54'}
  rows.forEach((row,j)=>[...row].forEach((n,i)=>{
-  if(colors[n]){ctx.fillStyle=colors[n];ctx.fillRect(center-Math.floor(rows[0].length/2)+i,56+j,1,1)}
+  if(colors[n]){ctx.fillStyle=colors[n];ctx.fillRect(center-Math.floor(rows[0].length/2)+i,42+j,1,1)}
  }))
 }

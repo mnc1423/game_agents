@@ -6,7 +6,7 @@
 header,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}header{margin-bottom:24px}h1,h2,p{margin:0}h1{font-size:26px;letter-spacing:-1px}h2{font-size:22px;margin:5px 0 20px}
 small,.tag,output{font:bold 13px monospace;letter-spacing:1px;color:#acb8cc}.tag{color:#ffbb77}#status{letter-spacing:0}
 main{display:grid;grid-template-columns:2fr 1fr;gap:18px}section{background:#1b2331;border:1px solid #334053;border-radius:16px;overflow:hidden}
-canvas{display:block;width:100%;image-rendering:pixelated}.scene{position:relative}.name{position:absolute;top:38%;transform:translateX(-50%);padding:2px 9px;background:#101525dc;color:#ffceb0;font:bold 14px monospace;border-radius:5px}
+canvas{display:block;width:100%;image-rendering:pixelated}.scene{position:relative}.name{position:absolute;top:29%;transform:translateX(-50%);padding:2px 9px;background:#101525dc;color:#ffceb0;font:bold 14px monospace;border-radius:5px}
 article,aside{padding:22px}article{min-height:139px}p{margin-top:8px;color:#d9dfeb}#action{color:#89e7c3}
 input{width:100%;accent-color:#ffb565;cursor:pointer;margin:18px 0 10px}button{font:inherit;font-weight:650;cursor:pointer;border:1px solid #43516a;border-radius:8px;padding:9px;background:#252f41;color:inherit}
 button:hover{filter:brightness(1.16)}button:disabled{opacity:.6;cursor:wait}.presets{display:flex;gap:6px}.presets button{font-size:13px;flex:1}.active{border-color:#ffb565;color:#ffbc79}
@@ -23,7 +23,7 @@ button:hover{filter:brightness(1.16)}button:disabled{opacity:.6;cursor:wait}.pre
 .entry-dialogue{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
 .entry-line{background:#161e2b;border-radius:8px;padding:10px 12px;font-size:14px}
 .entry-line p{margin-top:4px;overflow-wrap:anywhere;white-space:pre-line}
-@media(max-width:800px){main{grid-template-columns:1fr}header{flex-wrap:wrap}body{padding:16px 0}.name{font-size:11px;top:33%}}
+@media(max-width:800px){main{grid-template-columns:1fr}header{flex-wrap:wrap}body{padding:16px 0}.name{font-size:11px;top:25%}}
 @media(max-width:540px){.entry-dialogue{grid-template-columns:1fr;gap:8px}.history{padding:16px}}
 #response{margin-top:14px}
 select{width:100%;margin:5px 0 18px;background:#252f41;border:1px solid #43516a;padding:9px;color:inherit;font:inherit;border-radius:8px}
@@ -43,7 +43,7 @@ article small{letter-spacing:.4px}
 </section>
 <main>
 <section>
-<div class="scene"><canvas width="360" height="140" aria-label="Wizard and Knight at a forest campfire at sunset"></canvas><span class="name" style="left:33%;color:#94f6d0">Wizard</span><span class="name" style="left:67%">Knight</span></div>
+<div class="scene"><canvas width="1440" height="560" aria-label="Wizard and Knight at a forest campfire at sunset"></canvas><span class="name" style="left:33%;color:#94f6d0">Wizard</span><span class="name" style="left:67%">Knight</span></div>
 <article aria-live="polite">
 <small id="action"></small>
 <div class="row"><small style="color:#94f6d0">WIZARD · CAUTIOUS</small><b id="lv"></b></div>
@@ -204,5 +204,5 @@ if(['patrol','rescue','duel'].includes(preset.get('mission'))){
  el('mission').value=preset.get('mission')
  slider.value=preset.get('fatigue')
 }
-update();health()
+update();health();artReady.then(paint)
 </script></html>

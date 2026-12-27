@@ -48,7 +48,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 </header>
 <main>
 <div id="camp">
-<canvas width="360" height="140" role="img" aria-label="Party around the campfire"></canvas>
+<canvas width="1440" height="560" role="img" aria-label="Party around the campfire"></canvas>
 <div id="voices"></div>
 </div>
 <section>
@@ -125,7 +125,8 @@ function scene(characters) {
   const canvas = document.querySelector('canvas')
   const ctx = canvas.getContext('2d')
   const places = ['Wizard','Knight','Cleric','Ranger']
-  paintCamp(ctx,false,true)
+  const doing = name => characters.find(c => c.name === name).activity?.kind
+  paintCamp(ctx,false,places.map(name => [name.toLowerCase(),doing(name) === 'rest']))
   const voices = byId('voices')
   voices.replaceChildren()
   const labels = []
@@ -195,6 +196,6 @@ byId('new').onclick = () => {
 const auto = byId("auto")
 let lastAuto = false
 auto.onchange = () => request("/sim/auto",{on:auto.checked})
-request('/sim')
+artReady.then(() => request('/sim'))
 </script>
 </html>

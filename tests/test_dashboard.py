@@ -68,6 +68,21 @@ class Simulation(unittest.TestCase):
         self.assertNotEqual(second, state["backup"])
         self.assertEqual(self.start()[0], 200)
 
+    def test_art(self):
+        def get(path):
+            conn = HTTPConnection(*self.server.server_address, timeout=5)
+            self.addCleanup(conn.close)
+            conn.request("GET", path)
+            response = conn.getresponse()
+            return response.status, response.headers["Content-Type"], response.read()
+
+        for name in world.PROFILES:
+            for pose in ("", "-rest"):
+                status, kind, image = get(f"/art/{name.lower()}{pose}.png")
+                self.assertEqual((status, kind, image[:8]), (200, "image/png", b"\x89PNG\r\n\x1a\n"))
+        for path in ("/art/nobody.png", "/art/../world.png", "/art/..%2fworld.png", "/art/"):
+            self.assertEqual(get(path)[0], 404)
+
     def test_scene(self):
         conn = HTTPConnection(*self.server.server_address, timeout=5)
         self.addCleanup(conn.close)
