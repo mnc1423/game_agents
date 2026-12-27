@@ -5,6 +5,7 @@ from layers import fade
 from motivation.utility import choose, score
 from .clock import Clock, MOTIVATION_INTERVAL
 from .consequences import ACTIVITIES, apply_once
+from .lines import line
 from .events import Event, Perspective
 
 
@@ -43,6 +44,18 @@ def scores_for(db, view):
             for action in module.propose(view)]
 
 
+def choice_cause(scores, kind):
+    winner = next(s for s in scores if s.kind == kind)
+    if any(s.kind != kind and s.total >= winner.total for s in scores):
+        return "impulse"
+    parts = winner.parts
+    if parts.get("feelings", 0) >= 3:
+        return "feelings"
+    if kind == "rest":
+        return "tired"
+    return "personality" if parts.get("personality", 0) > parts.get("interest", 0) else "interest"
+
+
 def choose_next(db, actor):
     if db.execute("SELECT 1 FROM events WHERE actor=? AND done=0", (actor,)).fetchone():
         return
@@ -72,7 +85,7 @@ def choose_next(db, actor):
             detail += " (" + ", ".join(extras) + ")"
         details.append(detail)
     reason = kind + " · " + ", ".join(details)
-    choice = json.dumps(dict(event_id=event.event_id, reason=reason))
+    choice = json.dumps(dict(event_id=event.event_id, reason=reason, cause=choice_cause(scores, kind)))
     db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+actor, choice))
     day, time = divmod(minute, 1440)
     note = f"Day {day+1} {time//60:02d}:{time%60:02d} · {actor} chose {reason}"
@@ -128,15 +141,24 @@ def overview(db) -> dict:
             for actor, kind, event_id, end in pending if kind in ACTIVITIES}
     choices = {key[7:]: json.loads(value) for key, value in
                db.execute("SELECT key,value FROM meta WHERE key GLOB 'choice:*'")}
-    reasons = {actor: choices[actor]["reason"] for actor, kind, event_id, end in pending
-               if kind in ACTIVITIES and choices.get(actor, {}).get("event_id") == event_id}
+    current = {}
+    reasons = {}
+    for actor, kind, event_id, end in pending:
+        if kind in ACTIVITIES:
+            choice = choices.get(actor, {})
+            cause = None
+            if choice.get("event_id") == event_id:
+                reasons[actor] = choice["reason"]
+                cause = choice.get("cause")
+            current[actor] = line(actor, kind, cause, event_id)
     fields = ("fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
         view = Perspective(name, minute, "camp", attrs, graph[name])
         scores = {} if name in busy else {s.kind: s.total for s in scores_for(db, view)}
-        characters.append(dict(name=name, activity=busy.get(name), options=list(scores),
+        speech = current.get(name) or line(name, "idle", None, f"{name}:{minute // 1440 + 1}")
+        characters.append(dict(name=name, line=speech, activity=busy.get(name), options=list(scores),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")

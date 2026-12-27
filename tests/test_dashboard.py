@@ -41,6 +41,15 @@ class Simulation(unittest.TestCase):
     def start(self):
         return self.request("/sim/start", dict(actor="Wizard", kind="study"))
 
+    def test_scene(self):
+        conn = HTTPConnection(*self.server.server_address, timeout=5)
+        self.addCleanup(conn.close)
+        conn.request("GET", "/scene.js")
+        response = conn.getresponse()
+        self.assertEqual(response.status, 200)
+        self.assertEqual(response.headers.get_content_type(), "text/javascript")
+        self.assertIn(b"paintCamp", response.read())
+
     def test_page_and_state(self):
         status, page = self.request("/simulation")
         self.assertEqual(status, 200)

@@ -68,17 +68,19 @@ def simulate(path, data):
 
 
 class Handler(BaseHTTPRequestHandler):
-    def reply(self, data, status=200):
+    def reply(self, data, status=200, mime=None):
         page = isinstance(data, bytes)
         body = data if page else json.dumps(data).encode()
         self.send_response(status)
-        self.send_header("Content-Type", ("text/html" if page else "application/json") + "; charset=utf-8")
+        self.send_header("Content-Type", (mime or ("text/html" if page else "application/json")) + "; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "no-store")
         self.end_headers()
         self.wfile.write(body)
 
     def do_GET(self):
+        if self.path == "/scene.js":
+            return self.reply(PAGE.with_name("scene.js").read_bytes(), mime="text/javascript")
         if self.path == "/simulation":
             return self.reply(PAGE.with_name("simulation.html").read_bytes())
         if self.path == "/sim":

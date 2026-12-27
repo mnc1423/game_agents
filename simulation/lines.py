@@ -1,0 +1,53 @@
+"""Short camp remarks, stable for the life of an event."""
+from hashlib import sha256
+
+# Idle, rest, study, train
+ACTIONS = {
+    "Wizard": (("Silence, at last.", "No spells pending."),
+               ("A pause between spells.", "Eyes closed. Still thinking."),
+               ("Another dubious footnote.", "The margins are more interesting."),
+               ("Precision before spectacle.", "One spell, repeated precisely.")),
+    "Knight": (("Who challenges me next?", "My record stands."),
+               ("Even champions take breaks.", "Armor off for a spell."),
+               ("I'll master this tactic.", "A chapter ahead!"),
+               ("Beat my time!", "Watch my blade!")),
+    "Cleric": (("Come sit with me.", "There's room by the fire."),
+               ("A quiet moment, dear.", "I'll breathe slowly here."),
+               ("Let's learn this remedy.", "A page on healing herbs."),
+               ("Steady hands, gentle steps.", "Practice with me, gently.")),
+    "Ranger": (("Which trail next?", "Anything moving out there?"),
+               ("Boots off for now.", "A quick stop here."),
+               ("Where does this lead?", "Another map to conquer!"),
+               ("Three arrows, one mark!", "Watch this quick draw!")),
+}
+
+REASONS = {
+    "Wizard": dict(tired=("I'm tired.", "Running low."), personality=("Habit dictates.", "Method suits me."), interest=("Curious.", "Intriguing."),
+                   impulse=("A whim.", "Sudden fancy.")),
+    "Knight": dict(tired=("I'm weary.", "I'm tired."), personality=("Duty calls!", "Pride demands it!"), interest=("I'm keen!", "I'm curious!"),
+                   impulse=("Sudden urge!", "A whim!")),
+    "Cleric": dict(tired=("I'm tired.", "I feel weary."), personality=("Care comes naturally.", "Patience suits me."), interest=("I'm curious.", "I'm drawn here."),
+                   impulse=("A little whim.", "A sudden fancy.")),
+    "Ranger": dict(tired=("I'm spent.", "I'm worn out."), personality=("Adventure calls!", "I'm restless!"), interest=("Looks exciting!", "I'm hooked!"),
+                   impulse=("Wild whim!", "Sudden urge!")),
+}
+
+# Low feelings favor rest, drive favors study, and heat favors training.
+FEELINGS = {
+    "Wizard": dict(rest=("Uneasy today.", "Nerves again."), study=("Unusually driven.", "Focus comes easily."),
+                   train=("Something stirs.", "Restless hands.")),
+    "Knight": dict(rest=("Low spirits.", "Not myself today."), study=("I'm determined!", "Nothing stops me!"),
+                   train=("I'm fired up!", "Heart racing!")),
+    "Cleric": dict(rest=("My heart aches.", "I'm uneasy."), study=("I feel inspired.", "I feel hopeful."),
+                   train=("I feel stirred.", "Feelings run high.")),
+    "Ranger": dict(rest=("I'm feeling low.", "I'm on edge."), study=("I'm all fired up!", "I'm pumped!"),
+                   train=("I'm stirred up!", "I need to move!")),
+}
+
+
+def line(name, kind, cause, key) -> str:
+    index = sha256(key.encode()).digest()[0] % 2
+    action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train").index(kind)][index]
+    reasons = REASONS.get(name, {}) | dict(feelings=FEELINGS.get(name, {}).get(kind))
+    reason = reasons.get(cause)
+    return reason[index] + " " + action if reason else action
