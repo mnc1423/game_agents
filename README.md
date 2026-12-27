@@ -53,4 +53,6 @@ The other six groups use isolated prototype rules in scenarios.py. They illustra
 
 ## Simulation
 
-Open [Simulation](http://127.0.0.1:8765/simulation) to assign Rest, Study or Train. Advance game time in steps or use **Next finish** to reach the earliest pending event. Finished activities update your saved characters and journal.
+Open [Simulation](http://127.0.0.1:8765/simulation) to assign Rest, Study or Train. Advance game time in steps or use **Next finish** to reach the first activity finish. Finished activities update your saved characters and journal.
+
+Turn on **NPCs choose** to let each character score available activities by needs, interests, personality, effort and recent repetition. A small saved-seed impulse can break close calls. Idle NPCs reconsider every 30 minutes.

@@ -1,6 +1,8 @@
 """Schedule and finish solo activities in game time."""
+import json
 import world
-from .clock import Clock
+from motivation.utility import choose, score
+from .clock import Clock, MOTIVATION_INTERVAL
 from .consequences import ACTIVITIES, apply_once
 from .events import Event, Perspective
 
@@ -22,8 +24,62 @@ def start(db, kind, actor, location="camp") -> Event:
     action = options[0]
     event = Event(f"{kind}:{actor}:{view.minute}", view.minute + action.duration_minutes,
                   action.kind, actor, location)
+    db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind='idle'", (actor,))
     clock.queue.schedule(event)
     return event
+
+
+def autonomous(db):
+    return db.execute("SELECT value FROM meta WHERE key='autonomous'").fetchone()[0] == "1"
+
+
+def scores_for(db, view):
+    recent = tuple(row[0] for row in db.execute("""
+        SELECT kind FROM events WHERE actor=? AND done=1 AND kind IN ('study','train','rest')
+        ORDER BY minute DESC, seq DESC LIMIT 3
+    """, (view.actor,)))
+    return [score(view, action, recent) for module in ACTIVITIES.values()
+            for action in module.propose(view)]
+
+
+def choose_next(db, actor):
+    if db.execute("SELECT 1 FROM events WHERE actor=? AND done=0", (actor,)).fetchone():
+        return
+    graph = world.load(db)
+    clock = Clock(db)
+    minute = clock.minute
+    scores = scores_for(db, Perspective(actor, minute, "camp", graph.nodes[actor], graph[actor]))
+    seed = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()[0]
+    kind, impulses = choose(scores, seed, actor, minute)
+    if kind is None:
+        event = Event(f"idle:{actor}:{minute}", minute + MOTIVATION_INTERVAL, "idle", actor, "camp")
+        clock.queue.schedule(event)
+        # Re-enable a review canceled by a toggle in this same minute.
+        db.execute("UPDATE events SET done=0 WHERE event_id=?", (event.event_id,))
+        return
+
+    event = start(db, kind, actor)
+    details = []
+    for item in sorted(scores, key=lambda s: -s.total):
+        detail = f"{item.kind} {item.total}"
+        if item.kind in impulses:
+            detail += f" ({impulses[item.kind]:+d} impulse)"
+        details.append(detail)
+    reason = kind + " · " + ", ".join(details)
+    choice = json.dumps(dict(event_id=event.event_id, reason=reason))
+    db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+actor, choice))
+    day, time = divmod(minute, 1440)
+    note = f"Day {day+1} {time//60:02d}:{time%60:02d} · {actor} chose {reason}"
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)", (actor, note))
+
+
+def set_auto(db, on):
+    db.execute("UPDATE meta SET value=? WHERE key='autonomous'", (str(int(on)),))
+    if on:
+        for actor in world.load(db):
+            choose_next(db, actor)
+    else:
+        db.execute("UPDATE events SET done=1 WHERE kind='idle' AND done=0")
 
 
 def advance(db, until) -> tuple[Event, ...]:
@@ -38,7 +94,10 @@ def advance(db, until) -> tuple[Event, ...]:
             if not due:
                 return tuple(finished)
             if apply_once(db, due[0]):
-                finished.append(due[0])
+                if due[0].kind != "idle":
+                    finished.append(due[0])
+                if autonomous(db):
+                    choose_next(db, due[0].actor)
 
 
 def overview(db) -> dict:
@@ -54,16 +113,20 @@ def overview(db) -> dict:
     """).fetchall()
     busy = {actor: dict(kind=kind, started=int(event_id.rsplit(":", 1)[1]), ends=end)
             for actor, kind, event_id, end in pending if kind in ACTIVITIES}
+    choices = {key[7:]: json.loads(value) for key, value in
+               db.execute("SELECT key,value FROM meta WHERE key GLOB 'choice:*'")}
+    reasons = {actor: choices[actor]["reason"] for actor, kind, event_id, end in pending
+               if kind in ACTIVITIES and choices.get(actor, {}).get("event_id") == event_id}
     fields = ("fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
         view = Perspective(name, minute, "camp", attrs, graph[name])
-        options = [] if name in busy else [
-            kind for kind, action in ACTIVITIES.items() if action.propose(view)
-        ]
-        characters.append(dict(name=name, activity=busy.get(name), options=options,
+        scores = {} if name in busy else {s.kind: s.total for s in scores_for(db, view)}
+        characters.append(dict(name=name, activity=busy.get(name), options=list(scores),
+                               scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
-    return dict(minute=minute, characters=characters, next=pending[0][3] if pending else None,
+    return dict(minute=minute, characters=characters, autonomous=autonomous(db),
+                next=next((end for _, kind, _, end in pending if kind in ACTIVITIES), None),
                 journal=[row[0] for row in journal])

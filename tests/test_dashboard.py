@@ -100,3 +100,23 @@ class Simulation(unittest.TestCase):
         state = self.request("/sim/advance", dict(to="next"))[1]
         self.assertEqual(len(state["finished"]), 1)
         self.assertIsNone(state["next"])
+
+
+class Auto(unittest.TestCase):
+    def test_auto_and_next(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(world, "DB", Path(folder)/"save.db"):
+            world.init(world.DB)
+            for data in ({}, {"on": 1}, {"on": "true"}, {"on": True, "extra": False}):
+                with self.assertRaises(ValueError):
+                    dashboard.simulate("/sim/auto", data)
+            with dashboard.sqlite3.connect(world.DB) as db:
+                db.execute("UPDATE characters SET profile=json_set(profile, '$.fatigue', 80) WHERE name='Wizard'")
+            dashboard.simulate("/sim/start", dict(actor="Wizard", kind="rest"))
+            with patch("simulation.activities.choose", return_value=(None, {})):
+                state = dashboard.simulate("/sim/auto", {"on": True})
+            self.assertTrue(state["autonomous"])
+            self.assertEqual(state["next"], 240)
+            state = dashboard.simulate("/sim/advance", {"to": "next"})
+            self.assertEqual(state["minute"], 150)
+            self.assertTrue(state["finished"])
+            self.assertFalse(dashboard.simulate("/sim/auto", {"on": False})["autonomous"])

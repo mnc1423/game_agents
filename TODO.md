@@ -16,33 +16,33 @@ Working means available in the current backend for the stated purpose. Partial m
 |---|---|---|
 | Identity and personality | Give each NPC distinct priorities and a stable disposition. | Partial — editable class defaults exist. Separate core and learned traits are planned. |
 | Emotions and mental state | Make outcomes affect mood, confidence and stress. | Partial — events update values. Time-based recovery is pending. |
-| Physical needs and self-preservation | Seek food, rest and safety before exhaustion. | Partial — health, energy and fatigue restrict invitations. NPCs cannot yet initiate recovery. |
+| Physical needs and self-preservation | Seek food, rest and safety before exhaustion. | Partial — health, energy and fatigue restrict invitations. NPCs can choose to rest. Food and safety are pending. |
 | Relationships | Track how each character feels about each other character. | Working — directed scores persist and influence votes. |
 | Perception and beliefs | Restrict decisions to what the NPC has seen, heard or inferred. | Prototype — negotiation can test observed fatigue. Individual beliefs are pending. |
 | Personal memory | Recall relevant encounters and their consequences. | Partial — SQLite records events. Personal recall and interpretation are pending. |
 | Values and interests | Weight competing needs according to character traits. | Partial — interests affect votes and ambitions inform dialogue. |
-| Simulation clock and scheduler | Advance time, queue events and finish activities. | Planned |
+| Simulation clock and scheduler | Advance time, queue events and finish activities. | Working — time and pending events persist, and each result applies once. |
 | Needs and desires | Calculate what each NPC currently lacks and wants to satisfy. | Planned |
 | Personal goals | Persist priorities, progress and interrupted plans. | Planned |
-| Utility scoring and planning | Compare feasible activities and select the next action. | Partial — current scoring handles invitation votes only. |
-| Autonomous actions | Initiate training, rest, study, work, help and social contact. | Planned |
+| Utility scoring and planning | Compare feasible activities and select the next action. | Partial — scoring covers invitation votes and solo activities. Social choices are pending. |
+| Autonomous actions | Initiate training, rest, study, work, help and social contact. | Partial — NPCs can choose rest, study or training. The rest is planned. |
 | Consequences and self-reflection | Learn from outcomes and adjust future priorities. | Partial — event effects and caution changes exist. Goal review is pending. |
 | Loop prevention | Stop repeated interactions and rapid goal switching. | Partial — live dialogue checks repetition. Autonomous turn limits are prototypes. |
 | Dialogue | Express decisions in each character’s voice. | Partial — live GGUF dialogue supports Wizard and Knight. |
-| Simulation inspector | Inspect needs, goals, decisions and activity history over time. | Planned — extend the existing Campfire editor. |
+| Simulation inspector | Inspect needs, goals, decisions and activity history over time. | Partial — the Simulation page shows state, activities, scores and the journal. Needs and goals are pending. |
 
 ### Implementation order
 
-Module outlines are available in [simulation](simulation/), [motivation](motivation/) and [actions](actions/). They define data structures and function signatures. The unfinished operations raise `NotImplementedError` and are not connected to the running dashboard.
+Module outlines are available in [simulation](simulation/), [motivation](motivation/) and [actions](actions/). The clock, event queue, solo activities and activity scoring work and appear on the Simulation page. Unfinished operations raise `NotImplementedError`.
 
 1. **Time and perception** — `simulation/clock.py`, `scheduler.py`, `events.py`
-   - [ ] Persist the in-game clock and pending events. Process simultaneous events in a stable order and apply each event once across restarts.
+   - [x] Persist the in-game clock and pending events. Process simultaneous events in a stable order and apply each event once across restarts.
    - [ ] Give each NPC a location, observations and private memories. Test that an unseen injury cannot trigger help until someone reports it.
 2. **Needs and desires** — `motivation/needs.py`, `desires.py`
    - [ ] Track urgency from 0 to 100 for survival, rest, safety, belonging, affection, recognition, competence, autonomy, purpose, curiosity, wealth, justice and achievement.
    - [ ] Derive priorities from traits, current state, relationships and relevant experiences. Avoid counting fatigue twice when deriving a need for rest.
    - [ ] Start with physical updates every 10 simulated minutes and motivation reviews every 30 minutes. Reassess after significant events. Treat these intervals as tuning values.
-3. **Goals and decisions** — `motivation/goals.py`, `utility.py`, `planner.py`
+3. **Goals and decisions** — `motivation/goals.py`, `utility.py`
    - [ ] Persist each goal’s owner, reason, priority, progress, status and expiry. Support pausing, resuming, completing and abandoning goals.
    - [ ] Filter unavailable actions before scoring expected need satisfaction, preferences, social effects and costs. Record why the chosen action won. Allow idle time.
    - [ ] Test a training interruption. The Knight may negotiate a delay, pause for an emergency and resume afterward without losing progress.

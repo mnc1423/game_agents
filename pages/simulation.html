@@ -38,6 +38,7 @@ ul{list-style:none;padding:0;margin:0}
 <div class="row clock">
 <strong id="time">Day 1 · 00:00</strong>
 <div class="row">
+<label class="row"><input type="checkbox" id="auto" disabled>NPCs choose</label>
 <button data-minutes="30">+30 min</button>
 <button data-minutes="60">+1 h</button>
 <button data-minutes="240">+4 h</button>
@@ -45,7 +46,7 @@ ul{list-style:none;padding:0;margin:0}
 <button id="next" disabled>Next finish</button>
 </div>
 </div>
-<p>You choose activities for now. NPCs will choose for themselves later. Changes are saved to your game.</p>
+<p id="note">You choose activities for now. Changes are saved to your game.</p>
 </section>
 <p id="notice" role="status" aria-live="polite"></p>
 <div id="party"></div>
@@ -69,6 +70,7 @@ function card(person, minute) {
   add(panel,'h2',person.name)
   const activity = person.activity
   add(panel,'p',activity ? kinds[activity.kind]+' until '+time(activity.ends,' ') : 'Idle')
+  if (person.reason) add(panel,"p","Why: "+person.reason)
   if (activity) {
     const progress = add(panel,'progress','')
     progress.max = activity.ends - activity.started
@@ -97,6 +99,8 @@ function card(person, minute) {
   if (reasons.size) add(panel,'p',[...reasons].join(' · '))
 }
 function render(state) {
+  auto.checked = lastAuto = state.autonomous
+  byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
   byId('time').textContent = time(state.minute)
   byId('next').disabled = state.next === null
   byId('party').replaceChildren()
@@ -108,6 +112,7 @@ function render(state) {
   ).join('. ')
 }
 async function request(path,data) {
+  auto.disabled = true
   const focus = document.activeElement
   const enabled = document.querySelectorAll('button:enabled')
   for (const button of enabled) button.disabled = true
@@ -121,8 +126,14 @@ async function request(path,data) {
     render(state)
   } catch (error) {
     for (const button of enabled) button.disabled = false
+    try {
+      const saved = await fetch("/sim")
+      if (saved.ok) render(await saved.json())
+    } catch { auto.checked = lastAuto }
     byId('notice').textContent = error.message
   }
+  auto.disabled = false
+  if (focus === auto) auto.focus()
   if (focus.tagName === 'BUTTON') {
     if (focus.isConnected && !focus.disabled) focus.focus()
     else document.querySelector('[data-minutes]').focus()
@@ -132,6 +143,9 @@ for (const button of document.querySelectorAll('[data-minutes]')) {
   button.onclick = () => request('/sim/advance',{minutes:Number(button.dataset.minutes)})
 }
 byId('next').onclick = () => request('/sim/advance',{to:'next'})
+const auto = byId("auto")
+let lastAuto = false
+auto.onchange = () => request("/sim/auto",{on:auto.checked})
 request('/sim')
 </script>
 </html>

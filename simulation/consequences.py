@@ -13,12 +13,16 @@ def apply_once(db: Connection, event: Event) -> bool:
     row = db.execute("""
         SELECT event_id, minute, kind, actor, location, target, done FROM events WHERE event_id=?
     """, (event.event_id,)).fetchone()
-    if not row or Event(*row[:6]) != event or event.kind not in ACTIVITIES:
+    if not row or Event(*row[:6]) != event or (event.kind != "idle" and event.kind not in ACTIVITIES):
         raise ValueError("invalid activity event")
     if event.minute > Clock(db).minute:
         raise ValueError("activity is not due")
     if row[6]:
         return False
+
+    if event.kind == "idle":
+        db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+        return True
 
     saved = db.execute("SELECT profile FROM characters WHERE name=?", (event.actor,)).fetchone()
     if not saved:

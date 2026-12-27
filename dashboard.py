@@ -24,6 +24,15 @@ sessions = OrderedDict()
 
 
 def simulate(path, data):
+    if path == "/sim/auto":
+        if set(data) != {"on"} or type(data["on"]) is not bool:
+            raise ValueError("Expected a boolean on flag.")
+        with advance_lock, closing(sqlite3.connect(world.DB)) as db:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                activities.set_auto(db, data["on"])
+            return activities.overview(db)
+
     if path == "/sim/start":
         if set(data) != {"actor", "kind"} or not all(isinstance(v, str) for v in data.values()):
             raise ValueError("Expected an actor and activity kind.")
@@ -41,12 +50,18 @@ def simulate(path, data):
     with advance_lock, closing(sqlite3.connect(world.DB)) as db:
         clock = activities.Clock(db)
         if minutes is None:
-            target = db.execute("SELECT min(minute) FROM events WHERE done=0").fetchone()[0]
+            target = db.execute("SELECT min(minute) FROM events WHERE done=0 AND kind != 'idle'").fetchone()[0]
             if target is None:
                 raise ValueError("No pending event.")
         else:
             target = clock.minute + minutes
-        finished = activities.advance(db, target)
+        if minutes is None and activities.autonomous(db):
+            finished = ()
+            while not finished:
+                stop = db.execute("SELECT min(minute) FROM events WHERE done=0").fetchone()[0]
+                finished = activities.advance(db, max(clock.minute, stop))
+        else:
+            finished = activities.advance(db, target)
         result = activities.overview(db)
         result["finished"] = [dict(actor=e.actor, kind=e.kind, minute=e.minute) for e in finished]
         return result
@@ -90,7 +105,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        if self.path in ("/sim/start", "/sim/advance"):
+        if self.path in ("/sim/start", "/sim/advance", "/sim/auto"):
             try:
                 size = int(self.headers.get("Content-Length", 0))
                 if self.headers.get("Content-Type") != "application/json" or not 0 < size <= 4096:
