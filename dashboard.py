@@ -17,7 +17,7 @@ from scenarios import suite, evaluate
 from personalities import MISSIONS
 from check_model import decide
 
-PAGE = Path(__file__).with_name("dashboard.html")
+PAGE = Path(__file__).with_name("pages") / "dashboard.html"
 lock = Lock()
 advance_lock = Lock()
 sessions = OrderedDict()
