@@ -24,6 +24,18 @@ sessions = OrderedDict()
 
 
 def simulate(path, data):
+    if path == "/sim/new":
+        if set(data) != {"confirm"} or data["confirm"] is not True:
+            raise ValueError("Confirm before starting a new game.")
+        with advance_lock:
+            try:
+                backup = world.new_game(world.DB)
+            except (OSError, sqlite3.Error) as exc:
+                raise ValueError(f"New game not started. Your save is unchanged. {exc}") from exc
+            sessions.clear()
+            with closing(sqlite3.connect(world.DB)) as db:
+                return activities.overview(db) | {"backup": f"backups/{backup.name}"}
+
     if path == "/sim/auto":
         if set(data) != {"on"} or type(data["on"]) is not bool:
             raise ValueError("Expected a boolean on flag.")
@@ -107,7 +119,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def do_POST(self):
-        if self.path in ("/sim/start", "/sim/advance", "/sim/auto"):
+        if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new"):
             try:
                 size = int(self.headers.get("Content-Length", 0))
                 if self.headers.get("Content-Type") != "application/json" or not 0 < size <= 4096:

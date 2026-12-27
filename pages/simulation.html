@@ -61,6 +61,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <button id="next" disabled>Next finish</button>
 </div>
 </div>
+<button id="new">New game…</button>
 <p id="note">You choose activities for now. Changes are saved to your game.</p>
 </section>
 <p id="notice" role="status" aria-live="polite"></p>
@@ -149,6 +150,7 @@ function render(state) {
   byId('notice').textContent = (state.finished || []).map(
     event => event.actor+' finished '+kinds[event.kind].toLowerCase()+' at '+time(event.minute,' ')
   ).join('. ')
+  if (state.backup) byId('notice').textContent = 'New game started. Your old save is in '+state.backup
 }
 async function request(path,data) {
   auto.disabled = true
@@ -182,6 +184,9 @@ for (const button of document.querySelectorAll('[data-minutes]')) {
   button.onclick = () => request('/sim/advance',{minutes:Number(button.dataset.minutes)})
 }
 byId('next').onclick = () => request('/sim/advance',{to:'next'})
+byId('new').onclick = () => {
+  if (confirm('Start a new game? This resets every character, relationship, edit and journal entry. Your current save is backed up first.')) request('/sim/new',{confirm:true})
+}
 const auto = byId("auto")
 let lastAuto = false
 auto.onchange = () => request("/sim/auto",{on:auto.checked})

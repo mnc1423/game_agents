@@ -56,3 +56,5 @@ The other six groups use isolated prototype rules in scenarios.py. They illustra
 Open [Simulation](http://127.0.0.1:8765/simulation) to assign Rest, Study or Train. The camp shows each character’s activity and a short line. Select a name to focus their card. Advance game time in steps or use **Next finish** to reach the first activity finish. Finished activities update your saved characters and journal.
 
 Turn on **NPCs choose** to let each character score available activities by needs, interests, personality, effort and recent repetition. A small saved-seed impulse can break close calls. Idle NPCs reconsider every 30 minutes.
+
+**New game** resets the characters, relationships, clock and journal. It first copies your save to `backups/`. To go back, stop the dashboard and copy a backup over `campfire.sqlite3`.

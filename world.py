@@ -6,6 +6,8 @@ import json
 import secrets
 from pathlib import Path
 import sqlite3
+import tempfile
+from time import strftime
 
 import networkx as nx
 
@@ -93,6 +95,37 @@ def init(path=DB):
                     saved.setdefault("grievances", 1)
                 db.execute(f"UPDATE {table} SET {column}=? WHERE rowid=?",
                            (json.dumps(defaults | saved), rowid))
+
+
+def new_game(path=DB):
+    """Back up the save, then replace everything in it at once. Return the backup's path."""
+    path = Path(path)
+    folder = path.with_name("backups")
+    folder.mkdir(exist_ok=True)
+    stem, n = f"{path.stem}-{strftime('%Y%m%d-%H%M%S')}", 1
+    backup = folder / f"{stem}.sqlite3"
+    while backup.exists():
+        n += 1
+        backup = folder / f"{stem}-{n}.sqlite3"
+    with tempfile.TemporaryDirectory() as tmp:
+        fresh = Path(tmp) / "fresh.sqlite3"
+        init(fresh)
+        with closing(sqlite3.connect(path)) as db:
+            db.execute("ATTACH ? AS fresh", (str(fresh),))
+            with db:
+                # Writers wait from here on, so the backup is exactly what gets replaced.
+                db.execute("BEGIN IMMEDIATE")
+                with closing(sqlite3.connect(path)) as old, closing(sqlite3.connect(backup)) as copy:
+                    old.backup(copy)
+                    if copy.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
+                        raise OSError("The backup could not be verified.")
+                tables = [row[0] for row in db.execute(
+                    "SELECT name FROM fresh.sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'")]
+                for table in tables:
+                    columns = ",".join(row[1] for row in db.execute(f"PRAGMA fresh.table_info({table})"))
+                    db.execute(f"DELETE FROM main.{table}")
+                    db.execute(f"INSERT INTO main.{table}({columns}) SELECT {columns} FROM fresh.{table}")
+    return backup
 
 
 def load(db):

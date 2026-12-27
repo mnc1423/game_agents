@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from contextlib import closing
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from pathlib import Path
@@ -40,6 +41,32 @@ class Simulation(unittest.TestCase):
 
     def start(self):
         return self.request("/sim/start", dict(actor="Wizard", kind="study"))
+
+    def test_new_game(self):
+        def dump(path):
+            with closing(dashboard.sqlite3.connect(path)) as db:
+                return list(db.iterdump())
+
+        self.start()
+        self.request("/sim/advance", dict(minutes=600))
+        world.snapshot(world.DB, dict(kind="edit", actor="Wizard", target="Knight", values=dict(trust=3, caution=99),
+                                      revision=world.snapshot(world.DB)["revision"]))
+        before = dump(world.DB)
+        for data in ({}, {"confirm": 1}, {"confirm": False}, {"confirm": True, "extra": 1}):
+            self.assertEqual(self.request("/sim/new", data)[0], 400)
+        with patch("world.init", side_effect=OSError("disk full")):
+            status, reply = self.request("/sim/new", {"confirm": True})
+        self.assertEqual(status, 400)
+        self.assertIn("unchanged", reply["error"])
+        self.assertEqual(dump(world.DB), before)
+        status, state = self.request("/sim/new", {"confirm": True})
+        self.assertEqual((status, state["minute"], state["journal"], state["next"]), (200, 0, [], None))
+        saved = world.snapshot(world.DB)
+        self.assertEqual((saved["characters"]["Wizard"]["caution"], saved["edges"]["Wizard"]["Knight"]["trust"]), (30, 50))
+        self.assertEqual(dump(world.DB.parent / state["backup"]), before)
+        second = self.request("/sim/new", {"confirm": True})[1]["backup"]
+        self.assertNotEqual(second, state["backup"])
+        self.assertEqual(self.start()[0], 200)
 
     def test_scene(self):
         conn = HTTPConnection(*self.server.server_address, timeout=5)
