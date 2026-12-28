@@ -36,6 +36,7 @@ class Speech(unittest.TestCase):
         self.addCleanup(db.close)
         layers = speech.context(db, "Wizard")
         self.assertIn("You do not know where Knight is.", layers.pop("Not known"))
+        self.assertIn("Knight is a party companion. Nothing between you comes to mind.", layers.pop("Party"))
         self.assertNotIn("Knight", json.dumps(layers))
 
     def test_private_memory(self):

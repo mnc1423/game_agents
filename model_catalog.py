@@ -62,7 +62,8 @@ def local_files():
     roots.extend([(extra, "local"), (QWEN4_DOWNLOAD, "local")])
     for root, owner in roots:
         for path in sorted(root.rglob("*.gguf")):
-            if any(word in path.name.lower() for word in ("mmproj", "embed")):
+            # This 12B conversion never stops and writes both sides of a chat.
+            if any(word in path.name.lower() for word in ("mmproj", "embed", "gemma-4-12b-iq4_xs")):
                 continue
             shards = gguf_shards(path)
             if not shards:

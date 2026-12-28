@@ -47,7 +47,7 @@ def score(view, action, recent) -> Score:
     for memory in view.memories:
         if memory.kind != "whereabouts" or memory.place != action.place:
             continue
-        tenths += regard(view.relationships[memory.subject])
+        tenths += regard(view.relationships[memory.subject]) + 10 * view.warmth.get(memory.subject, 0)
     company = round(max(-20, min(10, tenths/10)))
     if company:
         parts["company"] = company

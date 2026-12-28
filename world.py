@@ -207,14 +207,16 @@ def snapshot(path=DB, change=None):
         if change is not None:
             if type(change["revision"]) is not int or change["revision"] != revision:
                 raise StaleState
-            note = apply(graph, change)
             a, b = change["actor"], change["target"]
+            kind = change["kind"]
+            remember = kind in EVENTS and kind != "rest" and (kind != "repair" or graph[a][b]["grievances"])
+            note = apply(graph, change)
             db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(graph.nodes[a]), a))
             db.execute("UPDATE relations SET bond=? WHERE source=? AND target=?",
                        (json.dumps(graph[a][b]), a, b))
             revision = db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
                                   (a, b, note)).lastrowid
-            if change["kind"] in ("betrayed", "rescued"):
+            if remember:
                 from simulation.perception import record
                 from simulation.clock import Clock
                 from simulation.events import Event

@@ -1,0 +1,124 @@
+"""Private episodes and patterns, derived at the current game minute."""
+from collections import Counter, defaultdict
+from dataclasses import dataclass
+
+KINDS = {
+    "betrayed": (90, -1, "{b} betrayed {a}", ("You keep betraying {person}", "{person} keeps betraying you")),
+    "rescued": (90, 1, "{b} rescued {a}", ("You have rescued {person} again and again", "{person} has rescued you again and again")),
+    "failure": (60, 0, "{a} and {b} failed a quest", "You often fail quests with {person}"),
+    "success": (50, 1, "{a} and {b} completed a quest", "You often complete quests with {person}"),
+    "repair": (50, 1, "{a} accepted an apology from {b}", "You often make amends with {person}"),
+    "help": (30, 1, "{a} and {b} helped villagers", "You often help villagers with {person}"),
+    "avoided": (25, -1, "{a} walked out to avoid {b}", ("{person} keeps walking out on you", "You keep walking out on {person}")),
+    "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
+}
+FORGOTTEN = 5
+FAINT = 20
+DAY = 1440
+
+
+@dataclass(frozen=True)
+class Episode:
+    kind: str
+    subject: str
+    other: str
+    source: str
+    age: int
+    strength: float
+
+
+def strength(kind, age_minutes, source):
+    importance = KINDS[kind][0]
+    half_life = 30 if importance >= 80 else importance / 10
+    value = importance * .5 ** (age_minutes / DAY / half_life)
+    if importance >= 80:
+        value = max(value, .6 * importance)
+    if source.startswith("told:"):
+        return value * .6
+    return value * .8 if source == "seen" else value
+
+
+def episodes(db, actor, minute, since=0):
+    rows = db.execute("""
+        SELECT kind,subject,other,source,minute FROM observations
+        WHERE observer=? AND minute BETWEEN ? AND ? AND kind!='whereabouts' ORDER BY minute DESC, id DESC
+    """, (actor, since, minute))
+    for kind, subject, other, source, when in rows:
+        if kind in KINDS:
+            age = minute - when
+            yield Episode(kind, subject, other, source, age, strength(kind, age, source))
+
+
+def recall(db, actor, minute, limit=4):
+    latest = {}
+    for e in episodes(db, actor, minute):
+        latest.setdefault((e.kind, e.subject, e.other), e)
+    remembered = (e for e in latest.values() if e.strength >= FORGOTTEN)
+    return sorted(remembered, key=lambda e: -e.strength)[:limit]
+
+
+def personal(db, actor, minute, since=0):
+    for e in episodes(db, actor, minute, since):
+        if e.source == "self" and actor in (e.subject, e.other):
+            yield (e.other if actor == e.subject else e.subject), e
+
+
+def impressions(db, actor, minute):
+    counts = defaultdict(Counter)
+    for person, e in personal(db, actor, minute, minute-30*DAY):
+        subject = e.subject if e.kind in ("betrayed", "rescued", "avoided") else actor
+        counts[person][e.kind, subject] += 1
+    shared = sorted((c["together", actor] for c in counts.values()), reverse=True) + [0, 0]
+    result = {}
+    for person, in db.execute("SELECT name FROM characters ORDER BY rowid"):
+        best = 0
+        for (kind, subject), count in counts.get(person, {}).items():
+            importance, _, _, phrase = KINDS[kind]
+            if kind == "together" and (count < shared[0] or count < 1.25*shared[1]):
+                continue
+            if count < (6 if kind == "together" else 3) or importance*count <= best:
+                continue
+            best = importance*count
+            if isinstance(phrase, tuple):
+                phrase = phrase[subject == actor]
+            result[person] = phrase.format(person=person) + "."
+    return result
+
+
+def warmth(db, actor, minute):
+    # Only the strongest memory of each kind counts, so routine contact cannot pile up.
+    strongest = defaultdict(dict)
+    for person, e in personal(db, actor, minute):
+        if e.kind in ("betrayed", "rescued") and actor != e.subject:
+            continue
+        if e.kind == "avoided" and actor != e.other:
+            continue
+        strongest[person][e.kind] = max(e.strength, strongest[person].get(e.kind, 0))
+    return {person: max(-5, min(5, round(sum(KINDS[k][1]*v for k, v in kinds.items()) / 20)))
+            for person, kinds in strongest.items()}
+
+
+def ago(minutes):
+    if minutes < 60:
+        return "just now" if minutes < 15 else f"{minutes} minutes ago"
+    count, unit = (minutes // 60, "hour") if minutes < DAY else (minutes // DAY, "day")
+    return f"{count} {unit}{'s' * (count > 1)} ago"
+
+
+def sentence(text):
+    return text[0].upper() + text[1:] + "."
+
+
+def memory_text(actor, e):
+    a, b = ("you" if name == actor else name for name in (e.subject, e.other))
+    if b == "you" and e.kind in ("success", "failure", "help", "together"):
+        a, b = b, a
+    importance, _, phrase, _ = KINDS[e.kind]
+    prefix = ""
+    if importance >= FAINT and e.strength < FAINT:
+        prefix = "You vaguely remember that "
+    if e.source.startswith("told:"):
+        prefix += f"{e.source[5:]} told you that "
+    elif e.source == "seen" and not prefix:
+        prefix = "you saw that "
+    return sentence(prefix + phrase.format(a=a, b=b) + " " + ago(e.age))

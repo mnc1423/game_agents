@@ -7,8 +7,9 @@ import tempfile
 
 import world
 from simulation import activities as sim
-from simulation.events import Event
-from simulation.perception import perspective, record
+from simulation.events import Event, Observation
+from simulation.memory import impressions, memory_text, recall, warmth
+from simulation.perception import perspective, record, save
 
 NAMES = list(world.PROFILES)
 PLACES = {"library": "study", "training ground": "train", "camp": "rest", "inn": "rest"}
@@ -118,3 +119,50 @@ def situation(character, fatigue, other, *rest, **named):
     decision, why = outcome(db, character)
     return {"Alone": outcome(alone, character)[0], "With them": decision,
             "Knows": knows, "Why": why}
+
+
+# How the other person looks from the NPC's side: kind, and whether the NPC is its subject.
+EPISODES = {"They betrayed me": ("betrayed", True), "They rescued me": ("rescued", True),
+            "They apologized": ("repair", True), "They walked out on me": ("avoided", False),
+            "We won a quest": ("success", True), "We failed a quest": ("failure", True),
+            "We helped villagers": ("help", True), "We spent time together": ("together", True)}
+SOURCES = ["Lived it", "Saw it", "Was told"]
+
+
+def memory_saves(character, other, event, times, days, source):
+    """The same moment, without and with something that happened days ago, once a day before that."""
+    if character == other:
+        raise ValueError
+    now = 100*1440 + 9*60
+    before, after = stage(character), stage(character)
+    for db in (before, after):
+        with db:
+            db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(now),))
+    kind, subject = EPISODES[event]
+    # Something seen or heard happened to someone else.
+    me = character if source == "Lived it" else next(n for n in NAMES if n not in (character, other))
+    a, b = (me, other) if subject else (other, me)
+    how = {"Lived it": "self", "Saw it": "seen", "Was told": f"told:{me}"}[source]
+    with after:
+        graph = world.load(after)
+        for i in range(times):
+            save(after, character, Observation(f"lab:{i}", now-1440*(days+i), how, kind, a, b, "camp", event))
+            if source == "Lived it" and kind in world.EVENTS:
+                world.apply(graph, dict(actor=a, target=b, kind=kind))
+        after.execute("UPDATE relations SET bond=? WHERE source=? AND target=?",
+                      (json.dumps(graph[character][other]), character, other))
+    for db in (before, after):
+        decide(db, character)
+    return before, after
+
+
+def memory(character, other, *rest, **named):
+    before, db = memory_saves(character, other, *rest, **named)
+    minute = perspective(db, character).minute
+    found = [memory_text(character, e) for e in recall(db, character, minute)]
+    result = {"Remembers": "nothing" if not found else "vaguely" if "vaguely" in found[0] else "clearly",
+              "Impression": impressions(db, character, minute).get(other, "none"),
+              "Warmth": warmth(db, character, minute).get(other, 0)}
+    before.close()
+    db.close()
+    return result

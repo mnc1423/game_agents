@@ -1,5 +1,6 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
-from awareness import ARRIVALS, BONDS, NAMES, PLACES, situation, situation_saves, state, state_saves
+from awareness import (ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
+                       situation, situation_saves, state, state_saves)
 from personalities import MISSIONS, invitation
 from speech import context
 
@@ -121,6 +122,19 @@ GROUPS = {
             ["study · library","train · training ground","Knight is at the library","avoiding them"]),
         ("Friend walks in", ["Wizard",0,"Cleric","Friend","library","Walks in later",True,0],
             ["study · library","study · library","Cleric is at the library","interest"])]),
+    "Memory": (memory, dict(character=NAMES, other=NAMES, event=list(EPISODES), times=10, days=60, source=SOURCES), [
+        ("Betrayed yesterday", ["Wizard","Knight","They betrayed me",1,1,"Lived it"], ["clearly","none",-4]),
+        ("Betrayed two months ago", ["Wizard","Knight","They betrayed me",1,60,"Lived it"], ["clearly","none",-3]),
+        ("Betrayed twice", ["Wizard","Knight","They betrayed me",2,1,"Lived it"], ["clearly","none",-4]),
+        ("Betrayed again and again", ["Wizard","Knight","They betrayed me",3,1,"Lived it"], ["clearly","Knight keeps betraying you.",-4]),
+        ("Rescued last week", ["Knight","Cleric","They rescued me",1,7,"Lived it"], ["clearly","none",4]),
+        ("Helped together, 2 days ago", ["Cleric","Ranger","We helped villagers",1,2,"Lived it"], ["vaguely","none",1]),
+        ("Helped together, 8 days ago", ["Cleric","Ranger","We helped villagers",1,8,"Lived it"], ["nothing","none",0]),
+        ("Helped together every day", ["Cleric","Ranger","We helped villagers",5,1,"Lived it"], ["clearly","You often help villagers with Ranger.",1]),
+        ("Small moment, 3 days ago", ["Ranger","Wizard","We spent time together",1,3,"Lived it"], ["nothing","none",0]),
+        ("Saw a betrayal", ["Cleric","Knight","They betrayed me",1,1,"Saw it"], ["clearly","none",0]),
+        ("Heard about a betrayal", ["Cleric","Knight","They betrayed me",1,1,"Was told"], ["clearly","none",0]),
+        ("Never happened", ["Wizard","Knight","They betrayed me",0,1,"Lived it"], ["nothing","none",0])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -178,7 +192,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
 
 
 SAVES = {"State awareness": (state_saves, ("Rested and calm", "In this state")),
-         "Situation awareness": (situation_saves, ("Alone", "With them"))}
+         "Situation awareness": (situation_saves, ("Alone", "With them")),
+         "Memory": (memory_saves, ("If it never happened", "Remembering it"))}
 
 
 def hear(group, values, voice):

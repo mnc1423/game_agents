@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 
 from layers import LONG
 from motivation.utility import regard
-from simulation.clock import Clock
+from simulation.memory import ago, impressions, memory_text, recall
 from simulation.perception import nearby, perspective
 from world import PROFILES
 
@@ -30,13 +30,6 @@ def degree(value, word):
     return ("very " if value >= 70 else "" if value >= 40 else "a little ") + word
 
 
-def ago(minutes):
-    if minutes < 60:
-        return "just now" if minutes < 15 else f"{minutes} minutes ago"
-    count, unit = (minutes // 60, "hour") if minutes < 1440 else (minutes // 1440, "day")
-    return f"{count} {unit}{'s' * (count > 1)} ago"
-
-
 def at(place):
     return "at camp" if place == "camp" else f"at the {place}"
 
@@ -47,16 +40,6 @@ def bond_text(name, bond):
             f"You are wary of {name}." if value < -20 else
             f"{name} is a close friend." if value >= 50 else
             f"You like {name}." if value > 20 else f"You have no strong feelings about {name}.")
-
-
-def memory_text(actor, minute, row):
-    when, source, kind, subject, other = row
-    if subject == actor:
-        return f"{other} {kind} you {ago(minute-when)}."
-    if other == actor:
-        return f"You {kind} {subject} {ago(minute-when)}."
-    event = f"{other} {kind} {subject} {ago(minute-when)}."
-    return (f"{source[5:]} told you that " if source.startswith("told:") else "You saw it happen: ") + event
 
 
 def context(db, actor):
@@ -83,12 +66,10 @@ def context(db, actor):
     for memory in view.memories:
         if memory.kind == "whereabouts" and memory.subject not in others:
             away.append(f"You last saw {memory.subject} {at(memory.place)} {ago(minute-memory.minute)}.")
-    rows = db.execute("""
-        SELECT minute,source,kind,subject,other FROM observations
-        WHERE observer=? AND kind IN ('betrayed','rescued') ORDER BY id DESC LIMIT 3
-    """, (actor,)).fetchall()
-    memories = [memory_text(actor, minute, row) for row in rows]
-    known = {m.subject for m in view.memories} | {n for row in rows for n in row[3:5]}
+    episodes = recall(db, actor, minute)
+    memories = [memory_text(actor, e) for e in episodes]
+    patterns = impressions(db, actor, minute)
+    known = {m.subject for m in view.memories} | patterns.keys() | {n for e in episodes for n in (e.subject, e.other)}
     bonds = [bond_text(n, view.relationships[n]) for n in PROFILES if n in known and n != actor]
 
     clock = minute % 1440 // 60
@@ -101,7 +82,10 @@ def context(db, actor):
         "Body": body or ["rested and well"],
         "Situation": [f"It is {part}. You are {at(view.location)}.", *here, *away],
         "Memories": memories or ["nothing important"],
+        "Impressions": list(patterns.values()),
         "People": bonds or ["nobody on your mind"],
+        "Party": [f"{n} is a party companion. Nothing between you comes to mind."
+                  for n in PROFILES if n != actor and n not in known],
         "Decision": [decision_text(db, view)],
         "Not known": [f"You do not know where {n} is." for n in PROFILES
                       if n != actor and n not in {m.subject for m in view.memories if m.kind == "whereabouts"}],
@@ -116,7 +100,8 @@ def decision_text(db, view):
     saved = db.execute("SELECT value FROM meta WHERE key=?", ("choice:"+view.actor,)).fetchone()
     choice = json.loads(saved[0]) if saved else {}
     cause = choice.get("cause") if choice.get("event_id") == row[0] else None
-    liked = {m.subject: regard(view.relationships[m.subject]) for m in view.memories if m.kind == "whereabouts"}
+    liked = {m.subject: regard(view.relationships[m.subject]) + 10 * view.warmth.get(m.subject, 0)
+             for m in view.memories if m.kind == "whereabouts"}
     names = " and ".join(n for n, v in liked.items() if (v < 0 if cause == "avoid" else v > 0))
     why = {"avoid": f" to keep away from {names or 'someone'}", "join": f" to be near {names or 'a friend'}",
            "tired": " because you need rest", "feelings": " because of how you feel",
@@ -133,6 +118,7 @@ def prompt(actor, layers):
             "Answer the question directly, out loud, in one or two short sentences under 35 words.\n"
             "- Asked how you are: name your strongest feeling or ache plainly, then what you are doing and why. Name the person if someone is the reason.\n"
             "- Asked about someone: use what you saw, what you remember and how you feel about them.\n"
+            "- Asked about a companion listed under Party: you know them, but nothing about them stands out. Say that your own way.\n"
             "- Asked about the past or who hurt you: your Memories are true. Name the person and what they did.\n"
             "- If your notes do not answer it, say you do not know. Never guess, and never invent people, places or events.\n"
             "Keep your own voice. Do not list traits, quote the notes or describe gestures.")
@@ -140,7 +126,7 @@ def prompt(actor, layers):
 
 def unknown(layers, text, question=""):
     """People the NPC brings up without having any knowledge of them."""
-    facts = json.dumps({key: value for key, value in layers.items() if key != "Not known"}) + question
+    facts = json.dumps({key: value for key, value in layers.items() if key not in ("Party", "Not known")}) + question
     return [name for name in PROFILES if name in text and name not in facts]
 
 

@@ -8,7 +8,8 @@ from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, apply_once, finish
 from .lines import line
 from .events import Event
-from .perception import move, nearby, perspective, memories
+from .perception import move, nearby, perspective, record, together
+from .memory import recall, memory_text
 
 LEAVE_MARGIN = 5
 
@@ -179,6 +180,8 @@ def react(db, event):
         return
     place = "camp" if view.location == "camp" else "the " + view.location
     finish(db, current, view.minute, f"left {place} early · avoiding " + " and ".join(avoiding))
+    for other in avoiding:
+        record(db, Event(f"{event.event_id}:{other}", view.minute, "avoided", view.actor, view.location, other))
     start_choice(db, view, winner, elsewhere, {}, "avoid")
 
 
@@ -204,6 +207,7 @@ def advance(db, until) -> tuple[Event, ...]:
                 react(db, due[0])
             elif apply_once(db, due[0]):
                 if due[0].kind != "idle":
+                    together(db, due[0])
                     finished.append(due[0])
                 if autonomous(db):
                     choose_next(db, due[0].actor)
@@ -241,7 +245,8 @@ def overview(db) -> dict:
         view = perspective(db, name)
         scores = {} if name in busy else {s.kind: s.total for s in scores_for(db, view)}
         speech = current.get(name) or line(name, "idle", None, f"{name}:{minute // 1440 + 1}")
-        characters.append(dict(name=name, line=speech, location=view.location, memories=memories(db, name),
+        characters.append(dict(name=name, line=speech, location=view.location,
+                               memories=[memory_text(name, e) for e in recall(db, name, minute, 3)],
                                activity=busy.get(name), options=list(scores),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))

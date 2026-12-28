@@ -1,8 +1,10 @@
 """Private observations, written in the caller's transaction."""
-from dataclasses import astuple
+from dataclasses import astuple, replace
 import json
 
+from motivation.utility import regard
 from .clock import Clock
+from .memory import KINDS, warmth
 from .events import Event, Observation, Perspective, perceive, whereabouts
 
 
@@ -57,9 +59,9 @@ def move(db, view, event):
 def tell(db, teller, listener, observation_id):
     row = db.execute("""
         SELECT event_id,minute,kind,subject,other,place,fact FROM observations
-        WHERE observer=? AND id=? AND kind IN ('betrayed','rescued')
+        WHERE observer=? AND id=?
     """, (teller, observation_id)).fetchone()
-    if not row or teller == listener or not db.execute("""
+    if not row or row[2] not in KINDS or teller == listener or not db.execute("""
         SELECT 1 FROM characters a JOIN characters b
         ON json_extract(a.profile,'$.location')=json_extract(b.profile,'$.location')
         WHERE a.name=? AND b.name=?
@@ -68,11 +70,18 @@ def tell(db, teller, listener, observation_id):
     save(db, listener, Observation(*row[:2], f"told:{teller}", *row[2:]))
 
 
-def memories(db, actor):
-    return [fact for fact, in db.execute("""
-        SELECT fact FROM observations WHERE observer=? AND kind IN ('betrayed','rescued')
-        ORDER BY id DESC LIMIT 3
-    """, (actor,))]
+def together(db, event):
+    for companion in nearby(db, event.location):
+        if companion == event.actor:
+            continue
+        shared = Event(f"{event.event_id}:{companion}", event.minute, "together",
+                       event.actor, event.location, companion)
+        for name, other in ((event.actor, companion), (companion, event.actor)):
+            bond, = db.execute("SELECT bond FROM relations WHERE source=? AND target=?",
+                               (name, other)).fetchone()
+            if regard(json.loads(bond)) > -20:
+                view = Perspective(name, event.minute, event.location, {}, {})
+                save(db, name, perceive(replace(shared, actor=name, target=other), view))
 
 
 def perspective(db, actor):
@@ -93,4 +102,4 @@ def perspective(db, actor):
         ORDER BY id
     """, (actor, minute-240, minute, place))
     known.extend(Observation(*row) for row in rows if row[4] not in present)
-    return Perspective(actor, minute, place, attrs, bonds, tuple(known))
+    return Perspective(actor, minute, place, attrs, bonds, tuple(known), warmth(db, actor, minute))

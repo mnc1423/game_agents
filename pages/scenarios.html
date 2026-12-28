@@ -21,6 +21,7 @@ aside{padding:12px}#search{width:100%;margin-bottom:7px}#list{max-height:445px;o
 #fields{margin:18px 0}#fields label{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:11px}#fields select{max-width:54%}
 #fields input[type=number]{width:85px}#run{flex:1}#results{margin:20px 0}
 table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:12px 3px;border-bottom:1px solid #364459;overflow-wrap:anywhere}th{color:#b4c2d6;font-size:12px}
+td:first-child{white-space:nowrap;padding-right:12px}
 #live{display:block;margin-top:16px}#live[hidden]{display:none}footer{margin-top:18px}
 @media(max-width:950px){main{grid-template-columns:1fr 1fr}aside{grid-column:1/-1}#list{max-height:150px}}
 @media(max-width:650px){main{grid-template-columns:1fr}section{padding:14px}nav button{font-size:13px}h1{font-size:21px}}
@@ -49,7 +50,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;p
 <section id="speech" hidden><small>WHAT THEY SAY</small>
 <p>A local model speaks for this NPC twice, using only what the NPC knows in each case.</p>
 <form id="ask"><input id="question" maxlength="200" required aria-label="Question" value="How are you, and what are you up to?" list="ideas">
-<datalist id="ideas"><option>How are you, and what are you up to?<option>Where is Knight?<option>Has anyone hurt you lately?<option>Who do you trust?<option>Will you come on a quest with me?</datalist>
+<datalist id="ideas"><option>How are you, and what are you up to?<option>Where is Knight?<option>Has anyone hurt you lately?<option>What do you think of Knight?<option>Who do you trust?<option>Will you come on a quest with me?</datalist>
 <select id="model" aria-label="Dialogue model"></select><button id="hear">Hear both</button></form>
 <p id="heard" role="status"></p><div id="lines"></div></section>
 <footer><p>Checks run local rules without calling a language model. Only “Hear both” uses one. Prototype checks use independent snapshots. No game saves are changed.</p><button id="download">Export suite JSON</button></footer>
@@ -59,6 +60,7 @@ const hints=[
 'Both must agree. Compare a patrol and a rescue at 50% fatigue.',
 'The real NPC decides twice at the same moment, first rested and calm, then in the state you set.',
 'The real NPC decides twice, first alone, then with someone around. They should react only to what they know. “Noticed” and “Hours since” apply when the other person is already there.',
+'Choose what happened, how many times and how many days ago. Repeats happened once a day before that. If the NPC only saw it or was told, it happened to someone else. Warmth runs from -5 to 5 and nudges whose company they seek.',
 'Scout only reacts to fatigue he has observed. Present means Knight is on the roster. Pay is per person.',
 'Wizard avoids Ranger after a conflict. Test an apology, an honored rest period and a willing follow-up.',
 'Select available companions for the mage. The ranger objects to sharing a dungeon.',
@@ -66,7 +68,8 @@ const hints=[
 'Simulate one encounter. Cleric offers help, Wizard keeps her plans, or a recipient responds to a compliment or gift.',
 'Simulate repeated model actions. Calls are simulated, including timeouts.'
 ]
-const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is'}
+const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know'}
+const talks=['State awareness','Situation awareness','Memory']
 let data,group,index=0,version=0
 const cases=()=>data[group].cases
 function node(tag,text,cls=''){
@@ -107,9 +110,9 @@ function list(){
  if(!box.childElementCount)box.append(node('p','No matching cases in this group.'))
 }
 function select(i){
- version++;quiet();$('speech').hidden=!group.endsWith('awareness');index=i;list()
+ version++;quiet();$('speech').hidden=!talks.includes(group);index=i;list()
  const c=cases()[i],g=Object.keys(data).indexOf(group)
- $('kind').textContent=g>2?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
+ $('kind').textContent=g>3?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
  $('name').textContent=c.name;$('hint').textContent=hints[g]
  $('fields').replaceChildren()
  Object.entries(data[group].fields).forEach(([key,spec],j)=>{
@@ -150,7 +153,7 @@ async function load(manual=false){
   const checks=Object.values(data).flatMap(g=>g.cases),ok=checks.filter(c=>c.passed).length
   $('summary').textContent=ok+' / '+checks.length+' checks passed'
   $('summary').className=ok===checks.length?'pass':'fail'
-  const count=data['Party votes'].cases.length,real=data['State awareness'].cases.length+data['Situation awareness'].cases.length
+  const count=data['Party votes'].cases.length,real=talks.reduce((n,k)=>n+data[k].cases.length,0)
   $('scope').textContent=count+' party decisions · '+real+' real agent checks · '+(checks.length-count-real)+' prototype cases · '+new Date().toLocaleTimeString()
   if(!group)tab('State awareness')
   else{
@@ -194,7 +197,7 @@ let hearing=0
 function quiet(){hearing++;$('lines').replaceChildren();$('heard').textContent='';$('heard').className=''}
 fetch('/state').then(r=>r.json()).then(s=>{
  $('model').replaceChildren(...s.models.map(m=>new Option(m.label,m.id)))
- const first=s.models.find(m=>m.id===localStorage.speechModel)||s.models.find(m=>m.ready)||s.models.find(m=>m.label.startsWith('gemma-4-E4B'))
+ const first=s.models.find(m=>m.id===localStorage.speechModel)||s.models.find(m=>m.label.startsWith('Qwen3.5-9B-Q4_K_M'))||s.models.find(m=>m.ready)
  if(first)$('model').value=first.id
  $('hear').disabled=!s.models.length
  if(!s.models.length)$('heard').textContent='No GGUF models found.'
