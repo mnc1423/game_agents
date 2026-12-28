@@ -4,6 +4,30 @@
 
 Backend only. Start with party invitations and negotiation. Then test whether characters initiate interactions during downtime. Defer combat, graphics, voice and fine-tuning.
 
+## Next: talking and helping
+
+The model decides, as it does for activities. Code offers what is possible, checks the choice and applies the results.
+
+1. **Talking**
+   - [ ] Offer "talk to X" for each person at the same place. The model picks whom to approach and what to say.
+   - [ ] Let the other NPC's model accept, decline or end the chat from its own private notes.
+   - [ ] Remember chats and refusals. Do not offer the same person again soon after a no.
+   - [ ] Let chats change friendship slowly in either direction. Cap lines per chat and chats per day.
+   - [ ] Let NPCs pass on what they know, so news spreads only by being told.
+2. **Helping**
+   - [ ] Show visible tiredness and injury to people at the same place only.
+   - [ ] Offer "help X". The other NPC may refuse, and both remember it.
+3. **Checks**
+   - [ ] Add Scenario Lab cases for both, showing each side's decision and reason.
+   - [ ] Run several days with the model. Nobody should chat nonstop, get stuck, or end up loving or hating everyone.
+   - [ ] Keep it working without a model, using scores.
+4. **Improve decisions**
+   - [ ] Reduce reasons that do not fit the choice, such as "I wish to study, but Cleric is here" followed by waiting.
+   - [ ] Reconsider an activity when a friend arrives or something important happens, not only when a resented person does.
+   - [ ] Use the new speech on the Campfire page.
+
+After that: personal goals over several days, then apologies and making up.
+
 ## Internal motivation roadmap
 
 **Goal** — Leave Wizard, Knight, Cleric and Ranger alone for 30 simulated days. Each should choose activities, react to others and pursue personal goals without player commands. Use the [personality and attribute reference](docs/personality/README.md) for existing inputs.
@@ -14,22 +38,22 @@ Working means available in the current backend for the stated purpose. Partial m
 
 | System | Purpose | Status |
 |---|---|---|
-| Identity and personality | Give each NPC distinct priorities and a stable disposition. | Partial — editable class defaults exist. Separate core and learned traits are planned. |
+| Identity and personality | Give each NPC distinct priorities and a stable disposition. | Working — core and learned traits are separate, and each character has a want the player can replace. |
 | Emotions and mental state | Make outcomes affect mood, confidence and stress. | Working — events change feelings, which fade toward each character’s normal. |
-| Physical needs and self-preservation | Seek food, rest and safety before exhaustion. | Partial — health, energy and fatigue restrict invitations. NPCs can choose to rest. Food and safety are pending. |
+| Physical needs and self-preservation | Seek food, rest and safety before exhaustion. | Partial — tired or hurt NPCs can rest, and rest heals. Food and safety are pending. |
 | Relationships | Track how each character feels about each other character. | Working — directed scores persist and influence votes. |
 | Perception and beliefs | Restrict decisions to what the NPC has seen, heard or inferred. | Partial — NPCs have places and know only what they did, saw or were told. Inference is pending. |
-| Personal memory | Recall relevant encounters and their consequences. | Partial — each NPC keeps private memories of betrayals and rescues. Interpretation is pending. |
+| Personal memory | Recall relevant encounters and their consequences. | Working — private episodes fade, important ones stay, and repeats become impressions. |
 | Values and interests | Weight competing needs according to character traits. | Partial — interests affect votes and ambitions inform dialogue. |
 | Simulation clock and scheduler | Advance time, queue events and finish activities. | Working — time and pending events persist, and each result applies once. |
 | Needs and desires | Calculate what each NPC currently lacks and wants to satisfy. | Planned |
 | Personal goals | Persist priorities, progress and interrupted plans. | Planned |
-| Utility scoring and planning | Compare feasible activities and select the next action. | Partial — scoring covers invitation votes and solo activities. Social choices are pending. |
-| Autonomous actions | Initiate training, rest, study, work, help and social contact. | Partial — NPCs can choose rest, study or training. The rest is planned. |
+| Utility scoring and planning | Compare feasible activities and select the next action. | Working — a local model chooses among possible actions. Scores are the fallback without a model. |
+| Autonomous actions | Initiate training, rest, study, work, help and social contact. | Partial — NPCs choose rest, study, training, waiting or leaving. Talking and helping are next. |
 | Consequences and self-reflection | Learn from outcomes and adjust future priorities. | Partial — event effects and caution changes exist. Goal review is pending. |
 | Loop prevention | Stop repeated interactions and rapid goal switching. | Partial — live dialogue checks repetition. Autonomous turn limits are prototypes. |
-| Dialogue | Express decisions in each character’s voice. | Partial — live GGUF dialogue supports Wizard and Knight. |
-| Simulation inspector | Inspect needs, goals, decisions and activity history over time. | Partial — the Simulation page shows state, activities, scores and the journal. Needs and goals are pending. |
+| Dialogue | Express decisions in each character’s voice. | Partial — all four speak from their own knowledge in the Scenario Lab and Simulation. The Campfire page still uses the older Wizard and Knight dialogue. |
+| Simulation inspector | Inspect needs, goals, decisions and activity history over time. | Partial — the Simulation page shows state, activities, reasons, memories and the journal. The Scenario Lab compares decisions. Goals are pending. |
 
 ### Implementation order
 
@@ -37,7 +61,7 @@ Module outlines are available in [simulation](simulation/), [motivation](motivat
 
 1. **Time and perception** — `simulation/clock.py`, `scheduler.py`, `events.py`
    - [x] Persist the in-game clock and pending events. Process simultaneous events in a stable order and apply each event once across restarts.
-   - [ ] Give each NPC a location, observations and private memories. Test that an unseen injury cannot trigger help until someone reports it.
+   - [x] Give each NPC a location, observations and private memories. Test that an unseen injury cannot trigger help until someone reports it.
 2. **Needs and desires** — `motivation/needs.py`, `desires.py`
    - [ ] Track urgency from 0 to 100 for survival, rest, safety, belonging, affection, recognition, competence, autonomy, purpose, curiosity, wealth, justice and achievement.
    - [ ] Derive priorities from traits, current state, relationships and relevant experiences. Avoid counting fatigue twice when deriving a need for rest.
