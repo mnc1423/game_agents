@@ -92,14 +92,15 @@ def loop(mode, ticks):
 GROUPS = {
     "Party votes": (party, dict(mission=list(MISSIONS), fatigue=100), []),
     "State awareness": (state, dict(character=NAMES, fatigue=100, energy=100, pain=100,
-        sadness=100, anger=100, motivation=100), [
-        ("Exhausted Wizard", ["Wizard",80,20,0,0,0,50], ["study · library","rest · camp","tired"]),
-        ("Angry Wizard", ["Wizard",0,100,0,0,95,50], ["study · library","train · training ground","feelings"]),
-        ("Angry but exhausted", ["Wizard",80,20,0,0,95,50], ["study · library","rest · camp","tired"]),
-        ("Slightly tired", ["Wizard",15,85,0,0,0,50], ["study · library","study · library","interest"]),
-        ("Exhausted Knight", ["Knight",80,20,0,0,0,50], ["train · training ground","rest · camp","tired"]),
-        ("Knight in pain", ["Knight",0,100,80,0,0,50], ["train · training ground","study · library","interest"]),
-        ("Angry Knight", ["Knight",0,100,0,0,95,50], ["train · training ground","train · training ground","feelings"])]),
+        sadness=100, anger=100, motivation=100, health=100), [
+        ("Exhausted Wizard", ["Wizard",80,20,0,0,0,50,100], ["study · library","rest · camp","tired"]),
+        ("Angry Wizard", ["Wizard",0,100,0,0,95,50,100], ["study · library","train · training ground","feelings"]),
+        ("Angry but exhausted", ["Wizard",80,20,0,0,95,50,100], ["study · library","rest · camp","tired"]),
+        ("Slightly tired", ["Wizard",15,85,0,0,0,50,100], ["study · library","study · library","interest"]),
+        ("Exhausted Knight", ["Knight",80,20,0,0,0,50,100], ["train · training ground","rest · camp","tired"]),
+        ("Knight in pain", ["Knight",0,100,80,0,0,50,100], ["train · training ground","study · library","interest"]),
+        ("Angry Knight", ["Knight",0,100,0,0,95,50,100], ["train · training ground","train · training ground","feelings"]),
+        ("Badly hurt", ["Wizard",0,100,0,0,0,50,10], ["study · library","rest · camp","tired"])]),
     "Situation awareness": (situation, dict(character=NAMES, fatigue=100, other=NAMES, bond=list(BONDS),
         place=list(PLACES), timing=ARRIVALS, noticed=True, hours=12), [
         ("Betrayer in the library", ["Wizard",0,"Knight","Betrayer","library","Already there",True,0],
@@ -194,6 +195,16 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
 SAVES = {"State awareness": (state_saves, ("Rested and calm", "In this state")),
          "Situation awareness": (situation_saves, ("Alone", "With them")),
          "Memory": (memory_saves, ("If it never happened", "Remembering it"))}
+
+
+def choose(group, values, decide):
+    """Let a model decide on both sides of a case, before anyone has decided for it."""
+    make, titles = SAVES[group]
+    sides = []
+    for title, db in zip(titles, make(**arguments(group, values), decided=False)):
+        sides.append({"title": title, **decide(db, values[0])})
+        db.close()
+    return sides
 
 
 def hear(group, values, voice):

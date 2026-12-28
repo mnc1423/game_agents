@@ -23,7 +23,7 @@ def score(view, action, recent) -> Score:
     a = view.attributes
     kind = action.kind
     if kind == "rest":
-        tired = max(a["fatigue"], a["sleepiness"], 100 - a["energy"])
+        tired = max(a["fatigue"], a["sleepiness"], 100 - a["energy"], 100 - a["health"])
         parts = dict(need=.7*tired + .1*a["stress"] + .1*a["pain"])
         parts["feelings"] = .1*a["sadness"] + .1*a["anxiety"]
     else:

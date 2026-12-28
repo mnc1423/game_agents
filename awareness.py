@@ -66,21 +66,22 @@ def decide(db, actor):
     return outcome(db, actor)
 
 
-def state_saves(character, **attrs):
+def state_saves(character, decided=True, **attrs):
     """The same moment, first rested and calm, then in the given state."""
     saves = stage(character), stage(character, **attrs)
-    for db in saves:
+    for db in saves if decided else ():
         decide(db, character)
     return saves
 
 
-def situation_saves(character, fatigue, other, bond, place, timing, noticed, hours):
+def situation_saves(character, fatigue, other, bond, place, timing, noticed, hours, decided=True):
     """The same moment, first alone, then with someone at a place the NPC may know about."""
     if character == other:
         raise ValueError
     mood = dict(fatigue=fatigue, energy=100-fatigue)
     alone = stage(character, **mood)
-    decide(alone, character)
+    if decided:
+        decide(alone, character)
     db = stage(character, **mood)
     later = timing == "Walks in later"
     with db:
@@ -98,12 +99,13 @@ def situation_saves(character, fatigue, other, bond, place, timing, noticed, hou
     with db:
         sim.start(db, PLACES[place], other, place)
     if later:
-        sim.advance(db, START+45)
+        # Undecided stops just before the ten-minute review, with the arrival in plain sight.
+        sim.advance(db, START+(45 if decided else 39))
     else:
         sim.advance(db, START+60*hours)
     # What they knew when deciding, before walking in on anyone.
     facts = [m.fact for m in perspective(db, character).memories if m.subject == other and m.kind == "whereabouts"]
-    if not later:
+    if decided and not later:
         decide(db, character)
     return alone, db, facts[0] if facts else "nothing"
 
@@ -129,7 +131,7 @@ EPISODES = {"They betrayed me": ("betrayed", True), "They rescued me": ("rescued
 SOURCES = ["Lived it", "Saw it", "Was told"]
 
 
-def memory_saves(character, other, event, times, days, source):
+def memory_saves(character, other, event, times, days, source, decided=True):
     """The same moment, without and with something that happened days ago, once a day before that."""
     if character == other:
         raise ValueError
@@ -151,7 +153,7 @@ def memory_saves(character, other, event, times, days, source):
                 world.apply(graph, dict(actor=a, target=b, kind=kind))
         after.execute("UPDATE relations SET bond=? WHERE source=? AND target=?",
                       (json.dumps(graph[character][other]), character, other))
-    for db in (before, after):
+    for db in (before, after) if decided else ():
         decide(db, character)
     return before, after
 

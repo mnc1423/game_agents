@@ -96,21 +96,47 @@ def choice_cause(scores, kind, options=None, location="camp"):
     return "personality" if parts.get("personality", 0) > parts.get("interest", 0) else "interest"
 
 
-def choose_next(db, actor):
+def own_choice(db, actor, mind):
+    """Ask the NPC's own mind. Without a usable answer the scores decide."""
+    return mind(db, actor) if mind else None
+
+
+def carry_out(db, view, pick):
+    """Do what the NPC decided and keep their reason and words with it."""
+    actor, minute = view.actor, view.minute
+    if pick["kind"]:
+        event = start(db, pick["kind"], actor, pick["place"])
+        doing = pick["kind"] + (" at camp" if pick["place"] == "camp" else " at the " + pick["place"])
+    else:
+        event = wait(db, view)
+        doing = "to wait"
+    choice = dict(event_id=event.event_id, reason=pick["thought"], cause="own", say=pick["say"])
+    db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+actor, json.dumps(choice)))
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)",
+               (actor, f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose {doing} · {pick['thought']}"))
+
+
+def wait(db, view):
+    event = Event(f"idle:{view.actor}:{view.minute}", view.minute + MOTIVATION_INTERVAL, "idle", view.actor, view.location)
+    Clock(db).queue.schedule(event)
+    # Re-enable a review canceled by a toggle in this same minute.
+    db.execute("UPDATE events SET done=0 WHERE event_id=?", (event.event_id,))
+    return event
+
+
+def choose_next(db, actor, mind=None):
     if db.execute("SELECT 1 FROM events WHERE actor=? AND done=0 AND kind!='react'", (actor,)).fetchone():
         return
     view = perspective(db, actor)
-    clock = Clock(db)
-    minute = clock.minute
+    if pick := own_choice(db, actor, mind):
+        return carry_out(db, view, pick)
+    minute = view.minute
     options = options_for(db, view)
     scores = best(options, view.location)
     seed = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()[0]
     kind, impulses = choose(scores, seed, actor, minute)
     if kind is None:
-        event = Event(f"idle:{actor}:{minute}", minute + MOTIVATION_INTERVAL, "idle", actor, view.location)
-        clock.queue.schedule(event)
-        # Re-enable a review canceled by a toggle in this same minute.
-        db.execute("UPDATE events SET done=0 WHERE event_id=?", (event.event_id,))
+        wait(db, view)
         return
 
     winner = next(s for s in scores if s.kind == kind)
@@ -145,16 +171,16 @@ def start_choice(db, view, winner, scores, impulses, cause):
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)", (actor, note))
 
 
-def set_auto(db, on):
+def set_auto(db, on, mind=None):
     db.execute("UPDATE meta SET value=? WHERE key='autonomous'", (str(int(on)),))
     if on:
         for actor, in db.execute("SELECT name FROM characters ORDER BY rowid"):
-            choose_next(db, actor)
+            choose_next(db, actor, mind)
     else:
         db.execute("UPDATE events SET done=1 WHERE kind IN ('idle','react') AND done=0")
 
 
-def react(db, event):
+def react(db, event, mind=None):
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
     if not autonomous(db):
         return
@@ -170,6 +196,18 @@ def react(db, event):
                 and regard(view.relationships[m.subject]) <= -60]
     if not avoiding:
         return
+    place = "camp" if view.location == "camp" else "the " + view.location
+
+    def leave():
+        finish(db, current, view.minute, f"left {place} early · avoiding " + " and ".join(avoiding))
+        for other in avoiding:
+            record(db, Event(f"{event.event_id}:{other}", view.minute, "avoided", view.actor, view.location, other))
+
+    if pick := own_choice(db, event.actor, mind):
+        if pick["choice"] != "stay":
+            leave()
+            carry_out(db, view, pick)
+        return
     options = options_for(db, view)
     staying = next((s for s in options if s.kind == current.kind and s.place == view.location), None)
     if not staying or staying.parts.get("company", 0) >= 0:
@@ -178,14 +216,11 @@ def react(db, event):
     winner = max(elsewhere, key=lambda s: s.total, default=None)
     if not winner or winner.total < max(IDLE_BELOW, staying.total + LEAVE_MARGIN):
         return
-    place = "camp" if view.location == "camp" else "the " + view.location
-    finish(db, current, view.minute, f"left {place} early · avoiding " + " and ".join(avoiding))
-    for other in avoiding:
-        record(db, Event(f"{event.event_id}:{other}", view.minute, "avoided", view.actor, view.location, other))
+    leave()
     start_choice(db, view, winner, elsewhere, {}, "avoid")
 
 
-def advance(db, until) -> tuple[Event, ...]:
+def advance(db, until, mind=None) -> tuple[Event, ...]:
     if db.in_transaction:
         raise ValueError("advance requires an idle connection")
     clock = Clock(db)
@@ -204,13 +239,13 @@ def advance(db, until) -> tuple[Event, ...]:
             if not due:
                 return tuple(finished)
             if due[0].kind == "react":
-                react(db, due[0])
+                react(db, due[0], mind)
             elif apply_once(db, due[0]):
                 if due[0].kind != "idle":
                     together(db, due[0])
                     finished.append(due[0])
                 if autonomous(db):
-                    choose_next(db, due[0].actor)
+                    choose_next(db, due[0].actor, mind)
 
 
 def overview(db) -> dict:
@@ -231,8 +266,10 @@ def overview(db) -> dict:
     current = {}
     reasons = {}
     for actor, kind, event_id, end in pending:
-        if kind in ACTIVITIES:
-            choice = choices.get(actor, {})
+        choice = choices.get(actor, {})
+        if choice.get("event_id") == event_id and choice.get("say"):
+            reasons[actor], current[actor] = choice["reason"], choice["say"]
+        elif kind in ACTIVITIES:
             cause = None
             if choice.get("event_id") == event_id:
                 reasons[actor] = choice["reason"]

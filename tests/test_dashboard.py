@@ -70,7 +70,7 @@ class Simulation(unittest.TestCase):
 
     def test_speak(self):
         def ask(**changes):
-            case = dict(group="State awareness", values=["Wizard", 80, 20, 0, 0, 0, 50], question="Hi?", model="none") | changes
+            case = dict(group="State awareness", values=["Wizard", 80, 20, 0, 0, 0, 50, 100], question="Hi?", model="none") | changes
             conn = HTTPConnection(*self.server.server_address, timeout=5)
             self.addCleanup(conn.close)
             conn.request("POST", "/speak", json.dumps(case), {"Content-Type": "application/json"})

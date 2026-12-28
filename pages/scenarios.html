@@ -48,10 +48,10 @@ td:first-child{white-space:nowrap;padding-right:12px}
 <a id="live" hidden>Open in live dialogue →</a></section>
 </main>
 <section id="speech" hidden><small>WHAT THEY SAY</small>
-<p>A local model speaks for this NPC twice, using only what the NPC knows in each case.</p>
+<p>A local model speaks for this NPC twice, using only what the NPC knows in each case. <b>Hear both</b> asks your question after the scores have decided. <b>Let the model decide</b> gives it the possible actions and lets it choose for itself.</p>
 <form id="ask"><input id="question" maxlength="200" required aria-label="Question" value="How are you, and what are you up to?" list="ideas">
 <datalist id="ideas"><option>How are you, and what are you up to?<option>Where is Knight?<option>Has anyone hurt you lately?<option>What do you think of Knight?<option>Who do you trust?<option>Will you come on a quest with me?</datalist>
-<select id="model" aria-label="Dialogue model"></select><button id="hear">Hear both</button></form>
+<select id="model" aria-label="Dialogue model"></select><button id="hear">Hear both</button><button id="choose" type="button">Let the model decide</button></form>
 <p id="heard" role="status"></p><div id="lines"></div></section>
 <footer><p>Checks run local rules without calling a language model. Only “Hear both” uses one. Prototype checks use independent snapshots. No game saves are changed.</p><button id="download">Export suite JSON</button></footer>
 <script>
@@ -203,19 +203,23 @@ fetch('/state').then(r=>r.json()).then(s=>{
  if(!s.models.length)$('heard').textContent='No GGUF models found.'
 }).catch(()=>{$('heard').textContent='Models could not be listed.'})
 $('model').onchange=()=>{localStorage.speechModel=$('model').value}
-$('ask').onsubmit=async e=>{
- e.preventDefault();quiet()
- const ticket=hearing,button=$('hear')
- button.disabled=true;$('heard').textContent='Thinking… The first answer takes longer while the model loads.'
+$('ask').onsubmit=e=>{e.preventDefault();talk(false)}
+$('choose').onclick=()=>talk(true)
+async function talk(decide){
+ quiet()
+ const ticket=hearing,buttons=[$('hear'),$('choose')]
+ for(const b of buttons)b.disabled=true
+ $('heard').textContent='Thinking… The first answer takes longer while the model loads.'
  try{
-  const res=await fetch('/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({group,values:inputs(),question:$('question').value,model:$('model').value})})
+  const res=await fetch('/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({group,values:inputs(),question:$('question').value||'?',decide,model:$('model').value})})
   const r=await res.json()
   if(ticket!==hearing)return
   if(!res.ok)throw Error(r.error)
   $('heard').textContent=r.model+' · '+r.seconds+' s'
   r.sides.forEach((side,i)=>{
    const card=node('article',''),facts=node('dl',''),more=node('details','')
-   card.append(node('small',side.title.toUpperCase()),node('q',side.line||'…'))
+   card.append(node('small',side.title.toUpperCase()),node('q',side.line||side.say||'…'))
+   if(decide)card.insertBefore(node('h2',(side.kind||'wait')+' · '+side.place),card.lastChild),card.append(node('p','Why: '+side.thought))
    if(side.unknown.length)card.append(node('p','Brought up '+side.unknown.join(' and ')+' without knowing anything about them.','fail'))
    for(const [name,items] of Object.entries(side.layers)){
     if(!items.length)continue
@@ -225,7 +229,7 @@ $('ask').onsubmit=async e=>{
    card.append(more);$('lines').append(card)
   })
  }catch(e){if(ticket===hearing){$('heard').textContent=e.message;$('heard').className='fail'}}
- finally{button.disabled=false}
+ finally{for(const b of buttons)b.disabled=false}
 }
 $('search').oninput=list;$('failed').onchange=list;$('all').onclick=()=>load(true);$('reset').onclick=()=>select(index)
 $('download').onclick=()=>{

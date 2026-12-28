@@ -14,7 +14,8 @@ from model_catalog import ModelError, discover, runner, server_binary
 
 import world
 from simulation import activities
-from scenarios import suite, evaluate, hear
+from agent import Mind, decide as decide_action
+from scenarios import suite, evaluate, hear, choose
 from speech import speak
 from personalities import MISSIONS
 from check_model import decide
@@ -26,6 +27,26 @@ sessions = OrderedDict()
 
 
 def simulate(path, data):
+    """Run one request. A "mind" is the model that decides for the NPCs."""
+    key = data.pop("mind", None) if path in ("/sim/auto", "/sim/advance") else None
+    if key is None:
+        return run(path, data)
+    model = discover().get(key) if isinstance(key, str) else None
+    if not model:
+        raise ValueError("Model unavailable. Reload the page and select a model.")
+    if not lock.acquire(False):
+        raise ValueError("The model is busy. Try again shortly.")
+    try:
+        mind = Mind(model.name, runner.endpoint(model), runner.token)
+        result = run(path, data, mind)
+        return result | {"mind": model.label, "decisions": mind.calls, "mind_failed": mind.failed}
+    except ModelError as exc:
+        raise ValueError(str(exc)) from exc
+    finally:
+        lock.release()
+
+
+def run(path, data, mind=None):
     if path == "/sim/new":
         if set(data) != {"confirm"} or data["confirm"] is not True:
             raise ValueError("Confirm before starting a new game.")
@@ -44,7 +65,7 @@ def simulate(path, data):
         with advance_lock, closing(sqlite3.connect(world.DB)) as db:
             with db:
                 db.execute("BEGIN IMMEDIATE")
-                activities.set_auto(db, data["on"])
+                activities.set_auto(db, data["on"], mind)
             return activities.overview(db)
 
     if path == "/sim/start":
@@ -73,9 +94,9 @@ def simulate(path, data):
             finished = ()
             while not finished:
                 stop = db.execute("SELECT min(minute) FROM events WHERE done=0").fetchone()[0]
-                finished = activities.advance(db, max(clock.minute, stop))
+                finished = activities.advance(db, max(clock.minute, stop), mind)
         else:
-            finished = activities.advance(db, target)
+            finished = activities.advance(db, target, mind)
         result = activities.overview(db)
         result["finished"] = [dict(actor=e.actor, kind=e.kind, minute=e.minute) for e in finished]
         return result
@@ -135,6 +156,7 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(question, str) or not 1 <= len(question.strip()) <= 200:
                 raise ValueError
             hear(group, values, lambda *_: {})
+            deciding = data.get("decide", False) is True
             model = discover().get(data["model"])
         except (ValueError, KeyError, TypeError):
             return self.reply({"error": "Check the inputs. The question can be up to 200 characters."}, 400)
@@ -145,8 +167,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             start = monotonic()
             base = runner.endpoint(model)
-            sides = hear(group, values, lambda actor, layers: speak(
-                model.name, actor, layers, question.strip(), base=base, token=runner.token))
+            if deciding:
+                sides = choose(group, values, lambda db, actor: decide_action(
+                    model.name, db, actor, base=base, token=runner.token))
+            else:
+                sides = hear(group, values, lambda actor, layers: speak(
+                    model.name, actor, layers, question.strip(), base=base, token=runner.token))
             result = {"model": model.label, "sides": sides, "seconds": round(monotonic()-start, 1)}
         except ModelError as exc:
             return self.reply({"error": str(exc)}, 502)

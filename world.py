@@ -26,7 +26,7 @@ BONDS = tuple(RELATIONS)
 # The selected actor experiences the event. Only that actor's outlook changes.
 EVENTS = {
     "rest": ("rested at camp with", {"fatigue": -40, "energy": 30, "sleepiness": -40,
-                                    "stress": -10, "pain": -5}),
+                                    "stress": -10, "pain": -5, "health": 10}),
     "rescued": ("was rescued by", {"trust": 20, "friendship": 12, "mood": 10, "gratitude": 25, "respect": 10}),
     "betrayed": ("was betrayed by", {"trust": -30, "resentment": 30, "mood": -15, "anger": 25, "sadness": 15}),
     "repair": ("accepted an apology from", {"trust": 5, "resentment": -15, "anger": -15}),

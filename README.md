@@ -49,7 +49,7 @@ Start the same dashboard and visit [Scenario Lab](http://127.0.0.1:8765/scenario
 
 Party votes exercise the same Python decision engine as Campfire with default profiles for all 101 fatigue levels and three missions. **Open in live dialogue** transfers the inputs to the camp screen. Select **Ask both** there to generate dialogue.
 
-**State awareness**, **Situation awareness** and **Memory** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. Memory cases show what is recalled, any lasting impression and its pull on company. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings, body, situation, memories, relationships and current decision, all shown on the page. Speech varies by model and is not graded. Qwen3.5 9B (Q4_K_M) is the default when it is installed.
+**State awareness**, **Situation awareness** and **Memory** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. Memory cases show what is recalled, any lasting impression and its pull on company. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings, body, situation, memories, relationships and current decision, all shown on the page. **Let the model decide** lets it choose the action on each side instead. Speech varies by model and is not graded. Qwen3.5 9B (Q4_K_M) is the default when it is installed.
 
 The other six groups use isolated prototype rules in scenarios.py. They illustrate planned behavior and do not test saved games, actual conversations, model timeouts, or state across restarts. The suite runs without a GPU. Run the tests from a terminal with `.venv/bin/python -m unittest`.
 
@@ -60,6 +60,10 @@ Open [Simulation](http://127.0.0.1:8765/simulation) to assign Rest, Study or Tra
 Turn on **NPCs choose** to let each character score available activities by needs, interests, personality, effort and recent repetition. A small saved-seed impulse can break close calls. Resting happens at camp or the inn, studying at the library and training at the training ground. Characters know only what they did, saw or were told, and prefer places without people they distrust. Ten minutes after meeting someone they dislike, NPCs may leave early if another place scores high enough. Idle NPCs reconsider every 30 minutes.
 
 **New game** resets the characters, relationships, clock and journal. It first copies your save to `backups/`. To go back, stop the dashboard and copy a backup over `campfire.sqlite3`.
+
+### Who decides
+
+Choose a local model beside **NPCs choose** and each character decides for itself. The model gets that character's wants, state, situation and memories, plus the actions that are possible right now. It picks one, with a private reason and a spoken line. Code only checks the choice and applies the results. If the model stops answering, scores decide the rest of that step. **By scores** is instant and needs no model. A character's **ambitions** in the relationship editor replace the built-in want.
 
 ### Memory
 

@@ -100,6 +100,8 @@ def decision_text(db, view):
     saved = db.execute("SELECT value FROM meta WHERE key=?", ("choice:"+view.actor,)).fetchone()
     choice = json.loads(saved[0]) if saved else {}
     cause = choice.get("cause") if choice.get("event_id") == row[0] else None
+    if cause == "own":
+        return f"You chose {DOING[row[1]]} {at(row[2])}. Your reason: {choice['reason']}"
     liked = {m.subject: regard(view.relationships[m.subject]) + 10 * view.warmth.get(m.subject, 0)
              for m in view.memories if m.kind == "whereabouts"}
     names = " and ".join(n for n, v in liked.items() if (v < 0 if cause == "avoid" else v > 0))
