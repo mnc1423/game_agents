@@ -11,5 +11,6 @@ EFFECTS = EVENTS["rest"][1]
 def propose(view: Perspective, goal: Goal | None = None) -> tuple[Action, ...]:
     a = view.attributes
     if a["fatigue"] > 0 or a["sleepiness"] > 0 or a["energy"] < 100:
-        return (Action("rest", view.actor, 240, {Need.REST: 40}, 0, EFFECTS, "camp"),)
+        return tuple(Action("rest", view.actor, 240, {Need.REST: 40}, 0, EFFECTS, place)
+                     for place in ("camp", "inn"))
     return ()

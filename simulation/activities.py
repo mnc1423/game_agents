@@ -1,16 +1,19 @@
 """Schedule and finish solo activities in game time."""
 import json
+from dataclasses import replace
 import world
 from layers import fade
-from motivation.utility import choose, score
-from .clock import Clock, MOTIVATION_INTERVAL
-from .consequences import ACTIVITIES, apply_once
+from motivation.utility import IDLE_BELOW, choose, regard, score
+from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
+from .consequences import ACTIVITIES, apply_once, finish
 from .lines import line
 from .events import Event
-from .perception import move, perspective, memories
+from .perception import move, nearby, perspective, memories
+
+LEAVE_MARGIN = 5
 
 
-def start(db, kind, actor) -> Event:
+def start(db, kind, actor, place=None) -> Event:
     if kind not in ACTIVITIES:
         raise ValueError("unknown activity")
     view = perspective(db, actor)
@@ -18,15 +21,30 @@ def start(db, kind, actor) -> Event:
     if any(row[0] in ACTIVITIES for row in pending):
         raise ValueError("actor already busy")
     clock = Clock(db)
-    options = ACTIVITIES[kind].propose(view)
+    if place is None:
+        place = next((s.place for s in scores_for(db, view) if s.kind == kind), None)
+    options = [a for a in ACTIVITIES[kind].propose(view) if a.place == place]
     if not options:
         raise ValueError("infeasible activity")
     action = options[0]
     event = Event(f"{kind}:{actor}:{view.minute}", view.minute + action.duration_minutes,
                   action.kind, actor, action.place)
-    db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind='idle'", (actor,))
+    db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind IN ('idle','react')", (actor,))
     clock.queue.schedule(event)
     move(db, view, event)
+    if view.location != event.location and autonomous(db):
+        for other in nearby(db, event.location):
+            if other == actor:
+                continue
+            for name, target in ((actor, other), (other, actor)):
+                bond = perspective(db, name).relationships[target]
+                if regard(bond) <= -60:
+                    review = Event(f"react:{name}:{view.minute}", view.minute + PHYSICAL_INTERVAL,
+                                   "react", name, event.location)
+                    db.execute("UPDATE events SET location=? WHERE event_id=? AND done=1",
+                               (event.location, review.event_id))
+                    clock.queue.schedule(review)
+                    db.execute("UPDATE events SET done=0 WHERE event_id=?", (review.event_id,))
     return event
 
 
@@ -34,7 +52,7 @@ def autonomous(db):
     return db.execute("SELECT value FROM meta WHERE key='autonomous'").fetchone()[0] == "1"
 
 
-def scores_for(db, view):
+def options_for(db, view):
     recent = tuple(row[0] for row in db.execute("""
         SELECT kind FROM events WHERE actor=? AND done=1 AND kind IN ('study','train','rest')
         ORDER BY minute DESC, seq DESC LIMIT 3
@@ -43,14 +61,32 @@ def scores_for(db, view):
             for action in module.propose(view)]
 
 
-def choice_cause(scores, kind):
+def best(options, location):
+    winners = {}
+    for item in options:
+        old = winners.get(item.kind)
+        if not old or (item.total, item.place == location) > (old.total, old.place == location):
+            winners[item.kind] = item
+    return list(winners.values())
+
+
+def scores_for(db, view):
+    return best(options_for(db, view), view.location)
+
+
+def choice_cause(scores, kind, options=None, location="camp"):
+    if options is None:
+        options = scores
     winner = next(s for s in scores if s.kind == kind)
+    alone = [replace(s, total=s.total-s.parts.get("company", 0)) for s in options]
+    preferred = best(alone, location)
+    if any(s.kind == kind and s.place != winner.place for s in preferred):
+        return "join" if winner.parts.get("company", 0) > 0 else "avoid"
     if any(s.kind != kind and s.total >= winner.total for s in scores):
         return "impulse"
     parts = winner.parts
     # Would someone else's presence elsewhere, or here, have changed the pick?
-    alone = {s.kind: s.total - s.parts.get("company", 0) for s in scores}
-    if any(total > alone[kind] for total in alone.values()):
+    if any(s.total > winner.total - parts.get("company", 0) for s in preferred):
         return "join" if parts.get("company", 0) > 0 else "avoid"
     if parts.get("feelings", 0) >= 3:
         return "feelings"
@@ -60,12 +96,13 @@ def choice_cause(scores, kind):
 
 
 def choose_next(db, actor):
-    if db.execute("SELECT 1 FROM events WHERE actor=? AND done=0", (actor,)).fetchone():
+    if db.execute("SELECT 1 FROM events WHERE actor=? AND done=0 AND kind!='react'", (actor,)).fetchone():
         return
     view = perspective(db, actor)
     clock = Clock(db)
     minute = clock.minute
-    scores = scores_for(db, view)
+    options = options_for(db, view)
+    scores = best(options, view.location)
     seed = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()[0]
     kind, impulses = choose(scores, seed, actor, minute)
     if kind is None:
@@ -75,10 +112,20 @@ def choose_next(db, actor):
         db.execute("UPDATE events SET done=0 WHERE event_id=?", (event.event_id,))
         return
 
-    event = start(db, kind, actor)
+    winner = next(s for s in scores if s.kind == kind)
+    cause = choice_cause(scores, kind, options, view.location)
+    start_choice(db, view, winner, scores, impulses, cause)
+
+
+def start_choice(db, view, winner, scores, impulses, cause):
+    actor, minute = view.actor, view.minute
+    event = start(db, winner.kind, actor, winner.place)
+    def label(item):
+        return "rest at the inn" if item.kind == "rest" and item.place == "inn" else item.kind
+
     details = []
     for item in sorted(scores, key=lambda s: -s.total):
-        detail = f"{item.kind} {item.total}"
+        detail = f"{label(item)} {item.total}"
         extras = []
         if "feelings" in item.parts:
             extras.append(f"{item.parts['feelings']:+d} feelings")
@@ -89,8 +136,8 @@ def choose_next(db, actor):
         if extras:
             detail += " (" + ", ".join(extras) + ")"
         details.append(detail)
-    reason = kind + " · " + ", ".join(details)
-    choice = json.dumps(dict(event_id=event.event_id, reason=reason, cause=choice_cause(scores, kind)))
+    reason = label(winner) + " · " + ", ".join(details)
+    choice = json.dumps(dict(event_id=event.event_id, reason=reason, cause=cause))
     db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+actor, choice))
     day, time = divmod(minute, 1440)
     note = f"Day {day+1} {time//60:02d}:{time%60:02d} · {actor} chose {reason}"
@@ -103,7 +150,36 @@ def set_auto(db, on):
         for actor, in db.execute("SELECT name FROM characters ORDER BY rowid"):
             choose_next(db, actor)
     else:
-        db.execute("UPDATE events SET done=1 WHERE kind='idle' AND done=0")
+        db.execute("UPDATE events SET done=1 WHERE kind IN ('idle','react') AND done=0")
+
+
+def react(db, event):
+    db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if not autonomous(db):
+        return
+    row = db.execute("""
+        SELECT event_id,minute,kind,actor,location,target FROM events
+        WHERE actor=? AND done=0 AND kind IN ('rest','study','train')
+    """, (event.actor,)).fetchone()
+    if not row:
+        return
+    current = Event(*row)
+    view = perspective(db, event.actor)
+    avoiding = [m.subject for m in view.memories if m.place == view.location
+                and regard(view.relationships[m.subject]) <= -60]
+    if not avoiding:
+        return
+    options = options_for(db, view)
+    staying = next((s for s in options if s.kind == current.kind and s.place == view.location), None)
+    if not staying or staying.parts.get("company", 0) >= 0:
+        return
+    elsewhere = best([s for s in options if s.place != view.location], view.location)
+    winner = max(elsewhere, key=lambda s: s.total, default=None)
+    if not winner or winner.total < max(IDLE_BELOW, staying.total + LEAVE_MARGIN):
+        return
+    place = "camp" if view.location == "camp" else "the " + view.location
+    finish(db, current, view.minute, f"left {place} early · avoiding " + " and ".join(avoiding))
+    start_choice(db, view, winner, elsewhere, {}, "avoid")
 
 
 def advance(db, until) -> tuple[Event, ...]:
@@ -124,7 +200,9 @@ def advance(db, until) -> tuple[Event, ...]:
                                    (json.dumps(node), name))
             if not due:
                 return tuple(finished)
-            if apply_once(db, due[0]):
+            if due[0].kind == "react":
+                react(db, due[0])
+            elif apply_once(db, due[0]):
                 if due[0].kind != "idle":
                     finished.append(due[0])
                 if autonomous(db):

@@ -12,6 +12,11 @@ class Score:
     kind: str
     total: int
     parts: Mapping[str, int]
+    place: str = "camp"
+
+
+def regard(bond):
+    return bond["trust"] + bond["friendship"] - 100 - 2*bond["resentment"]
 
 
 def score(view, action, recent) -> Score:
@@ -42,12 +47,11 @@ def score(view, action, recent) -> Score:
     for memory in view.memories:
         if memory.kind != "whereabouts" or memory.place != action.place:
             continue
-        bond = view.relationships[memory.subject]
-        tenths += bond["trust"] + bond["friendship"] - 100 - 2*bond["resentment"]
+        tenths += regard(view.relationships[memory.subject])
     company = round(max(-20, min(10, tenths/10)))
     if company:
         parts["company"] = company
-    return Score(kind, sum(parts.values()), parts)
+    return Score(kind, sum(parts.values()), parts, action.place)
 
 
 def choose(scores, seed, actor, minute):
