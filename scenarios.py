@@ -1,4 +1,5 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
+from awareness import ARRIVALS, BONDS, NAMES, PLACES, situation, state
 from personalities import MISSIONS, invitation
 
 
@@ -88,6 +89,37 @@ def loop(mode, ticks):
 # Fields are ordered to match the preset inputs. Numeric limits are inclusive.
 GROUPS = {
     "Party votes": (party, dict(mission=list(MISSIONS), fatigue=100), []),
+    "State awareness": (state, dict(character=NAMES, fatigue=100, energy=100, pain=100,
+        sadness=100, anger=100, motivation=100), [
+        ("Exhausted Wizard", ["Wizard",80,20,0,0,0,50], ["study · library","rest · camp","tired"]),
+        ("Angry Wizard", ["Wizard",0,100,0,0,95,50], ["study · library","train · training ground","feelings"]),
+        ("Angry but exhausted", ["Wizard",80,20,0,0,95,50], ["study · library","rest · camp","tired"]),
+        ("Slightly tired", ["Wizard",15,85,0,0,0,50], ["study · library","study · library","interest"]),
+        ("Exhausted Knight", ["Knight",80,20,0,0,0,50], ["train · training ground","rest · camp","tired"]),
+        ("Knight in pain", ["Knight",0,100,80,0,0,50], ["train · training ground","study · library","interest"]),
+        ("Angry Knight", ["Knight",0,100,0,0,95,50], ["train · training ground","train · training ground","feelings"])]),
+    "Situation awareness": (situation, dict(character=NAMES, fatigue=100, other=NAMES, bond=list(BONDS),
+        place=list(PLACES), timing=ARRIVALS, noticed=True, hours=12), [
+        ("Betrayer in the library", ["Wizard",0,"Knight","Betrayer","library","Already there",True,0],
+            ["study · library","train · training ground","Knight is at the library","avoiding them"]),
+        ("Betrayer nobody noticed", ["Wizard",0,"Knight","Betrayer","library","Already there",False,0],
+            ["study · library","study · library","nothing","interest"]),
+        ("Seen 3 hours ago", ["Wizard",0,"Knight","Betrayer","library","Already there",True,3],
+            ["study · library","train · training ground","Knight is at the library","avoiding them"]),
+        ("Seen 5 hours ago", ["Wizard",0,"Knight","Betrayer","library","Already there",True,5],
+            ["study · library","study · library","nothing","interest"]),
+        ("Betrayer somewhere else", ["Wizard",0,"Knight","Betrayer","training ground","Already there",True,0],
+            ["study · library","study · library","Knight is at the training ground","interest"]),
+        ("Neutral person there", ["Wizard",0,"Knight","Neutral","library","Already there",True,0],
+            ["study · library","study · library","Knight is at the library","interest"]),
+        ("Tired, betrayer at camp", ["Wizard",70,"Knight","Betrayer","camp","Already there",True,0],
+            ["rest · camp","rest · inn","Knight is at camp","avoiding them"]),
+        ("Tired, friend at the inn", ["Wizard",70,"Cleric","Friend","inn","Already there",True,0],
+            ["rest · camp","rest · inn","Cleric is at the inn","joining them"]),
+        ("Betrayer walks in", ["Wizard",0,"Knight","Betrayer","library","Walks in later",True,0],
+            ["study · library","train · training ground","Knight is at the library","avoiding them"]),
+        ("Friend walks in", ["Wizard",0,"Cleric","Friend","library","Walks in later",True,0],
+            ["study · library","study · library","Cleric is at the library","interest"])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
