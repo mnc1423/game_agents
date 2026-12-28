@@ -49,7 +49,7 @@ Start the same dashboard and visit [Scenario Lab](http://127.0.0.1:8765/scenario
 
 Party votes exercise the same Python decision engine as Campfire with default profiles for all 101 fatigue levels and three missions. **Open in live dialogue** transfers the inputs to the camp screen. Select **Ask both** there to generate dialogue.
 
-**State awareness** and **Situation awareness** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. These groups test decisions, not generated dialogue.
+**State awareness** and **Situation awareness** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings, body, situation, memories, relationships and current decision, all shown on the page. Speech varies by model and is not graded.
 
 The other six groups use isolated prototype rules in scenarios.py. They illustrate planned behavior and do not test saved games, actual conversations, model timeouts, or state across restarts. The suite runs without a GPU. Run the tests from a terminal with `.venv/bin/python -m unittest`.
 

@@ -62,7 +62,7 @@ def local_files():
     roots.extend([(extra, "local"), (QWEN4_DOWNLOAD, "local")])
     for root, owner in roots:
         for path in sorted(root.rglob("*.gguf")):
-            if "mmproj" in path.name.lower():
+            if any(word in path.name.lower() for word in ("mmproj", "embed")):
                 continue
             shards = gguf_shards(path)
             if not shards:

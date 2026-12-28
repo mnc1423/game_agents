@@ -68,6 +68,21 @@ class Simulation(unittest.TestCase):
         self.assertNotEqual(second, state["backup"])
         self.assertEqual(self.start()[0], 200)
 
+    def test_speak(self):
+        def ask(**changes):
+            case = dict(group="State awareness", values=["Wizard", 80, 20, 0, 0, 0, 50], question="Hi?", model="none") | changes
+            conn = HTTPConnection(*self.server.server_address, timeout=5)
+            self.addCleanup(conn.close)
+            conn.request("POST", "/speak", json.dumps(case), {"Content-Type": "application/json"})
+            response = conn.getresponse()
+            return response.status, json.loads(response.read())["error"]
+
+        self.assertIn("Model unavailable", ask()[1])
+        for bad in (dict(question=" "), dict(question="x"*201), dict(group="Growth"), dict(values=["Wizard"]), dict(model=[])):
+            status, error = ask(**bad)
+            self.assertEqual(status, 400)
+            self.assertIn("Check the inputs", error)
+
     def test_art(self):
         def get(path):
             conn = HTTPConnection(*self.server.server_address, timeout=5)

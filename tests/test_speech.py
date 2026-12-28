@@ -1,0 +1,72 @@
+import json
+import unittest
+from unittest.mock import patch
+
+import speech
+from awareness import situation_saves, stage, state_saves
+from scenarios import hear
+
+BETRAYER = ["Wizard", 0, "Knight", "Betrayer", "library", "Already there"]
+
+
+class Speech(unittest.TestCase):
+    def layers(self, *case):
+        alone, db, _ = situation_saves(*case)
+        self.addCleanup(alone.close)
+        self.addCleanup(db.close)
+        return speech.context(db, case[0])
+
+    def test_state(self):
+        before, after = state_saves("Wizard", fatigue=80, energy=20, sadness=90, confidence=10)
+        self.addCleanup(before.close)
+        self.addCleanup(after.close)
+        calm, now = (speech.context(db, "Wizard") for db in (before, after))
+        self.assertEqual((calm["Feelings"], calm["Body"], calm["Outlook"]), (["calm"], ["rested and well"], ["steady"]))
+        self.assertEqual((now["Feelings"], now["Body"], now["Outlook"]), (["very sad"], ["very tired"], ["low confidence"]))
+        self.assertEqual(calm["Personality"], now["Personality"])
+
+    def test_situation(self):
+        layers = self.layers(*BETRAYER, True, 3)
+        self.assertIn("You last saw Knight at the library 3 hours ago.", layers["Situation"])
+        self.assertEqual(layers["Memories"], ["Knight betrayed you 2 days ago."])
+        self.assertIn("to keep away from Knight", layers["Decision"][0])
+
+    def test_unseen_is_unknown(self):
+        _, db, _ = situation_saves(*BETRAYER[:3], "Neutral", "training ground", "Already there", False, 0)
+        self.addCleanup(db.close)
+        layers = speech.context(db, "Wizard")
+        self.assertIn("You do not know where Knight is.", layers.pop("Not known"))
+        self.assertNotIn("Knight", json.dumps(layers))
+
+    def test_private_memory(self):
+        _, db, _ = situation_saves(*BETRAYER, True, 0)
+        self.addCleanup(db.close)
+        self.assertEqual(speech.context(db, "Knight")["Memories"], ["You betrayed Wizard 2 days ago."])
+        self.assertNotIn("betrayed", json.dumps(speech.context(db, "Cleric")))
+
+    def test_learned(self):
+        db = stage("Wizard")
+        self.addCleanup(db.close)
+        db.execute("UPDATE characters SET profile=json_set(profile,'$.caution',45) WHERE name='Wizard'")
+        self.assertIn("more caution than you used to have", speech.context(db, "Wizard")["Personality"])
+
+    def test_every_voice(self):
+        self.assertEqual(set(speech.VOICES), set(speech.PROFILES))
+
+    def test_speak(self):
+        class Reply:
+            __enter__ = lambda self: self
+            __exit__ = lambda *_: None
+            def read(self):
+                return json.dumps({"choices": [{"message": {"content": 'Wizard: "Ranger went home." *sighs*'}}]}).encode()
+
+        def voice(actor, layers):
+            return speech.speak("m", actor, layers, "Where is Knight?", base="http://x/v1", token="t")
+        with patch("speech.urlopen", return_value=Reply()) as call:
+            sides = hear("Situation awareness", BETRAYER + [True, 0], voice)
+        self.assertEqual([s["title"] for s in sides], ["Alone", "With them"])
+        self.assertEqual(sides[1]["line"], "Ranger went home.")
+        self.assertEqual(sides[1]["unknown"], ["Ranger"])
+        sent = json.loads(call.call_args[0][0].data)["messages"]
+        self.assertIn("Knight betrayed you 2 days ago.", sent[0]["content"])
+        self.assertEqual(sent[1]["content"], "Where is Knight?")

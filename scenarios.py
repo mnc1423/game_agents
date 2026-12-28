@@ -1,6 +1,7 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
-from awareness import ARRIVALS, BONDS, NAMES, PLACES, situation, state
+from awareness import ARRIVALS, BONDS, NAMES, PLACES, situation, situation_saves, state, state_saves
 from personalities import MISSIONS, invitation
+from speech import context
 
 
 def party(mission, fatigue):
@@ -176,8 +177,24 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-def evaluate(group, values):
-    fn, fields, cases = GROUPS[group]
+SAVES = {"State awareness": (state_saves, ("Rested and calm", "In this state")),
+         "Situation awareness": (situation_saves, ("Alone", "With them"))}
+
+
+def hear(group, values, voice):
+    """Let the NPC speak on both sides of an awareness case, from their own knowledge."""
+    make, titles = SAVES[group]
+    saves = make(**arguments(group, values))[:2]
+    sides = []
+    for title, db in zip(titles, saves):
+        layers = context(db, values[0])
+        db.close()
+        sides.append({"title": title, "layers": layers, **voice(values[0], layers)})
+    return sides
+
+
+def arguments(group, values):
+    fields = GROUPS[group][1]
     if not isinstance(values, list) or len(values) != len(fields):
         raise ValueError
     for value, spec in zip(values, fields.values()):
@@ -189,7 +206,12 @@ def evaluate(group, values):
             valid = type(value) is int and 0 <= value <= spec
         if not valid:
             raise ValueError
-    actual = fn(**dict(zip(fields, values)))
+    return dict(zip(fields, values))
+
+
+def evaluate(group, values):
+    fn, _, cases = GROUPS[group]
+    actual = fn(**arguments(group, values))
     expected = next((e for _, inputs, e in cases if inputs == values), None)
     return {"actual": actual, "expected": expected,
             "passed": list(actual.values()) == expected if expected else None}

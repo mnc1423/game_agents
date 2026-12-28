@@ -14,7 +14,8 @@ from model_catalog import ModelError, discover, runner, server_binary
 
 import world
 from simulation import activities
-from scenarios import suite, evaluate
+from scenarios import suite, evaluate, hear
+from speech import speak
 from personalities import MISSIONS
 from check_model import decide
 
@@ -124,6 +125,37 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply({"online": loaded is not None, "model": loaded, "models": choices})
         self.send_error(404)
 
+    def speak(self):
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 2048:
+                raise ValueError
+            data = json.loads(self.rfile.read(size))
+            group, values, question = data["group"], data["values"], data["question"]
+            if not isinstance(question, str) or not 1 <= len(question.strip()) <= 200:
+                raise ValueError
+            hear(group, values, lambda *_: {})
+            model = discover().get(data["model"])
+        except (ValueError, KeyError, TypeError):
+            return self.reply({"error": "Check the inputs. The question can be up to 200 characters."}, 400)
+        if not model:
+            return self.reply({"error": "Model unavailable. Reload the page and select a model."}, 400)
+        if not lock.acquire(False):
+            return self.reply({"error": "The model is busy. Try again shortly."}, 409)
+        try:
+            start = monotonic()
+            base = runner.endpoint(model)
+            sides = hear(group, values, lambda actor, layers: speak(
+                model.name, actor, layers, question.strip(), base=base, token=runner.token))
+            result = {"model": model.label, "sides": sides, "seconds": round(monotonic()-start, 1)}
+        except ModelError as exc:
+            return self.reply({"error": str(exc)}, 502)
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            return self.reply({"error": "No valid reply from the selected model. Try another one."}, 502)
+        finally:
+            lock.release()
+        self.reply(result)
+
     def do_POST(self):
         if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new"):
             try:
@@ -173,6 +205,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(evaluate(data["group"], data["values"]))
             except (ValueError, KeyError, TypeError):
                 return self.reply({"error": "Invalid preview inputs"}, 400)
+        if self.path == "/speak" and self.headers.get("Content-Type") == "application/json":
+            return self.speak()
         if self.path != "/decide" or self.headers.get("Content-Type") != "application/json":
             return self.send_error(400)
         try:
