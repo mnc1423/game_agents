@@ -3,8 +3,10 @@ import unittest
 from unittest.mock import patch
 
 import speech
-from awareness import situation_saves, stage, state_saves
+from awareness import START, situation_saves, stage, state_saves
 from scenarios import hear
+from simulation.events import Event
+from simulation.perception import record
 
 BETRAYER = ["Wizard", 0, "Knight", "Betrayer", "library", "Already there"]
 
@@ -50,6 +52,31 @@ class Speech(unittest.TestCase):
         self.addCleanup(db.close)
         db.execute("UPDATE characters SET profile=json_set(profile,'$.caution',45) WHERE name='Wizard'")
         self.assertIn("more caution than you used to have", speech.context(db, "Wizard")["Personality"])
+
+    def test_causes(self):
+        db = stage("Wizard", anger=60, sadness=30, loneliness=50)
+        self.addCleanup(db.close)
+        with db:
+            db.execute("UPDATE relations SET bond=json_set(bond,'$.resentment',60) WHERE source='Wizard' AND target='Knight'")
+            record(db, Event("x", START-120, "betrayed", "Wizard", "camp", "Knight"))
+        layers = speech.context(db, "Wizard")
+        self.assertEqual(layers["Feelings"], ["angry and a little sad since Knight betrayed you 2 hours ago", "lonely"])
+        self.assertEqual(layers["People"], ["You resent Knight, who betrayed you 2 hours ago."])
+        db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(START+1440),))
+        self.assertEqual(speech.context(db, "Wizard")["Feelings"], ["angry", "a little sad", "lonely"])
+
+    def test_today(self):
+        db = stage("Wizard")
+        self.addCleanup(db.close)
+        self.assertEqual(speech.context(db, "Wizard")["Today"], [])
+        rows = [("rest",0,240,None),("study",240,360,None),("study",360,480,None),("idle",480,490,None),("idle",490,520,None),("train",520,640,"Knight")]
+        with db:
+            for kind, start, end, partner in rows:
+                db.execute("INSERT INTO events(event_id,minute,kind,actor,location,target,done) VALUES (?,?,?,?,?,?,1)",
+                           (f"{kind}:Wizard:{START+start}", START+end, kind, "Wizard", "camp", partner))
+            db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(START+640),))
+        self.assertEqual(speech.context(db, "Wizard")["Today"], ["You woke up 6 hours ago. Since then you studied for 4 hours, "
+                         "then stood around doing nothing for 30 minutes, then trained with Knight for 2 hours."])
 
     def test_every_voice(self):
         self.assertEqual(set(speech.VOICES), set(speech.PROFILES))

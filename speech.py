@@ -6,9 +6,9 @@ from urllib.request import Request, urlopen
 import prompts
 from layers import LONG
 from motivation.utility import regard
-from simulation.memory import ago, impressions, memory_text, recall
+from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall
 from simulation.perception import nearby, perspective
-from world import PROFILES
+from world import EVENTS, PROFILES
 
 QUESTION = "How are you, and what are you up to?"
 VOICES = {
@@ -35,12 +35,54 @@ def at(place):
     return "at camp" if place == "camp" else f"at the {place}"
 
 
-def bond_text(name, bond):
+def cause(happened, key):
+    """The latest thing within a day that stirred this feeling, in words."""
+    for e in happened:
+        if e.age < 1440 and EVENTS.get(e.kind, ("", {}))[1].get(key, 0) > 0:
+            return "since " + KINDS[e.kind][2].format(a="you", b=e.other) + " " + ago(e.age)
+    return ""
+
+
+def bond_text(name, bond, happened=()):
     value = regard(bond)
+    past = {e.kind: f"{e.kind} you {ago(e.age)}" for e in reversed(happened) if e.other == name and e.kind in ("betrayed", "rescued")}
+    if value <= -60 and "betrayed" in past:
+        return prompts.WORDING["resent"].format(name=f"{name}, who {past['betrayed']}")
+    if value >= 50 and "rescued" in past:
+        return f"{name} is a close friend, who {past['rescued']}."
     return (prompts.WORDING["resent"].format(name=name) if value <= -60 else
             f"You are wary of {name}." if value < -20 else
             f"{name} is a close friend." if value >= 50 else
             f"You like {name}." if value > 20 else f"You have no strong feelings about {name}.")
+
+
+def span(minutes):
+    if minutes < 60:
+        return f"{minutes} minutes"
+    hours = round(minutes / 30) / 2
+    return f"{hours:g} hour{'s' * (hours != 1)}"
+
+
+def today(db, actor, minute):
+    """What the NPC has done since they last slept, so they need not guess."""
+    done, woke = [], None
+    for event_id, kind, end, partner in db.execute("""
+            SELECT event_id,kind,minute,target FROM events WHERE actor=? AND done=1
+            AND kind IN ('rest','study','train','idle') AND minute>? AND minute<=? ORDER BY minute,seq
+            """, (actor, minute-1440, minute)):
+        length = end - int(event_id.rsplit(":", 1)[1])
+        if kind == "rest" and length >= 60:
+            done, woke = [], end
+        elif length >= 30:
+            if done and done[-1][:2] == [kind, partner]:
+                done[-1][2] += length
+            else:
+                done.append([kind, partner, length])
+    verbs = dict(rest="rested", study="studied", train="trained", idle="stood around doing nothing")
+    parts = [verbs[kind] + (f" with {partner}" if partner else "") + f" for {span(length)}" for kind, partner, length in done]
+    if woke is None:
+        return ["So far you " + ", then ".join(parts) + "."] if parts else []
+    return [f"You woke up {ago(minute-woke)}." + (" Since then you " + ", then ".join(parts) + "." if parts else "")]
 
 
 def context(db, actor):
@@ -54,7 +96,13 @@ def context(db, actor):
                for k in traits if abs(a[k]-a["core"][k]) >= 5][:2]
     outlook = [("high " if a[k] >= 70 else "low ") + k.replace("_", "-")
                for k in ("confidence", "motivation", "hope", "self_esteem") if not 30 < a[k] < 70]
-    feelings = [degree(a[k], word) for k, word in FEELINGS.items() if a[k] >= 20]
+    happened = [e for e in episodes(db, actor, minute) if e.source == "self" and e.subject == actor]
+    stirred = {}
+    for k, word in FEELINGS.items():
+        if a[k] >= 20:
+            stirred.setdefault(cause(happened, k), []).append(degree(a[k], word))
+    feelings = [part for why, words in stirred.items()
+                for part in ([" and ".join(words) + " " + why] if why else words)]
     if not 35 <= a["mood"] <= 65:
         feelings.append("in a good mood" if a["mood"] > 65 else "in a bad mood")
     body = [degree(a[k], word) for k, word in BODY.items() if a[k] >= 20]
@@ -67,11 +115,11 @@ def context(db, actor):
     for memory in view.memories:
         if memory.kind == "whereabouts" and memory.subject not in others:
             away.append(f"You last saw {memory.subject} {at(memory.place)} {ago(minute-memory.minute)}.")
-    episodes = recall(db, actor, minute)
-    memories = [memory_text(actor, e) for e in episodes]
+    recalled = recall(db, actor, minute)
+    memories = [memory_text(actor, e) for e in recalled]
     patterns = impressions(db, actor, minute)
-    known = {m.subject for m in view.memories} | patterns.keys() | {n for e in episodes for n in (e.subject, e.other)}
-    bonds = [bond_text(n, view.relationships[n]) for n in PROFILES if n in known and n != actor]
+    known = {m.subject for m in view.memories} | patterns.keys() | {n for e in recalled for n in (e.subject, e.other)}
+    bonds = [bond_text(n, view.relationships[n], happened) for n in PROFILES if n in known and n != actor]
 
     clock = minute % 1440 // 60
     part = ("night" if clock < 6 or clock >= 22 else "morning" if clock < 12
@@ -82,6 +130,7 @@ def context(db, actor):
         "Feelings": feelings or ["calm"],
         "Body": body or ["rested and well"],
         "Situation": [f"It is {part}. You are {at(view.location)}.", *here, *away],
+        "Today": today(db, actor, minute),
         "Memories": memories or ["nothing important"],
         "Impressions": list(patterns.values()),
         "People": bonds or ["nobody on your mind"],

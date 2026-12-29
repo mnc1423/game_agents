@@ -35,7 +35,7 @@ def chat(db, actor, other, mind, reason=""):
     if other not in partners(db, actor):
         raise ValueError("Cannot talk to this person now")
     lines, spoken, last = [], [], {}
-    asked = plan = None
+    asked = plan = offer = None
     invited = False
     speaker, listener = actor, other
     for i in range(MAX_LINES):
@@ -67,6 +67,8 @@ def chat(db, actor, other, mind, reason=""):
         if verb == "accept":
             plan = activity
             break
+        if verb == "invite":
+            offer = speaker, activity.split("@")[0]
         asked = activity if verb == "invite" else None
         invited = invited or verb == "invite"
         speaker, listener = listener, speaker
@@ -92,9 +94,17 @@ def chat(db, actor, other, mind, reason=""):
         db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("talk:"+name, bubble))
         if declined:
             continue
+        if plan:
+            outcome = f"You agreed to {plan.split('@')[0]} together."
+        elif offer and offer[0] == name:
+            outcome = f"{partner} turned down your offer to {offer[1]} together."
+        elif offer:
+            outcome = f"You turned down {partner}'s offer to {offer[1]} together."
+        else:
+            outcome = "You agreed on no plans."
         words = max((w for n, w in spoken if n == partner), key=len)
         save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
-                                   f'{partner} said: "{words[:160]}"'))
+                                   f'{partner} said: "{words[:160]}" {outcome}'))
         side = view if name == actor else perspective(db, name)
         friendship = side.relationships[partner]["friendship"]
         delta = dict(closer=round(3*(100-friendship)/100), further=-round(3*friendship/100), same=0)[last[name]["feeling"]]

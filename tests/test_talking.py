@@ -77,6 +77,21 @@ class Talking(unittest.TestCase):
             chat(self.db, "Wizard", "Knight", mind, "I miss him")
         self.assertEqual(mind.reasons, [("Wizard", "I miss him"), ("Knight", "")] * 2)
 
+    def test_outcome_is_remembered(self):
+        train = "train@training ground"
+        for choices, mine, theirs in (
+                (["talk", "talk", "end"], "You agreed on no plans.", "You agreed on no plans."),
+                (["invite:"+train, "accept:"+train], "You agreed to train together.", "You agreed to train together."),
+                (["invite:"+train, "refuse:"+train, "end"], "Knight turned down your offer to train together.",
+                 "You turned down Wizard's offer to train together.")):
+            db = stage("Wizard")
+            self.addCleanup(db.close)
+            with db:
+                change(db, "Knight", location="camp")
+                chat(db, "Wizard", "Knight", self.plan(choices))
+            for name, outcome in (("Wizard", mine), ("Knight", theirs)):
+                self.assertTrue(memory_text(name, recall(db, name, START)[0]).endswith(outcome))
+
     def test_decline(self):
         result = self.run_chat(stop=2)
         self.assertTrue(result["declined"])
