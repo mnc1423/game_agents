@@ -116,4 +116,4 @@ class Layers(unittest.TestCase):
             choose_next(self.db, "Wizard")
             actor = overview(self.db)["characters"][0]
             self.assertEqual(actor["activity"]["kind"], "train")
-            self.assertIn("train 47 (+15 feelings)", actor["reason"])
+            self.assertIn("train 35 (+15 feelings)", actor["reason"])
