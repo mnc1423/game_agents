@@ -57,6 +57,7 @@ Numbers become plain words, such as `fatigue 30` becoming “a little tired”. 
 | | Body | Tiredness, sleepiness, hunger, pain and injury |
 | **Situation** | Time and place | The clock, the part of the day and where they are |
 | | People here | Who is present, and whether they look hurt, hungry, tired or asleep |
+| | Just now | What made them reconsider, such as “Knight just arrived, and looks badly hurt.” |
 | | Elsewhere | Where they last saw others, how those people looked, and the food last seen at camp |
 | | Not known | Whose whereabouts they do not know |
 | **Past** | Today | What they have done since waking |
