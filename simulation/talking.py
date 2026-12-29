@@ -3,7 +3,7 @@ import json
 
 from actions.helping import AIDS
 from .consequences import feasible
-from .helping import helpable, occupied, requests
+from .helping import helpable, occupied, requests, seekable
 from .knowledge import can_defer, can_search, drop, mentioned, news, open_promises, promise, share
 from .events import Event, Observation
 from .perception import nearby, perspective, record, save
@@ -48,26 +48,29 @@ def partners(db, actor, *, limit_listeners=False):
 
 
 def promise_actions(db, view, here=None):
-    """Promise choices and their destinations, from this person's observations."""
+    """Promises and searches for someone last seen in need."""
     if here is None:
         here = partners(db, view.actor, limit_listeners=True)
     possible = None
     places = {m.subject: m.place for m in view.memories if m.kind == "whereabouts"}
     found = {}
-    for other, kind, made in open_promises(db, view.actor, view.minute):
+    for other, kind, _ in open_promises(db, view.actor, view.minute):
         suffix = f":{kind}@{other}"
         if "drop"+suffix in found:
             continue
         found["drop"+suffix] = view.location
         if other in here:
             if possible is None:
-                possible = feasible(db, view.actor)
+                possible = feasible(db, view.actor, joint=True)
             for activity, place in possible:
                 if activity == kind:
                     found[f"keep{suffix}@{place}"] = place
         elif other in places and places[other] != view.location:
-            if can_search(db, view, other, kind, made):
+            if can_search(db, view, other):
                 found["look"+suffix] = places[other]
+    for other, aid, place in seekable(db, view, places):
+        if can_search(db, view, other):
+            found[f"look:{aid}@{other}"] = place
     return found
 
 
@@ -134,7 +137,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
     told = {}
     speaker, listener = actor, other
     for i in range(MAX_LINES):
-        possible = [f"{kind}@{place}" for kind, place in feasible(db, speaker)]
+        possible = [f"{kind}@{place}" for kind, place in feasible(db, speaker, joint=True)]
         if asked:
             choices = answers(db, speaker, listener, asked, possible, minute)
         elif opening and i == 0:
