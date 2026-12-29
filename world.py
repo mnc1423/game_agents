@@ -65,6 +65,8 @@ def init(path=DB):
             event_id TEXT NOT NULL, minute INTEGER NOT NULL, source TEXT NOT NULL, kind TEXT NOT NULL,
             subject TEXT NOT NULL, other TEXT, place TEXT NOT NULL, fact TEXT NOT NULL,
             UNIQUE(observer,event_id,kind));
+        CREATE INDEX IF NOT EXISTS pending_events ON events(actor,kind) WHERE done=0;
+        CREATE INDEX IF NOT EXISTS by_observer ON observations(observer,kind,minute);
         CREATE TABLE IF NOT EXISTS meta(key TEXT PRIMARY KEY, value TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS characters(name TEXT PRIMARY KEY, profile TEXT NOT NULL);
         CREATE TABLE IF NOT EXISTS relations(source TEXT, target TEXT, bond TEXT NOT NULL,
