@@ -5,15 +5,16 @@ Nothing here reads another NPC's links, except to hand over news that is told al
 """
 import re
 
-from .events import Observation
+from .events import Event, Observation
 from .memory import DAY, ago, episodes, memory_text
-from .perception import save, tell
+from .perception import move, save, tell
 
 # News, and the words that give it away when said aloud.
 NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail", "success": "succe|won",
               "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|cooked for|helped",
               "refused": "refuse|turned .*(down|away)|not want to talk"}
 PROMISE_LASTS = 2 * DAY
+SEARCH_AGAIN = 6 * 60
 
 
 def near(e, people):
@@ -23,7 +24,34 @@ def near(e, people):
 
 def promise(db, actor, other, kind, minute, place, key):
     for name, partner in ((actor, other), (other, actor)):
-        save(db, name, Observation(key, minute, "self", "promised", name, partner, place, kind))
+        # A second "later" counts against the same deadline and search allowance.
+        made = next((m for who, what, m in open_promises(db, name, minute)
+                     if (who, what) == (partner, kind)), minute)
+        save(db, name, Observation(key, made, "self", "promised", name, partner, place, kind))
+
+
+def drop(db, actor, other, kind):
+    db.execute("""DELETE FROM observations WHERE observer=? AND kind='promised'
+                  AND other=? AND fact=?""", (actor, other, kind))
+
+
+def can_defer(db, actor, other, kind, minute):
+    return sum((who, what) == (other, kind) for who, what, _ in open_promises(db, actor, minute)) < 2
+
+
+def search_key(actor, other, kind):
+    return f"search:{actor}:{other}:{kind}"
+
+
+def can_search(db, view, other, kind, made):
+    last = db.execute("SELECT value FROM meta WHERE key=?", (search_key(view.actor, other, kind),)).fetchone()
+    return not last or int(last[0]) < made or view.minute-int(last[0]) >= SEARCH_AGAIN
+
+
+def search(db, view, other, kind, place):
+    key = search_key(view.actor, other, kind)
+    db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (key, str(view.minute)))
+    move(db, view, Event(f"{key}:{view.minute}", view.minute, "look", view.actor, place, other))
 
 
 def open_promises(db, actor, minute):
