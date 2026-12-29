@@ -4,6 +4,7 @@ import json
 
 from actions import food, helping
 from motivation.utility import regard
+from . import reviews
 from .clock import Clock
 from .memory import KINDS, warmth
 from .events import Event, Observation, Perspective, perceive, whereabouts
@@ -25,10 +26,10 @@ def save(db, name, observation):
     if observation.kind == "whereabouts":
         db.execute("DELETE FROM observations WHERE observer=? AND subject=? AND kind='whereabouts'",
                    (name, observation.subject))
-    db.execute("""
+    return db.execute("""
         INSERT INTO observations(observer,event_id,minute,source,kind,subject,other,place,fact)
         VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(observer,event_id,kind) DO NOTHING
-    """, (name, *astuple(observation)))
+    """, (name, *astuple(observation))).rowcount
 
 
 def record(db, event):
@@ -81,6 +82,8 @@ def move(db, view, event):
                        (view.actor, subject))
     for name in occupants:
         if name != view.actor:
+            if view.location != place and (name != event.target or event.kind == "look"):
+                reviews.arrival(db, name, view.actor, view.attributes)
             save(db, name, Observation(event.event_id, view.minute, "seen", "whereabouts",
                                        view.actor, None, place, whereabouts(view.actor, place)))
             save(db, view.actor, Observation(f"{event.event_id}:{name}", view.minute, "seen",
@@ -98,7 +101,9 @@ def tell(db, teller, listener, observation_id):
         WHERE a.name=? AND b.name=?
     """, (teller, listener)).fetchone():
         raise ValueError("cannot share observation")
-    save(db, listener, Observation(*row[:2], f"told:{teller}", *row[2:]))
+    observation = Observation(*row[:2], f"told:{teller}", *row[2:])
+    if save(db, listener, observation):
+        reviews.news(db, listener, teller, observation)
 
 
 def together(db, event):
