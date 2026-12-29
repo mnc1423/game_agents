@@ -29,14 +29,15 @@ class Choices(unittest.TestCase):
         study = studying.propose(view)[0]
         train = training.propose(view)[0]
         self.assertEqual(score(view, study, ("study", "study")).parts,
-                         dict(interest=45, personality=33, growth=5, cost=-2, repeat=-10))
+                         dict(interest=45, personality=33, growth=5, night=-12, cost=-2, repeat=-10))
         def winner():
             return choose([score(view, a, ()) for a in (study, train)], "s", "Wizard", 0)[0]
         self.assertEqual(winner(), "study")
         attrs.update(caution=0, compassion=0, pride=100, duty=100)
         self.assertEqual(winner(), "train")
         attrs.update(fatigue=100, sleepiness=0, stress=0, pain=0)
-        self.assertEqual(sim.scores_for(self.db, view), [Score("rest", 70, {"need": 70})])
+        self.assertEqual(sim.scores_for(self.db, view), [
+            Score("sleep", 67, dict(tired=20, drive=-8, night=55)), Score("rest", 70, {"need": 70})])
 
     def test_close(self):
         scores = [Score("study", 20, {}), Score("train", 15, {}), Score("rest", 14, {})]
