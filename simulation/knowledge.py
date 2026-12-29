@@ -5,6 +5,7 @@ Nothing here reads another NPC's links, except to hand over news that is told al
 """
 import re
 
+from actions import weather
 from .events import Event, Observation
 from .memory import DAY, ago, episodes, memory_text
 from .perception import move, save, tell
@@ -12,7 +13,8 @@ from .perception import move, save, tell
 # News, and the words that give it away when said aloud.
 NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail", "success": "succe|won",
               "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|cooked for|bought|helped",
-              "refused": "refuse|turned .*(down|away)|not want to talk"}
+              "refused": "refuse|turned .*(down|away)|not want to talk",
+              "clouds": "cloud|storm"}
 PROMISE_LASTS = 2 * DAY
 SEARCH_AGAIN = 6 * 60
 
@@ -89,13 +91,22 @@ def keep(db, event):
                 break
 
 
+def fresh(db, actor, minute):
+    """How old news of clouds can be and still matter. Nobody needs to be told under an open sky or once the storm is here."""
+    sky = weather.now(db)
+    place, = db.execute("SELECT json_extract(profile,'$.location') FROM characters WHERE name=?", (actor,)).fetchone()
+    return minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1
+
+
 def untold(db, actor, other, minute):
-    """What this NPC knows that the other was not part of and has not heard from them, strongest first."""
+    """What this NPC knows that the other was not part of and has not heard from them, most pressing first."""
     told = {fact for fact, in db.execute(
         "SELECT fact FROM observations WHERE observer=? AND kind='told' AND other=?", (actor, other))}
+    recent = fresh(db, actor, minute)
     found = [e for e in episodes(db, actor, minute)
-             if e.kind in NEWSWORTHY and not near(e, [other]) and str(e.id) not in told and e.strength >= 10]
-    return sorted(found, key=lambda e: -e.strength)
+             if e.kind in NEWSWORTHY and not near(e, [other]) and str(e.id) not in told and e.strength >= 10
+             and (e.kind != "clouds" or e.age <= recent)]
+    return sorted(found, key=lambda e: (e.kind != "clouds", -e.strength))
 
 
 def news(db, actor, other, minute, limit=2):

@@ -2,7 +2,7 @@
 from dataclasses import astuple, replace
 import json
 
-from actions import food, helping
+from actions import food, helping, weather
 from motivation.utility import regard
 from . import reviews
 from .clock import Clock
@@ -30,6 +30,17 @@ def save(db, name, observation):
         INSERT INTO observations(observer,event_id,minute,source,kind,subject,other,place,fact)
         VALUES (?,?,?,?,?,?,?,?,?) ON CONFLICT(observer,event_id,kind) DO NOTHING
     """, (name, *astuple(observation))).rowcount
+
+
+def notice(db, name):
+    """Remember gathering clouds after seeing them. True the first time."""
+    sky = weather.now(db)
+    if sky.get("phase") != "clouds":
+        return False
+    place, = db.execute("SELECT json_extract(profile,'$.location') FROM characters WHERE name=?", (name,)).fetchone()
+    # No people are part of it, so there is nobody to name.
+    return place in weather.OUTDOORS and bool(save(db, name, Observation(
+        sky["id"], Clock(db).minute, "seen", "clouds", "", "", place, "dark clouds were gathering")))
 
 
 def record(db, event):
@@ -74,6 +85,11 @@ def move(db, view, event):
                 part(db, name, view.actor, place, event, view)
     db.execute("UPDATE characters SET profile=json_set(profile,'$.location',?) WHERE name=?",
                (place, view.actor))
+    notice(db, view.actor)
+    if view.location != place and weather.now(db).get("phase") == "storm":
+        for key, delta in weather.SOAKED.items():
+            db.execute("""UPDATE characters SET profile=json_set(profile,'$.'||?,
+                          max(0,min(100,json_extract(profile,'$.'||?)+?))) WHERE name=?""", (key, key, delta, view.actor))
     # Seeing who is here also corrects old beliefs about who is not.
     for subject, in db.execute("SELECT subject FROM observations WHERE observer=? AND kind='whereabouts' AND place=?",
                                (view.actor, place)).fetchall():
@@ -143,6 +159,10 @@ def perspective(db, actor):
     else:
         last = db.execute("SELECT value FROM meta WHERE key=?", ("food:"+actor,)).fetchone()
         attrs["food"] = int(last[0]) if last else None
+    sky = weather.now(db)
+    if sky and not sleeping_now and (sky["phase"] == "storm" or db.execute(
+            "SELECT 1 FROM observations WHERE observer=? AND kind='clouds' AND event_id=?", (actor, sky["id"])).fetchone()):
+        attrs[sky["phase"]] = True
     bonds = {name: json.loads(raw) for name, raw in db.execute(
         "SELECT target,bond FROM relations WHERE source=?", (actor,))}
     present = set() if sleeping_now else set(nearby(db, place)) - {actor}

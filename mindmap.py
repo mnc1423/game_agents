@@ -31,6 +31,7 @@ def spread(db, minute, limit=12):
     rows = list(found.values())[:limit]
     for row in rows:
         row["text"] = KINDS[row.pop("kind")][2].format(a=row.pop("a"), b=row.pop("b"))
+        row["text"] = row["text"][0].upper() + row["text"][1:]
     return rows
 
 

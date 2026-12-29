@@ -1,7 +1,7 @@
 """Conversations at one place and minute."""
 import json
 
-from actions import money
+from actions import money, weather
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -66,11 +66,11 @@ def promise_actions(db, view, here=None):
             for activity, place in possible:
                 if activity == kind:
                     found[f"keep{suffix}@{place}"] = place
-        elif other in places and places[other] != view.location:
+        elif other in places and places[other] != view.location and not weather.closed(view, places[other]):
             if can_search(db, view, other):
                 found["look"+suffix] = places[other]
     for other, aid, place in seekable(db, view, places):
-        if can_search(db, view, other):
+        if can_search(db, view, other) and not weather.closed(view, place):
             found[f"look:{aid}@{other}"] = place
     return found
 

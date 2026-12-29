@@ -1,6 +1,6 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
-                       situation, situation_saves, state, state_saves)
+                       situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
 
@@ -152,6 +152,14 @@ GROUPS = {
         ("Nobody needs help", ["Cleric","Ranger","Friend","Fine","Never"], ["nothing","they look fine"]),
         ("Just helped", ["Cleric","Knight","Neutral","Hurt",HELPED[1]], ["nothing","they were just helped"]),
         ("Turned down", ["Cleric","Knight","Neutral","Hurt",HELPED[2]], ["nothing","they turned help down"])]),
+    "Storm": (storm, dict(character=NAMES, weather=WEATHER, place=["camp", "library", "inn"], food=20, hunger=100, fatigue=100), [
+        ("Clouds, food is short", ["Knight","Clouds gather","camp",3,20,0], ["train · training ground","gather · forest","the clouds"]),
+        ("Clouds, enough food", ["Knight","Clouds gather","camp",12,20,0], ["train · training ground","train · training ground","the clouds"]),
+        ("Clouds nobody mentioned", ["Wizard","Clouds gather","library",3,20,0], ["study · library","study · library","nothing"]),
+        ("Storm closes training", ["Knight","Storm","camp",6,20,0], ["train · training ground","study · library","the storm"]),
+        ("Storm, a little tired", ["Ranger","Storm","camp",6,20,30], ["train · training ground","rest · camp","the storm"]),
+        ("Storm, food has run out", ["Cleric","Storm","camp",0,60,0], ["gather · forest","dine · inn","the storm"]),
+        ("Storm, already indoors", ["Wizard","Storm","library",6,20,0], ["study · library","study · library","the storm"])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -208,7 +216,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Helping": (help_saves, ("They look fine", "In this condition")),
+SAVES = {"Storm": (storm_saves, ("Clear sky", "In this weather")),
+         "Helping": (help_saves, ("They look fine", "In this condition")),
          "Talking": (talk_saves, ("Alone", "With them")),
          "State awareness": (state_saves, ("Rested and calm", "In this state")),
          "Situation awareness": (situation_saves, ("Alone", "With them")),

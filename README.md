@@ -59,6 +59,7 @@ Numbers become plain words, such as `fatigue 30` becoming “a little tired”. 
 | | People here | Who is present, and whether they look hurt, hungry, tired or asleep |
 | | Just now | What made them reconsider, such as “Knight just arrived, and looks badly hurt.” |
 | | Elsewhere | Where they last saw others, how those people looked, and the food last seen at camp |
+| | Weather | Gathering clouds if they saw them or were told, or a storm and what it closes |
 | | Not known | Whose whereabouts they do not know |
 | | Coins | How many coins they have. Nobody else can see this |
 | **Past** | Today | What they have done since waking |
@@ -144,8 +145,8 @@ Each line is a separate decision by the character speaking. They get their own n
 
 | Folder | What is inside |
 |---|---|
-| `simulation/` | Game time, activities, talking, helping, knowledge and memory |
-| `actions/` | What NPCs can do, with the rules for food, sleep and money |
+| `simulation/` | Game time, activities, talking, helping, knowledge, memory and events such as storms |
+| `actions/` | What NPCs can do, with the rules for food, sleep, money and weather |
 | `motivation/` | How activities are scored |
 | `characters/` | Traits, feelings, votes, voices and prompt wording |
 | `models/` | Finding, running and asking local models |

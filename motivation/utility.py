@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import food, money, sleeping
+from actions import food, money, sleeping, weather
 
 IDLE_BELOW = 15
 
@@ -91,6 +91,10 @@ def score(view, action, recent) -> Score:
             m.place == action.place and m.kind == "whereabouts" for m in view.memories)
     if kind == "dine" and view.location == "camp" and a.get("food"):
         parts["walk"] = -money.WALK_COST
+    if a.get("storm") and action.place != view.location:
+        parts["storm"] = -weather.STAY_IN
+    if a.get("clouds") and kind == "gather":
+        parts["clouds"] = weather.STOCK_UP
     if sleeping.night(view.minute):
         if kind == "sleep":
             parts["night"] = sleeping.NIGHT_BONUS

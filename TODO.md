@@ -17,7 +17,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Recall what is linked to the person they are with first. Keep promises to do something later until they are done or two days old.
    - [x] Show each NPC's knowledge graph on a page.
    - [x] Let a chat lead to training, studying or resting together. Either side may invite, and the other accepts or refuses.
-   - [ ] Help chats end naturally. Most run to the 6-line limit.
+   - [ ] Help chats end naturally. About a third run to the 6-line limit.
 2. **Helping**
    - [x] Show visible tiredness and injury to people at the same place only.
    - [x] Offer "help X". The other NPC may refuse, and both remember it.
@@ -26,7 +26,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Let an NPC go looking for someone they saw in need, where they believe that person is.
 3. **Checks**
    - [x] Add Scenario Lab cases for both, showing each side's decision and reason.
-   - [ ] Run several days with the model. Nobody should chat nonstop, get stuck, or end up loving or hating everyone.
+   - [x] Run several days with the model. Nobody should chat nonstop, get stuck, or end up loving or hating everyone.
    - [x] Keep it working without a model, using scores.
 4. **Improve decisions**
    - [ ] Reduce reasons that do not fit the choice, such as "I wish to study, but Cleric is here" followed by waiting.
@@ -68,6 +68,22 @@ Food is shared at camp. Hunger rises about 5 points an hour awake and half that 
    - [x] Tell the model its own coins and the prices. Nobody knows how many coins another NPC has unless told.
    - [x] Score work by need for coins, duty and tiredness, so NPCs neither work all day nor go broke.
    - [x] Show coins on the Simulation page.
+
+- [x] **7. Events and the storm** — Things that happen to the whole camp and change everyone's plans.
+   - [x] Queue world events like activities, so they survive restarts and give the same result every time.
+   - [x] Clouds gather two hours before a storm. Only NPCs outdoors see them, and they can tell the others.
+   - [x] The storm closes the forest and the training ground, sends people there back to camp and makes walking unpleasant.
+   - [x] Let busy NPCs reconsider when clouds gather, the storm breaks and it passes.
+   - [x] Start one from the Simulation page, or turn on random events. Compare decisions in the Scenario Lab.
+- [ ] **8. A town with a market** — A reason to earn coins, and a second way to resupply.
+   - [ ] Add the town as a place that takes time to walk to and back.
+   - [ ] Sell food for the camp stores and bandages that make treating wounds work better. Everything costs coins.
+   - [ ] Let NPCs carry what they buy and put food into the camp stores. Others see it only when they are there.
+   - [ ] Limit the market's stock and refill it each day. NPCs know prices and stock from their last visit or from being told.
+   - [ ] Close the road during a storm, so buying ahead matters.
+   - [ ] Let an NPC ask another to buy something for them, and pay them back.
+- [ ] **9. Sickness** — Someone falls ill and needs rest and care.
+- [ ] **10. Someone goes missing** — The others notice, worry and decide whether to search.
 
 Check every step:
 

@@ -14,8 +14,9 @@ Turn on **NPCs choose** to let each character score available activities by need
 - someone beside them looks hurt, hungry or tired
 - they become very hungry, very sleepy or exhausted
 - they are told about a rescue or betrayal involving someone they care about or resent
+- they notice or hear about gathering clouds, or a storm breaks or passes
 
-They can stay, talk, offer or ask for help, or leave. Without a model, only a resented person or their own body makes them leave to do something alone. The further along an activity is, the harder it is to abandon. Reviews are at least an hour apart unless someone resented or badly hurt appears.
+They can stay, talk, offer or ask for help, or leave. Without a model, only a resented person or their own body makes them leave to do something alone. The further along an activity is, the harder it is to abandon. Reviews are at least an hour apart unless a storm breaks or someone resented or badly hurt appears.
  Idle NPCs reconsider every 30 minutes.
 
 Each waking hour adds 4 sleepiness. From 85, sleepiness drains energy and mood. At camp or the inn, a one-hour rest is an awake break that restores a little energy. People can take breaks together. Eight hours of sleep restores energy and health and relieves sleepiness, fatigue, stress and pain. Sleep is available from 30 sleepiness between 22:00 and 06:00, from 75 otherwise, or whenever fatigue reaches 80 or energy falls to 20. Night favors sleep, but hunger, injuries and personal priorities still matter. Sleepers miss events around them and cannot be interrupted by others.
@@ -23,6 +24,13 @@ Each waking hour adds 4 sleepiness. From 85, sleepiness drains energy and mood. 
 Hunger rises by 5 each waking hour and half as fast during sleep. From 70 it drains energy and mood. At 25 hunger an NPC can eat at camp for half an hour, using one portion and reducing hunger by 50. Two hours gathering in the forest brings back three portions. Camp starts with six and holds twenty. Away from camp, characters rely on the count they last saw.
 
 Each NPC has their own coins and starts with 10. A two-hour shift at the inn pays 8 and is tiring. Leaving early pays for the time worked. A meal at the inn costs 4 coins, reduces hunger by 50 and uses no camp food. An NPC at the inn can pay for someone there who looks hungry, or ask someone to pay when they cannot afford a meal. The other may refuse, and both remember it. Nobody can see how many coins another NPC has. Without a model, characters work more when they have few coins and prefer camp food while it is in front of them.
+
+**Bring a storm** starts an event that affects everyone. Dark clouds gather first, and the storm breaks two hours later. It lasts 12 to 24 hours.
+
+- **Clouds** can be seen at camp, in the forest and at the training ground. Someone in the library or at the inn only knows if they go outside or are told.
+- **The storm** closes the forest and the training ground. Anyone there stops early and returns to camp soaked. Walking anywhere during it costs 5 fatigue and 5 mood. Everyone awake knows about it, but nobody knows how long it will last.
+
+Without a model, NPCs who know about the clouds are keener to gather food, and prefer to stay where they are during the storm. **Random events** brings a storm about one day in seven. It is off by default. The same save always gets the same storms.
 
 **New game** resets the characters, relationships, clock and journal. It first copies your save to `backups/`. To go back, stop the dashboard and copy a backup over `campfire.sqlite3`.
 
@@ -64,6 +72,6 @@ Start the same dashboard and visit [Scenario Lab](http://127.0.0.1:8765/scenario
 
 Party votes exercise the same Python decision engine as Campfire with default profiles for all 101 fatigue levels and three missions. **Open in live dialogue** transfers the inputs to the camp screen. Select **Ask both** there to generate dialogue.
 
-**State awareness**, **Situation awareness** and **Memory** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. Memory cases show what is recalled, any lasting impression and its pull on company. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings and their causes, body, situation, day so far, memories, relationships and current decision, all shown on the page. **Let the model decide** lets it choose the action on each side instead. **Talking** cases check who can be approached, and **Let them talk** plays a whole chat with each side's private thoughts shown, including any invitation to train, study, rest, eat or gather together, and any news passed on. **Helping** cases check who can be offered help, and **Let them offer help** plays the offer and the answer. Speech varies by model and is not graded. Qwen3.5 9B (Q4_K_M) is the default when it is installed.
+**State awareness**, **Situation awareness** and **Memory** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. Memory cases show what is recalled, any lasting impression and its pull on company. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings and their causes, body, situation, day so far, memories, relationships and current decision, all shown on the page. **Let the model decide** lets it choose the action on each side instead. **Talking** cases check who can be approached, and **Let them talk** plays a whole chat with each side's private thoughts shown, including any invitation to train, study, rest, eat or gather together, and any news passed on. **Storm** cases compare the same moment under a clear sky and in bad weather. **Helping** cases check who can be offered help, and **Let them offer help** plays the offer and the answer. Speech varies by model and is not graded. Qwen3.5 9B (Q4_K_M) is the default when it is installed.
 
 The other six groups use isolated prototype rules in lab/scenarios.py. They illustrate planned behavior and do not test saved games, actual conversations, model timeouts, or state across restarts. The suite runs without a GPU. Run the tests from a terminal with `.venv/bin/python -m unittest`.

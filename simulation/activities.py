@@ -2,10 +2,10 @@
 import json
 from dataclasses import replace
 import world
-from actions import dining, eating, food, gathering, helping, money, sleeping, working
+from actions import dining, eating, food, gathering, helping, money, sleeping, training, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
-from . import reviews, social
+from . import happenings, reviews, social
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, SOLO, apply_once, current, finish, prospect
 from .helping import complete
@@ -13,7 +13,7 @@ from .knowledge import drop, keep, search
 from .talking import chat, promise_actions
 from .lines import line
 from .events import Event
-from .perception import move, perspective, record, together
+from .perception import move, notice, perspective, record, together
 from .memory import recall, memory_text
 
 LEAVE_MARGIN = 5
@@ -397,6 +397,7 @@ def advance_to_event(db, clock, until):
                     sleeping.hourly(node)
                 db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
                 reviews.changed(db, name, previous, node)
+            happenings.daily(db, after)
         if due or after == until:
             return due
 
@@ -414,6 +415,10 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                 return tuple(finished)
             if due[0].kind == "react":
                 react(db, due[0], mind)
+            elif due[0].actor == happenings.WORLD:
+                for name in happenings.happen(db, due[0]):
+                    if autonomous(db):
+                        choose_next(db, name, mind)
             elif apply_once(db, due[0]):
                 event = due[0]
                 if event.kind in ACTIVITIES:
@@ -425,6 +430,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                         move(db, perspective(db, event.actor), arrival)
                 elif event.kind in helping.AIDS:
                     complete(db, event)
+                notice(db, event.actor)
                 if event.kind != "idle":
                     finished.append(event)
                 if autonomous(db):
@@ -472,11 +478,12 @@ def overview(db) -> dict:
         characters.append(dict(name=name, line=speech, location=view.location,
                                memories=[memory_text(name, e) for e in recall(db, name, minute, 3)],
                                activity=busy.get(name), options=list(scores),
-                               blocked=dict(sleep=sleeping.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
+                               blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view)),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
+                weather=weather.now(db).get("phase"), events=happenings.random_events(db),
                 next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

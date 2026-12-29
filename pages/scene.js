@@ -6,7 +6,7 @@ const artReady=Promise.all(['wizard','knight','cleric','ranger'].flatMap(name=>[
  return art[name].decode().catch(()=>console.error('Missing art/characters/'+name+'.png'))
 }))
 // The canvas has four real pixels per scene unit. party lists [name, resting] from left to right.
-function paintCamp(ctx,tired=false,party=null,night=false){
+function paintCamp(ctx,tired=false,party=null,night=false,weather=null){
  ctx.setTransform(4,0,0,4,0,0)
  let seed=31
  const rand=n=>Math.floor((seed=seed*16807%2147483647)/2147483647*n)
@@ -46,6 +46,15 @@ function paintCamp(ctx,tired=false,party=null,night=false){
  })
  sprite(168,86,['      y','     yy','     yo  y','  y yoo  y','  oyooy yo','  ooyyyyoor',' rooywwyoor',' royywwwyrr','  royyyyor','   rrrrrr',' bbkkkkkkbb','kkbbbbbbbbkk',' bbkkkkkkbb'],{y:'#ffb632',o:'#ff6e27',r:'#d9412e',w:'#fff2a2',b:'#ac6544',k:'#452538'})
  for(let i=0;i<13;i++)rect(170+rand(20),73+rand(23),1,2,'#ffd48a')
+ if(!weather)return
+ // Weather lies over the finished picture, so the camp itself never changes.
+ rect(0,0,360,140,weather==='storm'?'#0c142888':'#1c25404d')
+ for(let i=0;i<(weather==='storm'?70:45);i++)rect(rand(400)-40,rand(16)-4,rand(50)+20,rand(6)+3,weather==='storm'?'#262f47cc':'#4a5270aa')
+ if(weather!=='storm')return
+ for(let i=0;i<420;i++){
+  const x=rand(360),y=rand(140)
+  for(let j=0;j<3;j++)rect(x-j,y+j*2,1,2,'#a9c3e688')
+ }
 }
 function paintIcon(ctx,kind,center){
  const rows={

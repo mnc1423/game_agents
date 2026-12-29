@@ -14,7 +14,7 @@ from models.model_catalog import ModelError, discover, runner, server_binary
 
 import mindmap
 import world
-from simulation import activities
+from simulation import activities, happenings
 from models.agent import Mind, decide as decide_action
 from simulation.helping import helpable
 from simulation.talking import chat, partners
@@ -72,6 +72,24 @@ def run(path, data, mind=None):
                 activities.set_auto(db, data["on"], mind)
             return activities.overview(db)
 
+    if path == "/sim/events":
+        if set(data) != {"on"} or type(data["on"]) is not bool:
+            raise ValueError("Expected a boolean on flag.")
+        with advance_lock, closing(sqlite3.connect(world.DB)) as db:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                happenings.set_random(db, data["on"])
+            return activities.overview(db)
+
+    if path == "/sim/event":
+        if set(data) != {"kind"}:
+            raise ValueError("Expected the kind of event.")
+        with advance_lock, closing(sqlite3.connect(world.DB)) as db:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                happenings.trigger(db, data["kind"])
+            return activities.overview(db)
+
     if path == "/sim/start":
         if set(data) != {"actor", "kind"} or not all(isinstance(v, str) for v in data.values()):
             raise ValueError("Expected an actor and activity kind.")
@@ -89,7 +107,7 @@ def run(path, data, mind=None):
     with advance_lock, closing(sqlite3.connect(world.DB)) as db:
         clock = activities.Clock(db)
         if minutes is None:
-            target = db.execute("SELECT min(minute) FROM events WHERE done=0 AND kind != 'idle'").fetchone()[0]
+            target = db.execute("SELECT min(minute) FROM events WHERE done=0 AND kind != 'idle' AND actor != 'world'").fetchone()[0]
             if target is None:
                 raise ValueError("No pending event.")
         else:
@@ -224,7 +242,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(result)
 
     def do_POST(self):
-        if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new"):
+        if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events"):
             try:
                 size = int(self.headers.get("Content-Length", 0))
                 if self.headers.get("Content-Type") != "application/json" or not 0 < size <= 4096:

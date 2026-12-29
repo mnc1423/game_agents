@@ -132,6 +132,12 @@ def context(db, actor, partner=None):
         state = "gone" if not count else "short" if count <= food.SHORT else "in stock"
         when = "Food at camp is" if view.location == "camp" else "When you last saw camp, food was"
         away.append(f"{when} {state} ({count} portion{'s' if count != 1 else ''}).")
+    if a.get("storm"):
+        away.append("A storm is raging. The forest and the training ground are closed until it passes. "
+                    "Camp, the library and the inn stay open, but walking between them leaves you soaked and a little more tired.")
+    elif a.get("clouds"):
+        away.append("Dark clouds are gathering, but no storm has broken yet and every place is still open. "
+                    "If one breaks, the forest and the training ground close until it passes.")
     signs = remembered(db, view)
     for memory in view.memories:
         if memory.kind == "whereabouts" and memory.subject not in others:

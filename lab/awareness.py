@@ -8,7 +8,7 @@ import tempfile
 import world
 from actions import money
 from actions import sleeping
-from simulation import activities as sim
+from simulation import activities as sim, happenings
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -242,6 +242,39 @@ def help_saves(character, other, bond, condition, before, decided=True):
                                (f"{kind}:{other}:{character}:{START-90}", START-60, kind, other, "camp", character))
         saves.append(db)
     return saves
+
+
+WEATHER = ["Clouds gather", "Storm"]
+
+
+def storm_saves(character, weather, place, food, hunger, fatigue, decided=True):
+    """The same moment, first under a clear sky and then in the given weather."""
+    saves = []
+    for sky in ("Clear", weather):
+        db = stage(character, hunger=hunger, fatigue=fatigue, energy=100-fatigue)
+        with db:
+            change(db, character, location=place)
+            db.execute("UPDATE meta SET value=? WHERE key='food'", (str(food),))
+            db.execute("INSERT INTO meta VALUES (?,?)", ("food:"+character, food))
+            if sky != "Clear":
+                (happenings.storm if sky == "Storm" else happenings.clouds)(db, START)
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def storm(character, weather, place, food, hunger, fatigue):
+    clear, db = storm_saves(character, weather, place, food, hunger, fatigue, decided=False)
+    # What they know when deciding, before a walk shows them the sky.
+    a = perspective(db, character).attributes
+    for side in (clear, db):
+        decide(side, character)
+    result = {"Clear sky": outcome(clear, character)[0], "In this weather": outcome(db, character)[0],
+              "Knows about": "the storm" if a.get("storm") else "the clouds" if a.get("clouds") else "nothing"}
+    clear.close()
+    db.close()
+    return result
 
 
 def helping(character, other, bond, condition, before):

@@ -9,7 +9,7 @@ from .events import Event
 QUIET = 60
 REPEAT = 240
 FINAL_MINUTES = 15
-URGENT = ("resent", "badly hurt")
+URGENT = ("resent", "badly hurt", "storm")
 
 
 def eligible(kind, remaining):
@@ -120,6 +120,8 @@ def changed(db, name, before, after):
 
 
 def news(db, listener, teller, observation):
+    if observation.kind == "clouds":
+        schedule(db, listener, "clouds", listener, f"{teller} told you dark clouds are gathering.")
     if observation.kind in ("rescued", "betrayed"):
         for person in (observation.subject, observation.other):
             value = bond(db, listener, person)

@@ -46,6 +46,21 @@ class Simulation(unittest.TestCase):
     def start(self):
         return self.request("/sim/start", dict(actor="Wizard", kind="study"))
 
+    def test_events(self):
+        state = self.request("/sim")[1]
+        self.assertEqual((state["weather"], state["events"]), (None, False))
+        self.assertTrue(self.request("/sim/events", {"on": True})[1]["events"])
+        self.assertEqual(self.request("/sim/event", {"kind": "storm"})[1]["weather"], "clouds")
+        self.assertEqual(self.request("/sim/event", {"kind": "storm"})[0], 400)
+        for path, data in (("/sim/event", {}), ("/sim/event", {"kind": "flood"}), ("/sim/events", {"on": 1})):
+            self.assertEqual(self.request(path, data)[0], 400)
+        # The next finish is an activity, never the weather.
+        self.assertEqual(self.request("/sim/advance", {"to": "next"})[0], 400)
+        self.request("/sim/start", dict(actor="Wizard", kind="study"))
+        state = self.request("/sim/advance", {"to": "next"})[1]
+        self.assertEqual([e["kind"] for e in state["finished"]], ["study"])
+        self.assertEqual(state["weather"], "storm")
+
     def test_new_game(self):
         def dump(path):
             with closing(dashboard.sqlite3.connect(path)) as db:

@@ -22,6 +22,7 @@ KINDS = {
     "train": (20, 1, "{a} trained with {b}", "You often train with {person}"),
     "study": (20, 1, "{a} studied with {b}", "You often study with {person}"),
     "rest": (20, 1, "{a} rested with {b}", "You often rest where {person} does"),
+    "clouds": (19, 0, "dark clouds were gathering", None),
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 FORGOTTEN = 5
@@ -70,7 +71,7 @@ def recall(db, actor, minute, limit=4, linked=lambda e: False):
     latest = {}
     for e in episodes(db, actor, minute):
         latest.setdefault((e.kind, e.subject, e.other), e)
-    remembered = (e for e in latest.values() if e.strength >= FORGOTTEN)
+    remembered = (e for e in latest.values() if e.strength >= FORGOTTEN and e.kind != "clouds")
     return sorted(remembered, key=lambda e: -e.strength * (3 if linked(e) else 1))[:limit]
 
 
