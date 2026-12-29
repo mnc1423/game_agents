@@ -6,9 +6,9 @@ import sqlite3
 import tempfile
 
 import world
-from actions import market, money
+from actions import market, money, searching
 from actions import sleeping
-from simulation import activities as sim, happenings
+from simulation import absence, activities as sim, happenings
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -336,6 +336,39 @@ def sick(character, who, illness, medicine, coins):
     result = {"Everyone well": outcome(well, character)[0], "Someone sick": outcome(db, character)[0],
               "Can look after them": "nurse" in aids}
     well.close()
+    db.close()
+    return result
+
+
+def missing_saves(character, other, bond, hours, fatigue, looked, decided=True):
+    """The same moment, first with the other person seen just now and then not seen for some hours."""
+    if character == other:
+        raise ValueError
+    saves = []
+    for ago in (0, hours):
+        db = stage(character, fatigue=fatigue, energy=100-fatigue)
+        with db:
+            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
+            if bond in PAST:
+                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            absence.keep(db, character, {other: [START-ago*60, "leaving for the forest", ago]})
+            absence.sighting(db, character, other)
+            if looked and ago:
+                save(db, character, Observation("lab:searched", START-60, "self", "searched", character, other, searching.PARTS[0], ""))
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def missing(character, other, bond, hours, fatigue, looked):
+    seen, db = missing_saves(character, other, bond, hours, fatigue, looked, decided=False)
+    knows = other in absence.absent(db, character, START)
+    for side in (seen, db):
+        decide(side, character)
+    result = {"Seen just now": outcome(seen, character)[0], "Not seen for hours": outcome(db, character)[0],
+              "Thinks they are missing": knows}
+    seen.close()
     db.close()
     return result
 

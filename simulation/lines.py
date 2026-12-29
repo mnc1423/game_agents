@@ -1,7 +1,8 @@
 """Short camp remarks, stable for the life of an event."""
 from hashlib import sha256
 
-# Idle, rest, study, train, eat, gather, sleep, work, dine, buy food, buy bandages, buy medicine, take medicine
+# Idle, rest, study, train, eat, gather, sleep, work, dine, buy food, buy bandages, buy medicine, take medicine,
+# search, shelter, call out, try to get home
 ACTIONS = {
     "Wizard": (("Silence, at last.", "No spells pending."),
                ("A pause between spells.", "Still thinking."),
@@ -15,7 +16,9 @@ ACTIONS = {
                ("Bread, cheese, no nonsense.", "The market, mercifully brief."),
                ("Linen. Prudent.", "Bandages, before they are needed."),
                ("An apothecary. At last.", "A remedy, reasonably priced."),
-               ("Bitter. Naturally.", "One dose, as directed.")),
+               ("Bitter. Naturally.", "One dose, as directed."),
+               ("Footprints. Recent ones.", "Someone passed this way."), ("Damp, but it will do.", "I shall wait here a while."),
+               ("Hello? Anyone?", "A little help, if convenient."), ("North, or possibly not.", "That tree looks familiar.")),
     "Knight": (("Who challenges me next?", "My record stands."),
                ("Even champions take breaks.", "Armor off for a spell."),
                ("I'll master this tactic.", "A chapter ahead!"),
@@ -28,7 +31,9 @@ ACTIONS = {
                ("I'll carry the lot!", "Off to market!"),
                ("Bandages. Just in case.", "Even heroes need wrapping!"),
                ("Medicine run!", "I'll be quick about it!"),
-               ("Down in one!", "Ugh. Foul stuff!")),
+               ("Down in one!", "Ugh. Foul stuff!"),
+               ("I'll find them!", "Shout if you hear me!"), ("Just catching my breath.", "I've slept on worse."),
+               ("Over here!", "Hey! Anyone there?"), ("I can walk it off!", "Home is this way. I think.")),
     "Cleric": (("Come sit with me.", "There's room by the fire."),
                ("A quiet moment, dear.", "I'll breathe slowly here."),
                ("Let's learn this remedy.", "A page on healing herbs."),
@@ -41,7 +46,9 @@ ACTIONS = {
                ("Fresh loaves for everyone.", "Something nice from market."),
                ("Clean linen saves lives.", "Bandages for my satchel."),
                ("The right herbs, I hope.", "A remedy from the apothecary."),
-               ("This will help, given time.", "A small sip, then rest.")),
+               ("This will help, given time.", "A small sip, then rest."),
+               ("Where are you, dear?", "Please be safe."), ("I'll rest my leg a little.", "Someone will come."),
+               ("Can anyone hear me?", "Help! Please!"), ("One careful step at a time.", "I must get back to them.")),
     "Ranger": (("Which trail next?", "Anything moving out there?"),
                ("Boots off for now.", "A quick stop here."),
                ("Where does this lead?", "Another map to conquer!"),
@@ -54,7 +61,9 @@ ACTIONS = {
                ("Market dash!", "Race you to town!"),
                ("Wraps for scrapes!", "Quick bandage run!"),
                ("Medicine dash!", "Back with a cure!"),
-               ("Bleh! Tastes like mud!", "Gulp and done!")),
+               ("Bleh! Tastes like mud!", "Gulp and done!"),
+               ("Tracks! This way!", "Hellooo? Anyone here?"), ("Cozy little hollow!", "Leg first, trail later."),
+               ("Oi! Over here!", "Yoo-hoo! Lost ranger!"), ("Was it left at the stream?", "I never get lost! Mostly!")),
 }
 
 REASONS = {
@@ -87,8 +96,10 @@ FEELINGS = {
 
 def line(name, kind, cause, key) -> str:
     index = sha256(key.encode()).digest()[0] % 2
-    action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep", "work", "dine", "buy food", "buy bandages", "buy medicine", "take medicine").index(kind)][index]
+    action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep", "work", "dine", "buy food", "buy bandages", "buy medicine", "take medicine",
+                                                       "search", "shelter", "call out", "try to get home").index(kind)][index]
     reasons = REASONS.get(name, {}) | dict(feelings=FEELINGS.get(name, {}).get(kind),
-                                          hungry=("I'm hungry.", "Time to eat."))
+                                          hungry=("I'm hungry.", "Time to eat."),
+                                          worried=("I'm worried.", "Someone is missing."))
     reason = reasons.get(cause)
     return reason[index] + " " + action if reason else action

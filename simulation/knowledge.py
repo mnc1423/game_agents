@@ -6,6 +6,7 @@ Nothing here reads another NPC's links, except to hand over news that is told al
 import re
 
 from actions import market, weather
+from . import absence
 from .events import Event, Observation
 from .memory import DAY, PASSING, ago, episodes, memory_text
 from .perception import move, save, tell
@@ -14,6 +15,7 @@ from .perception import move, save, tell
 NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail", "success": "succe|won",
               "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|nursed|cared for|cooked for|bought|helped",
               "refused": "refuse|turned .*(down|away)|not want to talk",
+              "absent": "seen|saw|missing|gone", "searched": "search|looked", "returned": "back|home|return",
               "clouds": "cloud|storm", "soldout": "sold out|run out|ran out|market.*(no|empty)"}
 PROMISE_LASTS = 2 * DAY
 SEARCH_AGAIN = 6 * 60
@@ -103,11 +105,12 @@ def untold(db, actor, other, minute):
     """What this NPC knows that the other was not part of and has not heard from them, most pressing first."""
     told = {fact for fact, in db.execute(
         "SELECT fact FROM observations WHERE observer=? AND kind='told' AND other=?", (actor, other))}
-    recent = fresh(db, actor, minute)
+    recent, missing = fresh(db, actor, minute), absence.absent(db, actor, minute, recent=True)
     found = [e for e in episodes(db, actor, minute)
              if e.kind in NEWSWORTHY and not near(e, [other]) and str(e.id) not in told and e.strength >= 10
-             and (e.kind not in PASSING or e.age <= recent[e.kind])]
-    return sorted(found, key=lambda e: (e.kind != "clouds", -e.strength))
+             and (e.age <= recent[e.kind] if e.kind in recent else e.kind != "absent" or missing.get(e.other, {}).get("fact") == e.fact)
+             and (e.kind != "searched" or e.other in missing)]
+    return sorted(found, key=lambda e: (e.kind != "clouds", e.kind != "absent", -e.strength))
 
 
 def news(db, actor, other, minute, limit=2):
@@ -118,7 +121,7 @@ def news(db, actor, other, minute, limit=2):
 def mentioned(db, actor, other, minute, words):
     """News given away in a spoken line: it names everyone else involved and what happened."""
     return {e.id for e in untold(db, actor, other, minute)
-            if all(name in words for name in {e.subject, e.other} - {actor}) and re.search(NEWSWORTHY[e.kind], words, re.I)}
+            if all(name in words for name in {e.subject, e.other} - {actor, None}) and re.search(NEWSWORTHY[e.kind], words, re.I)}
 
 
 def share(db, actor, other, observation, minute, place):

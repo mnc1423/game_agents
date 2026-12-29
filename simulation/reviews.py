@@ -1,10 +1,11 @@
 """Schedule a review only for a change the busy character noticed."""
 import json
 
-from actions import food, helping, sickness, sleeping
+from actions import food, helping, lost, sickness, sleeping
 from motivation.utility import regard
 from .clock import Clock, PHYSICAL_INTERVAL
 from .events import Event
+from .memory import retold
 
 QUIET = 60
 REPEAT = 240
@@ -13,7 +14,7 @@ URGENT = ("resent", "badly hurt", "very sick", "ill", "storm")
 
 
 def eligible(kind, remaining):
-    return kind not in ("sleep", "eat", "dine", "take medicine", "idle", "react") and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
+    return kind not in ("sleep", "eat", "dine", "take medicine", "idle", "react", *lost.KINDS) and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
 
 
 def get(db, key):
@@ -126,6 +127,8 @@ def changed(db, name, before, after):
 def news(db, listener, teller, observation):
     if observation.kind == "clouds":
         schedule(db, listener, "clouds", listener, f"{teller} told you dark clouds are gathering.")
+    if observation.kind == "absent":
+        schedule(db, listener, "absent", listener, f"{teller} told you that {retold(teller, observation.fact, 'they')}.")
     if observation.kind in ("rescued", "betrayed"):
         for person in (observation.subject, observation.other):
             value = bond(db, listener, person)

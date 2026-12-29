@@ -147,7 +147,7 @@ Each line is a separate decision by the character speaking. They get their own n
 | Folder | What is inside |
 |---|---|
 | `simulation/` | Game time, activities, talking, helping, knowledge, memory and events such as storms |
-| `actions/` | What NPCs can do, with the rules for food, sleep, money, the market, weather and sickness |
+| `actions/` | What NPCs can do, with the rules for food, sleep, money, the market, weather, sickness and searching |
 | `motivation/` | How activities are scored |
 | `characters/` | Traits, feelings, votes, voices and prompt wording |
 | `models/` | Finding, running and asking local models |

@@ -4,10 +4,11 @@ import hashlib
 from actions import money, sleeping
 from actions.helping import AIDS
 from motivation.utility import Score, regard, score
-from .consequences import ACTIVITIES, prospect
+from .consequences import offered, prospect
 from .events import at
 from .helping import helpable, requests
 from .knowledge import untold
+from .memory import KINDS, retold
 from .talking import partners, promise_actions
 
 
@@ -69,6 +70,8 @@ def scores(db, view):
         common = dict(company=round(bond*.22), tired=-penalty)
         if other in here:
             talk = dict(common, sociability=round(.88*a["sociability"]), lonely=round(.55*a["loneliness"]))
+            if a.get("absent"):
+                talk["worry"] = 20
             found.append(Score("talk@"+other, sum(talk.values()), talk))
         for aid in asks.get(other, ()):
             parts = asking(view, other, aid)
@@ -118,7 +121,7 @@ def pick(view, choice):
 def appeal(view):
     """How much each possible plan suits me if I stop now."""
     return {f"{action.kind}@{action.place}": score(view, action, ()).total
-            for module in ACTIVITIES.values() for action in module.propose(view)}
+            for module in offered(view).values() for action in module.propose(view)}
 
 
 def answer(view, choices, bond, roll):
@@ -162,18 +165,22 @@ def decide(view, other, choices, count, roll, reason):
         best_ask = max(asks, key=urgency)
         if len(choices) == 1 or urgency(best_ask) >= 40 + roll%20:
             return best_ask, "I could use some help."
+    tell = next((c for c in choices if c.startswith("tell:")), None)
+    if tell and len(choices) == 2 and "talk" in choices:
+        return tell, "They need to know what I saw."
     if "decline" in choices:
         if tired(a) >= 70:
             return "decline", "I'm worn out."
         if bond <= -40 or a["sociability"] + a["loneliness"] + bond < roll%30:
             return "decline", "I want to be alone."
+    if bond > -40 and (about := next((c for c in choices if c.startswith("about:")), None)):
+        return about, f"I am worried about {about[6:]}."
     invites = [c for c in choices if c.startswith("invite:")]
     if "end" in choices and (count >= 3 or roll%3 or tired(a) >= 50 or not invites):
         return "end", "That's enough conversation for now."
     help_choice = next((c for c in choices if c.startswith("help:")), None)
     if help_choice and (len(choices) == 1 or a["compassion"] + bond*.2 > 30 + tired(a)*.4):
         return help_choice, concern(other, help_choice[5:])
-    tell = next((c for c in choices if c.startswith("tell:")), None)
     if tell and bond >= 0 and roll%100 < a["sociability"] + 20:
         return tell, "I want to pass this on."
     if invites and bond >= -10 and roll%100 < 15 + a["sociability"]*.6 + bond*.4:
@@ -207,7 +214,8 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
     elif verb == "tell":
         item = next(e for e in untold(db, speaker, listener, view.minute) if e.id == int(plan))
         source = item.source[5:] + " told me " if item.source.startswith("told:") else ""
-        plan = source + item.fact.rstrip(".") + "."
+        words = retold(speaker, KINDS[item.kind][2].format(a=item.subject, b=item.other, fact=item.fact) if item.kind == "returned" else item.fact, "I")
+        plan, words = source + words.rstrip(".") + ".", None
     elif verb == "help":
         verb = plan
     elif "@" in plan:
@@ -260,6 +268,7 @@ VOICE = {
         feed=("Shall I cook something?", "A warm meal, perhaps? My treat."),
         nurse=("You look unwell. May I help?", "Let me see to that fever."),
         buy=("Supper is on me, if you like.", "Allow me to pay for a meal."),
+        about=("Have you seen {} of late?", "When did you last see {}?"),
         tell=("Of some interest. {}", "A small report. {}")),
     "Knight": dict(
         talk=("Got a moment?", "Spare a word?"),
@@ -274,6 +283,7 @@ VOICE = {
         feed=("I'll cook. Hungry?", "Hot food? I'll make it."),
         nurse=("You're sick. Let me help.", "Lie down. I'll look after you."),
         buy=("Sit. I'm paying.", "You need food. My coin."),
+        about=("Where's {}? Seen them?", "When did you last see {}?"),
         tell=("Listen up. {}", "Word of the day. {}")),
     "Cleric": dict(
         talk=("Have a moment to talk?", "May I sit with you a moment?"),
@@ -288,6 +298,7 @@ VOICE = {
         feed=("May I make you some soup?", "Would you like me to cook for you?"),
         nurse=("You look poorly, dear. May I care for you?", "Let me look after you a while."),
         buy=("Let me buy you something warm.", "May I treat you to a meal?"),
+        about=("Have you seen {}? I'm worried.", "When did you last see {}, dear?"),
         tell=("I wanted you to know. {}", "Something to share. {}")),
     "Ranger": dict(
         talk=("Hey, got a tick?", "Quick chat before I dash?"),
@@ -302,5 +313,6 @@ VOICE = {
         feed=("Want me to whip up a bite?", "Quick stew? I'll cook!"),
         nurse=("You look rough! Need a hand?", "Sick? I've got you!"),
         buy=("Grub's on me!", "Hungry? I'll pay!"),
+        about=("Hey, seen {} anywhere?", "Any sign of {}? When did you last see them?"),
         tell=("Psst! {}", "Guess what? {}")),
 }

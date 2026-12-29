@@ -4,7 +4,7 @@ import json
 
 from actions import food, helping, market, weather
 from motivation.utility import regard
-from . import reviews
+from . import absence, reviews
 from .clock import Clock
 from .memory import KINDS, warmth
 from .events import Event, Observation, Perspective, perceive, whereabouts
@@ -83,6 +83,13 @@ def move(db, view, event):
             if name != view.actor:
                 part(db, view.actor, name, view.location, event, view)
                 part(db, name, view.actor, place, event, view)
+                if not asleep(db, name):
+                    absence.saw(db, name, [view.actor], view.minute, view.location, place)
+        absence.saw(db, view.actor, [n for n in witnesses if n != view.actor], view.minute, view.location)
+        absence.saw(db, view.actor, [n for n in occupants if n != view.actor], view.minute, place)
+        for name in occupants:
+            if name != view.actor and not asleep(db, name):
+                absence.saw(db, name, [view.actor], view.minute, place)
     db.execute("UPDATE characters SET profile=json_set(profile,'$.location',?) WHERE name=?",
                (place, view.actor))
     notice(db, view.actor)
@@ -166,6 +173,9 @@ def perspective(db, actor):
     attrs["sold out"] = [kind for kind in market.GOODS if db.execute(
         "SELECT 1 FROM observations WHERE observer=? AND kind='soldout' AND event_id=?",
         (actor, market.sold_out(kind, minute))).fetchone()]
+    if missing := absence.absent(db, actor, minute):
+        attrs["absent"] = missing
+        attrs["searched"] = absence.searched(db, actor, min(m["minute"] for m in missing.values()))
     bonds = {name: json.loads(raw) for name, raw in db.execute(
         "SELECT target,bond FROM relations WHERE source=?", (actor,))}
     present = set() if sleeping_now else set(nearby(db, place)) - {actor}

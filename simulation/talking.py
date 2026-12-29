@@ -1,11 +1,12 @@
 """Conversations at one place and minute."""
 import json
 
-from actions import money, weather
+from actions import lost, money, searching, weather
+from . import absence
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
-from .knowledge import can_defer, can_search, drop, mentioned, news, open_promises, promise, share
+from .knowledge import can_defer, can_search, drop, mentioned, news, open_promises, promise, share, untold
 from .events import Event, Observation
 from .perception import nearby, perspective, record, save
 
@@ -50,6 +51,8 @@ def partners(db, actor, *, limit_listeners=False, view=None):
 
 def promise_actions(db, view, here=None):
     """Promises and searches for someone last seen in need."""
+    if lost.is_lost(view):
+        return {}
     if here is None:
         here = partners(db, view.actor, limit_listeners=True, view=view)
     possible = None
@@ -137,7 +140,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
     asked = plan = offer = None
     invited = later = requested = rejected = False
     helper = helped = turned_down = None
-    told = {}
+    told, asked_after, question = set(), set(), None
     speaker, listener = actor, other
     for i in range(MAX_LINES):
         possible = [f"{kind}@{place}" for kind, place in feasible(db, speaker, joint=True)]
@@ -159,8 +162,13 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
             # They may still change their mind.
             if turned_down and speaker != helper:
                 choices += ["accept:"+turned_down]
-            if speaker not in told:
+            if speaker not in {name for name, _ in told}:
                 choices += [f"tell:{key}" for key in news(db, speaker, listener, minute)]
+            if i < MAX_LINES-2:
+                choices += ["about:"+p for p in absence.absent(db, speaker, minute) if p != listener and p not in asked_after]
+            # Someone just asked when they last saw a person and they can say.
+            if question and (known := [e.id for e in untold(db, speaker, listener, minute) if e.kind == "absent" and e.other == question]):
+                choices = [f"tell:{known[0]}", "talk"]
         reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
         if reply is None:
             if i < 2 or asked:
@@ -174,6 +182,15 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         last[speaker] = line
         spoken.append((speaker, line["say"]))
         verb, _, activity = line["choice"].partition(":")
+        question = activity if verb == "about" else None
+        if question:
+            asked_after.add(question)
+            absence.sighting(db, listener, question)
+        if verb == "invite" and activity.startswith(searching.KIND+"@"):
+            # Asking someone to join a search tells them who is missing.
+            for e in untold(db, speaker, listener, minute):
+                if e.kind == "absent":
+                    share(db, speaker, listener, e.id, minute, place)
         if verb in ("decline", "end"):
             break
         if verb == "accept":
@@ -181,7 +198,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
             helped = plan in AIDS
             break
         if verb == "tell":
-            told[speaker] = int(activity)
+            told.add((speaker, int(activity)))
         if verb == "refuse" and activity.startswith("ask:"):
             break
         if verb == "refuse" and "@" in activity:
@@ -209,7 +226,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         target = other if name == actor else actor
         note = f'{stamp} · {name} to {target} · "{words}"'
         db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (name, target, note))
-    heard = {(name, observation) for name, observation in told.items()}
+    heard = set(told)
     for name, words in spoken:
         heard |= {(name, key) for key in mentioned(db, name, other if name == actor else actor, minute, words)}
     for name, observation in sorted(heard):

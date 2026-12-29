@@ -43,7 +43,7 @@ def called(place):
 
 
 def at(place):
-    return ("in " if place == "town" else "at ") + called(place)
+    return ("in " if place in ("town", "deep forest") else "at ") + called(place)
 
 
 def whereabouts(name, place):

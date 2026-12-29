@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import food, market, medicine, money, sickness, sleeping, weather
+from actions import food, lost, market, medicine, money, searching, sickness, sleeping, weather
 
 IDLE_BELOW = 15
 
@@ -112,9 +112,28 @@ def take_medicine(a):
     return dict(illness=sickness.TAKE_WEIGHT*a["illness"])
 
 
+def search(a):
+    return dict(worry=searching.WORRY + searching.HOURS_WEIGHT*min(searching.MOST_HOURS, max(m["hours"] for m in a["absent"].values())),
+                personality=searching.COMPASSION_WEIGHT*a["compassion"],
+                tired=-searching.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
+def shelter(a):
+    return dict(need=.6*max(a["fatigue"], a["sleepiness"], 100-a["energy"], a["pain"]), personality=.3*a["patience"])
+
+
+def call_out(a):
+    return dict(fear=.4*a["fear"], personality=25 + .2*a["sociability"])
+
+
+def try_home(a):
+    return dict(personality=20 + .3*a["courage"] + .2*a["adventure"], tired=-.5*max(a["fatigue"], 100-a["energy"]))
+
+
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
-    market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine}
+    market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
+    searching.KIND: search, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home}
 
 
 def score(view, action, recent) -> Score:
@@ -125,6 +144,12 @@ def score(view, action, recent) -> Score:
         # Someone already seen heading to the forest can cover a small shortage.
         parts["coverage"] = -food.FOREST_COVERAGE * sum(
             m.place == action.place and m.kind == "whereabouts" for m in view.memories)
+    if kind == searching.KIND:
+        parts["bond"] = searching.BOND_WEIGHT*max(regard(view.relationships[n]) for n in a["absent"])
+        if action.place in a["searched"]:
+            parts["searched"] = -searching.SEARCHED
+        # Everyone has their own idea of where to look first.
+        parts["hunch"] = hashlib.sha256((view.actor+action.place).encode()).digest()[0] % 8
     if kind in (market.BANDAGES, market.MEDICINE):
         # Someone already seen heading to town may well be buying the same thing.
         parts["coverage"] = -market.TOWN_COVERAGE * sum(
@@ -138,13 +163,13 @@ def score(view, action, recent) -> Score:
     if sleeping.night(view.minute):
         if kind == "sleep":
             parts["night"] = sleeping.NIGHT_BONUS
-        elif kind in ("train", "study", "gather", "work"):
+        elif kind in ("train", "study", "gather", "work", searching.KIND):
             parts["night"] = -sleeping.NIGHT_COST
     elif kind == "sleep" and sleeping.dark(view.minute):
         parts["evening"] = sleeping.DUSK_BONUS
     if kind not in ("rest", "sleep"):
         parts["cost"] = -(action.cost/100)*a["fatigue"]
-        parts["repeat"] = -5*recent.count(kind)
+        parts["repeat"] = -5*recent.count(kind) if kind != searching.KIND else 0
     parts = {key: round(value) for key, value in parts.items() if round(value)}
     tenths = 0
     for memory in view.memories:

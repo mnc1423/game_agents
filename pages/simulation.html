@@ -70,6 +70,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <div class="row">
 <button id="storm">Bring a storm</button>
 <button id="sickness">Make someone ill</button>
+<button id="missing">Someone goes missing</button>
 <label class="row"><input type="checkbox" id="events">Random events</label>
 <button id="new">New game…</button>
 </div>
@@ -83,8 +84,10 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <script>
 const byId = id => document.getElementById(id)
 const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering', work:'Working', dine:'Eating a bought meal', 'buy food':'Buying food', 'buy bandages':'Buying bandages', 'buy medicine':'Buying medicine', 'take medicine':'Taking medicine'}
-const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', nurse:'Looking after someone sick', nursed:'Being looked after', feed:'Cooking for someone', fed:'Eating a shared meal', buy:'Buying someone a meal', bought:'Eating a gifted meal'}
+const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', nurse:'Looking after someone sick', nursed:'Being looked after', feed:'Cooking for someone', search:'Searching for someone', shelter:'Sheltering', 'call out':'Calling for help', 'try to get home':'Looking for the way home', fed:'Eating a shared meal', buy:'Buying someone a meal', bought:'Eating a gifted meal'}
 const buttons = {dine:'Buy meal'}
+// These only get a button while they are possible.
+const rare = ['search', 'shelter', 'call out', 'try to get home']
 const weathers = {clouds:'Dark clouds are gathering. Only NPCs outdoors can see them.', storm:'A storm is raging. The forest, the training ground and the road to town are closed.'}
 const pad = n => String(n).padStart(2,'0')
 function time(minute, separator=' · ') {
@@ -102,7 +105,7 @@ function card(person, minute) {
   panel.tabIndex = -1
   add(panel,'h2',person.name)
   const activity = person.activity
-  const place = person.location === 'camp' ? 'at camp' : person.location === 'town' ? 'in town' : 'at the '+person.location
+  const place = person.location === 'camp' ? 'at camp' : ['town','deep forest'].includes(person.location) ? 'in '+(person.location === 'town' ? 'town' : 'the deep forest') : 'at the '+person.location
   add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
   add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : ''))
   if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join(' '))
@@ -123,7 +126,7 @@ function card(person, minute) {
   const actions = add(panel,'div','')
   actions.className = 'row'
   const reasons = new Set()
-  for (const kind of Object.keys(kinds)) {
+  for (const kind of [...Object.keys(kinds), ...rare.filter(k => person.options.includes(k))]) {
     const button = add(actions,'button',buttons[kind] || kind[0].toUpperCase()+kind.slice(1))
     button.onclick = () => request('/sim/start',{actor:person.name,kind})
     button.disabled = !person.options.includes(kind)
@@ -161,9 +164,10 @@ function render(state) {
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
   byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food, '+state.market.bandages+' bandages, '+state.market.medicine+' medicine'
-  byId('weather').textContent = weathers[state.weather] || 'Clear sky.'
+  byId('weather').textContent = (weathers[state.weather] || 'Clear sky.')+(state.missing ? ' '+state.missing+' is lost in the deep forest, and nobody else knows.' : '')
   byId('storm').disabled = !!state.weather
   byId('sickness').disabled = state.characters.some(c => c.illness)
+  byId('missing').disabled = !!state.missing || state.weather === 'storm'
   byId('events').checked = state.events
   byId('time').textContent = time(state.minute)
   byId('next').disabled = state.next === null
@@ -212,6 +216,7 @@ for (const button of document.querySelectorAll('[data-minutes]')) {
 byId('next').onclick = () => request('/sim/advance',{to:'next',...mind()})
 byId('storm').onclick = () => request('/sim/event',{kind:'storm'})
 byId('sickness').onclick = () => request('/sim/event',{kind:'sickness'})
+byId('missing').onclick = () => request('/sim/event',{kind:'missing'})
 byId('events').onchange = () => request('/sim/events',{on:byId('events').checked})
 byId('new').onclick = () => {
   if (confirm('Start a new game? This resets every character, relationship, edit and journal entry. Your current save is backed up first.')) request('/sim/new',{confirm:true})

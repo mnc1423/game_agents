@@ -2,18 +2,21 @@
 import hashlib
 import json
 
-from actions import sickness, weather
-from . import reviews
-from .clock import Clock
-from .consequences import current, finish
-from .events import Event
-from .perception import asleep, move, notice, perspective
+import world
+from actions import lost, searching, sickness, weather
+from . import absence, reviews
+from .clock import Clock, PHYSICAL_INTERVAL
+from .consequences import current, finish, wait
+from .events import Event, Observation
+from .helping import occupied, profile
+from .perception import asleep, move, notice, perspective, record, save
 
 WORLD = "world"
 DAWN = 6 * 60
 # With random events on, one day in this many brings each of these.
 STORMS = 7
 ILLNESSES = 10
+LOST = 12
 
 
 def roll(db, *key):
@@ -29,7 +32,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick') AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -38,14 +41,14 @@ def queue(db, kind, minute):
 
 def daily(db, minute):
     """At dawn, decide whether something will happen at some point that day."""
-    if minute % 1440 != DAWN or not random_events(db):
+    if minute % 1440 != DAWN or not random_events(db) or absence.missing(db):
         return
     if not weather.now(db) and roll(db, "storm", minute) % STORMS == 0:
         queue(db, "clouds", minute + 1 + roll(db, "hour", minute) % (12*60))
-
-
     if not anyone_sick(db) and roll(db, "illness", minute) % ILLNESSES == 0:
         queue(db, "sick", minute + 1 + roll(db, "onset", minute) % (12*60))
+    if roll(db, "lost", minute) % LOST == 0:
+        queue(db, "lost", minute + 1 + roll(db, "walk", minute) % (10*60))
 
 
 def trigger(db, kind):
@@ -55,6 +58,14 @@ def trigger(db, kind):
             raise ValueError("Someone is already sick.")
         if not sick(db, Clock(db).minute):
             raise ValueError("Everyone has just recovered and cannot fall ill again yet.")
+        return
+    if kind == "missing":
+        if absence.missing(db):
+            raise ValueError("Someone is already missing.")
+        if weather.now(db).get("phase") == "storm":
+            raise ValueError("The forest is closed until the storm passes.")
+        if not lose(db, Clock(db).minute):
+            raise ValueError("Everyone is asleep, busy helping someone, sick or badly hurt.")
         return
     if kind != "storm":
         raise ValueError("Unknown event.")
@@ -164,9 +175,109 @@ def recover(db, name, minute):
     journal(db, minute, f"{name} is well again.")
 
 
+def put(db, name, **values):
+    db.execute("UPDATE characters SET profile=json_patch(profile,?) WHERE name=?", (json.dumps(values), name))
+
+
+def lose(db, minute):
+    """Someone goes for a walk and loses their way. Those they leave behind only see them set out."""
+    able = [n for n in people(db) if not asleep(db, n) and n not in occupied(db)
+            for a in [profile(db, n)] if a["health"] >= 40 and a["illness"] < sickness.VISIBLE]
+    if not able:
+        return False
+    name = able[roll(db, "stray", minute) % len(able)]
+    if busy := current(db, name):
+        finish(db, busy, minute, f"stopped {busy.kind} early and went for a walk")
+    db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0", (name,))
+    move(db, perspective(db, name), Event(f"walk:{name}:{minute}", minute, "walk", name, "forest"))
+    a = profile(db, name)
+    put(db, name, location=lost.PLACE, health=min(a["health"], lost.HEALTH),
+        **{key: min(100, a[key]+delta) for key, delta in lost.HURT.items()})
+    part = searching.PARTS[roll(db, "part", minute) % len(searching.PARTS)]
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('missing',?)", (json.dumps(dict(name=name, since=minute, part=part)),))
+    save(db, name, Observation(f"lost:{minute}", minute, "self", "lost", name, None, lost.PLACE, f"{name} got lost in the forest"))
+    queue(db, "home", minute+lost.LONGEST)
+    journal(db, minute, f"{name} went for a walk, fell and got lost deep in the forest.")
+    if db.execute("SELECT 1 FROM meta WHERE key='autonomous' AND value='1'").fetchone():
+        wait(db, perspective(db, name), PHYSICAL_INTERVAL)
+    return True
+
+
+def ended(db, name, minute, why):
+    """Whatever they were doing out there stops, and nobody is missing any more."""
+    if busy := current(db, name):
+        finish(db, busy, minute, why)
+    db.execute("UPDATE events SET done=1 WHERE done=0 AND (actor=? OR (actor=? AND kind='home'))", (name, WORLD))
+    db.execute("DELETE FROM meta WHERE key='missing'")
+
+
+def come_home(db, name, minute):
+    since = absence.missing(db)["since"]
+    ended(db, name, minute, "stumbled out of the forest")
+    put(db, name, location="forest")
+    move(db, perspective(db, name), Event(f"home:{name}:{minute}", minute, "walk", name, "camp"))
+    record(db, Event(f"returned:{name}:{minute}", minute, "returned", name, "camp"))
+    journal(db, minute, f"{name} got back to camp alone after {(minute-since+30)//60} hours lost.")
+    return True
+
+
+def try_home(db, event):
+    """One attempt in a few works out. The others lead to another part of the forest."""
+    gone, minute = absence.missing(db), event.minute
+    if not gone:
+        return
+    if roll(db, "way", minute) % lost.LUCK == 0:
+        come_home(db, event.actor, minute)
+        return
+    gone["part"] = searching.PARTS[roll(db, "wander", minute) % len(searching.PARTS)]
+    db.execute("UPDATE meta SET value=? WHERE key='missing'", (json.dumps(gone),))
+
+
+def heard(db, name, begun, end):
+    """Whether they called out at any point during a search."""
+    return any(int(key.rsplit(":", 1)[1]) < end for key, in db.execute(
+        "SELECT event_id FROM events WHERE actor=? AND kind=? AND minute>?", (name, lost.CALL, begun)))
+
+
+def look_around(db, event):
+    """End a search. Return whoever else is free to choose again because the search is over."""
+    minute, place, gone = event.minute, event.location, absence.missing(db)
+    begun = int(event.event_id.rsplit(":", 1)[1])
+    if not gone or not (gone["part"] == place or heard(db, gone["name"], begun, minute)):
+        for person in absence.absent(db, event.actor, minute):
+            save(db, event.actor, Observation(f"{event.event_id}:{person}", minute, "self", "searched", event.actor, person, place,
+                                              f"{event.actor} searched the {place} for {person} and found nobody"))
+        return ()
+    name = gone["name"]
+    ended(db, name, minute, f"was found by {event.actor}")
+    put(db, name, location=place)
+    others = [n for n, in db.execute("SELECT actor FROM events WHERE kind=? AND location=? AND done=0 ORDER BY seq", (searching.KIND, place))]
+    for other in others:
+        finish(db, current(db, other), minute, f"stopped searching · {name} was found")
+    for finder in (event.actor, *others):
+        graph = world.load(db)
+        note = world.apply(graph, dict(actor=name, target=finder, kind="rescued"))
+        db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(graph.nodes[name]), name))
+        db.execute("UPDATE relations SET bond=? WHERE source=? AND target=?", (json.dumps(graph[name][finder]), name, finder))
+        db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (name, finder, note))
+        record(db, Event(f"found:{finder}:{minute}", minute, "rescued", name, place, finder))
+    for person in (name, *others):
+        move(db, perspective(db, person), Event(f"back:{person}:{minute}", minute, "walk", person, "camp"))
+    return [name, *others]
+
+
 def happen(db, event):
     """Apply one world event. Return the NPCs it left with nothing to do."""
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if event.kind == "home":
+        name = absence.missing(db).get("name")
+        return [name] if name and come_home(db, name, event.minute) else ()
+    if event.kind == "lost":
+        if not (absence.missing(db) or weather.now(db) or anyone_sick(db)):
+            lose(db, event.minute)
+        return ()
+    if absence.missing(db) and event.kind in ("sick", "clouds"):
+        return ()
     if event.kind == "sick":
         sick(db, event.minute)
         return ()

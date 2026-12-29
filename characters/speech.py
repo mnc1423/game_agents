@@ -4,14 +4,15 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, helping, market, medicine, money, sickness, sleeping
+from actions import food, helping, lost, market, medicine, money, searching, sickness, sleeping
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall
+from simulation import absence
+from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
 
@@ -33,7 +34,9 @@ STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": hel
 DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food",
              work="working", dine="eating a bought meal") | {
     market.FOOD: "on a trip to buy food", market.BANDAGES: "on a trip to buy bandages",
-    market.MEDICINE: "on a trip to buy medicine", medicine.KIND: "taking medicine"}
+    market.MEDICINE: "on a trip to buy medicine", medicine.KIND: "taking medicine",
+    searching.KIND: "searching for someone missing", lost.SHELTER: "sheltering", lost.CALL: "calling for help",
+    lost.HOME: "trying to find the way home"}
 
 
 def degree(value, word):
@@ -92,7 +95,9 @@ def today(db, actor, minute):
     verbs = dict(rest="rested", study="studied", train="trained", eat="ate", gather="gathered food",
                  work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing") | {
         market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages",
-        market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited"}
+        market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited",
+        searching.KIND: "searched the forest", lost.SHELTER: "sheltered in the forest", lost.CALL: "called for help",
+        lost.HOME: "tried to find the way home"}
     parts = [(helping.DONE[kind].format(partner) if kind in helping.DONE else
               verbs[kind] + (f" with {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
     if woke is None:
@@ -133,6 +138,16 @@ def context(db, actor, partner=None):
         state = "gone" if not count else "short" if count <= food.SHORT else "in stock"
         when = "Food at camp is" if view.location == "camp" else "When you last saw camp, food was"
         away.append(f"{when} {state} ({count} portion{'s' if count != 1 else ''}).")
+    if lost.is_lost(view):
+        since = absence.missing(db).get("since", minute)
+        away.append(f"You fell and lost your way in the deep forest {ago(minute-since)}. You are hurt and do not know the way back. "
+                    "Nobody saw it happen.")
+    if a.get("absent"):
+        for person, last in a["absent"].items():
+            fact = retold(actor, last["fact"])
+            away.append(fact[0].upper()+fact[1:]+f" {ago(minute-last['minute'])}. You do not know where {person} is now, or if anything is wrong.")
+        away.append(f"Beyond the gathering grounds the forest has {len(searching.PARTS)} parts: the " + ", the ".join(searching.PARTS) + ".")
+        away += [f"The {place} was searched {ago(minute-when)} and nobody was found." for place, when in a["searched"].items()]
     if a.get("storm"):
         away.append("A storm is raging. The forest, the training ground and the road to town are closed until it passes. "
                     "Camp, the library and the inn stay open, but walking between them leaves you soaked and a little more tired.")

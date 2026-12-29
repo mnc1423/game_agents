@@ -2,12 +2,12 @@
 import json
 from dataclasses import replace
 import world
-from actions import dining, eating, food, gathering, helping, market, medicine, money, sickness, sleeping, training, weather, working
+from actions import dining, eating, food, gathering, helping, lost, market, medicine, money, searching, sickness, sleeping, training, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
-from . import happenings, reviews, social
-from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
-from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, finish, prospect
+from . import absence, happenings, reviews, social
+from .clock import Clock, PHYSICAL_INTERVAL
+from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, finish, offered, prospect, wait
 from .helping import complete, known
 from .knowledge import drop, keep, search
 from .talking import chat, promise_actions
@@ -33,7 +33,7 @@ def begin(db, kind, view, place, partner=None) -> Event | None:
     clock = Clock(db)
     if place is None:
         place = next((s.place for s in scores_for(db, view) if s.kind == kind), None)
-    options = [a for a in ACTIVITIES[kind].propose(view) if a.place == place]
+    options = [a for a in offered(view)[kind].propose(view) if a.place == place] if kind in offered(view) else []
     if not options:
         raise ValueError("infeasible activity")
     action = options[0]
@@ -62,7 +62,7 @@ def options_for(db, view):
         ORDER BY minute DESC, seq DESC LIMIT 3
     """, (view.actor,)))
     view = replace(view, attributes={**view.attributes, "injured": known(db, view, "tend"), "sick": known(db, view, "nurse")})
-    return [score(view, action, recent) for module in ACTIVITIES.values()
+    return [score(view, action, recent) for module in offered(view).values()
             for action in module.propose(view)]
 
 
@@ -90,6 +90,8 @@ def choice_cause(scores, kind, options=None, location="camp"):
     if any(s.kind != kind and s.total >= winner.total for s in scores):
         return "impulse"
     parts = winner.parts
+    if kind == searching.KIND:
+        return "worried"
     # Would someone else's presence elsewhere, or here, have changed the pick?
     if any(s.total > winner.total - parts.get("company", 0) for s in preferred):
         return "join" if parts.get("company", 0) > 0 else "avoid"
@@ -220,16 +222,6 @@ def lend(db, kind, actor, partner):
     event = Event(f"{kind}:{actor}:{partner}:{view.minute}", view.minute + helping.MINUTES, kind, actor, view.location, partner)
     db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind IN ('idle','react')", (actor,))
     Clock(db).queue.schedule(event)
-    return event
-
-
-def wait(db, view, length=MOTIVATION_INTERVAL):
-    event = Event(f"idle:{view.actor}:{view.minute}", view.minute + length, "idle", view.actor, view.location)
-    db.execute("UPDATE events SET minute=?,location=? WHERE event_id=? AND done=1",
-               (event.minute, event.location, event.event_id))
-    Clock(db).queue.schedule(event)
-    # Re-enable a review canceled by a toggle in this same minute.
-    db.execute("UPDATE events SET done=0 WHERE event_id=?", (event.event_id,))
     return event
 
 
@@ -393,17 +385,22 @@ def advance_to_event(db, clock, until):
         if after == boundary:
             sleepers = {name for name, in db.execute("SELECT actor FROM events WHERE kind='sleep' AND done=0")}
             resting = {name for name, in db.execute("SELECT actor FROM events WHERE kind='rest' AND done=0")}
+            stormy = weather.now(db).get("phase") == "storm"
             for name, node in world.load(db).nodes.items():
                 previous = node.copy()
                 fade(node, after-60, after)
                 food.hourly(db, name, node, name in sleepers)
                 if name not in sleepers:
                     sleeping.hourly(node)
+                if node["location"] == lost.PLACE:
+                    lost.hourly(node, stormy)
                 well = sickness.hourly(node, name in sleepers, name in resting)
                 db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
                 if well:
                     happenings.recover(db, name, after)
                 reviews.changed(db, name, previous, node)
+            for name, person in absence.hourly(db, after, sleepers):
+                reviews.schedule(db, name, "absent", name, f"You have not seen {person} for hours.")
             happenings.spread(db, after)
             happenings.daily(db, after)
         if due or after == until:
@@ -428,11 +425,15 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                     if autonomous(db):
                         choose_next(db, name, mind)
             elif apply_once(db, due[0]):
-                event = due[0]
+                event, freed = due[0], ()
                 if event.kind in ACTIVITIES:
                     if event.kind != "sleep":
                         together(db, event)
                     keep(db, event)
+                    if event.kind == searching.KIND:
+                        freed = happenings.look_around(db, event)
+                    elif event.kind == lost.HOME:
+                        happenings.try_home(db, event)
                     if event.kind in ERRANDS:
                         arrival = replace(event, event_id=event.event_id+":return", location="camp")
                         move(db, perspective(db, event.actor), arrival)
@@ -442,7 +443,8 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                 if event.kind != "idle":
                     finished.append(event)
                 if autonomous(db):
-                    choose_next(db, event.actor, mind)
+                    for name in (event.actor, *freed):
+                        choose_next(db, name, mind)
 
 
 def overview(db) -> dict:
@@ -488,11 +490,13 @@ def overview(db) -> dict:
                                activity=busy.get(name), options=list(scores),
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
-                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND)}),
+                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND)}) if view.location != lost.PLACE else
+                               dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
-                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), events=happenings.random_events(db),
+                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), missing=absence.missing(db).get("name"),
+                events=happenings.random_events(db),
                 next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

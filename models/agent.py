@@ -4,11 +4,11 @@ import json
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, market
+from actions import food, lost, market, searching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from simulation.clock import Clock
-from simulation.consequences import ACTIVITIES, AWAKE, SOLO, prospect
+from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
 from simulation.helping import helpable, needs, profile, requests
 from simulation.knowledge import news
 from simulation.talking import partners, promise_actions
@@ -47,12 +47,14 @@ def options(db, actor):
     if busy:
         found["stay"] = (f"stay {at(view.location)} and keep {DOING[busy[0]]}{company(view, view.location)}", busy[0], view.location)
     able = prospect(db, actor)
-    for kind, module in ACTIVITIES.items():
+    for kind, module in modules(able).items():
         for action in module.propose(able):
             if busy and action.place == view.location:
                 continue
-            found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.WORDING[kind]}{company(view, action.place)}", kind, action.place)
-    if not busy:
+            when = able.attributes.get("searched", {}).get(action.place) if kind == searching.KIND else None
+            looked = f". Already searched {ago(view.minute-when)}, nobody was found" if when is not None else ""
+            found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.WORDING[kind]}{looked}{company(view, action.place)}", kind, action.place)
+    if not busy and not lost.is_lost(view):
         found["wait"] = (prompts.WORDING["wait"].format(place=at(view.location)) + company(view, view.location), None, view.location)
     for name in partners(db, actor):
         row = db.execute(f"SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN {AWAKE}", (name,)).fetchone()
@@ -93,7 +95,7 @@ def impossible(db, actor):
     """What the NPC cannot do now and why, so a missing option is not a mystery."""
     view = prospect(db, actor)
     blocked = []
-    for kind, module in ACTIVITIES.items():
+    for kind, module in modules(view).items():
         if hasattr(module, "blocked"):
             # Leave out what they have no reason to want.
             if (kind in ("sleep", "take medicine") or (kind in ("eat", "dine") and view.attributes["hunger"] < food.EAT_FROM)
@@ -120,6 +122,8 @@ def meaning(choice, other, opening, known):
     verb, _, plan = choice.partition(":")
     if verb == "tell":
         return f"tell {other} what you know: {known[int(plan)]}"
+    if verb == "about":
+        return f"ask {other} when they last saw {plan}"
     if plan.startswith("ask:"):
         if verb == "accept":
             return f"agree to stop what you are doing and {help_text(plan[4:], other)}"

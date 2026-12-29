@@ -92,7 +92,7 @@ The steps below are described in [docs/plans.md](docs/plans.md).
 
 Situations, like the storm and sickness:
 
-- [ ] **10. Someone goes missing** — The others notice, worry and decide whether to search.
+- [x] **10. Someone goes missing** — The others notice, worry and decide whether to search.
 - [ ] **11. Food shortage** — Share, save or look after yourself when there is not enough.
 - [ ] **12. Theft and suspicion** — Something is stolen, and NPCs can suspect the wrong person.
 - [ ] **13. Attack on the camp** — Warn, defend, protect, hide or flee.

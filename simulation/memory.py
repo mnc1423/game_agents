@@ -23,6 +23,11 @@ KINDS = {
     "study": (20, 1, "{a} studied with {b}", "You often study with {person}"),
     "rest": (20, 1, "{a} rested with {b}", "You often rest where {person} does"),
     "clouds": (19, 0, "dark clouds were gathering", None),
+    "absent": (60, 0, "{fact}", None),
+    "searched": (60, 0, "{fact}", None),
+    "lost": (45, 0, "{a} got lost in the forest", None),
+    "returned": (45, 0, "{a} got back to camp alone after being lost in the forest", None),
+    "search": (20, 1, "{a} searched the forest with {b}", "You often search the forest with {person}"),
     "soldout": (19, 0, "{fact}", None),
     "buy food": (20, 1, "{a} went to market for food with {b}", "You often go to market with {person}"),
     "buy bandages": (20, 1, "{a} went to market for bandages with {b}", "You often go to market with {person}"),
@@ -30,7 +35,7 @@ KINDS = {
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts about the world, stated elsewhere while they matter.
-PASSING = ("clouds", "soldout")
+PASSING = ("clouds", "soldout", "absent", "searched")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
@@ -140,9 +145,14 @@ def sentence(text):
     return text[0].upper() + text[1:] + "."
 
 
+def retold(actor, fact, me="you"):
+    """A sighting names its witness first. That is "you" to themselves."""
+    return me + fact[len(actor):] if fact.startswith(actor+" ") else fact
+
+
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "search"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""
@@ -152,7 +162,7 @@ def memory_text(actor, e):
         prefix += f"{e.source[5:]} told you that "
     elif e.source == "seen" and not prefix:
         prefix = "you saw that "
-    text = sentence(prefix + phrase.format(a=a, b=b, fact=e.fact) + " " + ago(e.age))
+    text = sentence(prefix + phrase.format(a=a, b=b, fact=retold(actor, e.fact)) + " " + ago(e.age))
     if e.kind == "talked" and e.source == "self" and " said: " in e.fact:
         text += " " + e.fact
     return text

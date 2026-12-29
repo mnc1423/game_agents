@@ -1,8 +1,10 @@
 """Weather rules. Only people outdoors see clouds gather, but nobody awake can miss a storm."""
 import json
 
-OUTDOORS = ("camp", "forest", "training ground", "town")
-CLOSED = ("forest", "training ground", "town")
+# The deep forest beyond the gathering grounds has three parts to search.
+PARTS = ("waterfall", "river", "old quarry")
+OUTDOORS = ("camp", "forest", "training ground", "town", "deep forest", *PARTS)
+CLOSED = ("forest", "training ground", "town", *PARTS)
 WARNING = 120
 SHORTEST = 12 * 60
 LONGEST = 24 * 60

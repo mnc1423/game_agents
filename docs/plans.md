@@ -2,13 +2,13 @@
 
 [Back to the README](../README.md) · [Task list](../TODO.md#action-plan)
 
-What to build next, in order. Numbers are starting points to tune. Nothing here is built yet.
+What to build next, in order. Numbers are starting points to tune. Steps marked **Built** are done; the [guide](guide.md#simulation) describes how they work now.
 
 **Situations** happen to the NPCs, like the storm and sickness. Each changes what they know, feel and can choose.
 
 | Step | What it adds | Builds on |
 |---|---|---|
-| [10. Someone goes missing](#10-someone-goes-missing) | Worry, searching together, rescue | Sightings, looking for people, storms, wounds |
+| [10. Someone goes missing](#10-someone-goes-missing) · **Built** | Worry, searching together, rescue | Sightings, looking for people, storms, wounds |
 | [11. Food shortage](#11-food-shortage) | Sharing or keeping when there is not enough | Camp stores, market, coins |
 | [12. Theft and suspicion](#12-theft-and-suspicion) | Wrong beliefs, accusations | Private knowledge, news |
 | [13. Attack on the camp](#13-attack-on-the-camp) | Danger, courage, protecting others | Storm warnings, wounds, bandages |
@@ -34,6 +34,8 @@ What to build next, in order. Numbers are starting points to tune. Nothing here 
 - Each step ends with tests, Scenario Lab cases comparing the same moment with and without the change, a 30-day run without a model, a check with the local model, and an updated guide.
 
 ## 10. Someone goes missing
+
+**Built.**
 
 **How it starts.** The **Someone goes missing** button, or 1 day in 12 with **Random events** on.
 

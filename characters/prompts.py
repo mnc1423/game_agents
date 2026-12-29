@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import food, market, medicine, money, sickness, sleeping
+from actions import food, lost, market, medicine, money, searching, sickness, sleeping
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness",
                 sleep=f"sleep for {sleeping.MINUTES // 60} hours, eases sleepiness, fatigue and pain, restores energy and health")
@@ -15,7 +15,11 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
                      f"{money.count(market.PRICES[market.BANDAGES])}, makes treating someone's wounds work much better",
     market.MEDICINE: f"walk to the market and back in {market.TRIP_MINUTES} minutes with a dose of medicine you keep, costs "
                      f"{money.count(market.PRICES[market.MEDICINE])}, speeds up recovery from illness for you or someone you look after",
-    medicine.KIND: f"take your own medicine and wait {medicine.MINUTES} minutes for it to work, uses one dose and speeds up recovery"}
+    medicine.KIND: f"take your own medicine and wait {medicine.MINUTES} minutes for it to work, uses one dose and speeds up recovery",
+    searching.KIND: f"look there for whoever is missing for {searching.MINUTES} minutes and return to camp, tiring. Finds them if they are in that part of the forest or can be heard calling",
+    lost.SHELTER: "rest under cover for 3 hours, eases tiredness and sleepiness",
+    lost.CALL: "shout for help for an hour, anyone searching any part of the forest meanwhile will find you",
+    lost.HOME: "walk for 2 hours looking for the way back, very tiring. It may work, or lead you to another part of the forest"}
 
 # The first version, kept as a backup. It nudges: it says what to weigh, whom to avoid and what is pointless.
 ORIGINAL = MEALS | dict(

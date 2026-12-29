@@ -4,21 +4,37 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import dining, eating, food, gathering, helping, market, medicine, money, resting, shopping, sleeping, studying, training, working
+from actions import (dining, eating, food, gathering, helping, lost, market, medicine, money, resting, searching, shopping, sleeping,
+                     studying, training, working)
 from . import reviews
-from .clock import Clock
+from .clock import Clock, MOTIVATION_INTERVAL
 from .events import Event, Observation
 from .perception import nearby, perspective, save
 
 ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering,
               "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages,
-              market.MEDICINE: shopping.medicine, medicine.KIND: medicine}
+              market.MEDICINE: shopping.medicine, medicine.KIND: medicine, searching.KIND: searching} | lost.KINDS
 # These end with the walk back to camp.
-ERRANDS = ("gather", *market.GOODS)
+ERRANDS = ("gather", *market.GOODS, searching.KIND)
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
 SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
 AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "sleep") + ")"
 EFFECTS = {kind: module.EFFECTS for kind, module in ACTIVITIES.items()} | helping.EFFECTS
+
+
+def offered(view):
+    """Someone lost in the forest has their own few choices and none of the usual ones."""
+    return {kind: module for kind, module in ACTIVITIES.items() if (kind in lost.KINDS) == lost.is_lost(view)}
+
+
+def wait(db, view, length=MOTIVATION_INTERVAL):
+    event = Event(f"idle:{view.actor}:{view.minute}", view.minute + length, "idle", view.actor, view.location)
+    db.execute("UPDATE events SET minute=?,location=? WHERE event_id=? AND done=1",
+               (event.minute, event.location, event.event_id))
+    Clock(db).queue.schedule(event)
+    # Re-enable a review canceled by a toggle in this same minute.
+    db.execute("UPDATE events SET done=0 WHERE event_id=?", (event.event_id,))
+    return event
 
 
 def apply_once(db: Connection, event: Event) -> bool:
@@ -39,7 +55,9 @@ def apply_once(db: Connection, event: Event) -> bool:
     done = {"sleep": "woke up", "eat": "ate at camp", "gather": "gathered food in the forest",
             "work": "worked at the inn", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}",
             market.FOOD: "went to the market for food", market.BANDAGES: "went to the market for bandages",
-            market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine"}.get(event.kind, event.kind)
+            market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine",
+            searching.KIND: f"searched the {event.location}", lost.SHELTER: "sheltered in the forest",
+            lost.CALL: "called out in the forest", lost.HOME: "tried to find the way home"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
     return True
@@ -67,7 +85,7 @@ def prospect(db, actor):
 def feasible(db, actor, *, joint=False):
     """Every activity this NPC could start now, as (kind, place)."""
     view = prospect(db, actor)
-    return [(a.kind, a.place) for module in ACTIVITIES.values() for a in module.propose(view)
+    return [(a.kind, a.place) for module in offered(view).values() for a in module.propose(view)
             if not joint or (a.kind not in ("sleep", medicine.KIND) and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
 
 
