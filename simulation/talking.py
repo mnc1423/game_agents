@@ -1,8 +1,8 @@
 """Conversations at one place and minute."""
 import json
 
-from actions import lost, money, searching, visiting, weather
-from . import absence, shortage, theft
+from actions import celebrating, lost, money, searching, visiting, weather
+from . import absence, celebrations, shortage, theft
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -36,7 +36,7 @@ def partners(db, actor, *, limit_listeners=False, view=None):
         return []
     blocked = busy | {actor}
     count = 0
-    promised = {other for other, _, _ in open_promises(db, actor, view.minute)}
+    promised = {other for other, kind, _ in open_promises(db, actor, view.minute) if kind != celebrating.KIND or not celebrating.ahead(view)}
     for kind, other, minute in recent:
         count += kind == "talked"
         if view.minute-minute < (ASK_AGAIN if kind == "refused" else PROMISE_AGAIN if other in promised else TALK_AGAIN):
@@ -59,10 +59,15 @@ def promise_actions(db, view, here=None):
     places = {m.subject: m.place for m in view.memories if m.kind == "whereabouts"}
     found = {}
     for other, kind, _ in open_promises(db, view.actor, view.minute):
+        if kind == celebrating.KIND and celebrating.ahead(view):
+            # Nothing to do about it yet.
+            continue
         suffix = f":{kind}@{other}"
         if "drop"+suffix in found:
             continue
         found["drop"+suffix] = view.location
+        if kind == celebrating.KIND and celebrating.blocked(view):
+            continue
         if other in here:
             if possible is None:
                 possible = feasible(db, view.actor, joint=True)
@@ -100,6 +105,13 @@ def answers(db, speaker, listener, asked, possible, minute):
     return choices
 
 
+def plans_ahead(db, speaker, listener, view):
+    """A festival that has not opened yet can only be agreed on for later."""
+    return ([f"{celebrating.KIND}@{celebrating.PLACE}"] if celebrating.ahead(view)
+            and can_defer(db, speaker, listener, celebrating.KIND, view.minute) and not any(
+                (other, kind) == (listener, celebrating.KIND) for other, kind, _ in open_promises(db, speaker, view.minute)) else [])
+
+
 def opening_move(db, view, other, aid, invitation):
     actor = view.actor
     if aid:
@@ -127,7 +139,7 @@ def result_text(name, partner, helper, requested, plan, later, offer):
     if plan:
         return f"You agreed to {phrase(plan.split('@')[0])} together."
     if later:
-        return f"You said you would {phrase(offer[1])} together later."
+        return f"You said you would {phrase(offer[1])} together{'' if offer[1] == celebrating.KIND else ' later'}."
     if offer and offer[0] == name:
         return f"{partner} turned down your offer to {phrase(offer[1])} together."
     if offer:
@@ -161,7 +173,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
             choices = ["talk"] if i == 0 else ["talk", "decline"] if i == 1 else ["talk", "end"]
             # One invitation per chat, and never as the last line, so it always gets an answer.
             if not invited:
-                choices += ["invite:"+p for p in possible]
+                choices += ["invite:"+p for p in possible+plans_ahead(db, speaker, listener, perspective(db, speaker))]
             if not helper:
                 choices += aid_moves(db, speaker, listener)
             # They may still change their mind.
@@ -195,12 +207,14 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         if question:
             asked_after.add(question)
             absence.sighting(db, listener, question)
-        secret = {searching.KIND: "absent", visiting.JOB: "job"}.get(activity.split("@")[0]) if verb == "invite" else None
+        secret = {searching.KIND: "absent", visiting.JOB: "job", celebrating.KIND: "festival"}.get(activity.split("@")[0]) if verb == "invite" else None
         if secret:
             # Asking someone to join a search or a job tells them about it.
             for e in untold(db, speaker, listener, minute):
                 if e.kind == secret:
                     share(db, speaker, listener, e.id, minute, place)
+        if verb == "invite" and activity.startswith(celebrating.KIND):
+            celebrations.invited(db, speaker, listener, minute, place)
         if verb in ("decline", "end"):
             break
         if verb == "accept" and activity == "pact":

@@ -81,7 +81,7 @@ def seekable(db, view, places):
         return
     refused = refusals(db, view.actor, view.minute, "unaided")
     helped = set(db.execute("""SELECT target,kind FROM events WHERE actor=? AND done=1
-                               AND kind IN ('feed','tend','buy','nurse') AND minute>?""",
+                               AND kind IN ('feed','tend','buy','nurse','comfort') AND minute>?""",
                             (view.actor, view.minute-HELP_AGAIN)))
     for other, seen in signs_seen.items():
         place = places.get(other)

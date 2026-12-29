@@ -97,7 +97,7 @@ Situations, like the storm and sickness:
 - [x] **12. Theft and suspicion** — Something is stolen, and NPCs can suspect the wrong person.
 - [x] **13. Attack on the camp** — Warn, defend, protect, hide or flee.
 - [x] **14. Visitors and paid jobs** — A stranger at the inn, and work that needs a partner.
-- [ ] **15. Festival and bad news** — Shared joy and private grief.
+- [x] **15. Festival and bad news** — Shared joy and private grief.
 
 Other work:
 

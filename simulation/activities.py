@@ -2,10 +2,10 @@
 import json
 from dataclasses import replace
 import world
-from actions import defending, dining, eating, food, gathering, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
+from actions import celebrating, defending, dining, eating, food, gathering, grieving, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
-from . import absence, attack, happenings, reviews, shortage, social, theft, visitors
+from . import absence, attack, celebrations, happenings, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -130,13 +130,13 @@ def social_action(db, view, pick, mind):
         place = options[pick["choice"]]
         if verb == "drop":
             drop(db, actor, other, plan)
-            does = f"let go of the promise to {plan} with {other}"
+            does = f"let go of the promise to {phrase(plan)} with {other}"
         else:
             search(db, view, other, plan, place)
             does = f"look for {other} " + at(place)
     elif verb == "keep":
         invitation = f"{plan}@{places[0]}"
-        does = f"invite {other} to {plan} as promised"
+        does = f"invite {other} to {phrase(plan)} as promised"
     elif verb == "protect":
         event = attack.protect(db, view, other)
         does = f"protect {other}"
@@ -420,6 +420,7 @@ def advance_to_event(db, clock, until):
                     sleeping.hourly(node)
                 if node["location"] == lost.PLACE:
                     lost.hourly(node, stormy)
+                grieving.hourly(node, after)
                 well = sickness.hourly(node, name in sleepers, name in resting)
                 db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
                 if well:
@@ -458,6 +459,8 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                     keep(db, event)
                     if event.kind == visiting.MEET:
                         visitors.met(db, event)
+                    if event.kind == celebrating.KIND:
+                        celebrations.attended(db, event)
                     if event.kind == visiting.JOB:
                         visitors.worked(db, event)
                     if event.kind == defending.PREPARE:
@@ -476,6 +479,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                 theft.notice(db, event.actor, event.minute)
                 attack.notice(db, event.actor, event.minute)
                 visitors.notice(db, event.actor, event.minute)
+                celebrations.notice(db, event.actor, event.minute)
                 if event.kind != "idle":
                     finished.append(event)
                 if autonomous(db):
@@ -514,7 +518,7 @@ def overview(db) -> dict:
         bubble = json.loads(value)
         if minute-bubble["minute"] < 10:
             current[key[5:]] = bubble["say"]
-    fields = ("coins", "trinkets", "bandages", "medicine", "illness", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
+    fields = ("coins", "trinkets", "bandages", "medicine", "illness", "grief", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
@@ -526,13 +530,13 @@ def overview(db) -> dict:
                                activity=busy.get(name), options=list(scores),
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
-                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB)}) if view.location != lost.PLACE else
+                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
-                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), traveler=bool(visitors.get(db, "traveler")), job=bool(visitors.get(db, "job")), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
+                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), traveler=bool(visitors.get(db, "traveler")), festival=visitors.get(db, "festival").get("start"), job=bool(visitors.get(db, "job")), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
                 events=happenings.random_events(db),
                 next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

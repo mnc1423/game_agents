@@ -61,6 +61,13 @@ KINDS = {
     "quit": (50, -1, "{a} left the bridge job early and cost {b} the pay", (None, "{person} keeps leaving you with the work")),
     "letdown": (20, -1, "{a} and {b} never did the bridge job they had agreed on", None),
     "gift": (45, 1, "{b} gave {a} a trinket", ("You often give {person} presents", "{person} often gives you presents")),
+    "festival": (60, 0, "{fact}", None),
+    "attended": (35, 0, "{fact}", None),
+    "attend festival": (40, 1, "{a} went to the festival with {b}", "You often celebrate with {person}"),
+    "leftout": (30, -1, "{b} went to the festival without asking {a}", (None, "{person} keeps leaving you out")),
+    "stoodup": (40, -1, "{a} did not come to the festival with {b} as agreed", (None, "{person} keeps letting you down")),
+    "missed": (15, 0, "{a} and {b} never went to the festival they had agreed on", None),
+    "letter": (70, 0, "{fact}", None),
     "soldout": (19, 0, "{fact}", None),
     "buy food": (20, 1, "{a} went to market for food with {b}", "You often go to market with {person}"),
     "buy bandages": (20, 1, "{a} went to market for bandages with {b}", "You often go to market with {person}"),
@@ -68,12 +75,12 @@ KINDS = {
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts about the world, stated elsewhere while they matter.
-PASSING = ("clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone")
+PASSING = ("clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "deserted", "quit", "gift")
+ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "deserted", "quit", "gift", "leftout", "stoodup")
 
 
 @dataclass(frozen=True)
@@ -160,7 +167,7 @@ def warmth(db, actor, minute):
             continue
         if e.kind in ("betrayed", "rescued", "refused", "aided", "denied", "accused", "protected", "gift") and actor != e.subject:
             continue
-        if e.kind in ("avoided", "broke", "took", "brought", "confessed", "deserted", "quit") and actor != e.other:
+        if e.kind in ("avoided", "broke", "took", "brought", "confessed", "deserted", "quit", "stoodup") and actor != e.other:
             continue
         strongest[person][e.kind] = max(e.strength, strongest[person].get(e.kind, 0))
     return {person: max(-5, min(5, round(sum(KINDS[k][1]*v for k, v in kinds.items()) / 20)))
@@ -185,7 +192,7 @@ def retold(actor, fact, me="you"):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "search", "pact", "keep watch", "fought", "prepare defenses", "meet traveler", "repair bridge", "letdown"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "search", "pact", "keep watch", "fought", "prepare defenses", "meet traveler", "repair bridge", "letdown", "attend festival", "missed"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""

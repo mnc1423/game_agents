@@ -7,17 +7,18 @@ import re
 
 from actions.defending import WARNING
 from actions.visiting import OPEN, STAYS
-from actions import market, scarcity, watching, weather
-from . import absence, attack, shortage, theft, visitors
-from .events import Event, Observation
+from actions import celebrating, market, scarcity, watching, weather
+from . import absence, attack, celebrations, shortage, theft, visitors
+from .events import Event, Observation, phrase
 from .memory import DAY, PASSING, ago, episodes, memory_text
 from .perception import move, save, tell
 
 # News, and the words that give it away when said aloud.
 NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail", "success": "succe|won",
-              "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|nursed|cared for|cooked for|bought|helped",
+              "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|nursed|cared for|cooked for|bought|helped|company",
               "refused": "refuse|turned .*(down|away)|not want to talk",
               "absent": "seen|saw|missing|gone", "searched": "search|looked", "returned": "back|home|return",
+              "festival": "festival", "attended": "festival", "letter": "letter|news from home|burned|teacher|farm|at sea",
               "traveler": "travel", "tale": "travel|story|tale|said", "job": "bridge|job|notice", "jobgone": "bridge|job", "quit": "bridge|job",
               "gift": "gave|gift|trinket|present", "tracks": "track|wolves|bandit", "attacked": "attack", "protected": "protect", "deserted": "fled|flee|ran|left",
               "stolen": "stole|theft|thief|missing|took", "suspect": "suspect|stole|theft|thief|steal", "accused": "accus",
@@ -72,7 +73,7 @@ def open_promises(db, actor, minute):
     """Plans made for later and not yet carried out, newest first, as (person, activity, minute)."""
     return db.execute("""
             SELECT p.other,p.fact,p.minute FROM observations p WHERE p.observer=? AND p.kind='promised'
-            AND p.minute BETWEEN ? AND ? AND NOT EXISTS (SELECT 1 FROM observations d WHERE d.observer=p.observer
+            AND p.minute BETWEEN ?-(p.fact='attend festival')*2880 AND ? AND NOT EXISTS (SELECT 1 FROM observations d WHERE d.observer=p.observer
                 AND d.kind=p.fact AND d.source='self' AND d.other=p.other AND d.minute>p.minute)
             ORDER BY p.minute DESC,p.id DESC""", (actor, minute-PROMISE_LASTS, minute)).fetchall()
 
@@ -80,7 +81,7 @@ def open_promises(db, actor, minute):
 def promises(db, actor, minute):
     found = {}
     for other, kind, made in open_promises(db, actor, minute):
-        found.setdefault((other, kind), f"You and {other} said {ago(minute-made)} that you would {kind} together later. "
+        found.setdefault((other, kind), f"You and {other} said {ago(minute-made)} that you would {phrase(kind)} together{'' if kind == celebrating.KIND else ' later'}. "
                                         "You have not done it yet.")
     return list(found.values())[:3]
 
@@ -116,6 +117,7 @@ def fresh(db, actor, minute):
         limits |= dict(stolen=-1, suspect=-1)
     limits["tracks"] = WARNING if attack.expected(db, actor, minute) else -1
     believed = visitors.senses(db, actor, minute)
+    limits["festival"] = PROMISE_LASTS + DAY if celebrations.expected(db, actor, minute) is not None else -1
     limits |= dict(traveler=STAYS if "traveler" in believed else -1, sold=-1, job=OPEN if "job" in believed else -1,
                    jobgone=DAY if "job" not in believed else -1)
     return limits | dict(spoiled=DAY, clouds=minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1,
@@ -128,7 +130,7 @@ def untold(db, actor, other, minute):
         "SELECT fact FROM observations WHERE observer=? AND kind='told' AND other=?", (actor, other))}
     recent, missing = fresh(db, actor, minute), absence.absent(db, actor, minute, recent=True)
     found = [e for e in episodes(db, actor, minute)
-             if e.kind in NEWSWORTHY and not near(e, [other]) and str(e.id) not in told and e.strength >= 10
+             if e.kind in NEWSWORTHY and not near(e, [other]) and not (e.kind == "attended" and other in e.fact) and str(e.id) not in told and e.strength >= 10
              and (e.age <= recent[e.kind] if e.kind in recent else e.kind != "absent" or missing.get(e.other, {}).get("fact") == e.fact)
              and (e.kind != "searched" or e.other in missing)]
     return sorted(found, key=lambda e: (e.kind != "tracks", e.kind != "clouds", e.kind != "absent", -e.strength))

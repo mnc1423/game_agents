@@ -3,7 +3,7 @@ from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
                            WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
                            LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
-                           GUESTS, visited, visitor_saves)
+                           GUESTS, visited, visitor_saves, TIDINGS, tidings, tidings_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
 
@@ -211,6 +211,13 @@ GROUPS = {
         ("Bad company", ["Cleric","Knight","Betrayer",GUESTS[0],24,20], ["study · library","study · library",False]),
         ("A job and few coins", ["Knight","Ranger","Neutral",GUESTS[1],4,20], ["work · inn","work · inn",True]),
         ("Too tired for the job", ["Knight","Ranger","Neutral",GUESTS[1],4,75], ["rest · inn","rest · inn",False])]),
+    "Festival and bad news": (tidings, dict(character=NAMES, other=NAMES, bond=["Friend", "Neutral", "Betrayer"], tiding=TIDINGS, loneliness=100, fatigue=100), [
+        ("Music in town", ["Ranger","Knight","Friend",TIDINGS[0],20,20], ["train · training ground","attend festival · town",False]),
+        ("Curious, not lonely", ["Wizard","Knight","Neutral",TIDINGS[0],0,20], ["study · library","attend festival · town",False]),
+        ("Lonely", ["Wizard","Knight","Neutral",TIDINGS[0],80,20], ["study · library","attend festival · town",False]),
+        ("Too tired to dance", ["Ranger","Knight","Friend",TIDINGS[0],20,85], ["rest · camp","rest · camp",False]),
+        ("A letter from home", ["Knight","Cleric","Friend",TIDINGS[1],20,20], ["train · training ground","train · training ground",False]),
+        ("A friend looks downcast", ["Cleric","Knight","Friend",TIDINGS[2],20,20], ["study · library","study · library",True])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -267,7 +274,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Visitors and jobs": (visitor_saves, ("Ordinary day", "Something new")),
+SAVES = {"Festival and bad news": (tidings_saves, ("Ordinary evening", "After the news")),
+         "Visitors and jobs": (visitor_saves, ("Ordinary day", "Something new")),
          "Attack": (attack_saves, ("In peace", "In danger")),
          "Theft": (theft_saves, ("Nothing stolen", "After a theft")),
          "Food shortage": (shortage_saves, ("Plenty everywhere", "Food is short")),

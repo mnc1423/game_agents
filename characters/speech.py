@@ -4,14 +4,14 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import defending, food, helping, lost, market, medicine, money, searching, sickness, sleeping, visiting, watching
+from actions import celebrating, defending, food, helping, lost, market, medicine, money, searching, sickness, sleeping, visiting, watching
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, attack, shortage, theft, visitors
+from simulation import absence, attack, celebrations, letters, shortage, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -35,7 +35,7 @@ DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training
              work="working", dine="eating a bought meal") | {
     market.FOOD: "on a trip to buy food", market.BANDAGES: "on a trip to buy bandages",
     market.MEDICINE: "on a trip to buy medicine", medicine.KIND: "taking medicine",
-    visiting.MEET: "listening to the traveler", visiting.TRINKET: "buying a trinket", visiting.JOB: "repairing the bridge",
+    visiting.MEET: "listening to the traveler", visiting.TRINKET: "buying a trinket", visiting.JOB: "repairing the bridge", celebrating.KIND: "at the festival",
     defending.PREPARE: "preparing the camp's defenses", defending.DEFEND: "defending the camp", defending.HIDE: "hiding",
     defending.FLEE: "running to safety", watching.KIND: "keeping watch", searching.KIND: "searching for someone missing", lost.SHELTER: "sheltering", lost.CALL: "calling for help",
     lost.HOME: "trying to find the way home"}
@@ -98,7 +98,7 @@ def today(db, actor, minute):
                  work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing") | {
         market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages",
         market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited",
-        visiting.MEET: "listened to the traveler", visiting.TRINKET: "bought a trinket", visiting.JOB: "repaired the bridge",
+        visiting.MEET: "listened to the traveler", visiting.TRINKET: "bought a trinket", visiting.JOB: "repaired the bridge", celebrating.KIND: "went to the festival",
         defending.PREPARE: "prepared the camp's defenses", defending.DEFEND: "defended the camp",
         defending.HIDE: "hid from an attack", defending.FLEE: "fled from an attack", watching.KIND: "kept watch at camp", searching.KIND: "searched the forest", lost.SHELTER: "sheltered in the forest", lost.CALL: "called for help",
         lost.HOME: "tried to find the way home"}
@@ -129,6 +129,8 @@ def context(db, actor, partner=None):
                 for part in ([" and ".join(words) + " " + why] if why else words)]
     if not 35 <= a["mood"] <= 65:
         feelings.append("in a good mood" if a["mood"] > 65 else "in a bad mood")
+    if a.get("grief", 0) >= 20:
+        feelings.append("grieving")
     body = [degree(a[k], word) for k, word in BODY.items() if a.get(k, 0) >= 20]
     if a["health"] < 50:
         body.append("badly hurt")
@@ -144,6 +146,8 @@ def context(db, actor, partner=None):
         away.append(f"{when} {state} ({count} portion{'s' if count != 1 else ''}).")
     away += shortage.described(actor, a, a.get("pacts"))
     away += visitors.described(db, actor, a, minute)
+    away += celebrations.described(a, minute)
+    away += letters.described(db, actor, a, minute, {n: helping.signs(profile(db, n)) for n in others})
     away += attack.described(db, actor, a, minute)
     away += theft.described(db, actor, minute)
     if lost.is_lost(view):

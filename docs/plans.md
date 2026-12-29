@@ -13,7 +13,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 | [12. Theft and suspicion](#12-theft-and-suspicion) · **Built** | Wrong beliefs, accusations | Private knowledge, news |
 | [13. Attack on the camp](#13-attack-on-the-camp) · **Built** | Danger, courage, protecting others | Storm warnings, wounds, bandages |
 | [14. Visitors and paid jobs](#14-visitors-and-paid-jobs) · **Built** | A stranger, group work | Market, promises, coins |
-| [15. Festival and bad news](#15-festival-and-bad-news) | Shared joy and grief | Town, feelings |
+| [15. Festival and bad news](#15-festival-and-bad-news) · **Built** | Shared joy and grief | Town, feelings |
 
 **Other work** improves how the NPCs behave in every situation.
 
@@ -124,6 +124,8 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 **Done when** word about the visitor or the job spreads only by being told, and someone who does not turn up is remembered for it.
 
 ## 15. Festival and bad news
+
+**Built.** The festival opens one or two days after it is announced, always at 18:00.
 
 **How it starts.** The **Announce a festival** and **Send bad news** buttons, or 1 day in 15 with **Random events** on.
 

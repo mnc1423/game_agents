@@ -88,7 +88,7 @@ def init(path=DB):
                            (name, other, json.dumps(RELATIONS | {"grievances": 0})))
         # Merge missing keys only. Existing field values and journal revisions win.
         for table, column, defaults in [
-            ("characters", "profile", {**DEFAULTS, **dict.fromkeys(TEXT, ""), "experience": 0, "harm": 0, "location": "camp", "coins": money.START, "bandages": 0, "medicine": 0, "illness": 0, "trinkets": 0}),
+            ("characters", "profile", {**DEFAULTS, **dict.fromkeys(TEXT, ""), "experience": 0, "harm": 0, "location": "camp", "coins": money.START, "bandages": 0, "medicine": 0, "illness": 0, "trinkets": 0, "grief": 0}),
             ("relations", "bond", RELATIONS | {"grievances": 0}),
         ]:
             rows = db.execute(f"SELECT rowid, {column} FROM {table}").fetchall()

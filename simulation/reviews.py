@@ -10,7 +10,7 @@ from .memory import retold
 QUIET = 60
 REPEAT = 240
 FINAL_MINUTES = 15
-URGENT = ("resent", "badly hurt", "very sick", "ill", "storm", "tracks")
+URGENT = ("resent", "badly hurt", "very sick", "ill", "storm", "tracks", "letter")
 
 
 def eligible(kind, remaining):
@@ -83,6 +83,8 @@ def signs(a):
         found.append("badly hurt" if visible["tend"] == "badly hurt" else "hurt")
     if "nurse" in visible:
         found.append(visible["nurse"])
+    if "comfort" in visible:
+        found.append(visible["comfort"])
     meal = visible.get("feed", "")
     if "hungry" in meal:
         found.append("hungry")

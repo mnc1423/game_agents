@@ -4,7 +4,7 @@ import json
 
 from actions import food, helping, market, weather
 from motivation.utility import regard
-from . import absence, attack, reviews, shortage, theft, visitors
+from . import absence, attack, celebrations, letters, reviews, shortage, theft, visitors
 from .clock import Clock
 from .memory import KINDS, warmth
 from .events import Event, Observation, Perspective, perceive, whereabouts
@@ -96,6 +96,7 @@ def move(db, view, event):
     theft.notice(db, view.actor, view.minute)
     attack.notice(db, view.actor, view.minute)
     visitors.notice(db, view.actor, view.minute)
+    celebrations.notice(db, view.actor, view.minute)
     if view.location != place and weather.now(db).get("phase") == "storm":
         for key, delta in weather.SOAKED.items():
             db.execute("""UPDATE characters SET profile=json_set(profile,'$.'||?,
@@ -130,6 +131,10 @@ def tell(db, teller, listener, observation_id):
     observation = Observation(*row[:2], f"told:{teller}", *row[2:])
     if save(db, listener, observation):
         reviews.news(db, listener, teller, observation)
+        if observation.kind == "attended":
+            celebrations.heard(db, listener, observation)
+        if observation.kind == "letter" and observation.subject == teller:
+            letters.told(db, teller)
 
 
 def together(db, event):
@@ -180,6 +185,8 @@ def perspective(db, actor):
     if agreed := shortage.pacts(db, actor, minute):
         attrs["pacts"] = list(agreed)
     attrs.update(visitors.senses(db, actor, minute))
+    if (start := celebrations.expected(db, actor, minute)) is not None:
+        attrs["festival"] = start
     attrs.update(attack.senses(db, actor, place, minute, sleeping_now))
     if mine := theft.known(db, actor, minute):
         attrs["stolen"], attrs["solved"] = mine[1], bool(theft.answer(db, actor, mine[0]))

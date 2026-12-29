@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import defending, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching, weather
+from actions import celebrating, defending, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching, weather
 
 IDLE_BELOW = 15
 
@@ -162,6 +162,12 @@ def repair(a):
                 tired=-money.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
 
 
+def celebrate(a):
+    return dict(novelty=celebrating.NOVELTY, personality=celebrating.SOCIABLE_WEIGHT*a["sociability"] - celebrating.CAUTION_WEIGHT*a["caution"],
+                interest=celebrating.CURIOSITY_WEIGHT*a["curiosity"], lonely=celebrating.LONELY_WEIGHT*a["loneliness"],
+                grief=-celebrating.GRIEF_WEIGHT*a.get("grief", 0), tired=-money.TIRED_WEIGHT*max(0, a["fatigue"]-50))
+
+
 def shelter(a):
     return dict(need=.6*max(a["fatigue"], a["sleepiness"], 100-a["energy"], a["pain"]), personality=.3*a["patience"])
 
@@ -177,7 +183,7 @@ def try_home(a):
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
     market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
-    visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair,
+    visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair, celebrating.KIND: celebrate,
     defending.PREPARE: prepare, defending.DEFEND: defend, defending.HIDE: hide, defending.FLEE: flee,
     searching.KIND: search, watching.KIND: watch, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home}
 

@@ -8,7 +8,7 @@ import tempfile
 import world
 from actions import defending, market, money, searching
 from actions import sleeping
-from simulation import absence, activities as sim, attack, happenings, shortage, theft, visitors
+from simulation import absence, activities as sim, attack, happenings, letters, shortage, theft, visitors
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -367,6 +367,45 @@ def short(character, food, hunger, coins, pact):
         decide(side, character)
     result = {"Plenty everywhere": outcome(plenty, character)[0], "Food is short": outcome(db, character)[0], "Could buy food": able}
     plenty.close()
+    db.close()
+    return result
+
+
+TIDINGS = ["A festival is on", "They got bad news", "The other got bad news"]
+
+
+def tidings_saves(character, other, bond, tiding, loneliness, fatigue, decided=True):
+    """The same evening beside someone at camp, first an ordinary one and then with a festival in town or a letter from home."""
+    if character == other:
+        raise ValueError
+    evening = START - 9*60 + 18*60
+    saves = []
+    for new in (False, True):
+        db = stage(character, loneliness=loneliness, fatigue=fatigue, energy=100-fatigue)
+        with db:
+            db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(evening),))
+            change(db, other, location="camp")
+            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
+            if bond in PAST:
+                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            if new and tiding == TIDINGS[0]:
+                visitors.put(db, "festival", dict(start=evening))
+                save(db, character, Observation(f"festival:{evening}", evening-1440, "seen", "festival", "", "", "town", "a festival was announced in town"))
+            elif new:
+                letters.deliver(db, character if tiding == TIDINGS[1] else other, evening-60, 0)
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def tidings(character, other, bond, tiding, loneliness, fatigue):
+    plain, db = tidings_saves(character, other, bond, tiding, loneliness, fatigue, decided=False)
+    able = "comfort" in helpable(db, character).get(other, ())
+    for side in (plain, db):
+        decide(side, character)
+    result = {"Ordinary evening": outcome(plain, character)[0], "After the news": outcome(db, character)[0], "Could comfort them": able}
+    plain.close()
     db.close()
     return result
 

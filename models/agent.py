@@ -4,7 +4,7 @@ import json
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, lost, market, money, searching, visiting, watching
+from actions import celebrating, food, lost, market, money, searching, visiting, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from simulation import attack, theft
@@ -87,13 +87,13 @@ def options(db, actor):
             action, name, *_ = key.split("@")
             verb, kind = action.split(":")
             if verb == "keep":
-                text = f"invite {name} to {kind} together {at(place)} as promised"
+                text = f"invite {name} to {phrase(kind)} together {at(place)} as promised"
             elif verb == "look" and kind in AIDS:
                 text = f"go to look for {name} {at(place)} to see if they still need help"
             elif verb == "look":
-                text = f"go to look for {name} {at(place)} about your promise to {kind}"
+                text = f"go to look for {name} {at(place)} about your promise to {phrase(kind)}"
             else:
-                text = f"let go of your promise to {kind} with {name} without telling them"
+                text = f"let go of your promise to {phrase(kind)} with {name} without telling them"
             found[key] = (text, "talk" if verb == "keep" else action, place)
     return found
 
@@ -158,6 +158,10 @@ def meaning(choice, other, opening, known, a={}):
                 "refuse": f"say no to {other}'s help"}[verb]
     if plan:
         kind, place = plan.split("@")
+        if kind == celebrating.KIND and a.get("festival", 0) > a.get("minute", 0):
+            return {"invite": f"ask {other} to go to the festival in town with you when it opens",
+                    "later": f"say you will go to the festival with {other} when it opens",
+                    "refuse": f"say no to going to the festival with {other}"}[verb]
         together = f"{phrase(kind)} together {at(place)}, {prompts.wording(kind, a)}"
         return {"invite": f"ask {other} to come and {together}",
                 "accept": f"say yes, stop what you are doing and go now to {together}",
@@ -228,7 +232,8 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     words = "\n".join(f'{name}: "{say}"' for name, say in lines) or "Nothing has been said yet."
     # Neither choice is always listed first.
     choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
-    known, mine = news(db, actor, other, Clock(db).minute), perspective(db, actor).attributes
+    minute = Clock(db).minute
+    known, mine = news(db, actor, other, minute), perspective(db, actor).attributes | dict(minute=minute)
     user = words + "\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known, mine)}" for k in choices) + limits(db, actor, chatting=True)
     feelings = ["closer", "same", "further"]
     fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),

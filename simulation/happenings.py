@@ -3,8 +3,8 @@ import hashlib
 import json
 
 import world
-from actions import defending, food, lost, market, scarcity, searching, sickness, visiting, watching, weather
-from . import absence, attack, reviews, shortage, theft, visitors
+from actions import celebrating, defending, food, lost, market, scarcity, searching, sickness, visiting, watching, weather
+from . import absence, attack, celebrations, letters, reviews, shortage, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import current, finish, wait
 from .events import Event, Observation
@@ -21,6 +21,7 @@ SHORTAGES = 12
 THEFTS = 14
 ATTACKS = 20
 GUESTS = 8
+TIDINGS = 15
 # How often a thief checks an occupied camp, how long they bother, and the chance that someone outdoors sees them run.
 PROWL = 30
 PATIENCE = 2 * 1440
@@ -40,7 +41,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks','guest','offer') AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks','guest','offer','fair','post') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -66,6 +67,34 @@ def daily(db, minute):
     if roll(db, "guest", minute) % GUESTS == 0:
         kind = "guest" if roll(db, "which", minute) % 2 else "offer"
         queue(db, kind, minute + 1 + roll(db, "arrival", minute) % (12*60))
+    if roll(db, "tidings", minute) % TIDINGS == 0:
+        queue(db, "fair" if roll(db, "tiding", minute) % 2 else "post", minute + 1 + roll(db, "messenger", minute) % (12*60))
+
+
+def announce(db, minute):
+    start = celebrating.first_evening(minute)
+    visitors.put(db, "festival", dict(start=start))
+    queue(db, "opens", start)
+    # A little after the end, so that whoever stays to the last minute has been there.
+    queue(db, "closes", start + celebrating.LASTS + 10)
+    journal(db, minute, f"The town announced a festival for the evening of day {start//1440+1}.")
+    for name in people(db):
+        celebrations.notice(db, name, minute)
+
+
+def bad_news(db, minute):
+    """A letter reaches someone who is awake. False if nobody is, or someone already grieves."""
+    able = [n for n in people(db) if not asleep(db, n) and profile(db, n)["location"] != lost.PLACE]
+    if not able or grieving_now(db):
+        return False
+    name = able[roll(db, "letter", minute) % len(able)]
+    letters.deliver(db, name, minute, roll(db, "news", minute))
+    journal(db, minute, f"{name} got a letter with bad news from home. Nobody else knows.")
+    return True
+
+
+def grieving_now(db):
+    return any(profile(db, name).get("grief") for name in people(db))
 
 
 def trigger(db, kind):
@@ -93,6 +122,17 @@ def trigger(db, kind):
         if visitors.get(db, "traveler" if kind == "visitor" else "job"):
             raise ValueError("A traveler is already at the inn." if kind == "visitor" else "A job is already on offer.")
         (arrive if kind == "visitor" else post)(db, Clock(db).minute)
+        return
+    if kind == "festival":
+        if visitors.get(db, "festival"):
+            raise ValueError("A festival is already planned.")
+        announce(db, Clock(db).minute)
+        return
+    if kind == "letter":
+        if grieving_now(db):
+            raise ValueError("Someone is already grieving.")
+        if not bad_news(db, Clock(db).minute):
+            raise ValueError("Nobody is awake to get a letter.")
         return
     if kind == "attack":
         if attack.now(db):
@@ -449,6 +489,23 @@ def happen(db, event):
     if event.kind in ("guest", "offer"):
         if not visitors.get(db, "traveler" if event.kind == "guest" else "job"):
             (arrive if event.kind == "guest" else post)(db, event.minute)
+        return ()
+    if event.kind == "fair":
+        if not visitors.get(db, "festival"):
+            announce(db, event.minute)
+        return ()
+    if event.kind == "post":
+        bad_news(db, event.minute)
+        return ()
+    if event.kind == "opens":
+        journal(db, event.minute, "The festival in town has opened.")
+        for name in people(db):
+            if celebrations.expected(db, name, event.minute) is not None:
+                reviews.schedule(db, name, "festival", name, "The festival in town has just opened.")
+        return ()
+    if event.kind == "closes":
+        if celebrations.close(db, event.minute):
+            journal(db, event.minute, "The festival in town is over.")
         return ()
     if event.kind == "leaves":
         db.execute("DELETE FROM meta WHERE key='traveler'")

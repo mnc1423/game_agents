@@ -1,9 +1,9 @@
 """Choose company and answer in character without a model."""
 import hashlib
 
-from actions import money, sleeping
+from actions import celebrating, money, sleeping
 from actions.helping import AIDS
-from motivation.utility import Score, defend, regard, score
+from motivation.utility import Score, celebrate, defend, regard, score
 from .consequences import offered, prospect
 from .events import at, phrase
 from .helping import helpable, requests
@@ -14,7 +14,7 @@ from .talking import partners, promise_actions
 
 
 def need_for(a, aid):
-    return {"tend": max(100-a["health"], a["pain"]), "nurse": a.get("illness", 0), "buy": a["hunger"]}.get(
+    return {"tend": max(100-a["health"], a["pain"]), "nurse": a.get("illness", 0), "comfort": a.get("grief", 0), "buy": a["hunger"]}.get(
         aid, max(a["fatigue"], a["hunger"]))
 
 
@@ -111,14 +111,14 @@ def scores(db, view):
 
 
 def concern(other, aid):
-    return other + dict(tend=" looks hurt.", nurse=" looks sick.").get(aid, " could use a meal.")
+    return other + dict(tend=" looks hurt.", nurse=" looks sick.", comfort=" looks downcast.").get(aid, " could use a meal.")
 
 
 def pick(view, choice):
     kind, other, *_ = choice.split("@")
     verb, _, plan = kind.partition(":")
     if verb == "ask":
-        why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.").get(plan, "I could use a meal.")
+        why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.", comfort="I don't want to be alone with this.").get(plan, "I could use a meal.")
     elif verb == "protect":
         why = f"Nobody touches {other}."
     elif verb == "gift":
@@ -127,7 +127,7 @@ def pick(view, choice):
         why = "I need the coins more than they do."
     elif verb == "drop":
         why = f"I don't feel like {(plan.replace("buy", "buying") if plan.startswith("buy ") else {"train": "training", "dine": "dining", "repair bridge": "repairing the bridge",
-               "prepare defenses": "preparing defenses", "meet traveler": "meeting the traveler"}.get(plan, plan + "ing"))} with {other} any more."
+               "prepare defenses": "preparing defenses", "meet traveler": "meeting the traveler", "attend festival": "going to the festival"}.get(plan, plan + "ing"))} with {other} any more."
     elif verb == "look" and plan in AIDS:
         why = f"I want to see if {other} still needs help."
     elif verb in ("keep", "look"):
@@ -147,6 +147,11 @@ def appeal(view):
     """How much each possible plan suits me if I stop now."""
     return {f"{action.kind}@{action.place}": score(view, action, ()).total
             for module in offered(view).values() for action in module.propose(view)}
+
+
+def wish(a):
+    """How much someone looks forward to a festival."""
+    return sum(celebrate(a).values())
 
 
 def answer(view, choices, bond, roll):
@@ -171,6 +176,10 @@ def answer(view, choices, bond, roll):
     value = appeal(view).get(plan, 0)
     if yes in choices and value >= 20 and value + bond*.3 + a["sociability"]*.1 >= 32 + roll%17:
         return yes, f"I'd like to {phrase(kind)} with them."
+    if kind == celebrating.KIND and yes not in choices and celebrating.ahead(view):
+        if "later:"+plan in choices and wish(a) + bond*.3 >= 30 + roll%21:
+            return "later:"+plan, "I'd like to go with them."
+        return no, "I don't want to go with them."
     if "later:"+plan in choices and bond >= 0 and value >= 20 and roll%2:
         return "later:"+plan, f"I'd rather {phrase(kind)} another time."
     return no, f"I don't want to {phrase(kind)}."
@@ -217,6 +226,9 @@ def decide(view, other, choices, count, roll, reason):
         return about, f"I am worried about {about[6:]}."
     if "pact:food" in choices and bond > -20 and a["compassion"] + a["duty"] >= 30 + roll%41:
         return "pact:food", "There is too little food for everyone."
+    party = f"invite:{celebrating.KIND}@{celebrating.PLACE}"
+    if party in choices and celebrating.ahead(view) and bond > 0 and wish(a) + bond*.3 >= 35 + roll%31:
+        return party, f"I'd like to go to the festival with {other}."
     invites = [c for c in choices if c.startswith("invite:")]
     if "end" in choices and (count >= 3 or roll%3 or tired(a) >= 50 or not invites):
         return "end", "That's enough conversation for now."
@@ -309,13 +321,13 @@ PACT = {
 
 # Asking for help, and answering someone who asks.
 PLEA = {
-    "Wizard": dict(tend="This wound needs a steadier hand. Yours, perhaps?", feed="I seem to have forgotten to eat. Would you cook?", buy="My purse is empty and my stomach agrees. A loan of supper?", nurse="I am unwell. Would you sit with me?",
+    "Wizard": dict(tend="This wound needs a steadier hand. Yours, perhaps?", feed="I seem to have forgotten to eat. Would you cook?", buy="My purse is empty and my stomach agrees. A loan of supper?", nurse="I am unwell. Would you sit with me?", comfort="I had bad news. Your company would not be unwelcome.",
                    yes="Very well. Hold still a while.", no="Not now, I'm afraid."),
-    "Knight": dict(tend="I'm hurt. Patch me up?", feed="I'm spent. Cook me something?", buy="Out of coins. Stand me a meal?", nurse="I'm sick. Help me out?",
+    "Knight": dict(tend="I'm hurt. Patch me up?", feed="I'm spent. Cook me something?", buy="Out of coins. Stand me a meal?", nurse="I'm sick. Help me out?", comfort="Rough day. Sit with me?",
                    yes="Done. Sit down.", no="Can't. Ask someone else."),
-    "Cleric": dict(tend="Would you see to my wounds, please?", feed="I'm worn out. Could you make me something warm?", buy="I can't pay for supper. Would you treat me, just this once?", nurse="I feel poorly. Would you look after me a while?",
+    "Cleric": dict(tend="Would you see to my wounds, please?", feed="I'm worn out. Could you make me something warm?", buy="I can't pay for supper. Would you treat me, just this once?", nurse="I feel poorly. Would you look after me a while?", comfort="My heart is heavy. Would you sit with me?",
                    yes="Of course. Let me look after you.", no="Forgive me, I can't just now."),
-    "Ranger": dict(tend="Ow! Got a bandage and a minute?", feed="I'm running on fumes! Cook me a bite?", buy="Pockets empty, belly empty! Buy me a bite?", nurse="Ugh, I feel awful. Stay and help?",
+    "Ranger": dict(tend="Ow! Got a bandage and a minute?", feed="I'm running on fumes! Cook me a bite?", buy="Pockets empty, belly empty! Buy me a bite?", nurse="Ugh, I feel awful. Stay and help?", comfort="I'm not myself today. Keep me company?",
                    yes="On it! Sit tight!", no="Sorry, no can do!"),
 }
 
@@ -332,6 +344,7 @@ VOICE = {
         tend=("May I see to that injury?", "Shall I dress that wound?"),
         feed=("Shall I cook something?", "A warm meal, perhaps? My treat."),
         nurse=("You look unwell. May I help?", "Let me see to that fever."),
+        comfort=("You seem far away. Shall I sit with you?", "Silence is easier shared. May I?"),
         buy=("Supper is on me, if you like.", "Allow me to pay for a meal."),
         about=("Have you seen {} of late?", "When did you last see {}?"),
         tell=("Of some interest. {}", "A small report. {}")),
@@ -347,6 +360,7 @@ VOICE = {
         tend=("Let me patch you up.", "Want that wound bound?"),
         feed=("I'll cook. Hungry?", "Hot food? I'll make it."),
         nurse=("You're sick. Let me help.", "Lie down. I'll look after you."),
+        comfort=("You look down. I'm staying.", "Chin up. I'm right here."),
         buy=("Sit. I'm paying.", "You need food. My coin."),
         about=("Where's {}? Seen them?", "When did you last see {}?"),
         tell=("Listen up. {}", "Word of the day. {}")),
@@ -362,6 +376,7 @@ VOICE = {
         tend=("May I tend to your wounds?", "Let me ease that hurt, if I may."),
         feed=("May I make you some soup?", "Would you like me to cook for you?"),
         nurse=("You look poorly, dear. May I care for you?", "Let me look after you a while."),
+        comfort=("You look sad, dear. May I sit with you?", "You need not carry it alone."),
         buy=("Let me buy you something warm.", "May I treat you to a meal?"),
         about=("Have you seen {}? I'm worried.", "When did you last see {}, dear?"),
         tell=("I wanted you to know. {}", "Something to share. {}")),
@@ -377,6 +392,7 @@ VOICE = {
         tend=("Quick patch-up? I can do it!", "Let me wrap that up for you!"),
         feed=("Want me to whip up a bite?", "Quick stew? I'll cook!"),
         nurse=("You look rough! Need a hand?", "Sick? I've got you!"),
+        comfort=("Hey, why the long face? Budge up!", "You look glum! Want some company?"),
         buy=("Grub's on me!", "Hungry? I'll pay!"),
         about=("Hey, seen {} anywhere?", "Any sign of {}? When did you last see them?"),
         tell=("Psst! {}", "Guess what? {}")),
