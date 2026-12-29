@@ -87,6 +87,6 @@ class Asking(unittest.TestCase):
             self.assertNotIn("ask:tend@Knight", choices()[0])
             with self.assertRaises(ValueError):
                 chat(db, "Wizard", "Knight", Plan(), aid="ask:tend")
-        change(db, "Knight", health=40)
-        sim.start(db, "rest", "Knight", "camp")
+        change(db, "Knight", health=40, sleepiness=75)
+        sim.start(db, "sleep", "Knight", "camp")
         self.assertFalse(requests(db, "Wizard"))
