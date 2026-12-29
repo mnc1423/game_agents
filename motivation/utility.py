@@ -4,6 +4,8 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
+from actions import food
+
 IDLE_BELOW = 15
 
 
@@ -41,14 +43,32 @@ def train(a):
                 growth=.1*(100-a["confidence"]), feelings=drive(a) + .15*a["anger"] + .1*a["excitement"])
 
 
+def eat(a):
+    return dict(hunger=food.EAT_URGENCY * a["hunger"] - food.EAT_FROM)
+
+
+def gather(a):
+    stock = a.get("food")
+    shortage = max(0, food.SHORT + 1 - stock) if stock is not None else 0
+    urgency = food.EMPTY_HUNGER_WEIGHT if stock == 0 else food.HUNGER_WEIGHT
+    return dict(supplies=food.SHORTAGE_WEIGHT * shortage, hunger=urgency * a["hunger"],
+                personality=food.DUTY_WEIGHT*a["duty"] + food.COMPASSION_WEIGHT*a["compassion"],
+                interest=food.ADVENTURE_WEIGHT*a["adventure"],
+                tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
 # What draws an NPC to each activity. Every activity needs its own entry.
-APPEAL = dict(rest=rest, study=study, train=train)
+APPEAL = dict(rest=rest, study=study, train=train, eat=eat, gather=gather)
 
 
 def score(view, action, recent) -> Score:
     a = view.attributes
     kind = action.kind
     parts = APPEAL[kind](a)
+    if kind == "gather":
+        # Someone already seen heading to the forest can cover a small shortage.
+        parts["coverage"] = -food.FOREST_COVERAGE * sum(
+            m.place == action.place and m.kind == "whereabouts" for m in view.memories)
     if kind != "rest":
         parts["cost"] = -(action.cost/100)*a["fatigue"]
         parts["repeat"] = -5*recent.count(kind)
