@@ -2,7 +2,7 @@
 import json
 from dataclasses import replace
 import world
-from actions import helping
+from actions import eating, food, gathering, helping
 from characters.layers import fade
 from motivation.utility import IDLE_BELOW, choose, regard, score
 from . import social
@@ -19,7 +19,7 @@ from .memory import recall, memory_text
 LEAVE_MARGIN = 5
 
 
-def start(db, kind, actor, place=None, partner=None) -> Event:
+def start(db, kind, actor, place=None, partner=None) -> Event | None:
     if kind not in ACTIVITIES:
         raise ValueError("unknown activity")
     view = perspective(db, actor)
@@ -36,8 +36,11 @@ def start(db, kind, actor, place=None, partner=None) -> Event:
     key = f"{kind}:{actor}:{partner}:{view.minute}" if partner else f"{kind}:{actor}:{view.minute}"
     event = Event(key, view.minute + action.duration_minutes, action.kind, actor, action.place, partner)
     db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind IN ('idle','react')", (actor,))
-    clock.queue.schedule(event)
     move(db, view, event)
+    if kind == "eat" and not food.take(db):
+        db.execute("INSERT INTO journal(actor,note) VALUES (?,?)", (actor, f"{actor} found no food at camp."))
+        return None
+    clock.queue.schedule(event)
     if view.location != event.location and autonomous(db):
         for other in nearby(db, event.location):
             if other == actor:
@@ -98,6 +101,8 @@ def choice_cause(scores, kind, options=None, location="camp"):
         return "feelings"
     if kind == "rest":
         return "tired"
+    if kind == "eat":
+        return "hungry"
     return "personality" if parts.get("personality", 0) > parts.get("interest", 0) else "interest"
 
 
@@ -144,7 +149,9 @@ def carry_out(db, view, pick, mind=None):
         return social_action(db, view, pick, mind)
     if pick["kind"]:
         event = start(db, pick["kind"], actor, pick["place"])
-        doing = pick["kind"] + (" at camp" if pick["place"] == "camp" else " at the " + pick["place"])
+        if event is None:
+            return wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
+        doing = "to " + pick["kind"] + (" at camp" if pick["place"] == "camp" else " at the " + pick["place"])
     else:
         event = wait(db, view)
         doing = "to wait"
@@ -154,6 +161,22 @@ def carry_out(db, view, pick, mind=None):
                (actor, f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose {doing} · {pick['thought']}"))
 
 
+def meal_for_two(db, actor, other, minute):
+    """Check the actual stock only once both diners have arrived."""
+    for name in (actor, other):
+        view = perspective(db, name)
+        if view.location != "camp":
+            move(db, view, Event(f"meal:{name}:{minute}", minute, "look", name, "camp"))
+    if food.stock(db) >= food.PAIR:
+        return True
+    if autonomous(db):
+        for name in (actor, other):
+            wait(db, perspective(db, name), PHYSICAL_INTERVAL)
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
+               (actor, other, f"{actor} and {other} found too little food for two at camp."))
+    return False
+
+
 def talk(db, actor, other, mind, reason, aid=None, invitation=None):
     """Chat, then do whatever they agreed on. True if they did."""
     result = chat(db, actor, other, mind, reason, aid, invitation)
@@ -161,11 +184,15 @@ def talk(db, actor, other, mind, reason, aid=None, invitation=None):
         return False
     helper = result["helper"]
     kind, _, place = result["plan"].partition("@")
+    if kind == "feed" and not food.take(db):
+        return False
     joining = "with" if helper else "joining"
     minute = Clock(db).minute
     for name, partner in ((actor, other), (other, actor)):
         if busy := current(db, name):
             finish(db, busy, minute, f"stopped {busy.kind} early · {joining} {partner}")
+    if kind == "eat" and not meal_for_two(db, actor, other, minute):
+        return False
     stamp = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d}"
     if helper:
         helped = other if helper == actor else actor
@@ -233,6 +260,9 @@ def choose_next(db, actor, mind=None):
 def start_choice(db, view, winner, scores, impulses, cause):
     actor, minute = view.actor, view.minute
     event = start(db, winner.kind, actor, winner.place)
+    if event is None:
+        return wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
+
     def label(item):
         return "rest at the inn" if item.kind == "rest" and item.place == "inn" else item.kind
 
@@ -318,24 +348,30 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
             due = clock.advance_to(until)
             after = clock.minute
             if before // 60 != after // 60:
+                asleep = {name for name, in db.execute("SELECT actor FROM events WHERE kind='rest' AND done=0")}
                 for name, node in world.load(db).nodes.items():
-                    if fade(node, before, after):
-                        db.execute("UPDATE characters SET profile=? WHERE name=?",
-                                   (json.dumps(node), name))
+                    for hour in range(before//60 + 1, after//60 + 1):
+                        fade(node, (hour-1)*60, hour*60)
+                        food.hourly(db, name, node, name in asleep)
+                    db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
             if not due:
                 return tuple(finished)
             if due[0].kind == "react":
                 react(db, due[0], mind)
             elif apply_once(db, due[0]):
-                if due[0].kind in ACTIVITIES:
-                    together(db, due[0])
-                    keep(db, due[0])
-                elif due[0].kind in helping.AIDS:
-                    complete(db, due[0])
-                if due[0].kind != "idle":
-                    finished.append(due[0])
+                event = due[0]
+                if event.kind in ACTIVITIES:
+                    together(db, event)
+                    keep(db, event)
+                    if event.kind == "gather":
+                        arrival = replace(event, event_id=event.event_id+":return", location="camp")
+                        move(db, perspective(db, event.actor), arrival)
+                elif event.kind in helping.AIDS:
+                    complete(db, event)
+                if event.kind != "idle":
+                    finished.append(event)
                 if autonomous(db):
-                    choose_next(db, due[0].actor, mind)
+                    choose_next(db, event.actor, mind)
 
 
 def overview(db) -> dict:
@@ -369,7 +405,7 @@ def overview(db) -> dict:
         bubble = json.loads(value)
         if minute-bubble["minute"] < 10:
             current[key[5:]] = bubble["say"]
-    fields = ("fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
+    fields = ("hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
@@ -379,9 +415,10 @@ def overview(db) -> dict:
         characters.append(dict(name=name, line=speech, location=view.location,
                                memories=[memory_text(name, e) for e in recall(db, name, minute, 3)],
                                activity=busy.get(name), options=list(scores),
+                               blocked=dict(eat=eating.blocked(view), gather=gathering.blocked(view)),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
-    return dict(minute=minute, characters=characters, autonomous=autonomous(db),
+    return dict(minute=minute, food=food.stock(db), characters=characters, autonomous=autonomous(db),
                 next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])
