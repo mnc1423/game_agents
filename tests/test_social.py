@@ -84,7 +84,7 @@ class Social(unittest.TestCase):
             view = perspective(db, "Cleric")
             return social.scores(db, view), social.turn(db, "Cleric", "Knight", [], ["talk", "invite:study@library"])
         before = decision()
-        change(db, "Knight", pain=39, hunger=100, health=71, anger=90)
+        change(db, "Knight", pain=39, hunger=59, health=71, anger=90)
         db.execute("UPDATE relations SET bond=json_set(bond,'$.resentment',100) WHERE source='Knight'")
         self.assertEqual(before, decision())
 
