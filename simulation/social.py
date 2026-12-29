@@ -4,31 +4,60 @@ import hashlib
 from actions.helping import AIDS
 from motivation.utility import Score, regard, score
 from .consequences import ACTIVITIES, prospect
-from .helping import helpable
+from .helping import helpable, requests
 from .knowledge import untold
-from .talking import partners
+from .talking import partners, promise_actions
 
 
 def tired(a):
     return max(a["fatigue"], a["sleepiness"], 100-a["energy"], 100-a["health"])
 
 
+def asking(view, other, aid):
+    a = view.attributes
+    need = max(100-a["health"], a["pain"]) if aid == "tend" else max(a["fatigue"], a["hunger"])
+    return dict(need=need, exhaustion=-3*max(0, a["fatigue"]-70), trust=round(.5*view.relationships[other]["trust"]), pride=-round(.65*a["pride"]))
+
+
+def promise_scores(db, view, here):
+    choices = promise_actions(db, view, here)
+    if not choices:
+        return []
+    values = appeal(view)
+    a = view.attributes
+    found = []
+    for key, place in choices.items():
+        action, other, *_ = key.split("@")
+        verb, kind = action.split(":")
+        fit = max((v for k, v in values.items() if k.startswith(kind+"@")), default=0)
+        if verb == "keep":
+            fit = values[kind+"@"+place]
+        parts = dict(fit=fit, company=round(.35*regard(view.relationships[other])),
+                     loyalty=round(.15*a.get("loyalty", 50)), duty=round(.15*a["duty"]))
+        if verb == "drop":
+            parts = dict(misfit=60-fit, dislike=-parts["company"], loyalty=-parts["loyalty"], duty=-parts["duty"])
+        found.append(Score(key, sum(parts.values()), parts, place))
+    return found
+
+
 def scores(db, view):
-    """Chats keep their limits. Help has its own, so a recent chat never blocks it."""
+    """Chats keep their limits. Help has its own, so earlier chats never block it."""
     here = partners(db, view.actor, limit_listeners=True)
     aids = helpable(db, view.actor)
-    if not here and not aids:
-        return []
+    asks = requests(db, view.actor)
     a = view.attributes
     wear = tired(a)
     penalty = round(.2*wear + 3*max(0, wear-45))
-    found = []
-    for other in dict.fromkeys([*here, *aids]):
+    found = promise_scores(db, view, here)
+    for other in dict.fromkeys([*here, *aids, *asks]):
         bond = regard(view.relationships[other])
         common = dict(company=round(bond*.22), tired=-penalty)
         if other in here:
             talk = dict(common, sociability=round(.88*a["sociability"]), lonely=round(.55*a["loneliness"]))
             found.append(Score("talk@"+other, sum(talk.values()), talk))
+        for aid in asks.get(other, ()):
+            parts = asking(view, other, aid)
+            found.append(Score(f"ask:{aid}@{other}", sum(parts.values()), parts))
         for aid in aids.get(other, ()):
             parts = dict(common, need=32 if aid == "tend" else 23, care=round(.75*a["compassion"]))
             found.append(Score(aid+"@"+other, sum(parts.values()), parts))
@@ -40,8 +69,15 @@ def concern(other, aid):
 
 
 def pick(view, choice):
-    kind, other = choice.split("@")
-    if kind in AIDS:
+    kind, other, *_ = choice.split("@")
+    verb, _, plan = kind.partition(":")
+    if verb == "ask":
+        why = "I need help with my wounds." if plan == "tend" else "I could use a meal."
+    elif verb == "drop":
+        why = f"I don't feel like {'training' if plan == 'train' else plan + 'ing'} with {other} any more."
+    elif verb in ("keep", "look"):
+        why = f"We said we'd {plan} together."
+    elif kind in AIDS:
         why = concern(other, kind)
     elif view.attributes["loneliness"] >= 20:
         why = "I'm lonely."
@@ -63,6 +99,10 @@ def answer(view, choices, bond, roll):
     no = next(c for c in choices if c.startswith("refuse:"))
     plan = no[7:]
     yes = "accept:"+plan
+    if plan.startswith("ask:"):
+        if yes in choices and a["compassion"] + .4*bond - .7*tired(a) >= 25 + roll%21:
+            return yes, "I can spare the time to help."
+        return no, "I can't help right now."
     if bond <= -40:
         return no, "I don't trust them."
     if plan in AIDS:
@@ -86,6 +126,15 @@ def decide(view, other, choices, count, roll, reason):
     bond = regard(view.relationships[other])
     if any(c.startswith("refuse:") for c in choices):
         return answer(view, choices, bond, roll)
+    if len(choices) == 1 and choices[0].startswith("invite:"):
+        return choices[0], reason or "I'd like company."
+    asks = [c for c in choices if c.startswith("ask:")]
+    if asks:
+        def urgency(choice):
+            return sum(asking(view, other, choice[4:]).values())
+        best_ask = max(asks, key=urgency)
+        if len(choices) == 1 or urgency(best_ask) >= 40 + roll%20:
+            return best_ask, "I could use some help."
     if "decline" in choices:
         if tired(a) >= 70:
             return "decline", "I'm worn out."
@@ -123,7 +172,12 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
     roll, variant, mood = hashlib.sha256(key.encode()).digest()[:3]
     choice, thought = decide(view, listener, choices, len(spoken), roll, reason)
     verb, _, plan = choice.partition(":")
-    if verb == "tell":
+    words = None
+    if verb == "ask":
+        words = PLEA[speaker][plan]
+    elif plan.startswith("ask:"):
+        words = PLEA[speaker]["no" if verb == "refuse" else "yes"]
+    elif verb == "tell":
         item = next(e for e in untold(db, speaker, listener, view.minute) if e.id == int(plan))
         source = item.source[5:] + " told me " if item.source.startswith("told:") else ""
         plan = source + item.fact.rstrip(".") + "."
@@ -134,7 +188,8 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         plan = kind + (" at camp" if place == "camp" else " at the "+place)
     if verb == "talk" and spoken:
         verb = "reply"
-    words = VOICE[speaker][verb][variant%2].format(plan)
+    if words is None:
+        words = VOICE[speaker][verb][variant%2].format(plan)
     feeling = reaction(view.relationships[listener], verb, mood)
     return dict(choice=choice, thought=thought, say=words, feeling=feeling)
 
@@ -151,6 +206,18 @@ def reaction(bond, verb, mood):
         feeling = "further"
     return feeling
 
+
+# Asking for help, and answering someone who asks.
+PLEA = {
+    "Wizard": dict(tend="This wound needs a steadier hand. Yours, perhaps?", feed="I seem to have forgotten to eat. Would you cook?",
+                   yes="Very well. Hold still a while.", no="Not now, I'm afraid."),
+    "Knight": dict(tend="I'm hurt. Patch me up?", feed="I'm spent. Cook me something?",
+                   yes="Done. Sit down.", no="Can't. Ask someone else."),
+    "Cleric": dict(tend="Would you see to my wounds, please?", feed="I'm worn out. Could you make me something warm?",
+                   yes="Of course. Let me look after you.", no="Forgive me, I can't just now."),
+    "Ranger": dict(tend="Ow! Got a bandage and a minute?", feed="I'm running on fumes! Cook me a bite?",
+                   yes="On it! Sit tight!", no="Sorry, no can do!"),
+}
 
 VOICE = {
     "Wizard": dict(
