@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import food
+from actions import food, sleeping
 
 IDLE_BELOW = 15
 
@@ -22,9 +22,15 @@ def regard(bond):
 
 
 def rest(a):
-    tired = max(a["fatigue"], a["sleepiness"], 100 - a["energy"], 100 - a["health"])
+    tired = max(a["fatigue"], 100 - a["energy"], 100 - a["health"])
     return dict(need=.7*tired + .1*a["stress"] + .1*a["pain"],
                 feelings=.1*a["sadness"] + .1*a["anxiety"])
+
+
+def sleep(a):
+    tired = max(a["fatigue"], sleeping.MAXIMUM - a["energy"])
+    return dict(sleepiness=sleeping.SLEEPY_WEIGHT*a["sleepiness"], tired=sleeping.TIRED_WEIGHT*tired,
+                drive=-sleeping.DRIVE_WEIGHT*a["motivation"], anxiety=-sleeping.ANXIETY_WEIGHT*a["anxiety"])
 
 
 def drive(a):
@@ -58,7 +64,7 @@ def gather(a):
 
 
 # What draws an NPC to each activity. Every activity needs its own entry.
-APPEAL = dict(rest=rest, study=study, train=train, eat=eat, gather=gather)
+APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather)
 
 
 def score(view, action, recent) -> Score:
@@ -69,7 +75,14 @@ def score(view, action, recent) -> Score:
         # Someone already seen heading to the forest can cover a small shortage.
         parts["coverage"] = -food.FOREST_COVERAGE * sum(
             m.place == action.place and m.kind == "whereabouts" for m in view.memories)
-    if kind != "rest":
+    if sleeping.night(view.minute):
+        if kind == "sleep":
+            parts["night"] = sleeping.NIGHT_BONUS
+        elif kind in ("train", "study", "gather"):
+            parts["night"] = -sleeping.NIGHT_COST
+    elif kind == "sleep" and sleeping.dark(view.minute):
+        parts["evening"] = sleeping.DUSK_BONUS
+    if kind not in ("rest", "sleep"):
         parts["cost"] = -(action.cost/100)*a["fatigue"]
         parts["repeat"] = -5*recent.count(kind)
     parts = {key: round(value) for key, value in parts.items() if round(value)}
