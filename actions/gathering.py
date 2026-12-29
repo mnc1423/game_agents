@@ -1,9 +1,21 @@
-"""Collect accessible resources while accounting for travel and fatigue."""
-from motivation.goals import Goal
-from simulation.events import Perspective
+"""Collect food in the forest and bring it back to camp."""
+from motivation.needs import Need
+from . import food
 from .base import Action
 
+EFFECTS = {"fatigue": food.EFFORT, "energy": -food.EFFORT}
 
-def propose(view: Perspective, goal: Goal) -> tuple[Action, ...]:
-    """Return feasible gathering options, or an empty tuple if none qualify."""
-    raise NotImplementedError
+
+def blocked(view):
+    a = view.attributes
+    if a.get("food") == food.CAPACITY:
+        return "camp stores are full" if view.location == "camp" else "camp stores were full at last sight"
+    if a["health"] < food.MIN_HEALTH or a["fatigue"] >= food.MAX_FATIGUE or a["energy"] < food.EFFORT:
+        return "too tired or hurt to gather until you rest"
+
+
+def propose(view, goal=None):
+    if blocked(view):
+        return ()
+    return (Action("gather", view.actor, food.GATHER_MINUTES, {Need.SURVIVAL: food.HARVEST},
+                   food.EFFORT, EFFECTS, "forest"),)
