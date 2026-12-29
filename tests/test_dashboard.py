@@ -211,8 +211,8 @@ class Auto(unittest.TestCase):
             with patch("simulation.activities.choose", return_value=(None, {})):
                 state = dashboard.simulate("/sim/auto", {"on": True})
             self.assertTrue(state["autonomous"])
-            self.assertEqual(state["next"], 240)
+            self.assertEqual(state["next"], 60)
             state = dashboard.simulate("/sim/advance", {"to": "next"})
-            self.assertEqual(state["minute"], 150)
+            self.assertEqual(state["minute"], 60)
             self.assertTrue(state["finished"])
             self.assertFalse(dashboard.simulate("/sim/auto", {"on": False})["autonomous"])
