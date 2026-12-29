@@ -23,7 +23,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Offer "help X". The other NPC may refuse, and both remember it.
    - [x] Let a hurt or tired NPC ask for help. The other may refuse.
    - [x] Tidy up how promises are kept. NPCs can go and keep one, look for the other person, or let it go.
-   - [ ] Let an NPC go looking for someone they want to help. Today they can only look for someone they made a promise with.
+   - [x] Let an NPC go looking for someone they saw in need, where they believe that person is.
 3. **Checks**
    - [x] Add Scenario Lab cases for both, showing each side's decision and reason.
    - [ ] Run several days with the model. Nobody should chat nonstop, get stuck, or end up loving or hating everyone.
@@ -44,10 +44,10 @@ Each step works with and without the model. Numbers are starting points to tune.
 | Study, train | Working | No change |
 | Rest | Working, 4 hours at any time | Keep as a daytime break |
 | Sleep | Missing | About 8 hours, preferred at night |
-| Talk, invite | Model only | Choose by score and speak short scripted lines |
-| Help | Model only | Choose by score. Let NPCs ask for help. Cook for hungry people, not only tired ones |
-| Eat | Outline only | 30 minutes at camp, uses 1 food, hunger −50 |
-| Gather | Outline only | 2 hours in a new forest area, brings back 3 food, tiring |
+| Talk, invite | Working, with or without a model | No change |
+| Help | Working, including asking for help and cooking for the hungry | No change |
+| Eat | Working, 30 minutes at camp, uses 1 food, hunger −50 | No change |
+| Gather | Working, 2 hours in the forest, brings back 3 food, tiring | No change |
 | Work | Missing | Later. Earn coins to buy meals at the inn |
 | Wait, leave | Working | Also reconsider when a friend arrives or something important happens |
 
@@ -56,7 +56,7 @@ Food is shared at camp. Hunger rises about 5 points an hour awake and half that 
 - [x] **Preparation** — Keep activity names in one list and give each activity its own scoring, so new ones are not scored as training.
 - [x] **1. Talking and helping without a model** — Score whom to talk to, invite or help, and whether to accept. Keep the current chat limits and private knowledge.
 - [x] **2. Asking for help and promises** — A hurt or tired NPC can ask, and the other may refuse. Go and keep a promise, or let it go.
-- [ ] **3. Hunger, eating and gathering** — Build these together, since eating needs a food supply.
+- [x] **3. Hunger, eating and gathering** — Build these together, since eating needs a food supply.
 - [ ] **4. Sleep and a daily rhythm** — Sleepiness builds while awake. NPCs prefer to sleep at night.
 - [ ] **5. Reconsidering activities** — React to friends arriving and important events. Then add work and coins if still wanted.
 
@@ -79,7 +79,7 @@ Working means available in the current backend for the stated purpose. Partial m
 |---|---|---|
 | Identity and personality | Give each NPC distinct priorities and a stable disposition. | Working — core and learned traits are separate, and each character has a want the player can replace. |
 | Emotions and mental state | Make outcomes affect mood, confidence and stress. | Working — events change feelings, which fade toward each character’s normal. |
-| Physical needs and self-preservation | Seek food, rest and safety before exhaustion. | Partial — tired or hurt NPCs can rest, and rest heals. Food and safety are pending. |
+| Physical needs and self-preservation | Seek food, rest and safety before exhaustion. | Partial — tired or hurt NPCs can rest, and rest heals. Hungry NPCs eat and gather. Safety is pending. |
 | Relationships | Track how each character feels about each other character. | Working — directed scores persist and influence votes. |
 | Perception and beliefs | Restrict decisions to what the NPC has seen, heard or inferred. | Partial — NPCs have places and know only what they did, saw or were told. Inference is pending. |
 | Personal memory | Recall relevant encounters and their consequences. | Working — private episodes fade, important ones stay, and repeats become impressions. |
