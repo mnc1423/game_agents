@@ -4,16 +4,16 @@ from dataclasses import replace
 import world
 from actions import eating, food, gathering, helping, sleeping
 from characters.layers import fade
-from motivation.utility import IDLE_BELOW, choose, regard, score
-from . import social
+from motivation.utility import choose, regard, score
+from . import reviews, social
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
-from .consequences import ACTIVITIES, EFFECTS, SOLO, apply_once, current, feasible, finish
+from .consequences import ACTIVITIES, EFFECTS, SOLO, apply_once, current, finish, prospect
 from .helping import complete
 from .knowledge import drop, keep, search
 from .talking import chat, promise_actions
 from .lines import line
 from .events import Event
-from .perception import asleep, move, nearby, perspective, record, together
+from .perception import move, perspective, record, together
 from .memory import recall, memory_text
 
 LEAVE_MARGIN = 5
@@ -45,22 +45,6 @@ def begin(db, kind, view, place, partner=None) -> Event | None:
         db.execute("INSERT INTO journal(actor,note) VALUES (?,?)", (actor, f"{actor} found no food at camp."))
         return None
     clock.queue.schedule(event)
-    if view.location != event.location and autonomous(db):
-        for other in nearby(db, event.location):
-            if other == actor:
-                continue
-            for name, target in ((actor, other), (other, actor)):
-                if asleep(db, name):
-                    continue
-                raw, = db.execute("SELECT bond FROM relations WHERE source=? AND target=?", (name, target)).fetchone()
-                bond = json.loads(raw)
-                if regard(bond) <= -60:
-                    review = Event(f"react:{name}:{view.minute}", view.minute + PHYSICAL_INTERVAL,
-                                   "react", name, event.location)
-                    db.execute("UPDATE events SET location=? WHERE event_id=? AND done=1",
-                               (event.location, review.event_id))
-                    clock.queue.schedule(review)
-                    db.execute("UPDATE events SET done=0 WHERE event_id=?", (review.event_id,))
     return event
 
 
@@ -184,7 +168,7 @@ def meal_for_two(db, actor, other, minute):
     return False
 
 
-def talk(db, actor, other, mind, reason, aid=None, invitation=None):
+def talk(db, actor, other, mind, reason, aid=None, invitation=None, review=""):
     """Chat, then do whatever they agreed on. True if they did."""
     result = chat(db, actor, other, mind, reason, aid, invitation)
     if not result or not result["plan"]:
@@ -197,7 +181,8 @@ def talk(db, actor, other, mind, reason, aid=None, invitation=None):
     minute = Clock(db).minute
     for name, partner in ((actor, other), (other, actor)):
         if busy := current(db, name):
-            finish(db, busy, minute, f"stopped {busy.kind} early · {joining} {partner}")
+            why = review if name == actor and review else f"{joining} {partner}"
+            finish(db, busy, minute, f"stopped {busy.kind} early · {why}")
     if kind == "eat" and not meal_for_two(db, actor, other, minute):
         return False
     stamp = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d}"
@@ -216,7 +201,8 @@ def talk(db, actor, other, mind, reason, aid=None, invitation=None):
         else:
             event = start(db, kind, name, place, partner)
         own = [line for line in result["lines"] if line["name"] == name][-1]
-        choice = dict(event_id=event.event_id, reason=own["thought"], cause="own", say=own["say"])
+        why = review + " " + own["thought"] if name == actor and review else own["thought"]
+        choice = dict(event_id=event.event_id, reason=why, cause="own", say=own["say"])
         db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+name, json.dumps(choice)))
     return True
 
@@ -240,19 +226,22 @@ def wait(db, view, length=MOTIVATION_INTERVAL):
     return event
 
 
+def roll_choice(db, view, scores):
+    seed = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()[0]
+    return choose(scores, seed, view.actor, view.minute, view.attributes)
+
+
 def choose_next(db, actor, mind=None):
     if db.execute("SELECT 1 FROM events WHERE actor=? AND done=0 AND kind!='react'", (actor,)).fetchone():
         return
     view = perspective(db, actor)
     if pick := own_choice(db, actor, mind):
         return carry_out(db, view, pick, mind)
-    minute = view.minute
     options = options_for(db, view)
     scores = best(options, view.location)
-    seed = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()[0]
     if mind is None and autonomous(db):
         scores += social.scores(db, view)
-    kind, impulses = choose(scores, seed, actor, minute)
+    kind, impulses = roll_choice(db, view, scores)
     if kind and "@" in kind:
         return carry_out(db, view, social.pick(view, kind), social)
     if kind is None:
@@ -264,7 +253,7 @@ def choose_next(db, actor, mind=None):
     start_choice(db, view, winner, scores, impulses, cause)
 
 
-def start_choice(db, view, winner, scores, impulses, cause):
+def start_choice(db, view, winner, scores, impulses, cause, review=""):
     actor, minute = view.actor, view.minute
     event = begin(db, winner.kind, view, winner.place)
     if event is None:
@@ -287,6 +276,8 @@ def start_choice(db, view, winner, scores, impulses, cause):
             detail += " (" + ", ".join(extras) + ")"
         details.append(detail)
     reason = label(winner) + " · " + ", ".join(details)
+    if review:
+        reason = review + " " + reason
     choice = json.dumps(dict(event_id=event.event_id, reason=reason, cause=cause))
     db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+actor, choice))
     day, time = divmod(minute, 1440)
@@ -303,44 +294,107 @@ def set_auto(db, on, mind=None):
         db.execute("UPDATE events SET done=1 WHERE kind IN ('idle','react') AND done=0")
 
 
+def review_choice(db, view, busy, reason):
+    able = prospect(db, view.actor)
+    options = options_for(db, able)
+    staying = next((s.total for s in options_for(db, view)
+                    if s.kind == busy.kind and s.place == view.location), 0)
+    started = int(busy.event_id.rsplit(":", 1)[1])
+    progress = (view.minute-started) / (busy.minute-started)
+    margin = LEAVE_MARGIN + round(24 * progress**2)
+    # Only a change that affects this character's own plans is a reason to do something else alone.
+    choices = []
+    if reason["kind"] == "resent":
+        choices = best([s for s in options if s.place != view.location], view.location)
+    elif reason["person"] == view.actor:
+        choices = best([s for s in options if s.kind != busy.kind], view.location)
+    if reason["kind"] != "resent":
+        for item in social.scores(db, able):
+            verb, _, person = item.kind.partition("@")
+            if (person == reason["person"] and verb in ("talk", *helping.AIDS)
+                    or reason["person"] == view.actor and verb.startswith("ask:")):
+                choices.append(item)
+    alternatives = [s for s in choices if s.total >= staying + margin]
+    kind, impulses = roll_choice(db, view, alternatives)
+    if not kind:
+        return None
+    if "@" in kind:
+        return social.pick(view, kind)
+    winner = next(s for s in choices if s.kind == kind)
+    return dict(choice=kind+"@"+winner.place, winner=winner, scores=choices, impulses=impulses)
+
+
+def review_reason(db, event, view):
+    reason = reviews.get(db, "review:"+view.actor)
+    here = [m.subject for m in view.memories if m.place == view.location]
+    if reason.get("event_id") != event.event_id:  # Earlier saves only reviewed resented arrivals.
+        for name in here:
+            if regard(view.relationships[name]) <= -60:
+                reason = dict(kind="resent", person=name, fact=f"{name} just arrived.", event_id=event.event_id)
+                reviews.put(db, "review:"+view.actor, reason)
+                return reason
+        return None
+    if reason["kind"] not in ("rescued", "betrayed") and reason["person"] not in [view.actor, *here]:
+        return None
+    return reason
+
+
 def react(db, event, mind=None):
-    db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
-    if not autonomous(db):
-        return
     busy = current(db, event.actor)
-    if not busy or busy.kind == "sleep":
+    minute = Clock(db).minute
+    reason = None
+    if autonomous(db) and busy and reviews.eligible(busy.kind, busy.minute-minute):
+        view = perspective(db, event.actor)
+        reason = review_reason(db, event, view)
+    ready = reason and reviews.remember(db, event.actor, reason, minute)
+    pick = own_choice(db, event.actor, mind) if ready else None
+    db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if not ready:
         return
-    view = perspective(db, event.actor)
-    avoiding = [m.subject for m in view.memories if m.place == view.location
-                and regard(view.relationships[m.subject]) <= -60]
-    if not avoiding:
+    if not pick:
+        pick = review_choice(db, view, busy, reason)
+        mind = social
+    if not pick or pick["choice"] == "stay":
+        return
+    fact = reason["fact"]
+    kind, _, other = pick["choice"].partition("@")
+    if kind == "talk" or kind in helping.AIDS or kind.startswith("ask:"):
+        talk(db, view.actor, other, mind, pick["thought"], kind if kind != "talk" else None, review=fact)
         return
     place = "camp" if view.location == "camp" else "the " + view.location
+    avoiding = reason["kind"] == "resent"
+    why = "avoiding " + reason["person"] if avoiding else fact
+    target = pick["choice"].rpartition("@")[2]
+    ended = "stopped " + busy.kind if target == view.location else "left " + place
+    finish(db, busy, minute, f"{ended} early · {why}")
+    if avoiding:
+        record(db, Event(event.event_id+":avoid", minute, "avoided", view.actor, view.location, reason["person"]))
+    if "winner" in pick:
+        winner = pick["winner"]
+        cause = "avoid" if avoiding else choice_cause(pick["scores"], winner.kind)
+        start_choice(db, perspective(db, view.actor), winner, pick["scores"], pick["impulses"], cause, why)
+    else:
+        carry_out(db, view, dict(pick, thought=fact+" "+pick["thought"]), mind)
 
-    def leave():
-        finish(db, busy, view.minute, f"left {place} early · avoiding " + " and ".join(avoiding))
-        for other in avoiding:
-            record(db, Event(f"{event.event_id}:{other}", view.minute, "avoided", view.actor, view.location, other))
 
-    if pick := own_choice(db, event.actor, mind):
-        kind, _, other = pick["choice"].partition("@")
-        if kind == "talk" or kind in helping.AIDS or kind.startswith("ask:"):
-            talk(db, view.actor, other, mind, pick["thought"], kind if kind != "talk" else None)
-        elif pick["choice"] != "stay":
-            leave()
-            carry_out(db, view, pick, mind)
-        return
-    options = options_for(db, view)
-    staying = next((s for s in options if s.kind == busy.kind and s.place == view.location), None)
-    if not staying or staying.parts.get("company", 0) >= 0:
-        return
-    possible = feasible(db, event.actor)
-    elsewhere = best([s for s in options if s.place != view.location and (s.kind, s.place) in possible], view.location)
-    winner = max(elsewhere, key=lambda s: s.total, default=None)
-    if not winner or winner.total < max(IDLE_BELOW, staying.total + LEAVE_MARGIN):
-        return
-    leave()
-    start_choice(db, perspective(db, view.actor), winner, elsewhere, {}, "avoid")
+def advance_to_event(db, clock, until):
+    """An hourly change can schedule a review before the next queued event."""
+    while True:
+        boundary = (clock.minute//60 + 1)*60
+        due = clock.advance_to(min(until, boundary) if type(until) is int else until)
+        after = clock.minute
+        if after == boundary:
+            sleepers = {name for name, in db.execute("SELECT actor FROM events WHERE kind='sleep' AND done=0")}
+            for name, node in world.load(db).nodes.items():
+                previous = node.copy()
+                fade(node, after-60, after)
+                food.hourly(db, name, node, name in sleepers)
+                if name not in sleepers:
+                    sleeping.hourly(node)
+                db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
+                reviews.changed(db, name, previous, node)
+        if due or after == until:
+            return due
 
 
 def advance(db, until, mind=None) -> tuple[Event, ...]:
@@ -351,18 +405,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
     while True:
         with db:
             db.execute("BEGIN IMMEDIATE")
-            before = clock.minute
-            due = clock.advance_to(until)
-            after = clock.minute
-            if before // 60 != after // 60:
-                sleepers = {name for name, in db.execute("SELECT actor FROM events WHERE kind='sleep' AND done=0")}
-                for name, node in world.load(db).nodes.items():
-                    for hour in range(before//60 + 1, after//60 + 1):
-                        fade(node, (hour-1)*60, hour*60)
-                        food.hourly(db, name, node, name in sleepers)
-                        if name not in sleepers:
-                            sleeping.hourly(node)
-                    db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
+            due = advance_to_event(db, clock, until)
             if not due:
                 return tuple(finished)
             if due[0].kind == "react":
