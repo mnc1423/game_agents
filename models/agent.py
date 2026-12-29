@@ -8,9 +8,9 @@ from actions.helping import AIDS, signs
 from motivation.utility import regard
 from simulation.clock import Clock
 from simulation.consequences import ACTIVITIES, AWAKE, SOLO, prospect
-from simulation.helping import helpable, needs, profile
+from simulation.helping import helpable, needs, profile, requests
 from simulation.knowledge import news
-from simulation.talking import partners
+from simulation.talking import partners, promise_actions
 from simulation.memory import ago
 from simulation.perception import perspective
 from characters.speech import DOING, VOICES, at, context, unknown
@@ -57,6 +57,25 @@ def options(db, actor):
     for name, aids in helpable(db, actor).items():
         for aid in aids:
             found[f"{aid}@{name}"] = (f"offer to {help_text(aid, name)}. They answer yes or no", aid, view.location)
+    for name, aids in requests(db, actor).items():
+        for aid in aids:
+            key = "ask:"+aid
+            found[f"{key}@{name}"] = (meaning(key, name, True, {}), "talk", view.location)
+    if not busy:
+        plans = promise_actions(db, view)
+        if plans and db.execute("""SELECT kind FROM events WHERE actor=? AND done=1 AND kind!='react'
+                                   ORDER BY seq DESC LIMIT 1""", (actor,)).fetchone() == ("idle",):
+            found.pop("wait")
+        for key, place in plans.items():
+            action, name, *_ = key.split("@")
+            verb, kind = action.split(":")
+            if verb == "keep":
+                text = f"invite {name} to {kind} together {at(place)} as promised"
+            elif verb == "look":
+                text = f"go to look for {name} {at(place)} about your promise to {kind}"
+            else:
+                text = f"let go of your promise to {kind} with {name} without telling them"
+            found[key] = (text, "talk" if verb == "keep" else action, place)
     return found
 
 
@@ -83,6 +102,12 @@ def meaning(choice, other, opening, known):
     verb, _, plan = choice.partition(":")
     if verb == "tell":
         return f"tell {other} what you know: {known[int(plan)]}"
+    if plan.startswith("ask:"):
+        if verb == "accept":
+            return f"agree to stop what you are doing and {help_text(plan[4:], other)}"
+        return f"turn down {other}'s request for help"
+    if verb == "ask":
+        return f"ask {other} to " + prompts.HELP[plan].format(who="you", whose="your")
     if plan in AIDS:
         return {"help": f"offer to {help_text(plan, other)}. They answer yes or no",
                 "accept": f"say yes, stop what you are doing and let {other} {prompts.HELP[plan].format(who='you', whose='your')}",
@@ -90,7 +115,7 @@ def meaning(choice, other, opening, known):
     if plan:
         kind, place = plan.split("@")
         together = f"{kind} together {at(place)}, {prompts.WORDING[kind]}"
-        return {"invite": f"ask {other} to come and {together}. They answer yes or no",
+        return {"invite": f"ask {other} to come and {together}",
                 "accept": f"say yes, stop what you are doing and go now to {together}",
                 "later": f"say you will {kind} together later, but not now",
                 "refuse": f"say no to {kind} together {at(place)}"}[verb]
