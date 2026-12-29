@@ -17,10 +17,11 @@ import world
 from simulation import activities, happenings
 from models.agent import Mind, decide as decide_action
 from simulation.helping import helpable
+from simulation.perception import asleep
 from simulation.talking import chat, partners
 from lab.awareness import help_saves, talk_saves
 from lab.scenarios import arguments, suite, evaluate, hear, choose
-from characters.speech import speak
+from characters.speech import context, speak
 from characters.personalities import MISSIONS
 from models.check_model import decide
 
@@ -250,6 +251,40 @@ class Handler(BaseHTTPRequestHandler):
             lock.release()
         self.reply(result)
 
+    def ask(self):
+        """One character of the saved game answers a question from their own notes. Nothing is saved."""
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 2048:
+                raise ValueError
+            data = json.loads(self.rfile.read(size))
+            actor, question = data["actor"], data["question"]
+            if actor not in world.PROFILES or not isinstance(question, str) or not 1 <= len(question.strip()) <= 200:
+                raise ValueError
+            model = discover().get(data["model"])
+        except (ValueError, KeyError, TypeError):
+            return self.reply({"error": "Pick a character and ask a question of up to 200 characters."}, 400)
+        if not model:
+            return self.reply({"error": "Pick a dialogue model first."}, 400)
+        with closing(sqlite3.connect(world.DB)) as db:
+            db.execute("BEGIN")
+            if asleep(db, actor):
+                return self.reply({"error": f"{actor} is asleep. Advance the simulation until they wake up."}, 400)
+            layers = context(db, actor)
+        if not lock.acquire(False):
+            return self.reply({"error": "The model is busy. Try again shortly."}, 409)
+        try:
+            start = monotonic()
+            result = speak(model.name, actor, layers, question.strip(), base=runner.endpoint(model), token=runner.token)
+            result.update(actor=actor, layers=layers, model=model.label, seconds=round(monotonic()-start, 1))
+        except ModelError as exc:
+            return self.reply({"error": str(exc)}, 502)
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            return self.reply({"error": "No valid reply from the selected model. Try another one."}, 502)
+        finally:
+            lock.release()
+        self.reply(result)
+
     def do_POST(self):
         if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves"):
             try:
@@ -301,6 +336,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply({"error": "Invalid preview inputs"}, 400)
         if self.path == "/speak" and self.headers.get("Content-Type") == "application/json":
             return self.speak()
+        if self.path == "/ask" and self.headers.get("Content-Type") == "application/json":
+            return self.ask()
         if self.path != "/decide" or self.headers.get("Content-Type") != "application/json":
             return self.send_error(400)
         try:

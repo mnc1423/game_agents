@@ -94,9 +94,9 @@ Without a model, courage and duty favor fighting, while caution, fear and wounds
 
 ### Scores or a model
 
-Choose a local model beside **NPCs choose** and each character decides for itself. The model gets that character's wants, state, situation and memories, plus the actions that are possible right now. It picks one, with a private reason and a spoken line. Code only checks the choice and applies the results. If the model stops answering, scores decide the rest of that step. **By scores** is instant and needs no model. A character's **ambitions** in the relationship editor replace the built-in want.
+Choose a local model beside **NPCs choose** and each character decides for itself. The model gets that character's wants, state, situation and memories, plus the actions that are possible right now. It picks one, then gives a private reason for that choice and a spoken line. Code only checks the choice and applies the results. If the model stops answering, scores decide the rest of that step. **By scores** is instant and needs no model. A character's **ambitions** in the relationship editor replace the built-in want.
 
-With scores or a model, characters can talk, agree to do something together, and help each other. Anyone in the same place can see that someone looks hurt, tired or hungry, and may offer to treat their wounds or cook for them at camp. Cooking uses one portion and reduces hunger by 60. Characters can look for someone they saw in need within the last four hours, once per person every six hours. The other decides whether to accept. Help takes both of them half an hour, and the same kind of help works once every four hours. Both remember it, or the refusal.
+With scores or a model, characters can talk, agree to do something together, and help each other. Anyone in the same place can see that someone looks hurt, tired or hungry, and may offer to treat their wounds or cook for them at camp. Cooking uses one portion and reduces hunger by 60. Characters can look for someone they saw in need within the last four hours, once per person every six hours. The other decides whether to accept, and can turn an offer or invitation down and end the talk there. Help takes both of them half an hour, and the same kind of help works once every four hours. Both remember it, or the refusal.
 
 ### Memory
 
@@ -114,11 +114,13 @@ SQLite stores profiles, edges and a journal in `campfire.sqlite3`. A NetworkX di
 
 Open [Campfire](http://127.0.0.1:8765/). Select a mission and a **Dialogue model**, set Knight’s fatigue and click **Ask both**. Votes appear at once and the dialogue follows when the model is ready. Choose **Votes only (no model)** to skip loading a model. At 50% compare Forest patrol to Lost child. At 85% compare Forest patrol to Arena challenge.
 
-Both characters must vote to join. Live votes use saved profiles and relationships. [Scenario Lab](#scenario-lab) uses the original baseline profiles so edits do not change its expected results. You can preview any pair in the relationship editor. Live dialogue currently supports Wizard and Knight.
+Both characters must vote to join. Live votes use saved profiles and relationships. [Scenario Lab](#scenario-lab) uses the original baseline profiles so edits do not change its expected results. You can preview any pair in the relationship editor. Voting covers Wizard and Knight.
 
 Live votes with a margin from −5 to +5 can gain or lose up to 5 points from impulse. The save, pair, mission, voter’s numeric traits and bonds toward the partner determine the roll. Changing fatigue or restarting never rerolls it. Scenario Lab is roll-free.
 
 The selected model writes the dialogue for these votes. The dashboard checks the last four exchanges for repetition. Scripted replacements are labeled. Clear or reload to start over.
+
+**Talk to them** lets you ask any of the four a question. They answer from the same notes as in the simulation: what they know, feel and remember in your saved game right now. Open **What … knows** under an answer to read those notes. Asking changes nothing, and someone asleep cannot answer.
 
 ## Knowledge
 

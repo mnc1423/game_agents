@@ -19,7 +19,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 
 | Step | What it adds | Builds on |
 |---|---|---|
-| [16. Better decisions and chats](#16-better-decisions-and-chats) | Reasons that match choices, chats that end | Saved runs, chat prompts |
+| [16. Better decisions and chats](#16-better-decisions-and-chats) · **Built** | Reasons that match choices, chats that end | Saved runs, chat prompts |
 | [17. Apologies and making up](#17-apologies-and-making-up) | A way back after conflict | Resentment, grievances, theft |
 | [18. Personal goals](#18-personal-goals) | Plans that last for days | Ambitions, activities, coins |
 | [19. Errands and debts](#19-errands-and-debts) | Asking favors, paying back | Market, promises |
@@ -136,6 +136,20 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 **Done when** the same festival brings some closer and leaves others lonely, and nobody mentions the letter without having been told.
 
 ## 16. Better decisions and chats
+
+**Built.** Measured with Qwen3.5 9B on eight 12-hour saves: a quiet day and seven with events.
+
+| | Before | After |
+| --- | --- | --- |
+| Reasons that do not fit, same 200 moments | 10 | 3 |
+| Chats at six lines, same 42 chats | 43% | 7% |
+| Chats at six lines, new saves | 16 of 42 (38%) | 5 of 45 (11%) |
+
+- **Kept for decisions:** the choice before the reason. Shorter option texts did not help (11 did not fit) and a second look helped little (8).
+- **Kept for chats:** the line count, a refusal that also ends the talk, and ending when a plan is put off until later. The reason still comes first here, because the other order made chats longer.
+- **Still open:** new saves are just above the goal of one chat in ten. Four of the five long chats were about the theft. A speaker sometimes repeats their own line word for word.
+
+The original plan follows.
 
 **The problem.** Some reasons do not fit the choice, such as “I'll grab a bite” followed by resting. About a third of chats run to the six-line limit.
 

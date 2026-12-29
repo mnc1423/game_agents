@@ -32,6 +32,8 @@ select{width:100%;margin:5px 0 18px;background:#252f41;border:1px solid #43516a;
 article small{letter-spacing:.4px}
 #models{padding:14px 20px;margin-bottom:16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
 #models select{margin:0;flex:1 1 365px;min-width:0;width:100%}
+#talk{margin-top:14px}#talk label{display:block;margin-top:14px}#talk .row input{cursor:text;margin:6px 0;padding:9px;background:#252f41;border:1px solid #43516a;border-radius:8px;color:inherit;font:inherit}
+#talks{list-style:none;margin:0;padding:0}#talks details{margin-top:8px;font-size:14px;color:#b7c1d2}#talks summary{cursor:pointer}
 #models button{font-size:14px}#models small{flex-basis:100%;line-height:1.5;letter-spacing:0}
 </style>
 <header><h1><span style="color:#ffb565">◆</span> Campfire <small> / NPC LAB</small></h1><a href="/graph" style="color:#94f6d0">Relationships →</a><a href="/scenarios" style="color:#ffbe80">Scenario Lab →</a><small id="status">Connecting…</small><a href="/simulation" style="color:#94f6d0">Simulation</a><a href="/knowledge" style="color:#94f6d0">Knowledge</a></header>
@@ -64,6 +66,14 @@ article small{letter-spacing:.4px}
 <p class="note">Both must agree to leave. The highest fatigue across the slider and both saved profiles applies.</p>
 </aside></section>
 </main>
+<section class="history" id="talking"><h2>Talk to them</h2>
+<p>Ask anyone in your saved game. They answer from what they know, feel and remember right now. Talking changes nothing.</p>
+<form id="talk">
+<div class="presets" id="who"><button type="button" data-who="Wizard" class=active>Wizard</button><button type="button" data-who="Knight">Knight</button><button type="button" data-who="Cleric">Cleric</button><button type="button" data-who="Ranger">Ranger</button></div>
+<label for="question">Your question</label>
+<div class="row"><input id="question" maxlength="200" value="How are you, and what are you up to?"><button id="say">Ask</button></div>
+</form>
+<ul id="talks" aria-live="polite"></ul></section>
 <section class="history"><div class="row"><h2>Decision history</h2><button id="clear" aria-label="Clear decision history">Clear</button></div><ul id="log"></ul></section>
 <script src="/scene.js"></script>
 <script>
@@ -193,6 +203,26 @@ el('ask').onclick=async()=>{
  addDecision(d,mission)
  }catch(e){el('speech').textContent=e.message}
  finally{controls.forEach(b=>b.disabled=false);health()}
+}
+let who='Wizard'
+document.querySelectorAll('[data-who]').forEach(b=>b.onclick=()=>{who=b.dataset.who;document.querySelectorAll('[data-who]').forEach(x=>x.classList.toggle('active',x===b))})
+function node(tag,text,cls=''){const n=document.createElement(tag);n.textContent=text;n.className=cls;return n}
+el('talk').onsubmit=async event=>{
+ event.preventDefault()
+ const entry=node('li','','entry'),answer=node('p','Waiting for '+who+'…'),question=el('question').value.trim()
+ if(!question)return
+ entry.append(node('small',who+' · “'+question+'”'),answer)
+ el('talks').prepend(entry)
+ if(picker.value==='none'){answer.textContent='Pick a dialogue model at the top of the page first.';return}
+ el('say').disabled=el('ask').disabled=true
+ try{
+  const d=await post('/ask',{actor:who,question,model:picker.value})
+  answer.textContent='“'+d.line+'”'
+  const notes=node('details','');notes.append(node('summary','What '+d.actor+' knows'))
+  for(const [name,items] of Object.entries(d.layers))if(items.length)notes.append(node('div',name+': '+items.join(items[0].endsWith('.')?' ':', ')))
+  entry.append(notes,node('div',d.seconds+' s · '+d.model+(d.unknown.length?' · mentions someone they know nothing about: '+d.unknown.join(', '):''),'entry-meta'))
+ }catch(e){answer.textContent=e.message}
+ finally{el('say').disabled=false;health()}
 }
 el('clear').onclick=()=>{
  session=crypto.randomUUID()

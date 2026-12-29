@@ -83,7 +83,7 @@ class Promises(unittest.TestCase):
         self.act(KEEP, "invite:"+STUDY, "later:"+STUDY)
         sim.advance(db, START+2*PROMISE_AGAIN)
         mind = self.act(KEEP, "invite:"+STUDY, "refuse:"+STUDY)
-        self.assertEqual(mind.offered[1], ["accept:"+STUDY, "refuse:"+STUDY])
+        self.assertEqual(mind.offered[1], ["accept:"+STUDY, "refuse:"+STUDY, "leave:"+STUDY])
         for name in ("Wizard", "Cleric"):
             self.assertFalse(promises(db, name, sim.Clock(db).minute))
 

@@ -105,6 +105,25 @@ class Simulation(unittest.TestCase):
             self.assertEqual(status, 400)
             self.assertIn("Check the inputs", error)
 
+    def test_ask_anyone(self):
+        model = Mock(label="Test model")
+        model.name = "test"
+        spoken = Mock(return_value=dict(line="Fine.", unknown=[]))
+        with patch.object(dashboard, "discover", return_value={"m": model}), patch.object(dashboard, "speak", spoken), \
+                patch.object(dashboard.runner, "endpoint", return_value="http://unused"):
+            for name in world.PROFILES:
+                status, data = self.request("/ask", dict(actor=name, question=" Hi? ", model="m"))
+                self.assertEqual((status, data["actor"], data["line"]), (200, name, "Fine."))
+                self.assertEqual(spoken.call_args.args[1:4], (name, data["layers"], "Hi?"))
+                self.assertIn("Situation", data["layers"])
+            for bad in (dict(actor="Nobody"), dict(question=" "), dict(question="x"*201), dict(model="none"), dict(model=[])):
+                self.assertEqual(self.request("/ask", dict(actor="Wizard", question="Hi?", model="m") | bad)[0], 400)
+            with closing(sqlite3.connect(world.DB)) as db, db:
+                db.execute("INSERT INTO events(event_id,minute,kind,actor,location,done) VALUES ('sleep:Wizard:0',480,'sleep','Wizard','camp',0)")
+            status, data = self.request("/ask", dict(actor="Wizard", question="Hi?", model="m"))
+            self.assertEqual(status, 400)
+            self.assertIn("asleep", data["error"])
+
     def test_art(self):
         def get(path):
             conn = HTTPConnection(*self.server.server_address, timeout=5)

@@ -201,7 +201,7 @@ class Talking(unittest.TestCase):
             change(db, "Knight", location="camp")
             mind = self.plan(["invite:"+train, "accept:"+train])
             self.assertTrue(sim.talk(db, "Wizard", "Knight", mind, ""))
-        self.assertEqual(mind.offered[1], ["accept:"+train, "later:"+train, "refuse:"+train])
+        self.assertEqual(mind.offered[1], ["accept:"+train, "later:"+train, "refuse:"+train, "leave:"+train])
         rows = list(db.execute("SELECT actor,target,kind,location,minute FROM events WHERE done=0 ORDER BY seq"))
         self.assertEqual(rows, [("Wizard","Knight","train","training ground",START+120), ("Knight","Wizard","train","training ground",START+120)])
         self.assertEqual(agent.context(db, "Knight")["Decision"],
@@ -229,13 +229,28 @@ class Talking(unittest.TestCase):
             self.assertFalse(sim.talk(self.db, "Wizard", "Knight", mind, ""))
         self.assertFalse([c for offered in mind.offered[3:] for c in offered if ":" in c])
 
+    def test_no_can_be_the_last_word(self):
+        study = "study@library"
+        mind = self.plan(["invite:"+study, "leave:"+study])
+        with self.db:
+            result = chat(self.db, "Wizard", "Knight", mind)
+        # Remembered like any other no.
+        self.assertEqual([line["choice"] for line in result["lines"]], ["invite:"+study, "refuse:"+study])
+        self.assertEqual((result["plan"], result["declined"]), (None, False))
+        self.assertIn("turned down your offer to study together", " ".join(memory_text("Wizard", e) for e in recall(self.db, "Wizard", START)))
+
+    def test_later_ends_the_chat(self):
+        mind = self.plan(["invite:study@library", "later:study@library"])
+        with self.db:
+            self.assertEqual(len(chat(self.db, "Wizard", "Knight", mind)["lines"]), 2)
+
     def test_too_tired_to_accept(self):
         train = "train@training ground"
         with self.db:
             change(self.db, "Knight", fatigue=65)
             mind = self.plan(["invite:"+train, "refuse:"+train, "end"])
             self.assertFalse(sim.talk(self.db, "Wizard", "Knight", mind, ""))
-        self.assertEqual(mind.offered[1], ["later:"+train, "refuse:"+train])
+        self.assertEqual(mind.offered[1], ["later:"+train, "refuse:"+train, "leave:"+train])
 
     def test_tired_after_stopping(self):
         db = self.db

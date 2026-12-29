@@ -96,8 +96,12 @@ def answers(db, speaker, listener, asked, possible, minute):
         return ["accept:pact", *choices]
     if asked == "ask:buy" and perspective(db, speaker).attributes["coins"] < money.PRICE:
         return choices
-    if asked in AIDS or asked.startswith("ask:"):
+    if asked.startswith("ask:"):
         return ["accept:"+asked, *choices]
+    if asked in AIDS:
+        return ["accept:"+asked, *choices, "leave:"+asked]
+    # No can also be the last word.
+    choices.append("leave:"+asked)
     if can_defer(db, speaker, listener, asked.split("@")[0], minute):
         choices.insert(0, "later:"+asked)
     if asked in possible:
@@ -203,6 +207,9 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         last[speaker] = line
         spoken.append((speaker, line["say"]))
         verb, _, activity = line["choice"].partition(":")
+        leaving = verb == "leave"
+        if leaving:
+            verb, line["choice"] = "refuse", "refuse:"+activity
         question = activity if verb == "about" else None
         if question:
             asked_after.add(question)
@@ -247,7 +254,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
             requested = True
             helper = listener
             asked = line["choice"]
-        if invitation and verb in ("refuse", "later"):
+        if verb == "later" or leaving or (invitation and verb == "refuse"):
+            # They have a plan, or this was all they came for.
             break
         invited = invited or verb == "invite"
         speaker, listener = listener, speaker

@@ -82,7 +82,7 @@ class Helping(unittest.TestCase):
         before = {(a, b): perspective(db, a).relationships[b] for a, b in (("Cleric", "Knight"), ("Knight", "Cleric"))}
         mind = Plan("help:tend", "accept:tend")
         self.assertTrue(self.help(mind))
-        self.assertEqual(mind.offered, [["help:tend"], ["accept:tend", "refuse:tend"]])
+        self.assertEqual(mind.offered, [["help:tend"], ["accept:tend", "refuse:tend", "leave:tend"]])
         rows = list(db.execute("SELECT actor,kind,target,location,minute FROM events WHERE done=0 ORDER BY seq"))
         self.assertEqual(rows, [("Cleric", "tend", "Knight", "camp", START+30), ("Knight", "tended", "Cleric", "camp", START+30)])
         self.assertNotIn("Knight", partners(db, "Ranger"))
@@ -213,7 +213,7 @@ class Helping(unittest.TestCase):
         text = {c: agent.meaning(c, "Knight", False, {}) for c in ("help:tend", "accept:feed", "refuse:tend")}
         self.assertTrue(text["help:tend"].startswith("offer to treat Knight's wounds for half an hour"))
         self.assertIn("let Knight cook you a warm meal", text["accept:feed"])
-        self.assertEqual(text["refuse:tend"], "say no to Knight's help")
+        self.assertEqual(text["refuse:tend"], "say no to Knight's help and keep talking")
 
     def test_slicing_and_crashes(self):
         class Crash(Exception):

@@ -117,12 +117,17 @@ class Agent(unittest.TestCase):
         sent = json.loads(call.call_args[0][0].data)
         self.assertEqual(set(sent["response_format"]["json_schema"]["schema"]["properties"]["choice"]["enum"]),
                          set(agent.options(db, "Wizard")))
+        # The model writes in this order: what it does, then why.
+        self.assertEqual(list(sent["response_format"]["json_schema"]["schema"]["properties"]), ["choice", "thought", "say"])
+        system = sent["messages"][0]["content"]
+        self.assertLess(system.index("choice: "), system.index("thought: "))
         answer = dict(thought=" Private. ", say=" Hello. ", choice="talk", feeling="same")
         with patch("models.agent.urlopen", side_effect=[Reply(json.dumps(dict(answer, say=" "))), Reply(json.dumps(answer))]) as call:
             reply = mind.turn(db, "Wizard", "Knight", [("Knight", "Ranger!")], ["talk", "decline"])
         self.assertEqual((reply["say"], reply["thought"], call.call_count), ("Hello.", "Private.", 2))
         sent = json.loads(call.call_args[0][0].data)
         self.assertIn('Knight: "Ranger!"', sent["messages"][1]["content"])
+        self.assertIn("This is line 2 of at most 6.", sent["messages"][1]["content"])
         self.assertIn("Decision:", sent["messages"][0]["content"])
         self.assertEqual(sent["max_tokens"], 180)
         db.execute("UPDATE characters SET profile=json_set(profile,'$.location','camp') WHERE name='Knight'")

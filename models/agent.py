@@ -13,7 +13,7 @@ from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
 from simulation.helping import helpable, needs, profile, requests
 from simulation.knowledge import news
-from simulation.talking import partners, promise_actions
+from simulation.talking import MAX_LINES, partners, promise_actions
 from simulation.memory import ago
 from simulation.reviews import pending_reason
 from simulation.perception import perspective
@@ -155,18 +155,21 @@ def meaning(choice, other, opening, known, a={}):
     if plan in AIDS:
         return {"help": f"offer to {help_text(plan, other)}. They answer yes or no",
                 "accept": f"say yes, stop what you are doing and let {other} {prompts.HELP[plan].format(who='you', whose='your')}",
-                "refuse": f"say no to {other}'s help"}[verb]
+                "refuse": f"say no to {other}'s help and keep talking",
+                "leave": f"say no to {other}'s help and end the talk"}[verb]
     if plan:
         kind, place = plan.split("@")
         if kind == celebrating.KIND and a.get("festival", 0) > a.get("minute", 0):
             return {"invite": f"ask {other} to go to the festival in town with you when it opens",
                     "later": f"say you will go to the festival with {other} when it opens",
-                    "refuse": f"say no to going to the festival with {other}"}[verb]
+                    "refuse": f"say no to going to the festival with {other} and keep talking",
+                    "leave": f"say no to going to the festival with {other} and end the talk"}[verb]
         together = f"{phrase(kind)} together {at(place)}, {prompts.wording(kind, a)}"
         return {"invite": f"ask {other} to come and {together}",
                 "accept": f"say yes, stop what you are doing and go now to {together}",
                 "later": f"say you will {phrase(kind)} together later, but not now",
-                "refuse": f"say no to {phrase(kind)} together {at(place)}"}[verb]
+                "refuse": f"say no to {phrase(kind)} together {at(place)} and keep talking",
+                "leave": f"say no to {phrase(kind)} together {at(place)} and end the talk"}[verb]
     return dict(talk=f"start talking with {other}" if opening else f"say something and wait for {other} to answer",
                 decline="turn them down, you do not talk now",
                 end="say a last thing, then both go on with their day")[verb]
@@ -203,13 +206,14 @@ def decide(model, db, actor, *, base, token=None, seed=7):
     order = sorted(offered, key=lambda k: hashlib.sha256(f"{seed}:{actor}:{k}".encode()).digest())
     system = (opening +
               f"{prompts.WORDING['decide']}\n"
-              "thought: your honest private reason in one short sentence, using only your notes.\n"
-              "choice: the ID of the action that follows from your thought.\n"
+              "choice: the ID of what you do next.\n"
+              "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.\n"
               "say: what you say aloud about it, in your own voice, under 20 words.")
     user = "What you can do now:\n" + "\n".join(f"- {k}: {offered[k][0]}" for k in order)
     user += limits(db, actor)
-    schema = dict(type="object", additionalProperties=False, required=["thought", "choice", "say"], properties=dict(
-        thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=order),
+    # The model writes the fields in this order. Picking first keeps the reason about the pick, which is not always so the other way round.
+    schema = dict(type="object", additionalProperties=False, required=["choice", "thought", "say"], properties=dict(
+        choice=dict(type="string", enum=order), thought=dict(type="string", maxLength=220),
         say=dict(type="string", maxLength=160)))
     reply = request(model, system, user, schema, base, token, seed, .6, 160)
     _, kind, place = offered[reply["choice"]]
@@ -234,7 +238,7 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
     minute = Clock(db).minute
     known, mine = news(db, actor, other, minute), perspective(db, actor).attributes | dict(minute=minute)
-    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known, mine)}" for k in choices) + limits(db, actor, chatting=True)
+    user = words + f"\nThis is line {len(lines)+1} of at most {MAX_LINES}.\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known, mine)}" for k in choices) + limits(db, actor, chatting=True)
     feelings = ["closer", "same", "further"]
     fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),
                   say=dict(type="string"), feeling=dict(type="string", enum=feelings))

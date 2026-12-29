@@ -32,7 +32,7 @@ flowchart TD
     SIT["Situation<br/>time, place, who is here, food, last sightings"]
     PAST["Past<br/>today, memories, promises, relationships"]
     OPT["Possible actions<br/>checked against the rules"]
-    MODEL{{"Local model<br/>thought, choice, spoken line"}}
+    MODEL{{"Local model<br/>choice, reason, spoken line"}}
     SCORE["Scoring rules<br/>used without a model"]
     CHECK["Check the choice<br/>and apply its effects"]
     SAVE --> VIEW
@@ -104,13 +104,15 @@ The model must answer with three fields:
 
 | Field | Meaning |
 |---|---|
-| `thought` | The private reason. Other characters never see it |
 | `choice` | One of the listed action IDs |
+| `thought` | The private reason for that choice. Other characters never see it |
 | `say` | What the character says aloud |
+
+The choice comes first, so the reason has to explain it. Written the other way round, the reason more often described a different action.
 
 ### Conversations
 
-Each line is a separate decision by the character speaking. They get their own notes, with memories about the other person first, and the words spoken so far. They never see the other’s thoughts, feelings or notes. They can chat, share news, invite, ask for or offer help, accept, refuse or leave.
+Each line is a separate decision by the character speaking. They get their own notes, with memories about the other person first, and the words spoken so far. They never see the other’s thoughts, feelings or notes. They can chat, share news, invite, ask for or offer help, accept, refuse or leave. They also see how many of the six lines have been used. A chat ends when they agree on a plan, put one off until later, or someone leaves, and a refusal can be the last word.
 
 ### What keeps it honest
 
