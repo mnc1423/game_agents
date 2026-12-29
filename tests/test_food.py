@@ -41,8 +41,8 @@ class Food(unittest.TestCase):
     def test_hourly(self):
         db = self.db
         with db:
-            change(db, "Wizard", fatigue=20)
-            sim.start(db, "rest", "Wizard")
+            change(db, "Wizard", sleepiness=75)
+            sim.start(db, "sleep", "Wizard")
         sliced = self.copy()
         sim.advance(db, START+18*60)
         for minute in range(1, 18*60+1):
@@ -51,7 +51,7 @@ class Food(unittest.TestCase):
                 self.assertEqual(perspective(sliced, "Wizard").attributes["hunger"], 10)
                 self.assertEqual(perspective(sliced, "Knight").attributes["hunger"], 20)
         self.assertEqual(dict(world.load(db).nodes), dict(world.load(sliced).nodes))
-        self.assertEqual((self.attrs()["hunger"], self.attrs("Knight")["hunger"]), (80, 90))
+        self.assertEqual((self.attrs()["hunger"], self.attrs("Knight")["hunger"]), (70, 90))
         self.assertLess(self.attrs()["energy"], 100)
         self.assertLess(self.attrs()["mood"], world.DEFAULTS["mood"])
         self.assertEqual(self.attrs()["health"], 100)
