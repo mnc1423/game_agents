@@ -63,9 +63,9 @@ class Promises(unittest.TestCase):
         with db:
             change(db, "Cleric", fatigue=90)
             self.assertIn(KEEP, self.options())
-            sim.start(db, "rest", "Cleric", "camp")
+            sim.start(db, "sleep", "Cleric", "camp")
             self.assertNotIn(KEEP, self.options())
-        sim.advance(db, START+300)
+        sim.advance(db, START+PROMISE_AGAIN+480)
         with db:
             for i in range(CHATS_PER_DAY):
                 save(db, "Cleric", Observation(str(i), START+200, "self", "talked", "Cleric", "Ranger", "camp", ""))
