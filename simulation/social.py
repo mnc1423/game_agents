@@ -1,6 +1,7 @@
 """Choose company and answer in character without a model."""
 import hashlib
 
+from actions import sleeping
 from actions.helping import AIDS
 from motivation.utility import Score, regard, score
 from .consequences import ACTIVITIES, prospect
@@ -45,14 +46,18 @@ def promise_scores(db, view, here):
     return found
 
 
+def tired_penalty(wear):
+    return round(.2*wear + 3*max(0, wear-45))
+
+
 def scores(db, view):
     """Chats keep their limits. Help has its own, so earlier chats never block it."""
-    here = partners(db, view.actor, limit_listeners=True)
+    here = partners(db, view.actor, limit_listeners=True, view=view)
     aids = helpable(db, view.actor)
     asks = requests(db, view.actor)
     a = view.attributes
     wear = tired(a)
-    penalty = round(.2*wear + 3*max(0, wear-45))
+    penalty = tired_penalty(wear)
     found = promise_scores(db, view, here)
     for other in dict.fromkeys([*here, *aids, *asks]):
         bond = regard(view.relationships[other])
@@ -65,7 +70,15 @@ def scores(db, view):
             found.append(Score(f"ask:{aid}@{other}", sum(parts.values()), parts))
         for aid in aids.get(other, ()):
             parts = dict(common, need=32 if aid == "tend" else 23, care=round(.75*a["compassion"]))
+            if aid == "tend":
+                # Sleepiness alone need not stop someone from treating a wound.
+                parts["tired"] = -tired_penalty(max(a["fatigue"], 100-a["energy"], 100-a["health"]))
             found.append(Score(aid+"@"+other, sum(parts.values()), parts))
+    if sleeping.night(view.minute):
+        for i, option in enumerate(found):
+            if option.kind.startswith(("talk@", "look:")):
+                found[i] = Score(option.kind, option.total-sleeping.NIGHT_COST,
+                                 dict(option.parts, night=-sleeping.NIGHT_COST), option.place)
     return found
 
 
