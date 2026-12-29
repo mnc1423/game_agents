@@ -51,6 +51,8 @@ def agree(db, actor, other, minute, place, key):
     for name, partner in ((actor, other), (other, actor)):
         save(db, name, Observation(key, minute, "self", "pact", name, partner, place,
                                    f"{name} and {partner} agreed to eat camp food only when very hungry"))
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other,
+               f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} and {other} agreed to eat camp food only when very hungry"))
 
 
 def can_suggest(db, actor, other, minute):

@@ -5,8 +5,8 @@ Nothing here reads another NPC's links, except to hand over news that is told al
 """
 import re
 
-from actions import market, scarcity, weather
-from . import absence, shortage
+from actions import market, scarcity, watching, weather
+from . import absence, shortage, theft
 from .events import Event, Observation
 from .memory import DAY, PASSING, ago, episodes, memory_text
 from .perception import move, save, tell
@@ -16,6 +16,8 @@ NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail"
               "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|nursed|cared for|cooked for|bought|helped",
               "refused": "refuse|turned .*(down|away)|not want to talk",
               "absent": "seen|saw|missing|gone", "searched": "search|looked", "returned": "back|home|return",
+              "stolen": "stole|theft|thief|missing|took", "suspect": "suspect|stole|theft|thief|steal", "accused": "accus",
+              "stranger": "stranger", "caught": "caught|thief", "confessed": "admit|confess|stole|gave back",
               "scarce": "forest|gather|harvest|berr", "plenty": "forest|gather|harvest", "dear": "price|cost|coin|expensive",
               "cheap": "price|cost|coin", "spoiled": "spoil|rot",
               "clouds": "cloud|storm", "soldout": "sold out|run out|ran out|market.*(no|empty)"}
@@ -104,6 +106,10 @@ def fresh(db, actor, minute):
     for bad, good in shortage.OPPOSITES.items():
         if bad in believed:
             limits[good] = -1
+    if mine := theft.known(db, actor, minute):
+        limits |= dict(stolen=watching.FRESH, suspect=-1 if theft.answer(db, actor, mine[0]) else watching.FRESH)
+    else:
+        limits |= dict(stolen=-1, suspect=-1)
     return limits | dict(spoiled=DAY, clouds=minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1,
                 soldout=(minute-market.OPENS*60) % DAY)
 

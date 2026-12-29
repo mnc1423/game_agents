@@ -2,7 +2,7 @@
 import json
 
 from actions import lost, money, searching, weather
-from . import absence, shortage
+from . import absence, shortage, theft
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -85,6 +85,8 @@ def aid_moves(db, speaker, listener):
 
 def answers(db, speaker, listener, asked, possible, minute):
     choices = ["refuse:"+asked]
+    if asked == "theft":
+        return ["deny:theft"] + ["confess:theft"] * (theft.now(db).get("thief") == speaker)
     if asked == "pact":
         return ["accept:pact", *choices]
     if asked == "ask:buy" and perspective(db, speaker).attributes["coins"] < money.PRICE:
@@ -143,6 +145,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
     invited = later = requested = rejected = False
     helper = helped = turned_down = None
     told, asked_after, question, agreed = set(), set(), None, None
+    about_theft = []
     speaker, listener = actor, other
     for i in range(MAX_LINES):
         possible = [f"{kind}@{place}" for kind, place in feasible(db, speaker, joint=True)]
@@ -170,6 +173,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
                 choices += ["about:"+p for p in absence.absent(db, speaker, minute) if p != listener and p not in asked_after]
             if not agreed and i < MAX_LINES-1 and shortage.can_suggest(db, speaker, listener, minute):
                 choices.append("pact:food")
+            if speaker not in {name for _, name, _, _ in about_theft}:
+                choices += [c for c in theft.moves(db, speaker, listener, minute) if i < MAX_LINES-1 or not c.startswith("accuse:")]
             # Someone just asked when they last saw a person and they can say.
             if question and (known := [e.id for e in untold(db, speaker, listener, minute) if e.kind == "absent" and e.other == question]):
                 choices = [f"tell:{known[0]}", "talk"]
@@ -217,6 +222,10 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         if verb == "help":
             helper = speaker
         asked = activity if verb in ("invite", "help") else None
+        if verb in ("suspect", "accuse", "confess", "deny"):
+            about_theft.append((verb, speaker, listener, activity))
+        if verb == "accuse":
+            asked = "theft"
         if verb == "pact":
             asked, agreed = "pact", "no"
         if verb == "ask":
@@ -239,6 +248,13 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         heard |= {(name, key) for key in mentioned(db, name, other if name == actor else actor, minute, words)}
     for name, observation in sorted(heard):
         share(db, name, other if name == actor else actor, observation, minute, place)
+    for verb, name, partner, person in about_theft:
+        if verb == "suspect":
+            theft.suspect(db, name, partner, person, minute, place)
+        elif verb == "accuse":
+            theft.accuse(db, name, partner, minute, place)
+        elif verb == "confess":
+            theft.confess(db, name, partner, minute, place)
     if agreed == "yes":
         shortage.agree(db, actor, other, minute, place, key)
     if later:

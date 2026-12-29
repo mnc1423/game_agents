@@ -37,6 +37,14 @@ KINDS = {
     "broke": (60, -1, "{a} ate early against the agreement with {b}", (None, "{person} keeps breaking your agreements")),
     "took": (25, -1, "{a} ate one of the last portions while {b} went hungry", (None, "{person} keeps eating while you go hungry")),
     "brought": (30, 1, "{a} brought food for {b} and the camp when it was short", (None, "{person} keeps bringing food when camp is short")),
+    "stolen": (60, 0, "{fact}", None),
+    "suspect": (60, 0, "{b} suspected {a} of a theft", None),
+    "accused": (50, -1, "{b} accused {a} of a theft", ("You keep accusing {person}", "{person} keeps accusing you")),
+    "stole": (45, 0, "{a} secretly stole from {b}", None),
+    "stranger": (45, 0, "{fact}", None),
+    "caught": (45, 0, "{fact}", None),
+    "confessed": (45, -1, "{fact}", None),
+    "keep watch": (20, 1, "{a} kept watch with {b}", "You often keep watch with {person}"),
     "soldout": (19, 0, "{fact}", None),
     "buy food": (20, 1, "{a} went to market for food with {b}", "You often go to market with {person}"),
     "buy bandages": (20, 1, "{a} went to market for bandages with {b}", "You often go to market with {person}"),
@@ -44,12 +52,12 @@ KINDS = {
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts about the world, stated elsewhere while they matter.
-PASSING = ("clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled")
+PASSING = ("clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought")
+ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed")
 
 
 @dataclass(frozen=True)
@@ -134,9 +142,9 @@ def warmth(db, actor, minute):
         # A refused request does not also count as a friendly chat.
         if e.kind == "talked" and (person, e.age) in denied:
             continue
-        if e.kind in ("betrayed", "rescued", "refused", "aided", "denied") and actor != e.subject:
+        if e.kind in ("betrayed", "rescued", "refused", "aided", "denied", "accused") and actor != e.subject:
             continue
-        if e.kind in ("avoided", "broke", "took", "brought") and actor != e.other:
+        if e.kind in ("avoided", "broke", "took", "brought", "confessed") and actor != e.other:
             continue
         strongest[person][e.kind] = max(e.strength, strongest[person].get(e.kind, 0))
     return {person: max(-5, min(5, round(sum(KINDS[k][1]*v for k, v in kinds.items()) / 20)))
@@ -161,7 +169,7 @@ def retold(actor, fact, me="you"):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "search", "pact"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "search", "pact", "keep watch"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""
@@ -171,7 +179,10 @@ def memory_text(actor, e):
         prefix += f"{e.source[5:]} told you that "
     elif e.source == "seen" and not prefix:
         prefix = "you saw that "
-    text = sentence(prefix + phrase.format(a=a, b=b, fact=retold(actor, e.fact)) + " " + ago(e.age))
+    said = phrase.format(a=a, b=b, fact=retold(actor, e.fact))
+    if e.source.startswith("told:"):
+        said = retold(e.source[5:], said, "they")
+    text = sentence(prefix + said + " " + ago(e.age))
     if e.kind == "talked" and e.source == "self" and " said: " in e.fact:
         text += " " + e.fact
     return text

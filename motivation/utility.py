@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, weather
+from actions import food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, watching, weather
 
 IDLE_BELOW = 15
 
@@ -124,6 +124,11 @@ def search(a):
                 tired=-searching.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
 
 
+def watch(a):
+    return dict(worry=watching.WORRY, personality=watching.CAUTION_WEIGHT*a["caution"] + watching.DUTY_WEIGHT*a["duty"], interest=.2*a["courage"],
+                tired=-.3*max(a["sleepiness"], a["fatigue"]))
+
+
 def shelter(a):
     return dict(need=.6*max(a["fatigue"], a["sleepiness"], 100-a["energy"], a["pain"]), personality=.3*a["patience"])
 
@@ -139,7 +144,7 @@ def try_home(a):
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
     market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
-    searching.KIND: search, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home}
+    searching.KIND: search, watching.KIND: watch, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home}
 
 
 def score(view, action, recent) -> Score:

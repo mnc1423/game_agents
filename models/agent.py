@@ -4,9 +4,10 @@ import json
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, lost, market, searching
+from actions import food, lost, market, money, searching, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
+from simulation import theft
 from simulation.clock import Clock
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
 from simulation.helping import helpable, needs, profile, requests
@@ -60,6 +61,8 @@ def options(db, actor):
         row = db.execute(f"SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN {AWAKE}", (name,)).fetchone()
         doing = ", " + DOING[row[0]] if row else ""
         found["talk@"+name] = (f"talk with {name}, who is here{doing}", "talk", view.location)
+    for name in () if busy else theft.can_steal(db, view):
+        found["steal@"+name] = (f"secretly take up to {money.count(watching.TAKES)} from {name}, who is asleep. Nobody would see it", "steal", view.location)
     for name, aids in helpable(db, actor).items():
         for aid in aids:
             found[f"{aid}@{name}"] = (f"offer to {help_text(aid, name)}. They answer yes or no", "talk", view.location)
@@ -126,6 +129,11 @@ def meaning(choice, other, opening, known, a={}):
         return f"suggest that you and {other} both eat camp food only when very hungry while food is short"
     if plan == "pact":
         return "agree to eat camp food only when very hungry while food is short" if verb == "accept" else "do not agree to eat less"
+    if verb == "suspect":
+        return f"tell {other} that you suspect {plan} of the theft, without proof"
+    if plan == "theft":
+        return dict(accuse=f"accuse {other} to their face of the theft, without proof", deny="say that you did not do it",
+                    confess="admit that you did it and give back what you still have")[verb]
     if verb == "about":
         return f"ask {other} when they last saw {plan}"
     if plan.startswith("ask:"):

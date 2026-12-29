@@ -71,7 +71,7 @@ class Perception(unittest.TestCase):
         tell(db, "Ranger", "Knight", db.execute("SELECT max(id) FROM observations").fetchone()[0])
         self.assertEqual(dict(db.execute("SELECT observer,source FROM observations WHERE kind='betrayed'")),
                          dict(Wizard="self", Knight="self", Cleric="seen", Ranger="told:Knight"))
-        self.assertEqual(overview(db)["characters"][-1]["memories"], ["Knight told you that Knight betrayed Wizard just now."])
+        self.assertEqual(overview(db)["characters"][-1]["memories"], ["Knight told you that they betrayed Wizard just now."])
         db.rollback()
         self.assertFalse(overview(db)["characters"][-1]["memories"])
 

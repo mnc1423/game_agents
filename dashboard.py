@@ -81,6 +81,15 @@ def run(path, data, mind=None):
                 happenings.set_random(db, data["on"])
             return activities.overview(db)
 
+    if path == "/sim/thieves":
+        if set(data) != {"on"} or type(data["on"]) is not bool:
+            raise ValueError("Expected a boolean on flag.")
+        with advance_lock, closing(sqlite3.connect(world.DB)) as db:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                happenings.set_thieves(db, data["on"])
+            return activities.overview(db)
+
     if path == "/sim/event":
         if set(data) != {"kind"}:
             raise ValueError("Expected the kind of event.")
@@ -242,7 +251,7 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(result)
 
     def do_POST(self):
-        if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events"):
+        if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves"):
             try:
                 size = int(self.headers.get("Content-Length", 0))
                 if self.headers.get("Content-Type") != "application/json" or not 0 < size <= 4096:

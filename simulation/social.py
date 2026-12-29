@@ -9,6 +9,7 @@ from .events import at
 from .helping import helpable, requests
 from .knowledge import untold
 from .memory import KINDS, retold
+from . import theft
 from .talking import partners, promise_actions
 
 
@@ -56,6 +57,10 @@ def tired_penalty(wear):
     return round(.2*wear + 3*max(0, wear-45))
 
 
+def bonded(view, other):
+    return regard(view.relationships[other])
+
+
 def scores(db, view):
     """Chats keep their limits. Help has its own, so earlier chats never block it."""
     here = partners(db, view.actor, limit_listeners=True, view=view)
@@ -84,6 +89,9 @@ def scores(db, view):
             if aid == "buy":
                 parts["price"] = -max(0, money.SAVINGS-a["coins"])
             found.append(Score(aid+"@"+other, sum(parts.values()), parts))
+    for other in theft.can_steal(db, view):
+        parts = dict(need=round(.5*a["hunger"]) + 40, conscience=-a["duty"]-a["compassion"], company=-round(bonded(view, other)*.2))
+        found.append(Score("steal@"+other, sum(parts.values()), parts))
     if sleeping.night(view.minute):
         for i, option in enumerate(found):
             if option.kind.startswith(("talk@", "look:")):
@@ -101,6 +109,8 @@ def pick(view, choice):
     verb, _, plan = kind.partition(":")
     if verb == "ask":
         why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.").get(plan, "I could use a meal.")
+    elif verb == "steal":
+        why = "I need the coins more than they do."
     elif verb == "drop":
         why = f"I don't feel like {(plan.replace("buy", "buying") if plan.startswith("buy ") else dict(train="training", dine="dining").get(plan, plan + "ing"))} with {other} any more."
     elif verb == "look" and plan in AIDS:
@@ -168,6 +178,17 @@ def decide(view, other, choices, count, roll, reason):
     tell = next((c for c in choices if c.startswith("tell:")), None)
     if tell and len(choices) == 2 and "talk" in choices:
         return tell, "They need to know what I saw."
+    if "deny:theft" in choices:
+        if "confess:theft" in choices and a["duty"] + a["compassion"] >= 25 + roll%51:
+            return "confess:theft", "I cannot lie about this."
+        return "deny:theft", "I'm not the thief." if "confess:theft" not in choices else "They cannot prove it."
+    if "confess:theft" in choices and bond > -20 and a["duty"] + a["compassion"] >= 50 + roll%51:
+        return "confess:theft", "It weighs on me."
+    if "accuse:theft" in choices and bond <= -20 and a["pride"] + a["courage"] >= 40 + roll%41:
+        return "accuse:theft", "Who else would do it?"
+    blamed = [c for c in choices if c.startswith("suspect:") and bonded(view, c[8:]) <= -20]
+    if blamed and bond > -20:
+        return min(blamed, key=lambda c: bonded(view, c[8:])), "I never trusted them."
     if "accept:pact" in choices:
         if a["compassion"] + a["duty"] + .4*bond - .4*a["hunger"] >= 20 + roll%31:
             return "accept:pact", "That seems fair to everyone."
@@ -221,6 +242,8 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         item = next(e for e in untold(db, speaker, listener, view.minute) if e.id == int(plan))
         source = item.source[5:] + " told me " if item.source.startswith("told:") else ""
         words = retold(speaker, KINDS[item.kind][2].format(a=item.subject, b=item.other, fact=item.fact) if item.kind == "returned" else item.fact, "I")
+        if source:
+            words = retold(item.source[5:], words, "they")
         plan, words = source + words.rstrip(".") + ".", None
         plan = plan[0].upper() + plan[1:]
     elif verb == "help":
@@ -230,6 +253,8 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         plan = kind + " " + at(place)
     if verb == "talk" and spoken:
         verb = "reply"
+    if verb in THEFT[speaker]:
+        words = THEFT[speaker][verb].format(plan)
     if plan == "pact" or verb == "pact":
         words = PACT[speaker][dict(accept="yes", refuse="no").get(verb, "ask")]
     if words is None:
@@ -250,6 +275,14 @@ def reaction(bond, verb, mood):
         feeling = "further"
     return feeling
 
+
+# After a theft: naming a suspect, accusing someone, and answering that.
+THEFT = {
+    "Wizard": dict(suspect="I have no proof, but I suspect {} of the theft.", accuse="Things have gone missing. Was it you?", deny="It was not. Look elsewhere.", confess="It was I. I regret it. Here."),
+    "Knight": dict(suspect="My money's on {} for the theft. Can't prove it.", accuse="You stole it. Admit it!", deny="How dare you! I'm no thief!", confess="It was me. Take it back."),
+    "Cleric": dict(suspect="I hate to say it, but I wonder if {} took it.", accuse="Please be honest with me. Did you take it?", deny="I would never do that.", confess="I'm so sorry. It was me. Please, have it back."),
+    "Ranger": dict(suspect="Bet you it was {} who took it! Just a hunch.", accuse="Hey! It was you, wasn't it?", deny="What? No way! Not me!", confess="Okay, okay! It was me! Here!"),
+}
 
 # Agreeing to eat less while food is short.
 PACT = {

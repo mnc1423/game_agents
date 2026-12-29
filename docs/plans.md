@@ -10,7 +10,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 |---|---|---|
 | [10. Someone goes missing](#10-someone-goes-missing) · **Built** | Worry, searching together, rescue | Sightings, looking for people, storms, wounds |
 | [11. Food shortage](#11-food-shortage) · **Built** | Sharing or keeping when there is not enough | Camp stores, market, coins |
-| [12. Theft and suspicion](#12-theft-and-suspicion) | Wrong beliefs, accusations | Private knowledge, news |
+| [12. Theft and suspicion](#12-theft-and-suspicion) · **Built** | Wrong beliefs, accusations | Private knowledge, news |
 | [13. Attack on the camp](#13-attack-on-the-camp) | Danger, courage, protecting others | Storm warnings, wounds, bandages |
 | [14. Visitors and paid jobs](#14-visitors-and-paid-jobs) | A stranger, group work | Market, promises, coins |
 | [15. Festival and bad news](#15-festival-and-bad-news) | Shared joy and grief | Town, feelings |
@@ -76,6 +76,8 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 **Done when** the generous and the selfish act differently, others remember who did what, and nobody is stuck at full hunger.
 
 ## 12. Theft and suspicion
+
+**Built.**
 
 **How it starts.** The **Steal something** button, or 1 day in 14 with **Random events** on.
 

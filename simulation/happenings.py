@@ -3,8 +3,8 @@ import hashlib
 import json
 
 import world
-from actions import food, lost, market, scarcity, searching, sickness, weather
-from . import absence, reviews, shortage
+from actions import food, lost, market, scarcity, searching, sickness, watching, weather
+from . import absence, reviews, shortage, theft
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import current, finish, wait
 from .events import Event, Observation
@@ -18,6 +18,11 @@ STORMS = 7
 ILLNESSES = 10
 LOST = 12
 SHORTAGES = 12
+THEFTS = 14
+# How often a thief checks an occupied camp, how long they bother, and the chance that someone outdoors sees them run.
+PROWL = 30
+PATIENCE = 2 * 1440
+SEEN = 3
 
 
 def roll(db, *key):
@@ -33,7 +38,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil') AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -52,6 +57,8 @@ def daily(db, minute):
         queue(db, "lost", minute + 1 + roll(db, "walk", minute) % (10*60))
     if not shortage.now(db) and roll(db, "shortage", minute) % SHORTAGES == 0:
         queue(db, "spoil", minute + 1 + roll(db, "spoiling", minute) % (12*60))
+    if not (about(db)) and roll(db, "theft", minute) % THEFTS == 0:
+        queue(db, "prowl", minute + 1 + roll(db, "prowl", minute) % (16*60))
 
 
 def trigger(db, kind):
@@ -74,6 +81,11 @@ def trigger(db, kind):
         if shortage.now(db):
             raise ValueError("Food is already short.")
         spoil(db, Clock(db).minute)
+        return
+    if kind == "theft":
+        if about(db):
+            raise ValueError("A thief is already about, or the last theft is still fresh.")
+        prowl(db, Clock(db).minute)
         return
     if kind != "storm":
         raise ValueError("Unknown event.")
@@ -181,6 +193,98 @@ def spread(db, minute):
 def recover(db, name, minute):
     db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("immune:"+name, str(minute+sickness.IMMUNE_MINUTES)))
     journal(db, minute, f"{name} is well again.")
+
+
+def thieves(db):
+    return db.execute("SELECT 1 FROM meta WHERE key='thieves' AND value='1'").fetchone() is not None
+
+
+def set_thieves(db, on):
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('thieves',?)", (str(int(on)),))
+
+
+def prowling(db):
+    row = db.execute("SELECT value FROM meta WHERE key='prowl'").fetchone()
+    return int(row[0]) if row else None
+
+
+def about(db):
+    """Whether a thief is waiting, or a theft is still fresh."""
+    return bool(theft.now(db)) or prowling(db) is not None
+
+
+def prowl(db, minute):
+    """An outsider waits for a moment when nobody awake is at camp."""
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('prowl',?)", (str(minute),))
+    strike(db, minute)
+
+
+def rob(db, minute):
+    """Take a sleeper's coins or part of the stores. False if there is nothing worth taking."""
+    purses = {n: profile(db, n)["coins"] for n in people(db) if asleep(db, n) and profile(db, n)["location"] == "camp"}
+    purses = {n: coins for n, coins in purses.items() if coins >= 3}
+    stock = food.stock(db)
+    if purses and (stock < 2 or roll(db, "loot", minute) % 2):
+        victim = sorted(purses)[roll(db, "purse", minute) % len(purses)]
+        amount = min(watching.TAKES, purses[victim])
+        theft.put(db, dict(id=minute, minute=minute, thief=None, victim=victim, amount=amount))
+        put(db, victim, coins=purses[victim]-amount)
+    elif stock >= 2:
+        theft.take(db, minute, None, None, (stock+1)//2)
+    else:
+        return False
+    journal(db, minute, f"A stranger crept into camp. {theft.fact(theft.now(db)).capitalize() if not theft.now(db)['victim'] else theft.fact(theft.now(db))}.")
+    for name in people(db):
+        if (profile(db, name)["location"] in weather.OUTDOORS and profile(db, name)["location"] not in ("camp", lost.PLACE)
+                and not asleep(db, name) and roll(db, "witness", minute, name) % SEEN == 0):
+            save(db, name, Observation(f"answer:{minute}", minute, "seen", "stranger", "", "", profile(db, name)["location"],
+                                       "a stranger was hurrying away from camp with a sack"))
+    return True
+
+
+def strike(db, minute):
+    since = prowling(db)
+    if since is None:
+        return
+    if not theft.now(db) and not theft.awake_at_camp(db) and rob(db, minute):
+        db.execute("DELETE FROM meta WHERE key='prowl'")
+        queue(db, "return", minute + 1440)
+        queue(db, "cold", minute + watching.FRESH)
+    elif minute-since >= PATIENCE:
+        db.execute("DELETE FROM meta WHERE key='prowl'")
+        journal(db, minute, "A thief gave up on a camp that was never empty.")
+    else:
+        queue(db, "thief", minute + PROWL)
+
+
+def come_back(db, minute):
+    """The thief tries again a day later. Whoever keeps watch catches them, and anyone else awake scares them off."""
+    last, awake = theft.now(db), theft.awake_at_camp(db)
+    if not last or last["thief"]:
+        return
+    guards = [n for n in awake if (busy := current(db, n)) and busy.kind == watching.KIND]
+    if guards:
+        if last["victim"]:
+            put(db, last["victim"], coins=profile(db, last["victim"])["coins"]+last["amount"])
+        else:
+            food.store(db, last["amount"])
+        said = f"{guards[0]} caught a stranger sneaking into camp, who gave back what was stolen"
+        for name in awake:
+            save(db, name, Observation(f"answer:{last['id']}", minute, "seen", "caught", "", "", "camp", said))
+        journal(db, minute, said + ".")
+        db.execute("DELETE FROM meta WHERE key='theft'")
+        for name in guards:
+            finish(db, current(db, name), minute, "stopped keeping watch · the thief was caught")
+            if db.execute("SELECT 1 FROM meta WHERE key='autonomous' AND value='1'").fetchone():
+                wait(db, perspective(db, name), PHYSICAL_INTERVAL)
+    elif awake:
+        journal(db, minute, "The thief came back, saw someone awake and left.")
+    else:
+        rob(db, minute)
+
+
+def forget(db, minute):
+    db.execute("DELETE FROM meta WHERE key='theft'")
 
 
 def spoil(db, minute):
@@ -293,6 +397,13 @@ def look_around(db, event):
 def happen(db, event):
     """Apply one world event. Return the NPCs it left with nothing to do."""
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if event.kind == "prowl":
+        if not (about(db)):
+            prowl(db, event.minute)
+        return ()
+    if event.kind in ("thief", "return", "cold"):
+        dict(thief=strike, **{"return": come_back}, cold=forget)[event.kind](db, event.minute)
+        return ()
     if event.kind == "spoil":
         if not (absence.missing(db) or shortage.now(db)):
             spoil(db, event.minute)

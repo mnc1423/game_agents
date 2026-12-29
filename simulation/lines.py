@@ -2,7 +2,7 @@
 from hashlib import sha256
 
 # Idle, rest, study, train, eat, gather, sleep, work, dine, buy food, buy bandages, buy medicine, take medicine,
-# search, shelter, call out, try to get home
+# search, shelter, call out, try to get home, keep watch
 ACTIONS = {
     "Wizard": (("Silence, at last.", "No spells pending."),
                ("A pause between spells.", "Still thinking."),
@@ -18,7 +18,8 @@ ACTIONS = {
                ("An apothecary. At last.", "A remedy, reasonably priced."),
                ("Bitter. Naturally.", "One dose, as directed."),
                ("Footprints. Recent ones.", "Someone passed this way."), ("Damp, but it will do.", "I shall wait here a while."),
-               ("Hello? Anyone?", "A little help, if convenient."), ("North, or possibly not.", "That tree looks familiar.")),
+               ("Hello? Anyone?", "A little help, if convenient."), ("North, or possibly not.", "That tree looks familiar."),
+               ("I see further than thieves think.", "Eyes open. Ears too.")),
     "Knight": (("Who challenges me next?", "My record stands."),
                ("Even champions take breaks.", "Armor off for a spell."),
                ("I'll master this tactic.", "A chapter ahead!"),
@@ -33,7 +34,8 @@ ACTIONS = {
                ("Medicine run!", "I'll be quick about it!"),
                ("Down in one!", "Ugh. Foul stuff!"),
                ("I'll find them!", "Shout if you hear me!"), ("Just catching my breath.", "I've slept on worse."),
-               ("Over here!", "Hey! Anyone there?"), ("I can walk it off!", "Home is this way. I think.")),
+               ("Over here!", "Hey! Anyone there?"), ("I can walk it off!", "Home is this way. I think."),
+               ("Nobody gets past me!", "Come back, thief. I dare you.")),
     "Cleric": (("Come sit with me.", "There's room by the fire."),
                ("A quiet moment, dear.", "I'll breathe slowly here."),
                ("Let's learn this remedy.", "A page on healing herbs."),
@@ -48,7 +50,8 @@ ACTIONS = {
                ("The right herbs, I hope.", "A remedy from the apothecary."),
                ("This will help, given time.", "A small sip, then rest."),
                ("Where are you, dear?", "Please be safe."), ("I'll rest my leg a little.", "Someone will come."),
-               ("Can anyone hear me?", "Help! Please!"), ("One careful step at a time.", "I must get back to them.")),
+               ("Can anyone hear me?", "Help! Please!"), ("One careful step at a time.", "I must get back to them."),
+               ("Sleep easy. I'm awake.", "I'll mind the fire tonight.")),
     "Ranger": (("Which trail next?", "Anything moving out there?"),
                ("Boots off for now.", "A quick stop here."),
                ("Where does this lead?", "Another map to conquer!"),
@@ -63,7 +66,8 @@ ACTIONS = {
                ("Medicine dash!", "Back with a cure!"),
                ("Bleh! Tastes like mud!", "Gulp and done!"),
                ("Tracks! This way!", "Hellooo? Anyone here?"), ("Cozy little hollow!", "Leg first, trail later."),
-               ("Oi! Over here!", "Yoo-hoo! Lost ranger!"), ("Was it left at the stream?", "I never get lost! Mostly!")),
+               ("Oi! Over here!", "Yoo-hoo! Lost ranger!"), ("Was it left at the stream?", "I never get lost! Mostly!"),
+               ("Nothing sneaks past me!", "Here, thiefy thiefy!")),
 }
 
 REASONS = {
@@ -97,7 +101,7 @@ FEELINGS = {
 def line(name, kind, cause, key) -> str:
     index = sha256(key.encode()).digest()[0] % 2
     action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep", "work", "dine", "buy food", "buy bandages", "buy medicine", "take medicine",
-                                                       "search", "shelter", "call out", "try to get home").index(kind)][index]
+                                                       "search", "shelter", "call out", "try to get home", "keep watch").index(kind)][index]
     reasons = REASONS.get(name, {}) | dict(feelings=FEELINGS.get(name, {}).get(kind),
                                           hungry=("I'm hungry.", "Time to eat."),
                                           worried=("I'm worried.", "Someone is missing."))

@@ -8,7 +8,7 @@ import tempfile
 import world
 from actions import market, money, searching
 from actions import sleeping
-from simulation import absence, activities as sim, happenings, shortage
+from simulation import absence, activities as sim, happenings, shortage, theft
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -367,6 +367,45 @@ def short(character, food, hunger, coins, pact):
         decide(side, character)
     result = {"Plenty everywhere": outcome(plenty, character)[0], "Food is short": outcome(db, character)[0], "Could buy food": able}
     plenty.close()
+    db.close()
+    return result
+
+
+LEARNED = ["Food was stolen", "Food was stolen, and by whom"]
+
+
+def theft_saves(character, other, bond, learned, fatigue, decided=True):
+    """The same moment beside someone, first with nothing stolen and then after a theft."""
+    if character == other:
+        raise ValueError
+    saves = []
+    for stolen in (False, True):
+        db = stage(character, fatigue=fatigue, energy=100-fatigue)
+        with db:
+            change(db, other, location="camp")
+            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
+            if bond in PAST:
+                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            absence.keep(db, character, {other: [START, "at camp", 0]})
+            if stolen:
+                theft.take(db, START-300, None, None, 3)
+                theft.notice(db, character, START-60)
+                if learned == LEARNED[1]:
+                    save(db, character, Observation(f"answer:{START-300}", START-300, "seen", "stranger", "", "", "forest",
+                                                    "a stranger was hurrying away from camp with a sack"))
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def stolen(character, other, bond, learned, fatigue):
+    calm, db = theft_saves(character, other, bond, learned, fatigue, decided=False)
+    accuse = "accuse:theft" in theft.moves(db, character, other, START)
+    for side in (calm, db):
+        decide(side, character)
+    result = {"Nothing stolen": outcome(calm, character)[0], "After a theft": outcome(db, character)[0], "Could accuse them": accuse}
+    calm.close()
     db.close()
     return result
 

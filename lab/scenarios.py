@@ -1,7 +1,8 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
-                           WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves)
+                           WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
+                           LEARNED, stolen, theft_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
 
@@ -189,6 +190,12 @@ GROUPS = {
         ("A trip hardly pays", ["Cleric",3,30,24,False], ["gather · forest","study · library",True]),
         ("Hungry and nearly broke", ["Wizard",1,45,3,False], ["gather · forest","work · inn",False]),
         ("Stores are empty", ["Knight",0,30,24,False], ["buy food · town","buy food · town",True])]),
+    "Theft": (stolen, dict(character=NAMES, other=NAMES, bond=["Friend", "Neutral", "Betrayer"], learned=LEARNED, fatigue=100), [
+        ("Nobody knows who", ["Cleric","Knight","Neutral",LEARNED[0],20], ["study · library","keep watch · camp",True]),
+        ("Saw the thief", ["Wizard","Ranger","Neutral",LEARNED[1],20], ["study · library","study · library",False]),
+        ("Beside someone who betrayed them", ["Knight","Ranger","Betrayer",LEARNED[0],20], ["train · training ground","train · training ground",True]),
+        ("Leaves it to others", ["Ranger","Wizard","Neutral",LEARNED[0],20], ["train · training ground","train · training ground",True]),
+        ("Too tired to guard", ["Wizard","Ranger","Neutral",LEARNED[0],75], ["rest · camp","rest · camp",True])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -245,7 +252,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Food shortage": (shortage_saves, ("Plenty everywhere", "Food is short")),
+SAVES = {"Theft": (theft_saves, ("Nothing stolen", "After a theft")),
+         "Food shortage": (shortage_saves, ("Plenty everywhere", "Food is short")),
          "Missing person": (missing_saves, ("Seen just now", "Not seen for hours")),
          "Sickness": (sick_saves, ("Everyone well", "Someone sick")),
          "Town": (town_saves, ("Without coins", "With these coins")),
