@@ -4,12 +4,12 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import helping, resting, studying, training
+from actions import eating, food, gathering, helping, resting, studying, training
 from .clock import Clock
 from .events import Event
 from .perception import perspective
 
-ACTIVITIES = {"rest": resting, "study": studying, "train": training}
+ACTIVITIES = {"rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering}
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
 SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
 AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "rest") + ")"
@@ -31,7 +31,8 @@ def apply_once(db: Connection, event: Event) -> bool:
         db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
         return True
 
-    done = helping.DONE.get(event.kind, event.kind)
+    done = {"eat": "ate at camp", "gather": "gathered food in the forest"}.get(event.kind, event.kind)
+    done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
     return True
 
@@ -55,10 +56,11 @@ def prospect(db, actor):
     return replace(view, attributes=attributes)
 
 
-def feasible(db, actor):
+def feasible(db, actor, *, joint=False):
     """Every activity this NPC could start now, as (kind, place)."""
     view = prospect(db, actor)
-    return [(a.kind, a.place) for module in ACTIVITIES.values() for a in module.propose(view)]
+    return [(a.kind, a.place) for module in ACTIVITIES.values() for a in module.propose(view)
+            if not joint or a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR]
 
 
 def finish(db, event, end, description):
@@ -67,6 +69,9 @@ def finish(db, event, end, description):
         raise ValueError("unknown actor")
     profile = json.loads(saved[0])
     changes = wear(profile, event, end)
+    if event.kind == "gather":
+        elapsed = end - int(event.event_id.rsplit(":", 1)[1])
+        changes.append(f"camp food +{food.deposit(db, elapsed)}")
     day, minute = divmod(end, 1440)
     note = f"Day {day+1} {minute//60:02d}:{minute%60:02d} · {event.actor} {description}"
     if changes:
