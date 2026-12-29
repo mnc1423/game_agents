@@ -72,10 +72,12 @@ class Seeking(unittest.TestCase):
 
     def test_asleep_during_departure(self):
         with self.db:
-            change(self.db, "Cleric", fatigue=20)
-            sim.start(self.db, "rest", "Cleric", "camp")
+            change(self.db, "Cleric", sleepiness=75)
+            sim.start(self.db, "sleep", "Cleric", "camp")
         self.travel("Knight", "library")
         sim.advance(self.db, START+240)
+        self.assertFalse(self.db.execute("SELECT 1 FROM observations WHERE observer='Cleric' AND subject='Knight' AND kind='signs'").fetchone())
+        sim.advance(self.db, START+480)
         self.assertNotIn("look:tend@Knight", self.options())
         self.assertNotIn("Knight looked", str(context(self.db, "Cleric")))
 
