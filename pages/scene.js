@@ -48,10 +48,12 @@ function paintCamp(ctx,tired=false,party=null){
 }
 function paintIcon(ctx,kind,center){
  const rows={
+  eat:['   w   w   ','  w   w    ','   w   w   ',' kkkkkkkkk ','kgggrgggggk','kwwwwwwwwwk',' krrrrrrrk ','  krrrrrk  ','   kkkkk   '],
+  gather:['   kkkkk   ','  kb   bk  ',' kb  l  bk ',' krrllrr k ','kgggggggggk',' kbgbgbgbk ',' kgbgbgbgk ','  kbgbgbk  ','   kkkkk   '],
   study:['kkkkk kkkkk','kwwwwkwwwwk','kwbbwkwbbwk','kwwwwkwwwwk','kwbbwkwbbwk','kwwwwkwwwwk','krrrrkrrrrk',' kkkkkkkkk '],
   train:['       kkk','      kssk','     kssk ','    kssk  ','kk kssk   ','kgkssk    ',' kggk     ','kbkgk     ','bk kk     '],
   rest:['       wwww','         w ','        w  ','wwwww  wwww','   w       ','  w        ',' w         ','wwwww      '],
- }[kind],colors={k:'#19192e',w:'#fff5cf',b:'#8a5a3c',r:'#9c3f3b',s:'#dce6f5',g:'#ffbe54'}
+ }[kind],colors={k:'#19192e',w:'#fff5cf',b:'#8a5a3c',r:'#9c3f3b',s:'#dce6f5',g:'#ffbe54',l:'#94cf67'}
  rows.forEach((row,j)=>[...row].forEach((n,i)=>{
   if(colors[n]){ctx.fillStyle=colors[n];ctx.fillRect(center-Math.floor(rows[0].length/2)+i,42+j,1,1)}
  }))
