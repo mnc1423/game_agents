@@ -4,14 +4,14 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, helping
+from actions import food, helping, sleeping
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall
-from simulation.perception import nearby, perspective
+from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
 
 QUESTION = "How are you, and what are you up to?"
@@ -29,7 +29,7 @@ FEELINGS = dict(anger="angry", sadness="sad", fear="afraid", anxiety="anxious", 
                 embarrassment="embarrassed")
 BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry")
 STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]}
-DOING = dict(rest="resting", study="studying", train="training", eat="eating", gather="gathering food")
+DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food")
 
 
 def degree(value, word):
@@ -70,9 +70,8 @@ def span(minutes):
 
 def present(db, name):
     """What anyone can see of someone at the same place."""
-    asleep = db.execute("SELECT 1 FROM events WHERE actor=? AND kind='rest' AND done=0", (name,)).fetchone()
     looks = " and ".join(helping.signs(profile(db, name)).values())
-    return f"{name} is here with you" + (", asleep" if asleep else "") + (f", and looks {looks}" if looks else "") + "."
+    return f"{name} is here with you" + (", asleep" if asleep(db, name) else "") + (f", and looks {looks}" if looks else "") + "."
 
 
 def today(db, actor, minute):
@@ -83,7 +82,7 @@ def today(db, actor, minute):
             AND (kind IN {SOLO} OR kind IN ('idle','tend','tended','feed','fed')) AND minute>? AND minute<=? ORDER BY minute,seq
             """, (actor, minute-1440, minute)):
         length = end - int(event_id.rsplit(":", 1)[1])
-        if kind == "rest" and length >= 60:
+        if kind == "sleep" or (kind == "rest" and length > sleeping.BREAK_MINUTES):
             done, woke = [], end
         elif length >= 30:
             if done and done[-1][:2] == [kind, partner]:
@@ -122,8 +121,9 @@ def context(db, actor, partner=None):
     if a["health"] < 50:
         body.append("badly hurt")
 
-    others = [n for n in nearby(db, view.location) if n != actor]
-    here = [present(db, n) for n in others] or ["Nobody else is here."]
+    sleeping_now = asleep(db, actor)
+    others = [] if sleeping_now else [n for n in nearby(db, view.location) if n != actor]
+    here = [present(db, n) for n in others] or ["You are asleep." if sleeping_now else "Nobody else is here."]
     count = a["food"]
     away = []
     if count is not None:
@@ -144,15 +144,15 @@ def context(db, actor, partner=None):
     known = {m.subject for m in view.memories} | patterns.keys() | {n for e in recalled for n in (e.subject, e.other)}
     bonds = [bond_text(n, view.relationships[n], happened) for n in PROFILES if n in known and n != actor]
 
-    clock = minute % 1440 // 60
-    part = ("night" if clock < 6 or clock >= 22 else "morning" if clock < 12
-            else "afternoon" if clock < 18 else "evening")
+    clock = sleeping.hour(minute)
+    part = ("night" if sleeping.night(minute) else "morning" if clock < sleeping.NOON
+            else "afternoon" if clock < sleeping.EVENING else "evening")
     return {
         "Personality": strong + learned,
         "Outlook": outlook or ["steady"],
         "Feelings": feelings or ["calm"],
         "Body": body or ["rested and well"],
-        "Situation": [f"It is {part}. You are {at(view.location)}.", *here, *away],
+        "Situation": [f"It is {part}, {clock:02d}:{minute%60:02d}. You are {at(view.location)}.", *here, *away],
         "Today": today(db, actor, minute),
         "Memories": memories or ["nothing important"],
         "Promises": promises(db, actor, minute),
