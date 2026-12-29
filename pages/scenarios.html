@@ -221,7 +221,7 @@ async function talk(decide,chat=false){
   if(chat){
    for(const line of r.lines){
     const card=node('article','')
-    card.append(node('strong',line.name+' · '+line.choice.replace(':',' to ').replace('@',' at ')+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
+    card.append(node('strong',line.name+' · '+line.choice.replace(/^tell:.*/,'shares news').replace(':',' to ').replace('@',' at ')+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
     $('lines').append(card)
    }
    if(r.plan)$('lines').append(node('p','They agreed to '+r.plan.replace('@',' together at ')))

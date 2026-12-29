@@ -6,6 +6,7 @@ from urllib.request import Request, urlopen
 import prompts
 from layers import LONG
 from motivation.utility import regard
+from simulation.knowledge import near, promises
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall
 from simulation.perception import nearby, perspective
 from world import EVENTS, PROFILES
@@ -85,7 +86,7 @@ def today(db, actor, minute):
     return [f"You woke up {ago(minute-woke)}." + (" Since then you " + ", then ".join(parts) + "." if parts else "")]
 
 
-def context(db, actor):
+def context(db, actor, partner=None):
     """Every layer in plain words. Only this NPC's own state, senses and memories."""
     view = perspective(db, actor)
     a, minute = view.attributes, view.minute
@@ -115,7 +116,8 @@ def context(db, actor):
     for memory in view.memories:
         if memory.kind == "whereabouts" and memory.subject not in others:
             away.append(f"You last saw {memory.subject} {at(memory.place)} {ago(minute-memory.minute)}.")
-    recalled = recall(db, actor, minute)
+    around = [partner] if partner else others
+    recalled = recall(db, actor, minute, 6, lambda e: near(e, around))
     memories = [memory_text(actor, e) for e in recalled]
     patterns = impressions(db, actor, minute)
     known = {m.subject for m in view.memories} | patterns.keys() | {n for e in recalled for n in (e.subject, e.other)}
@@ -132,6 +134,7 @@ def context(db, actor):
         "Situation": [f"It is {part}. You are {at(view.location)}.", *here, *away],
         "Today": today(db, actor, minute),
         "Memories": memories or ["nothing important"],
+        "Promises": promises(db, actor, minute),
         "Impressions": list(patterns.values()),
         "People": bonds or ["nobody on your mind"],
         "Party": [f"{n} is a party companion. Nothing between you comes to mind."

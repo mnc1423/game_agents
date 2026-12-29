@@ -2,11 +2,14 @@
 import json
 
 from .consequences import feasible
+from .knowledge import mentioned, news, open_promises, promise, share
 from .events import Event, Observation
 from .perception import nearby, perspective, record, save
 
 MAX_LINES = 6
 TALK_AGAIN = 120
+# Someone with a promise between them may come back to it sooner.
+PROMISE_AGAIN = 30
 ASK_AGAIN = 360
 CHATS_PER_DAY = 6
 
@@ -22,9 +25,10 @@ def partners(db, actor):
         return []
     blocked = asleep | {actor}
     count = 0
+    promised = {other for other, _, _ in open_promises(db, actor, view.minute)}
     for kind, other, minute in recent:
         count += kind == "talked"
-        if view.minute-minute < (TALK_AGAIN if kind == "talked" else ASK_AGAIN):
+        if view.minute-minute < (ASK_AGAIN if kind == "refused" else PROMISE_AGAIN if other in promised else TALK_AGAIN):
             blocked.add(other)
     if count >= CHATS_PER_DAY:
         return []
@@ -36,12 +40,13 @@ def chat(db, actor, other, mind, reason=""):
         raise ValueError("Cannot talk to this person now")
     lines, spoken, last = [], [], {}
     asked = plan = offer = None
-    invited = False
+    invited = later = False
+    told = {}
     speaker, listener = actor, other
     for i in range(MAX_LINES):
         possible = [f"{kind}@{place}" for kind, place in feasible(db, speaker)]
         if asked:
-            choices = ["accept:"+asked] * (asked in possible) + ["refuse:"+asked]
+            choices = ["accept:"+asked] * (asked in possible) + ["later:"+asked, "refuse:"+asked]
         elif i == MAX_LINES-1:
             choices = ["end"]
         else:
@@ -49,6 +54,8 @@ def chat(db, actor, other, mind, reason=""):
             # One invitation per chat, and never as the last line, so it always gets an answer.
             if not invited:
                 choices += ["invite:"+p for p in possible]
+            if speaker not in told:
+                choices += [f"tell:{key}" for key in news(db, speaker, listener, perspective(db, speaker).minute)]
         reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
         if reply is None:
             if i < 2:
@@ -67,6 +74,9 @@ def chat(db, actor, other, mind, reason=""):
         if verb == "accept":
             plan = activity
             break
+        if verb == "tell":
+            told[speaker] = int(activity)
+        later = later or verb == "later"
         if verb == "invite":
             offer = speaker, activity.split("@")[0]
         asked = activity if verb == "invite" else None
@@ -80,6 +90,13 @@ def chat(db, actor, other, mind, reason=""):
         target = other if name == actor else actor
         note = f'Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {name} to {target} · "{words}"'
         db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (name, target, note))
+    heard = {(name, observation) for name, observation in told.items()}
+    for name, words in spoken:
+        heard |= {(name, key) for key in mentioned(db, name, other if name == actor else actor, minute, words)}
+    for name, observation in sorted(heard):
+        share(db, name, other if name == actor else actor, observation, minute, place)
+    if later:
+        promise(db, actor, other, offer[1], minute, place, key)
     declined = lines[-1]["choice"] == "decline"
     effects = {}
     if declined:
@@ -96,6 +113,8 @@ def chat(db, actor, other, mind, reason=""):
             continue
         if plan:
             outcome = f"You agreed to {plan.split('@')[0]} together."
+        elif later:
+            outcome = f"You said you would {offer[1]} together later."
         elif offer and offer[0] == name:
             outcome = f"{partner} turned down your offer to {offer[1]} together."
         elif offer:

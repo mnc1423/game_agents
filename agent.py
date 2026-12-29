@@ -7,6 +7,7 @@ import prompts
 from motivation.utility import regard
 from simulation.clock import Clock
 from simulation.consequences import ACTIVITIES, prospect
+from simulation.knowledge import news
 from simulation.talking import partners
 from simulation.memory import ago
 from simulation.perception import perspective
@@ -66,23 +67,26 @@ def limits(db, actor):
     return "\nNot possible now:\n" + "\n".join(f"- {item}" for item in blocked) if blocked else ""
 
 
-def meaning(choice, other, opening):
+def meaning(choice, other, opening, known):
     """One possible reply in a chat, in plain words."""
     verb, _, plan = choice.partition(":")
+    if verb == "tell":
+        return f"tell {other} what you know: {known[int(plan)]}"
     if plan:
         kind, place = plan.split("@")
         together = f"{kind} together {at(place)}, {prompts.WORDING[kind]}"
         return {"invite": f"ask {other} to come and {together}. They answer yes or no",
                 "accept": f"say yes, stop what you are doing and go now to {together}",
+                "later": f"say you will {kind} together later, but not now",
                 "refuse": f"say no to {kind} together {at(place)}"}[verb]
     return dict(talk=f"start talking with {other}" if opening else f"say something and wait for {other} to answer",
                 decline="turn them down, you do not talk now",
                 end="say a last thing, then both go on with their day")[verb]
 
 
-def notes(db, actor, talking):
-    layers = context(db, actor)
-    if not talking:
+def notes(db, actor, partner=None):
+    layers = context(db, actor, partner)
+    if not partner:
         layers.pop("Decision")
     ambition = perspective(db, actor).attributes["ambitions"]
     layers = {"You want": [ambition or WANTS[actor]], **layers}
@@ -103,7 +107,7 @@ def request(model, system, user, schema, base, token, seed, temp, limit):
 
 def decide(model, db, actor, *, base, token=None, seed=7):
     """One model call. The reply can only name an offered action."""
-    layers, opening = notes(db, actor, False)
+    layers, opening = notes(db, actor)
     offered = options(db, actor)
     # A fixed shuffle, so the first option listed is not favored.
     order = sorted(offered, key=lambda k: hashlib.sha256(f"{seed}:{actor}:{k}".encode()).digest())
@@ -126,7 +130,7 @@ def decide(model, db, actor, *, base, token=None, seed=7):
 
 def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None, seed=7):
     """One line of a chat. The reason is why this NPC came over, known only to them."""
-    layers, opening = notes(db, actor, True)
+    layers, opening = notes(db, actor, other)
     first = lines[0][0] if lines else actor
     second = other if first == actor else actor
     system = (opening + f"{first} came up to {second}. Only the words spoken aloud are shared.\n"
@@ -138,7 +142,8 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     words = "\n".join(f'{name}: "{say}"' for name, say in lines) or "Nothing has been said yet."
     # Neither choice is always listed first.
     choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
-    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines)}" for k in choices) + limits(db, actor)
+    known = news(db, actor, other, Clock(db).minute)
+    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known)}" for k in choices) + limits(db, actor)
     feelings = ["closer", "same", "further"]
     fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),
                   say=dict(type="string"), feeling=dict(type="string", enum=feelings))

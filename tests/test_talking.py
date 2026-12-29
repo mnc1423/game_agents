@@ -201,7 +201,7 @@ class Talking(unittest.TestCase):
             change(db, "Knight", location="camp")
             mind = self.plan(["invite:"+train, "accept:"+train])
             self.assertTrue(sim.talk(db, "Wizard", "Knight", mind, ""))
-        self.assertEqual(mind.offered[1], ["accept:"+train, "refuse:"+train])
+        self.assertEqual(mind.offered[1], ["accept:"+train, "later:"+train, "refuse:"+train])
         rows = list(db.execute("SELECT actor,target,kind,location,minute FROM events WHERE done=0 ORDER BY seq"))
         self.assertEqual(rows, [("Wizard","Knight","train","training ground",START+120), ("Knight","Wizard","train","training ground",START+120)])
         self.assertEqual(agent.context(db, "Knight")["Decision"],
@@ -235,7 +235,7 @@ class Talking(unittest.TestCase):
             change(self.db, "Knight", fatigue=65)
             mind = self.plan(["invite:"+train, "refuse:"+train, "end"])
             self.assertFalse(sim.talk(self.db, "Wizard", "Knight", mind, ""))
-        self.assertEqual(mind.offered[1], ["refuse:"+train])
+        self.assertEqual(mind.offered[1], ["later:"+train, "refuse:"+train])
 
     def test_tired_after_stopping(self):
         db = self.db

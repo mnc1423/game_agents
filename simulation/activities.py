@@ -6,6 +6,7 @@ from layers import fade
 from motivation.utility import IDLE_BELOW, choose, regard, score
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, apply_once, current, feasible, finish
+from .knowledge import keep
 from .talking import chat
 from .lines import line
 from .events import Event
@@ -273,6 +274,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
             elif apply_once(db, due[0]):
                 if due[0].kind != "idle":
                     together(db, due[0])
+                    keep(db, due[0])
                     finished.append(due[0])
                 if autonomous(db):
                     choose_next(db, due[0].actor, mind)

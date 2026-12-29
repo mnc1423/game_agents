@@ -31,6 +31,7 @@ class Episode:
     age: int
     strength: float
     fact: str = ""
+    id: int = 0
 
 
 def strength(kind, age_minutes, source):
@@ -46,21 +47,22 @@ def strength(kind, age_minutes, source):
 
 def episodes(db, actor, minute, since=0):
     rows = db.execute("""
-        SELECT kind,subject,other,source,minute,fact FROM observations
+        SELECT kind,subject,other,source,minute,fact,id FROM observations
         WHERE observer=? AND minute BETWEEN ? AND ? AND kind!='whereabouts' ORDER BY minute DESC, id DESC
     """, (actor, since, minute))
-    for kind, subject, other, source, when, fact in rows:
+    for kind, subject, other, source, when, fact, key in rows:
         if kind in KINDS:
             age = minute - when
-            yield Episode(kind, subject, other, source, age, strength(kind, age, source), fact)
+            yield Episode(kind, subject, other, source, age, strength(kind, age, source), fact, key)
 
 
-def recall(db, actor, minute, limit=4):
+def recall(db, actor, minute, limit=4, linked=lambda e: False):
+    """The strongest memories. Those linked to whoever is on their mind come up three times as easily."""
     latest = {}
     for e in episodes(db, actor, minute):
         latest.setdefault((e.kind, e.subject, e.other), e)
     remembered = (e for e in latest.values() if e.strength >= FORGOTTEN)
-    return sorted(remembered, key=lambda e: -e.strength)[:limit]
+    return sorted(remembered, key=lambda e: -e.strength * (3 if linked(e) else 1))[:limit]
 
 
 def personal(db, actor, minute, since=0):
