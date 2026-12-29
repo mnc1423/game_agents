@@ -21,8 +21,9 @@ The model decides, as it does for activities. Code offers what is possible, chec
 2. **Helping**
    - [x] Show visible tiredness and injury to people at the same place only.
    - [x] Offer "help X". The other NPC may refuse, and both remember it.
-   - [ ] Let a hurt or tired NPC ask for help. The other may refuse.
-   - [ ] Tidy up how promises are kept. Some NPCs stand around waiting to keep one instead of going to do it or letting it go.
+   - [x] Let a hurt or tired NPC ask for help. The other may refuse.
+   - [x] Tidy up how promises are kept. NPCs can go and keep one, look for the other person, or let it go.
+   - [ ] Let an NPC go looking for someone they want to help. Today they can only look for someone they made a promise with.
 3. **Checks**
    - [x] Add Scenario Lab cases for both, showing each side's decision and reason.
    - [ ] Run several days with the model. Nobody should chat nonstop, get stuck, or end up loving or hating everyone.
@@ -54,7 +55,7 @@ Food is shared at camp. Hunger rises about 5 points an hour awake and half that 
 
 - [x] **Preparation** — Keep activity names in one list and give each activity its own scoring, so new ones are not scored as training.
 - [x] **1. Talking and helping without a model** — Score whom to talk to, invite or help, and whether to accept. Keep the current chat limits and private knowledge.
-- [ ] **2. Asking for help and promises** — A hurt or tired NPC can ask, and the other may refuse. Go and keep a promise, or let it go.
+- [x] **2. Asking for help and promises** — A hurt or tired NPC can ask, and the other may refuse. Go and keep a promise, or let it go.
 - [ ] **3. Hunger, eating and gathering** — Build these together, since eating needs a food supply.
 - [ ] **4. Sleep and a daily rhythm** — Sleepiness builds while awake. NPCs prefer to sleep at night.
 - [ ] **5. Reconsidering activities** — React to friends arriving and important events. Then add work and coins if still wanted.
