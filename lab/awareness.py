@@ -6,7 +6,7 @@ import sqlite3
 import tempfile
 
 import world
-from actions import money
+from actions import market, money
 from actions import sleeping
 from simulation import activities as sim, happenings
 from simulation.events import Event, Observation
@@ -273,6 +273,40 @@ def storm(character, weather, place, food, hunger, fatigue):
     result = {"Clear sky": outcome(clear, character)[0], "In this weather": outcome(db, character)[0],
               "Knows about": "the storm" if a.get("storm") else "the clouds" if a.get("clouds") else "nothing"}
     clear.close()
+    db.close()
+    return result
+
+
+TOLD = ["Nothing", "Food has sold out"]
+
+
+def town_saves(character, coins, food, hurt, told, decided=True):
+    """The same moment, first without a single coin and then with some. A companion may be hurt beside them."""
+    saves = []
+    other = next(n for n in NAMES if n != character)
+    for purse in (0, coins):
+        db = stage(character, coins=purse)
+        with db:
+            db.execute("UPDATE meta SET value=? WHERE key='food'", (str(food),))
+            if hurt:
+                change(db, other, location="camp", health=40, pain=50)
+            if told != TOLD[0]:
+                save(db, character, Observation(market.sold_out(market.FOOD, START), START-10, f"told:{other}", "soldout", "", "",
+                                                market.PLACE, "the market had sold out of food"))
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def town(character, coins, food, hurt, told):
+    broke, db = town_saves(character, coins, food, hurt, told, decided=False)
+    able = [market.GOODS[k] for k in market.GOODS if not market.blocked(perspective(db, character), k)]
+    for side in (broke, db):
+        decide(side, character)
+    result = {"Without coins": outcome(broke, character)[0], "With these coins": outcome(db, character)[0],
+              "Could buy": " or ".join(able) or "nothing"}
+    broke.close()
     db.close()
     return result
 

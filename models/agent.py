@@ -4,7 +4,7 @@ import json
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food
+from actions import food, market
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from simulation.clock import Clock
@@ -95,7 +95,7 @@ def impossible(db, actor):
     blocked = []
     for kind, module in ACTIVITIES.items():
         if hasattr(module, "blocked"):
-            if kind == "sleep" or (kind in ("eat", "dine") and view.attributes["hunger"] < food.EAT_FROM):
+            if kind == "sleep" or kind == market.BANDAGES and view.attributes.get("bandages", 0) >= market.MOST_BANDAGES or (kind in ("eat", "dine") and view.attributes["hunger"] < food.EAT_FROM):
                 continue
             if why := module.blocked(view):
                 blocked.append(f"{kind}: {why}")

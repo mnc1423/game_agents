@@ -2,17 +2,17 @@
 import json
 from dataclasses import replace
 import world
-from actions import dining, eating, food, gathering, helping, money, sleeping, training, weather, working
+from actions import dining, eating, food, gathering, helping, market, money, sleeping, training, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
 from . import happenings, reviews, social
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
-from .consequences import ACTIVITIES, EFFECTS, SOLO, apply_once, current, finish, prospect
-from .helping import complete
+from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, finish, prospect
+from .helping import complete, injured
 from .knowledge import drop, keep, search
 from .talking import chat, promise_actions
 from .lines import line
-from .events import Event
+from .events import Event, at, called
 from .perception import move, notice, perspective, record, together
 from .memory import recall, memory_text
 
@@ -59,6 +59,7 @@ def options_for(db, view):
         SELECT kind FROM events WHERE actor=? AND done=1 AND kind IN {SOLO}
         ORDER BY minute DESC, seq DESC LIMIT 3
     """, (view.actor,)))
+    view = replace(view, attributes={**view.attributes, "injured": injured(db, view)})
     return [score(view, action, recent) for module in ACTIVITIES.values()
             for action in module.propose(view)]
 
@@ -120,7 +121,7 @@ def social_action(db, view, pick, mind):
             does = f"let go of the promise to {plan} with {other}"
         else:
             search(db, view, other, plan, place)
-            does = f"look for {other} at " + ("camp" if place == "camp" else "the "+place)
+            does = f"look for {other} " + at(place)
     elif verb == "keep":
         invitation = f"{plan}@{places[0]}"
         does = f"invite {other} to {plan} as promised"
@@ -144,7 +145,7 @@ def carry_out(db, view, pick, mind=None):
         event = start(db, pick["kind"], actor, pick["place"])
         if event is None:
             return wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
-        doing = "to " + pick["kind"] + (" at camp" if pick["place"] == "camp" else " at the " + pick["place"])
+        doing = "to " + pick["kind"] + " " + at(pick["place"])
     else:
         event = wait(db, view)
         doing = "to wait"
@@ -197,7 +198,7 @@ def talk(db, actor, other, mind, reason, aid=None, invitation=None, review=""):
         else:
             note = f"{stamp} · {helped} accepted {helper}'s help"
     else:
-        note = f"{stamp} · {actor} and {other} agreed to {kind} together at " + ("camp" if place == "camp" else "the "+place)
+        note = f"{stamp} · {actor} and {other} agreed to {kind} together " + at(place)
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
     for name, partner in ((actor, other), (other, actor)):
         if helper:
@@ -365,7 +366,7 @@ def react(db, event, mind=None):
     if kind == "talk" or kind in helping.AIDS or kind.startswith("ask:"):
         talk(db, view.actor, other, mind, pick["thought"], kind if kind != "talk" else None, review=fact)
         return
-    place = "camp" if view.location == "camp" else "the " + view.location
+    place = called(view.location)
     avoiding = reason["kind"] == "resent"
     why = "avoiding " + reason["person"] if avoiding else fact
     target = pick["choice"].rpartition("@")[2]
@@ -425,7 +426,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                     if event.kind != "sleep":
                         together(db, event)
                     keep(db, event)
-                    if event.kind == "gather":
+                    if event.kind in ERRANDS:
                         arrival = replace(event, event_id=event.event_id+":return", location="camp")
                         move(db, perspective(db, event.actor), arrival)
                 elif event.kind in helping.AIDS:
@@ -468,7 +469,7 @@ def overview(db) -> dict:
         bubble = json.loads(value)
         if minute-bubble["minute"] < 10:
             current[key[5:]] = bubble["say"]
-    fields = ("coins", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
+    fields = ("coins", "bandages", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
@@ -479,11 +480,12 @@ def overview(db) -> dict:
                                memories=[memory_text(name, e) for e in recall(db, name, minute, 3)],
                                activity=busy.get(name), options=list(scores),
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
-                                            work=working.blocked(view), dine=dining.blocked(view)),
+                                            work=working.blocked(view), dine=dining.blocked(view),
+                                            **{k: ACTIVITIES[k].blocked(view) for k in market.GOODS}),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
-                weather=weather.now(db).get("phase"), events=happenings.random_events(db),
+                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), events=happenings.random_events(db),
                 next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

@@ -1,7 +1,7 @@
 """Short camp remarks, stable for the life of an event."""
 from hashlib import sha256
 
-# Idle, rest, study, train, eat, gather, sleep, work, dine
+# Idle, rest, study, train, eat, gather, sleep, work, dine, buy food, buy bandages
 ACTIONS = {
     "Wizard": (("Silence, at last.", "No spells pending."),
                ("A pause between spells.", "Still thinking."),
@@ -11,7 +11,9 @@ ACTIONS = {
                ("Edible, I think.", "An excellent mushroom."),
                ("Dreams await.", "Books closed for bed."),
                ("Tankards, alphabetized.", "Scrubbing by hand. How novel."),
-               ("The stew is worth the coin.", "Someone else cooked. Good.")),
+               ("The stew is worth the coin.", "Someone else cooked. Good."),
+               ("Bread, cheese, no nonsense.", "The market, mercifully brief."),
+               ("Linen. Prudent.", "Bandages, before they are needed.")),
     "Knight": (("Who challenges me next?", "My record stands."),
                ("Even champions take breaks.", "Armor off for a spell."),
                ("I'll master this tactic.", "A chapter ahead!"),
@@ -20,7 +22,9 @@ ACTIONS = {
                ("One more basket!", "These are good berries!"),
                ("Off duty till dawn.", "Time for some sleep."),
                ("Honest work!", "I can carry four barrels!"),
-               ("A meal I earned!", "Bring me the big plate!")),
+               ("A meal I earned!", "Bring me the big plate!"),
+               ("I'll carry the lot!", "Off to market!"),
+               ("Bandages. Just in case.", "Even heroes need wrapping!")),
     "Cleric": (("Come sit with me.", "There's room by the fire."),
                ("A quiet moment, dear.", "I'll breathe slowly here."),
                ("Let's learn this remedy.", "A page on healing herbs."),
@@ -29,7 +33,9 @@ ACTIONS = {
                ("Enough for everyone.", "Fresh herbs for supper."),
                ("Sleep well, dear.", "Peaceful dreams."),
                ("Let me clear that table.", "A little work, gladly done."),
-               ("Such a kind cook here.", "A warm plate at the inn.")),
+               ("Such a kind cook here.", "A warm plate at the inn."),
+               ("Fresh loaves for everyone.", "Something nice from market."),
+               ("Clean linen saves lives.", "Bandages for my satchel.")),
     "Ranger": (("Which trail next?", "Anything moving out there?"),
                ("Boots off for now.", "A quick stop here."),
                ("Where does this lead?", "Another map to conquer!"),
@@ -38,7 +44,9 @@ ACTIONS = {
                ("Berries over here!", "Found a whole patch!"),
                ("Bedroll ready!", "Dreaming of trails."),
                ("Coming through, hot soup!", "Coins, coins, coins!"),
-               ("Best pie in town!", "Hot food, no washing up!")),
+               ("Best pie in town!", "Hot food, no washing up!"),
+               ("Market dash!", "Race you to town!"),
+               ("Wraps for scrapes!", "Quick bandage run!")),
 }
 
 REASONS = {
@@ -71,7 +79,7 @@ FEELINGS = {
 
 def line(name, kind, cause, key) -> str:
     index = sha256(key.encode()).digest()[0] % 2
-    action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep", "work", "dine").index(kind)][index]
+    action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep", "work", "dine", "buy food", "buy bandages").index(kind)][index]
     reasons = REASONS.get(name, {}) | dict(feelings=FEELINGS.get(name, {}).get(kind),
                                           hungry=("I'm hungry.", "Time to eat."))
     reason = reasons.get(cause)

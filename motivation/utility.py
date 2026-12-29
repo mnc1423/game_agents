@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import food, money, sleeping, weather
+from actions import food, market, money, sleeping, weather
 
 IDLE_BELOW = 15
 
@@ -77,8 +77,31 @@ def dine(a):
                 interest=money.COMFORT_WEIGHT*a["comfort"])
 
 
+def spare(a, need):
+    """Too few coins always hold them back. Coins to spare only matter as far as there is a need, from 0 to 1."""
+    value = market.SPARE_WEIGHT*(min(a.get("coins", 0), money.SAVINGS)-market.SPARE_FROM)
+    return value*need if value > 0 else value
+
+
+def buy_food(a):
+    stock = a.get("food")
+    shortage = max(0, food.SHORT + 1 - stock) if stock is not None else 0
+    return dict(supplies=market.SHORTAGE_WEIGHT*shortage, hunger=food.HUNGER_WEIGHT*a["hunger"],
+                spare=spare(a, shortage/(food.SHORT+1)),
+                personality=market.DUTY_WEIGHT*a["duty"] + market.COMPASSION_WEIGHT*a["compassion"],
+                tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
+def buy_bandages(a):
+    return dict(injured=market.INJURED*min(2, a.get("injured", 0)), owned=-market.OWNED*a.get("bandages", 0),
+                spare=spare(a, min(1, a.get("injured", 0))),
+                personality=market.COMPASSION_WEIGHT*a["compassion"] + market.CAUTION_WEIGHT*a["caution"],
+                tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
 # What draws an NPC to each activity. Every activity needs its own entry.
-APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine)
+APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
+    market.FOOD: buy_food, market.BANDAGES: buy_bandages}
 
 
 def score(view, action, recent) -> Score:
@@ -93,7 +116,7 @@ def score(view, action, recent) -> Score:
         parts["walk"] = -money.WALK_COST
     if a.get("storm") and action.place != view.location:
         parts["storm"] = -weather.STAY_IN
-    if a.get("clouds") and kind == "gather":
+    if a.get("clouds") and kind in ("gather", market.FOOD):
         parts["clouds"] = weather.STOCK_UP
     if sleeping.night(view.minute):
         if kind == "sleep":

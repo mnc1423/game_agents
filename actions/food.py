@@ -42,7 +42,11 @@ def take(db, amount=MEAL):
 
 
 def deposit(db, elapsed):
-    amount = min(CAPACITY-stock(db), HARVEST * elapsed // GATHER_MINUTES)
+    return store(db, HARVEST * elapsed // GATHER_MINUTES)
+
+
+def store(db, amount):
+    amount = min(CAPACITY-stock(db), amount)
     db.execute("UPDATE meta SET value=value+? WHERE key='food'", (amount,))
     return amount
 

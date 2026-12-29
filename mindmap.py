@@ -21,16 +21,16 @@ def mind(db, actor, names, minute):
 def spread(db, minute, limit=12):
     """Each recent piece of news, and how every NPC who knows it came to know."""
     found = {}
-    for observer, event, kind, a, b, source, when in db.execute("""
-            SELECT observer,event_id,kind,subject,other,source,minute FROM observations
+    for observer, event, kind, a, b, source, when, fact in db.execute("""
+            SELECT observer,event_id,kind,subject,other,source,minute,fact FROM observations
             WHERE minute<=? ORDER BY minute DESC,id""", (minute,)):
         if kind in NEWSWORTHY:
-            row = found.setdefault((event, kind), dict(kind=kind, a=a, b=b, ago=ago(minute-when), known={}))
+            row = found.setdefault((event, kind), dict(kind=kind, a=a, b=b, fact=fact, ago=ago(minute-when), known={}))
             row["known"][observer] = ("told by " + source[5:] if source.startswith("told:") else
                                       "was part of it" if source == "self" else "saw it")
     rows = list(found.values())[:limit]
     for row in rows:
-        row["text"] = KINDS[row.pop("kind")][2].format(a=row.pop("a"), b=row.pop("b"))
+        row["text"] = KINDS[row.pop("kind")][2].format(a=row.pop("a"), b=row.pop("b"), fact=row.pop("fact"))
         row["text"] = row["text"][0].upper() + row["text"][1:]
     return rows
 

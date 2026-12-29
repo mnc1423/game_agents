@@ -23,8 +23,13 @@ KINDS = {
     "study": (20, 1, "{a} studied with {b}", "You often study with {person}"),
     "rest": (20, 1, "{a} rested with {b}", "You often rest where {person} does"),
     "clouds": (19, 0, "dark clouds were gathering", None),
+    "soldout": (19, 0, "{fact}", None),
+    "buy food": (20, 1, "{a} went to market for food with {b}", "You often go to market with {person}"),
+    "buy bandages": (20, 1, "{a} went to market for bandages with {b}", "You often go to market with {person}"),
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
+# Passing facts about the world, stated elsewhere while they matter.
+PASSING = ("clouds", "soldout")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
@@ -71,7 +76,7 @@ def recall(db, actor, minute, limit=4, linked=lambda e: False):
     latest = {}
     for e in episodes(db, actor, minute):
         latest.setdefault((e.kind, e.subject, e.other), e)
-    remembered = (e for e in latest.values() if e.strength >= FORGOTTEN and e.kind != "clouds")
+    remembered = (e for e in latest.values() if e.strength >= FORGOTTEN and e.kind not in PASSING)
     return sorted(remembered, key=lambda e: -e.strength * (3 if linked(e) else 1))[:limit]
 
 
@@ -136,7 +141,7 @@ def sentence(text):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""
@@ -146,7 +151,7 @@ def memory_text(actor, e):
         prefix += f"{e.source[5:]} told you that "
     elif e.source == "seen" and not prefix:
         prefix = "you saw that "
-    text = sentence(prefix + phrase.format(a=a, b=b) + " " + ago(e.age))
+    text = sentence(prefix + phrase.format(a=a, b=b, fact=e.fact) + " " + ago(e.age))
     if e.kind == "talked" and e.source == "self" and " said: " in e.fact:
         text += " " + e.fact
     return text

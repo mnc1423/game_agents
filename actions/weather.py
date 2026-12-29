@@ -1,8 +1,8 @@
 """Weather rules. Only people outdoors see clouds gather, but nobody awake can miss a storm."""
 import json
 
-OUTDOORS = ("camp", "forest", "training ground")
-CLOSED = ("forest", "training ground")
+OUTDOORS = ("camp", "forest", "training ground", "town")
+CLOSED = ("forest", "training ground", "town")
 WARNING = 120
 SHORTEST = 12 * 60
 LONGEST = 24 * 60
@@ -21,4 +21,4 @@ def now(db):
 
 def closed(view, place):
     if view.attributes.get("storm") and place in CLOSED:
-        return f"the storm has closed the {place}"
+        return "the storm has closed the road to town" if place == "town" else f"the storm has closed the {place}"

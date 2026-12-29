@@ -1,7 +1,7 @@
 """Who can be helped here, and what help leaves behind."""
 import json
 
-from actions import food, money
+from actions import food, market, money
 from actions.helping import AIDS, EFFECTS, signs, wanted
 from .clock import Clock
 from .events import Event
@@ -95,6 +95,25 @@ def seekable(db, view, places):
                 yield other, aid, place
 
 
+def injured(db, view):
+    """How many others this NPC knows to be hurt, from seeing them now or in the last hours."""
+    here = {n: signs(profile(db, n)) for n in nearby(db, view.location) if n != view.actor}
+    return sum("tend" in seen for seen in (remembered(db, view) | here).values())
+
+
+def dress(db, helper, other):
+    """Use a roll of bandages, if the helper has one."""
+    if not db.execute("""UPDATE characters SET profile=json_set(profile,'$.bandages',json_extract(profile,'$.bandages')-1)
+                         WHERE name=? AND json_extract(profile,'$.bandages')>0""", (helper,)).rowcount:
+        return
+    for key, delta in market.DRESSING.items():
+        db.execute("""UPDATE characters SET profile=json_set(profile,'$.'||?,
+                      max(0,min(100,json_extract(profile,'$.'||?)+?))) WHERE name=?""", (key, key, delta, other))
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
+               (helper, other, f"{helper} used a roll of bandages on {other} · "
+                               + ", ".join(f"{key} {delta:+d}" for key, delta in market.DRESSING.items())))
+
+
 def helpable(db, actor):
     """The help this NPC could offer each person here now. Only visible needs count."""
     found = {}
@@ -127,6 +146,8 @@ def requests(db, actor):
 def complete(db, event):
     """Both remember the help. Each step up is smaller than the last."""
     helper, other = event.actor, event.target
+    if event.kind == "tend":
+        dress(db, helper, other)
     record(db, Event(event.event_id+":done", event.minute, "aided", other, event.location, helper))
     for source, target, gains in ((other, helper, dict(trust=5, friendship=5)), (helper, other, dict(friendship=2))):
         for key, most in gains.items():

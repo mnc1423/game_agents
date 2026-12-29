@@ -5,16 +5,16 @@ Nothing here reads another NPC's links, except to hand over news that is told al
 """
 import re
 
-from actions import weather
+from actions import market, weather
 from .events import Event, Observation
-from .memory import DAY, ago, episodes, memory_text
+from .memory import DAY, PASSING, ago, episodes, memory_text
 from .perception import move, save, tell
 
 # News, and the words that give it away when said aloud.
 NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail", "success": "succe|won",
               "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|cooked for|bought|helped",
               "refused": "refuse|turned .*(down|away)|not want to talk",
-              "clouds": "cloud|storm"}
+              "clouds": "cloud|storm", "soldout": "sold out|run out|ran out|market.*(no|empty)"}
 PROMISE_LASTS = 2 * DAY
 SEARCH_AGAIN = 6 * 60
 
@@ -92,10 +92,11 @@ def keep(db, event):
 
 
 def fresh(db, actor, minute):
-    """How old news of clouds can be and still matter. Nobody needs to be told under an open sky or once the storm is here."""
+    """How old each passing fact can be and still matter. Nobody needs to be told of clouds under an open sky or once the storm is here."""
     sky = weather.now(db)
     place, = db.execute("SELECT json_extract(profile,'$.location') FROM characters WHERE name=?", (actor,)).fetchone()
-    return minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1
+    return dict(clouds=minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1,
+                soldout=(minute-market.OPENS*60) % DAY)
 
 
 def untold(db, actor, other, minute):
@@ -105,7 +106,7 @@ def untold(db, actor, other, minute):
     recent = fresh(db, actor, minute)
     found = [e for e in episodes(db, actor, minute)
              if e.kind in NEWSWORTHY and not near(e, [other]) and str(e.id) not in told and e.strength >= 10
-             and (e.kind != "clouds" or e.age <= recent)]
+             and (e.kind not in PASSING or e.age <= recent[e.kind])]
     return sorted(found, key=lambda e: (e.kind != "clouds", -e.strength))
 
 

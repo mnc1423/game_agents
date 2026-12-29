@@ -50,6 +50,7 @@ Each step works with and without the model. Numbers are starting points to tune.
 | Gather | Working, 2 hours in the forest, brings back 3 food, tiring | No change |
 | Work | Working, 2 hours at the inn, earns 8 coins, tiring | No change |
 | Buy a meal | Working, 4 coins at the inn, hunger −50, can pay for a hungry friend | No change |
+| Shop in town | Working, 90 minutes there and back, food for camp or bandages | No change |
 | Wait, leave | Working, including reconsidering after arrivals and important events | No change |
 
 Food is shared at camp. Hunger rises about 5 points an hour awake and half that asleep. It drains energy and mood but never kills.
@@ -75,13 +76,13 @@ Food is shared at camp. Hunger rises about 5 points an hour awake and half that 
    - [x] The storm closes the forest and the training ground, sends people there back to camp and makes walking unpleasant.
    - [x] Let busy NPCs reconsider when clouds gather, the storm breaks and it passes.
    - [x] Start one from the Simulation page, or turn on random events. Compare decisions in the Scenario Lab.
-- [ ] **8. A town with a market** — A reason to earn coins, and a second way to resupply.
-   - [ ] Add the town as a place that takes time to walk to and back.
-   - [ ] Sell food for the camp stores and bandages that make treating wounds work better. Everything costs coins.
-   - [ ] Let NPCs carry what they buy and put food into the camp stores. Others see it only when they are there.
-   - [ ] Limit the market's stock and refill it each day. NPCs know prices and stock from their last visit or from being told.
-   - [ ] Close the road during a storm, so buying ahead matters.
-   - [ ] Let an NPC ask another to buy something for them, and pay them back.
+- [x] **8. A town with a market** — A reason to earn coins, and a second way to resupply.
+   - [x] Add the town as a place that takes time to walk to and back.
+   - [x] Sell food for the camp stores and bandages that make treating wounds work better. Everything costs coins.
+   - [x] Let NPCs carry what they buy and put food into the camp stores. Others see it only when they are there.
+   - [x] Limit the market's stock and refill it each day. NPCs know something sold out only from being there or being told.
+   - [x] Close the road during a storm, so buying ahead matters.
+- [ ] **Later: errands and debts** — Ask another NPC to buy something, and pay them back.
 - [ ] **9. Sickness** — Someone falls ill and needs rest and care.
 - [ ] **10. Someone goes missing** — The others notice, worry and decide whether to search.
 

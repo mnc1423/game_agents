@@ -2,7 +2,7 @@
 from dataclasses import astuple, replace
 import json
 
-from actions import food, helping, weather
+from actions import food, helping, market, weather
 from motivation.utility import regard
 from . import reviews
 from .clock import Clock
@@ -163,6 +163,9 @@ def perspective(db, actor):
     if sky and not sleeping_now and (sky["phase"] == "storm" or db.execute(
             "SELECT 1 FROM observations WHERE observer=? AND kind='clouds' AND event_id=?", (actor, sky["id"])).fetchone()):
         attrs[sky["phase"]] = True
+    attrs["sold out"] = [kind for kind in market.GOODS if db.execute(
+        "SELECT 1 FROM observations WHERE observer=? AND kind='soldout' AND event_id=?",
+        (actor, market.sold_out(kind, minute))).fetchone()]
     bonds = {name: json.loads(raw) for name, raw in db.execute(
         "SELECT target,bond FROM relations WHERE source=?", (actor,))}
     present = set() if sleeping_now else set(nearby(db, place)) - {actor}

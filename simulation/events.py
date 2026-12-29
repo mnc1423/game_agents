@@ -38,9 +38,16 @@ class Perspective:
     warmth: Mapping[str, int] = field(default_factory=dict)
 
 
+def called(place):
+    return place if place in ("camp", "town") else "the " + place
+
+
+def at(place):
+    return ("in " if place == "town" else "at ") + called(place)
+
+
 def whereabouts(name, place):
-    article = "" if place == "camp" else "the "
-    return f"{name} is at {article}{place}"
+    return f"{name} is {at(place)}"
 
 
 def perceive(event: Event, observer: Perspective) -> Observation | None:

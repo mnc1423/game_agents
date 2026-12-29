@@ -4,14 +4,16 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import dining, eating, food, gathering, helping, money, resting, sleeping, studying, training, working
+from actions import dining, eating, food, gathering, helping, market, money, resting, shopping, sleeping, studying, training, working
 from . import reviews
 from .clock import Clock
-from .events import Event
-from .perception import perspective
+from .events import Event, Observation
+from .perception import nearby, perspective, save
 
 ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering,
-              "work": working, "dine": dining}
+              "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages}
+# These end with the walk back to camp.
+ERRANDS = ("gather", *market.GOODS)
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
 SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
 AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "sleep") + ")"
@@ -34,7 +36,8 @@ def apply_once(db: Connection, event: Event) -> bool:
         return True
 
     done = {"sleep": "woke up", "eat": "ate at camp", "gather": "gathered food in the forest",
-            "work": "worked at the inn", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}"}.get(event.kind, event.kind)
+            "work": "worked at the inn", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}",
+            market.FOOD: "went to the market for food", market.BANDAGES: "went to the market for bandages"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
     return True
@@ -80,6 +83,8 @@ def finish(db, event, end, description):
         wage = money.earned(elapsed)
         profile["coins"] += wage
         changes.append(f"coins +{wage}")
+    if event.kind in market.GOODS and end >= event.minute:
+        changes += shop(db, profile, event, end)
     day, minute = divmod(end, 1440)
     note = f"Day {day+1} {minute//60:02d}:{minute%60:02d} · {event.actor} {description}"
     if changes:
@@ -88,6 +93,21 @@ def finish(db, event, end, description):
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)", (event.actor, note))
     db.execute("UPDATE events SET done=1, minute=? WHERE event_id=?", (end, event.event_id))
     reviews.changed(db, event.actor, before, profile)
+
+
+def shop(db, profile, event, end):
+    """Everyone at the market sees when something runs out."""
+    kind = event.kind
+    amount, left = market.purchase(db, profile, kind, end)
+    if not left:
+        for name in nearby(db, event.location):
+            save(db, name, Observation(market.sold_out(kind, end), end, "seen", "soldout", "", "", event.location,
+                                       f"the market had sold out of {market.GOODS[kind]}"))
+    if not amount:
+        return ["bought nothing"]
+    if kind == market.FOOD:
+        return [f"camp food +{amount}", f"coins -{amount*market.PRICES[kind]}"]
+    return [f"bandages +{amount}", f"coins -{amount*market.PRICES[kind]}"]
 
 
 def wear(profile, event, end):

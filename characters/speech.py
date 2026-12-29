@@ -4,10 +4,11 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, helping, money, sleeping
+from actions import food, helping, market, money, sleeping
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
+from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall
@@ -30,15 +31,12 @@ FEELINGS = dict(anger="angry", sadness="sad", fear="afraid", anxiety="anxious", 
 BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry")
 STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]}
 DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food",
-             work="working", dine="eating a bought meal")
+             work="working", dine="eating a bought meal") | {
+    market.FOOD: "on a trip to buy food", market.BANDAGES: "on a trip to buy bandages"}
 
 
 def degree(value, word):
     return ("very " if value >= 70 else "" if value >= 40 else "a little ") + word
-
-
-def at(place):
-    return "at camp" if place == "camp" else f"at the {place}"
 
 
 def cause(happened, key):
@@ -91,7 +89,8 @@ def today(db, actor, minute):
             else:
                 done.append([kind, partner, length])
     verbs = dict(rest="rested", study="studied", train="trained", eat="ate", gather="gathered food",
-                 work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing")
+                 work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing") | {
+        market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages"}
     parts = [(helping.DONE[kind].format(partner) if kind in helping.DONE else
               verbs[kind] + (f" with {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
     if woke is None:
@@ -133,11 +132,11 @@ def context(db, actor, partner=None):
         when = "Food at camp is" if view.location == "camp" else "When you last saw camp, food was"
         away.append(f"{when} {state} ({count} portion{'s' if count != 1 else ''}).")
     if a.get("storm"):
-        away.append("A storm is raging. The forest and the training ground are closed until it passes. "
+        away.append("A storm is raging. The forest, the training ground and the road to town are closed until it passes. "
                     "Camp, the library and the inn stay open, but walking between them leaves you soaked and a little more tired.")
     elif a.get("clouds"):
         away.append("Dark clouds are gathering, but no storm has broken yet and every place is still open. "
-                    "If one breaks, the forest and the training ground close until it passes.")
+                    "If one breaks, the forest, the training ground and the road to town close until it passes.")
     signs = remembered(db, view)
     for memory in view.memories:
         if memory.kind == "whereabouts" and memory.subject not in others:
@@ -162,6 +161,8 @@ def context(db, actor, partner=None):
         "Body": body or ["rested and well"],
         "Situation": [f"It is {part}, {clock:02d}:{minute%60:02d}. You are {at(view.location)}.", *here, *away],
         "Coins": [f"You have {money.count(a['coins'])}."],
+        "Carrying": [f"You have {a['bandages']} roll{'s' * (a['bandages'] > 1)} of bandages. "
+                     "Treating someone's wounds uses one and heals them much more."] if a.get("bandages") else [],
         "Today": today(db, actor, minute),
         "Memories": memories or ["nothing important"],
         "Promises": promises(db, actor, minute),

@@ -81,10 +81,10 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <script src="/scene.js"></script>
 <script>
 const byId = id => document.getElementById(id)
-const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering', work:'Working', dine:'Eating a bought meal'}
+const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering', work:'Working', dine:'Eating a bought meal', 'buy food':'Buying food', 'buy bandages':'Buying bandages'}
 const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', feed:'Cooking for someone', fed:'Eating a shared meal', buy:'Buying someone a meal', bought:'Eating a gifted meal'}
 const buttons = {dine:'Buy meal'}
-const weathers = {clouds:'Dark clouds are gathering. Only NPCs outdoors can see them.', storm:'A storm is raging. The forest and the training ground are closed.'}
+const weathers = {clouds:'Dark clouds are gathering. Only NPCs outdoors can see them.', storm:'A storm is raging. The forest, the training ground and the road to town are closed.'}
 const pad = n => String(n).padStart(2,'0')
 function time(minute, separator=' · ') {
   return 'Day '+(1+Math.floor(minute/1440))+separator+pad(Math.floor(minute/60)%24)+':'+pad(minute%60)
@@ -101,9 +101,9 @@ function card(person, minute) {
   panel.tabIndex = -1
   add(panel,'h2',person.name)
   const activity = person.activity
-  const place = person.location === 'camp' ? 'at camp' : 'at the '+person.location
+  const place = person.location === 'camp' ? 'at camp' : person.location === 'town' ? 'in town' : 'at the '+person.location
   add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
-  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins'))
+  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : ''))
   if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join(' '))
   if (person.reason) add(panel,"p","Why: "+person.reason)
   if (activity) {
@@ -159,7 +159,7 @@ function render(state) {
   scene(state.characters, state.dark, state.weather)
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
-  byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')
+  byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food, '+state.market.bandages+' bandages'
   byId('weather').textContent = weathers[state.weather] || 'Clear sky.'
   byId('storm').disabled = !!state.weather
   byId('events').checked = state.events

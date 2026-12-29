@@ -6,7 +6,7 @@
 
 ## Simulation
 
-Open [Simulation](http://127.0.0.1:8765/simulation) to assign Sleep, Rest, Study, Train, Eat or Gather. The camp shows each character’s activity and a short line. Select a name to focus their card. Characters are PNG files in `art/characters` (one image pixel per dot, transparent background, about 60 pixels tall), so you can replace any of them. `-rest` files are the closed-eye versions used for sleep. The full-size drawings are in `art/original-size`. Advance game time in steps or use **Next finish** to reach the first activity finish. Finished activities update your saved characters and journal.
+Open [Simulation](http://127.0.0.1:8765/simulation) to assign activities such as Sleep, Study or Gather. The camp shows each character’s activity and a short line. Select a name to focus their card. Characters are PNG files in `art/characters` (one image pixel per dot, transparent background, about 60 pixels tall), so you can replace any of them. `-rest` files are the closed-eye versions used for sleep. The full-size drawings are in `art/original-size`. Advance game time in steps or use **Next finish** to reach the first activity finish. Finished activities update your saved characters and journal.
 
 Turn on **NPCs choose** to let each character score available activities by needs, interests, personality, effort and recent repetition. A saved-seed impulse can break close calls. How far it reaches depends on personality, from 3 to 12 points: Ranger starts at 7 and Wizard at 4. Resting happens at camp or the inn, studying at the library and training at the training ground. Characters know only what they did, saw or were told, and prefer places without people they distrust. Busy NPCs may change their minds ten minutes after something important:
 
@@ -25,10 +25,17 @@ Hunger rises by 5 each waking hour and half as fast during sleep. From 70 it dra
 
 Each NPC has their own coins and starts with 10. A two-hour shift at the inn pays 8 and is tiring. Leaving early pays for the time worked. A meal at the inn costs 4 coins, reduces hunger by 50 and uses no camp food. An NPC at the inn can pay for someone there who looks hungry, or ask someone to pay when they cannot afford a meal. The other may refuse, and both remember it. Nobody can see how many coins another NPC has. Without a model, characters work more when they have few coins and prefer camp food while it is in front of them.
 
+The **town** is a 90-minute round trip. Its market opens from 06:00 to 18:00 and refills every morning with 8 portions of food and 2 rolls of bandages.
+
+- **Food** costs 2 coins a portion. One trip brings back up to 5 portions for the camp stores, as many as the NPC can pay for.
+- **Bandages** cost 5 coins a roll. An NPC can keep up to 3, and nobody else can see them. Treating someone’s wounds uses one roll and adds 15 health and 15 less pain.
+
+They pay at the market, so leaving early buys nothing. NPCs only know that something has sold out if they were there or someone told them. Without a model, they shop when camp food is short and they have coins to spare, and buy bandages when they know someone is hurt.
+
 **Bring a storm** starts an event that affects everyone. Dark clouds gather first, and the storm breaks two hours later. It lasts 12 to 24 hours.
 
-- **Clouds** can be seen at camp, in the forest and at the training ground. Someone in the library or at the inn only knows if they go outside or are told.
-- **The storm** closes the forest and the training ground. Anyone there stops early and returns to camp soaked. Walking anywhere during it costs 5 fatigue and 5 mood. Everyone awake knows about it, but nobody knows how long it will last.
+- **Clouds** can be seen at camp, in town, in the forest and at the training ground. Someone in the library or at the inn only knows if they go outside or are told.
+- **The storm** closes the forest, the training ground and the road to town. Anyone there stops early and returns to camp soaked. Walking anywhere during it costs 5 fatigue and 5 mood. Everyone awake knows about it, but nobody knows how long it will last.
 
 Without a model, NPCs who know about the clouds are keener to gather food, and prefer to stay where they are during the storm. **Random events** brings a storm about one day in seven. It is off by default. The same save always gets the same storms.
 
@@ -72,6 +79,6 @@ Start the same dashboard and visit [Scenario Lab](http://127.0.0.1:8765/scenario
 
 Party votes exercise the same Python decision engine as Campfire with default profiles for all 101 fatigue levels and three missions. **Open in live dialogue** transfers the inputs to the camp screen. Select **Ask both** there to generate dialogue.
 
-**State awareness**, **Situation awareness** and **Memory** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. Memory cases show what is recalled, any lasting impression and its pull on company. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings and their causes, body, situation, day so far, memories, relationships and current decision, all shown on the page. **Let the model decide** lets it choose the action on each side instead. **Talking** cases check who can be approached, and **Let them talk** plays a whole chat with each side's private thoughts shown, including any invitation to train, study, rest, eat or gather together, and any news passed on. **Storm** cases compare the same moment under a clear sky and in bad weather. **Helping** cases check who can be offered help, and **Let them offer help** plays the offer and the answer. Speech varies by model and is not graded. Qwen3.5 9B (Q4_K_M) is the default when it is installed.
+**State awareness**, **Situation awareness** and **Memory** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. Memory cases show what is recalled, any lasting impression and its pull on company. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings and their causes, body, situation, day so far, memories, relationships and current decision, all shown on the page. **Let the model decide** lets it choose the action on each side instead. **Talking** cases check who can be approached, and **Let them talk** plays a whole chat with each side's private thoughts shown, including any invitation to train, study, rest, eat or gather together, and any news passed on. **Storm** cases compare the same moment under a clear sky and in bad weather. **Town** cases compare having no coins with having some. **Helping** cases check who can be offered help, and **Let them offer help** plays the offer and the answer. Speech varies by model and is not graded. Qwen3.5 9B (Q4_K_M) is the default when it is installed.
 
 The other six groups use isolated prototype rules in lab/scenarios.py. They illustrate planned behavior and do not test saved games, actual conversations, model timeouts, or state across restarts. The suite runs without a GPU. Run the tests from a terminal with `.venv/bin/python -m unittest`.

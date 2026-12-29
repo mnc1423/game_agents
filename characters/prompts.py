@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import food, money, sleeping
+from actions import food, market, money, sleeping
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness",
                 sleep=f"sleep for {sleeping.MINUTES // 60} hours, eases sleepiness, fatigue and pain, restores energy and health")
@@ -8,11 +8,14 @@ RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes,
 MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion and reduces hunger by {food.EAT_RELIEF}",
              gather=f"collect {food.HARVEST} portions of food in {food.GATHER_MINUTES} minutes and return to camp, tiring",
              work=f"serve and clean for {money.WORK_MINUTES // 60} hours, pays {money.count(money.WAGE)}, tiring",
-             dine=f"buy a meal and eat it for {food.EAT_MINUTES} minutes, costs {money.count(money.PRICE)} each and reduces hunger by {food.EAT_RELIEF}")
+             dine=f"buy a meal and eat it for {food.EAT_MINUTES} minutes, costs {money.count(money.PRICE)} each and reduces hunger by {food.EAT_RELIEF}") | {
+    market.FOOD: f"walk to the market and back in {market.TRIP_MINUTES} minutes with up to {market.CARRY[market.FOOD]} portions "
+                 f"of food for camp, as many as you can pay for at {money.count(market.PRICES[market.FOOD])} each",
+    market.BANDAGES: f"walk to the market and back in {market.TRIP_MINUTES} minutes with a roll of bandages you keep, costs "
+                     f"{money.count(market.PRICES[market.BANDAGES])}, makes treating someone's wounds work much better"}
 
 # The first version, kept as a backup. It nudges: it says what to weigh, whom to avoid and what is pointless.
-ORIGINAL = dict(
-    **MEALS,
+ORIGINAL = MEALS | dict(
     **RECOVERY,
     study="read and learn for 2 hours, slightly tiring",
     train="hard physical practice for 2 hours, very tiring and it hurts",
@@ -23,8 +26,7 @@ ORIGINAL = dict(
 )
 
 # Facts only. What to make of them is up to the model.
-NEUTRAL = dict(
-    **MEALS,
+NEUTRAL = MEALS | dict(
     **RECOVERY,
     study="read and learn for 2 hours, slightly tiring",
     train="hard physical practice for 2 hours, tiring and leaves you sore",

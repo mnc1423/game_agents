@@ -5,6 +5,7 @@ from actions import money, sleeping
 from actions.helping import AIDS
 from motivation.utility import Score, regard, score
 from .consequences import ACTIVITIES, prospect
+from .events import at
 from .helping import helpable, requests
 from .knowledge import untold
 from .talking import partners, promise_actions
@@ -94,7 +95,7 @@ def pick(view, choice):
     if verb == "ask":
         why = "I need help with my wounds." if plan == "tend" else "I could use a meal."
     elif verb == "drop":
-        why = f"I don't feel like {dict(train='training', dine='dining').get(plan, plan + 'ing')} with {other} any more."
+        why = f"I don't feel like {(plan.replace("buy", "buying") if plan.startswith("buy ") else dict(train="training", dine="dining").get(plan, plan + "ing"))} with {other} any more."
     elif verb == "look" and plan in AIDS:
         why = f"I want to see if {other} still needs help."
     elif verb in ("keep", "look"):
@@ -207,7 +208,7 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         verb = plan
     elif "@" in plan:
         kind, place = plan.split("@")
-        plan = kind + (" at camp" if place == "camp" else " at the "+place)
+        plan = kind + " " + at(place)
     if verb == "talk" and spoken:
         verb = "reply"
     if words is None:
