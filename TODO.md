@@ -30,7 +30,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Keep it working without a model, using scores.
 4. **Improve decisions**
    - [ ] Reduce reasons that do not fit the choice, such as "I wish to study, but Cleric is here" followed by waiting.
-   - [ ] Reconsider an activity when a friend arrives or something important happens, not only when a resented person does.
+   - [x] Reconsider an activity when a friend arrives or something important happens, not only when a resented person does.
    - [ ] Use the new speech on the Campfire page.
 
 After that: personal goals over several days, then apologies and making up.
@@ -58,7 +58,8 @@ Food is shared at camp. Hunger rises about 5 points an hour awake and half that 
 - [x] **2. Asking for help and promises** — A hurt or tired NPC can ask, and the other may refuse. Go and keep a promise, or let it go.
 - [x] **3. Hunger, eating and gathering** — Build these together, since eating needs a food supply.
 - [x] **4. Sleep and a daily rhythm** — Sleepiness builds while awake. NPCs prefer to sleep at night.
-- [ ] **5. Reconsidering activities** — React to friends arriving and important events. Then add work and coins if still wanted.
+- [x] **5. Reconsidering activities** — React to friends arriving, visible needs, their own body and important news. Impulses vary with personality.
+- [ ] **6. Work and coins** — Only if still wanted.
 
 Check every step:
 
