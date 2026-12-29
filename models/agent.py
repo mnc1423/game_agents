@@ -41,6 +41,8 @@ def options(db, actor):
     busy = db.execute(f"SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN {SOLO}",
                       (actor,)).fetchone()
     found = {}
+    if busy and busy[0] == "sleep":
+        return {}
     if busy:
         found["stay"] = (f"stay {at(view.location)} and keep {DOING[busy[0]]}{company(view, view.location)}", busy[0], view.location)
     able = prospect(db, actor)
@@ -57,7 +59,7 @@ def options(db, actor):
         found["talk@"+name] = (f"talk with {name}, who is here{doing}", "talk", view.location)
     for name, aids in helpable(db, actor).items():
         for aid in aids:
-            found[f"{aid}@{name}"] = (f"offer to {help_text(aid, name)}. They answer yes or no", aid, view.location)
+            found[f"{aid}@{name}"] = (f"offer to {help_text(aid, name)}. They answer yes or no", "talk", view.location)
     for name, aids in requests(db, actor).items():
         for aid in aids:
             key = "ask:"+aid
@@ -92,7 +94,7 @@ def impossible(db, actor):
     blocked = []
     for kind, module in ACTIVITIES.items():
         if hasattr(module, "blocked"):
-            if kind == "eat" and view.attributes["hunger"] < food.EAT_FROM:
+            if kind == "sleep" or (kind == "eat" and view.attributes["hunger"] < food.EAT_FROM):
                 continue
             if why := module.blocked(view):
                 blocked.append(f"{kind}: {why}")
