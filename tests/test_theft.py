@@ -13,7 +13,8 @@ from lab.awareness import NAMES, START, change, stage
 from models import agent
 from simulation import activities as sim, happenings, social, theft
 from simulation.knowledge import news, share
-from simulation.perception import perspective
+from simulation.events import Observation
+from simulation.perception import perspective, save
 from tests.test_helping import TABLES, Plan
 
 
@@ -109,6 +110,57 @@ class Theft(unittest.TestCase):
         self.assertNotIn("suspect:Ranger", theft.moves(self.db, "Wizard", "Knight", START))
         self.assertNotIn("Ranger", " ".join(news(self.db, "Knight", "Ranger", START, 9).values()))
 
+    def test_asking_what_they_know(self):
+        self.noticed()
+        self.change("Knight", location="camp")
+        offered = []
+
+        class Mind(Plan):
+            def turn(self, db, speaker, listener, spoken, choices, reason):
+                offered.append(choices)
+                return super().turn(db, speaker, listener, spoken, choices, reason)
+        with self.db:
+            sim.talk(self.db, "Wizard", "Knight", Mind("question:theft", "account:theft", "end"), "")
+        self.assertEqual(offered[1], ["account:theft", "evade:theft", "suspect:Cleric", "suspect:Ranger"])
+        self.assertNotIn("question:theft", offered[2])
+        # Both know about it now, so nobody spends a line on telling it.
+        self.assertFalse([c for choices in offered[1:] for c in choices if c.startswith("tell:")])
+        self.assertIn("You asked Knight about it just now. Knight said they did not see who did it.", self.situation())
+        self.assertIn("3 portions of camp food were stolen.", self.situation("Knight"))
+        self.assertNotIn("You asked", self.situation("Knight"))
+        self.assertNotIn("question:theft", theft.moves(self.db, "Wizard", "Knight", START))
+        self.assertIn("question:theft", theft.moves(self.db, "Wizard", "Cleric", START))
+
+    def test_not_answering_is_remembered(self):
+        self.noticed()
+        self.change("Knight", location="camp")
+        with self.db:
+            sim.talk(self.db, "Wizard", "Knight", Plan("question:theft", "evade:theft", "end"), "")
+        self.assertIn("Knight would not say what they know.", self.situation())
+
+    def test_a_witness_answers_with_the_truth(self):
+        self.noticed()
+        self.change("Knight", location="camp")
+        with self.db:
+            save(self.db, "Knight", Observation(f"answer:{theft.now(self.db)['id']}", START, "seen", "stranger", "", "", "camp", "a stranger hurried away from camp"))
+            sim.talk(self.db, "Wizard", "Knight", Plan("question:theft", "account:theft", "end"), "")
+        self.assertIn("A stranger hurried away from camp.", self.situation())
+
+    def test_the_thief_can_lie(self):
+        self.change("Wizard", sleepiness=90, coins=12)
+        with self.db:
+            taken = theft.take(self.db, START, "Knight", "Wizard", 5)
+            self.change("Wizard", sleepiness=0)
+            theft.notice(self.db, "Wizard", START)
+            self.change("Knight", location="camp")
+            self.assertEqual(theft.replies(self.db, "Knight", "Wizard", START), ["account:theft", "evade:theft", "confess:theft"])
+            self.assertIn("a lie", theft.knows(self.db, "Knight", START))
+            sim.talk(self.db, "Wizard", "Knight", Plan("question:theft", "account:theft", "end"), "")
+        self.assertEqual(theft.now(self.db), taken)
+        self.assertIsNone(theft.known(self.db, "Knight", START))
+        self.assertIn("Knight said they did not see who did it.", self.situation())
+        self.assertNotIn("Knight secretly", json.dumps(context(self.db, "Wizard")))
+
     def test_false_accusation(self):
         self.noticed()
         self.change("Knight", location="camp")
@@ -185,7 +237,7 @@ class Theft(unittest.TestCase):
         self.assertIn("Wizard admitted to stealing from Knight and gave everything back", self.situation("Knight"))
 
     def test_words_without_a_model(self):
-        self.assertEqual({tuple(social.THEFT[n]) for n in NAMES}, {("suspect", "accuse", "deny", "confess")})
+        self.assertEqual({tuple(social.THEFT[n]) for n in NAMES}, {("suspect", "accuse", "deny", "confess", "question", "account", "evade")})
 
     def test_dashboard_setting(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(world, "DB", Path(folder)/"save.db"):

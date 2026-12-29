@@ -11,13 +11,15 @@ from time import strftime
 
 import networkx as nx
 
-from actions import food, money
+from actions import food, money, sleeping
 
 from characters.attributes import DEFAULTS, GROUPS, RELATIONS, TEXT, modifiers
 from characters.layers import LONG, learn
 from characters.personalities import WIZARD, KNIGHT, MISSIONS, Personality, evaluate
 
 DB = Path(__file__).with_name("campfire.sqlite3")
+# Everyone begins rested, so a new game begins in the morning.
+START = sleeping.DAWN*60
 PROFILES = {
     "Wizard": WIZARD, "Knight": KNIGHT,
     "Cleric": Personality("Patient healer", 20, 45, 5, 22),
@@ -55,7 +57,7 @@ def migrate_names(db):
                        (old, role, old))
 
 
-def init(path=DB):
+def init(path=DB, minute=0):
     with closing(sqlite3.connect(path)) as db, db:
         db.executescript("""
         CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -75,7 +77,7 @@ def init(path=DB):
             note TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
         db.execute("INSERT OR IGNORE INTO meta VALUES ('seed', ?)", (secrets.token_hex(16),))
-        db.execute("INSERT OR IGNORE INTO meta VALUES ('minute', '0')")
+        db.execute("INSERT OR IGNORE INTO meta VALUES ('minute', ?)", (str(minute),))
         db.execute("INSERT OR IGNORE INTO meta VALUES ('autonomous', '0')")
         db.execute("INSERT OR IGNORE INTO meta VALUES ('food', ?)", (food.START,))
         migrate_names(db)
@@ -118,7 +120,7 @@ def new_game(path=DB):
         backup = folder / f"{stem}-{n}.sqlite3"
     with tempfile.TemporaryDirectory() as tmp:
         fresh = Path(tmp) / "fresh.sqlite3"
-        init(fresh)
+        init(fresh, START)
         with closing(sqlite3.connect(path)) as db:
             db.execute("ATTACH ? AS fresh", (str(fresh),))
             with db:

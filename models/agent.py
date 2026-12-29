@@ -1,6 +1,7 @@
 """Let a local model decide what one NPC does next. Code offers what is possible and nothing more."""
 import hashlib
 import json
+import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
@@ -24,6 +25,9 @@ WANTS = {"Wizard": "to understand magic better than anyone, through patient stud
          "Knight": "to be the strongest fighter alive, through hard training",
          "Cleric": "to learn every remedy and keep friends well",
          "Ranger": "to stay quick and sharp, and never sit still for long"}
+
+# Added to the seed when a line has to be said again in other words.
+REPHRASE = 1000
 
 
 def company(view, place):
@@ -143,6 +147,7 @@ def meaning(choice, other, opening, known, a={}):
         return f"tell {other} that you suspect {plan} of the theft, without proof"
     if plan == "theft":
         return dict(accuse=f"accuse {other} to their face of the theft, without proof", deny="say that you did not do it",
+                    question=f"ask {other} what they know about the theft", account=a.get("account"), evade=f"do not answer {other}'s question",
                     confess="admit that you did it and give back what you still have")[verb]
     if verb == "about":
         return f"ask {other} when they last saw {plan}"
@@ -222,6 +227,10 @@ def decide(model, db, actor, *, base, token=None, seed=7):
                 say=reply["say"].strip(), layers=layers, unknown=[n for n in unknown(layers, said) if n != actor])
 
 
+def same_words(a, b):
+    return re.findall(r"\w+", a.lower()) == re.findall(r"\w+", b.lower())
+
+
 def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None, seed=7):
     """One line of a chat. The reason is why this NPC came over, known only to them."""
     layers, opening = notes(db, actor, other)
@@ -237,13 +246,16 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     # Neither choice is always listed first.
     choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
     minute = Clock(db).minute
-    known, mine = news(db, actor, other, minute), perspective(db, actor).attributes | dict(minute=minute)
+    known, mine = news(db, actor, other, minute), perspective(db, actor).attributes | dict(minute=minute, account=theft.knows(db, actor, minute))
     user = words + f"\nThis is line {len(lines)+1} of at most {MAX_LINES}.\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known, mine)}" for k in choices) + limits(db, actor, chatting=True)
     feelings = ["closer", "same", "further"]
     fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),
                   say=dict(type="string"), feeling=dict(type="string", enum=feelings))
     schema = dict(type="object", additionalProperties=False, required=list(fields), properties=fields)
     reply = request(model, system, user, schema, base, token, seed, .7, 180)
+    if any(name == actor and same_words(say, reply["say"]) for name, say in lines):
+        # They said exactly this before. One more try, and that one counts.
+        reply = request(model, system, user, schema, base, token, seed+REPHRASE, .7, 180)
     result = {k: str.strip(reply[k]) for k in fields}
     if not result["say"] or result["choice"] not in choices or result["feeling"] not in feelings:
         raise ValueError("Invalid turn")

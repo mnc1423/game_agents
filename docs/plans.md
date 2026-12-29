@@ -147,7 +147,8 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 
 - **Kept for decisions:** the choice before the reason. Shorter option texts did not help (11 did not fit) and a second look helped little (8).
 - **Kept for chats:** the line count, a refusal that also ends the talk, and ending when a plan is put off until later. The reason still comes first here, because the other order made chats longer.
-- **Still open:** new saves are just above the goal of one chat in ten. Four of the five long chats were about the theft. A speaker sometimes repeats their own line word for word.
+- **Added afterwards:** characters can ask what someone knows about a theft, and remember the answer. A line someone has already said word for word is asked for once more. A new game begins at 06:00, because starting rested at midnight left everyone awake for about 20 hours on the first day.
+- **Still open:** new saves were just above the goal of one chat in ten, and four of the five long ones were about the theft. Replaying ten theft chats with six seeds each gave 25 of 60 at six lines before asking was added and 19 of 60 after, which may be chance. Most long ones move on to something new, such as keeping watch. Nobody repeated their own line in the last 60, against 3 before.
 
 The original plan follows.
 
@@ -215,4 +216,3 @@ Comes after theft, which gives NPCs more to apologize for.
 ## After these
 
 - Run a full week with the local model and every event switched on. Look for repeated chats, stuck NPCs, and friendships that all drift the same way.
-- Check why sleepiness still reaches 100 at times.

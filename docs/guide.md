@@ -65,6 +65,7 @@ Without a model, compassion and duty make characters leave food for others, less
 **Send a thief** brings an outsider who waits until nobody awake is at camp. They take half the food stores or up to 10 coins from someone asleep.
 
 - **Finding out:** anyone awake at camp notices missing food. Only the owner notices missing coins. Now and then someone outdoors sees a stranger hurrying away, which settles the question for them and for anyone they tell.
+- **Asking around:** characters can ask someone what they know about the theft, once per person. The other can answer, name someone they suspect, or decline to answer. The answer comes from what they know, so a witness settles it. A thief in the party can lie. Whoever asked remembers the answer.
 - **Suspicion:** characters can tell someone whom they suspect, or accuse a person to their face. A suspicion always stays marked as unproven, also when it is passed on. Someone wrongly accused trusts the accuser less and resents it.
 - **Keeping watch:** the thief tries again exactly one day later. Anyone keeping watch at camp catches them and gets everything back. Someone merely awake scares them off.
 - **Party thieves:** with **NPCs may steal** on, a character with fewer than 4 coins can take up to 10 from a sleeping companion when nobody else is awake there. This is rare. They can confess and give back what they still have, or deny it when accused. It is off by default.
@@ -90,7 +91,7 @@ Without a model, courage and duty favor fighting, while caution, fear and wounds
 
 **Random events** brings a storm about one day in seven, an illness about one day in ten, a disappearance or a food shortage about one day in twelve each, a thief about one day in fourteen, an attack about one day in twenty, a visitor or a job about one day in eight, and a festival or bad news about one day in fifteen. A disappearance never starts during a storm or an illness. It is off by default. The same save always gets the same events.
 
-**New game** resets the characters, relationships, clock and journal. It first copies your save to `backups/`. To go back, stop the dashboard and copy a backup over `campfire.sqlite3`.
+**New game** resets the characters, relationships, clock and journal. It begins at 06:00 with everyone rested. It first copies your save to `backups/`. To go back, stop the dashboard and copy a backup over `campfire.sqlite3`.
 
 ### Scores or a model
 

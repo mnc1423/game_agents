@@ -82,7 +82,7 @@ class Simulation(unittest.TestCase):
         self.assertIn("unchanged", reply["error"])
         self.assertEqual(dump(world.DB), before)
         status, state = self.request("/sim/new", {"confirm": True})
-        self.assertEqual((status, state["minute"], state["journal"], state["next"]), (200, 0, [], None))
+        self.assertEqual((status, state["minute"], state["journal"], state["next"]), (200, world.START, [], None))
         saved = world.snapshot(world.DB)
         self.assertEqual((saved["characters"]["Wizard"]["caution"], saved["edges"]["Wizard"]["Knight"]["trust"]), (30, 50))
         self.assertEqual(dump(world.DB.parent / state["backup"]), before)

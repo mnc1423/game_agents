@@ -202,6 +202,12 @@ def decide(view, other, choices, count, roll, reason):
     tell = next((c for c in choices if c.startswith("tell:")), None)
     if tell and len(choices) == 2 and "talk" in choices:
         return tell, "They need to know what I saw."
+    if "account:theft" in choices:
+        if "confess:theft" in choices and bond > -20 and a["duty"] + a["compassion"] >= 25 + roll%51:
+            return "confess:theft", "I cannot lie about this."
+        if bond <= -40:
+            return "evade:theft", "I owe them no answer."
+        return "account:theft", "They may as well hear it from me."
     if "deny:theft" in choices:
         if "confess:theft" in choices and a["duty"] + a["compassion"] >= 25 + roll%51:
             return "confess:theft", "I cannot lie about this."
@@ -213,6 +219,8 @@ def decide(view, other, choices, count, roll, reason):
     blamed = [c for c in choices if c.startswith("suspect:") and bonded(view, c[8:]) <= -20]
     if blamed and bond > -20:
         return min(blamed, key=lambda c: bonded(view, c[8:])), "I never trusted them."
+    if "question:theft" in choices and bond > -40 and count < 3 and roll%2:
+        return "question:theft", "They may have seen something."
     if "accept:pact" in choices:
         if a["compassion"] + a["duty"] + .4*bond - .4*a["hunger"] >= 20 + roll%31:
             return "accept:pact", "That seems fair to everyone."
@@ -282,6 +290,9 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         verb = "reply"
     if verb in THEFT[speaker]:
         words = THEFT[speaker][verb].format(plan)
+    if verb == "account" and view.attributes.get("solved"):
+        fact = theft.answer(db, speaker, theft.known(db, speaker, view.minute)[0])[1]
+        words = retold(speaker, fact[0].upper()+fact[1:].rstrip(".")+".", "I")
     if plan == "pact" or verb == "pact":
         words = PACT[speaker][dict(accept="yes", refuse="no").get(verb, "ask")]
     if words is None:
@@ -305,10 +316,14 @@ def reaction(bond, verb, mood):
 
 # After a theft: naming a suspect, accusing someone, and answering that.
 THEFT = {
-    "Wizard": dict(suspect="I have no proof, but I suspect {} of the theft.", accuse="Things have gone missing. Was it you?", deny="It was not. Look elsewhere.", confess="It was I. I regret it. Here."),
-    "Knight": dict(suspect="My money's on {} for the theft. Can't prove it.", accuse="You stole it. Admit it!", deny="How dare you! I'm no thief!", confess="It was me. Take it back."),
-    "Cleric": dict(suspect="I hate to say it, but I wonder if {} took it.", accuse="Please be honest with me. Did you take it?", deny="I would never do that.", confess="I'm so sorry. It was me. Please, have it back."),
-    "Ranger": dict(suspect="Bet you it was {} who took it! Just a hunch.", accuse="Hey! It was you, wasn't it?", deny="What? No way! Not me!", confess="Okay, okay! It was me! Here!"),
+    "Wizard": dict(suspect="I have no proof, but I suspect {} of the theft.", accuse="Things have gone missing. Was it you?", deny="It was not. Look elsewhere.", confess="It was I. I regret it. Here.",
+                   question="Something was stolen. Did you see who did it?", account="I did not see who did it.", evade="I would rather not discuss it."),
+    "Knight": dict(suspect="My money's on {} for the theft. Can't prove it.", accuse="You stole it. Admit it!", deny="How dare you! I'm no thief!", confess="It was me. Take it back.",
+                   question="We've been robbed. See anything?", account="Didn't see who did it.", evade="Not talking about it."),
+    "Cleric": dict(suspect="I hate to say it, but I wonder if {} took it.", accuse="Please be honest with me. Did you take it?", deny="I would never do that.", confess="I'm so sorry. It was me. Please, have it back.",
+                   question="Something was taken. Did you happen to see who did it?", account="I'm sorry, I didn't see who did it.", evade="Please, I'd rather not talk about it."),
+    "Ranger": dict(suspect="Bet you it was {} who took it! Just a hunch.", accuse="Hey! It was you, wasn't it?", deny="What? No way! Not me!", confess="Okay, okay! It was me! Here!",
+                   question="Somebody robbed us! See who it was?", account="Nope, didn't see who did it!", evade="Not in the mood for questions!"),
 }
 
 # Agreeing to eat less while food is short.

@@ -128,6 +128,12 @@ class Agent(unittest.TestCase):
         sent = json.loads(call.call_args[0][0].data)
         self.assertIn('Knight: "Ranger!"', sent["messages"][1]["content"])
         self.assertIn("This is line 2 of at most 6.", sent["messages"][1]["content"])
+        # Their own line again, word for word, is asked for once more. Someone else's line is not theirs.
+        again = Reply(json.dumps(dict(answer, say="hello")))
+        for lines, calls in (([("Wizard", "Hello."), ("Knight", "Ranger!")], 2), ([("Knight", "Hello.")], 1)):
+            with patch("models.agent.urlopen", side_effect=[again, Reply(json.dumps(dict(answer, say="Still here.")))]) as call:
+                said = mind.turn(db, "Wizard", "Knight", lines, ["talk", "end"])["say"]
+            self.assertEqual((said, call.call_count), ("Still here." if calls == 2 else "hello", calls))
         self.assertIn("Decision:", sent["messages"][0]["content"])
         self.assertEqual(sent["max_tokens"], 180)
         db.execute("UPDATE characters SET profile=json_set(profile,'$.location','camp') WHERE name='Knight'")

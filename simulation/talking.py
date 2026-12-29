@@ -92,6 +92,8 @@ def answers(db, speaker, listener, asked, possible, minute):
     choices = ["refuse:"+asked]
     if asked == "theft":
         return ["deny:theft"] + ["confess:theft"] * (theft.now(db).get("thief") == speaker)
+    if asked == "account":
+        return theft.replies(db, speaker, listener, minute)
     if asked == "pact":
         return ["accept:pact", *choices]
     if asked == "ask:buy" and perspective(db, speaker).attributes["coins"] < money.PRICE:
@@ -190,7 +192,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
             if not agreed and i < MAX_LINES-1 and shortage.can_suggest(db, speaker, listener, minute):
                 choices.append("pact:food")
             if speaker not in {name for _, name, _, _ in about_theft}:
-                choices += [c for c in theft.moves(db, speaker, listener, minute) if i < MAX_LINES-1 or not c.startswith("accuse:")]
+                choices += [c for c in theft.moves(db, speaker, listener, minute) if i < MAX_LINES-1 or not c.startswith(("accuse:", "question:"))]
             # Someone just asked when they last saw a person and they can say.
             if question and (known := [e.id for e in untold(db, speaker, listener, minute) if e.kind == "absent" and e.other == question]):
                 choices = [f"tell:{known[0]}", "talk"]
@@ -243,11 +245,16 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
             offer = speaker, activity.split("@")[0]
         if verb == "help":
             helper = speaker
+        if asked == "account":
+            theft.account(db, speaker, listener, minute, place, evaded=verb == "evade")
         asked = activity if verb in ("invite", "help") else None
         if verb in ("suspect", "accuse", "confess", "deny"):
             about_theft.append((verb, speaker, listener, activity))
         if verb == "accuse":
             asked = "theft"
+        if verb == "question":
+            asked = "account"
+            theft.question(db, speaker, listener, minute, place)
         if verb == "pact":
             asked, agreed = "pact", "no"
         if verb == "ask":

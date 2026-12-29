@@ -75,6 +75,12 @@ def suspected(db, actor, key):
                          ORDER BY id""", (actor, key.replace("stolen", "suspect")+":*")).fetchall()
 
 
+def accounts(db, actor, key):
+    """What each person said when this NPC asked them about the theft, and when."""
+    return {n: (fact, minute) for n, fact, minute in db.execute("""SELECT subject,fact,minute FROM observations WHERE observer=? AND kind='account'
+                                                                   AND event_id GLOB ? ORDER BY id""", (actor, key.replace("stolen", "account")+":*"))}
+
+
 def others(db, actor):
     return [n for n, in db.execute("SELECT name FROM characters WHERE name!=? ORDER BY rowid", (actor,))]
 
@@ -89,7 +95,49 @@ def moves(db, speaker, listener, minute):
     named = {who for who, by, _ in suspected(db, speaker, mine[0]) if by == speaker}
     accused = db.execute("SELECT 1 FROM observations WHERE observer=? AND kind='accused' AND subject=? AND other=? AND event_id GLOB ?",
                          (speaker, listener, speaker, mine[0].replace("stolen", "accused")+":*")).fetchone()
-    return ([] if accused else ["accuse:theft"]) + [f"suspect:{n}" for n in others(db, speaker) if n != listener and n not in named]
+    ask = [] if listener in accounts(db, speaker, mine[0]) else ["question:theft"]
+    return ask + ([] if accused else ["accuse:theft"]) + [f"suspect:{n}" for n in others(db, speaker) if n != listener and n not in named]
+
+
+def question(db, speaker, listener, minute, place):
+    """Asking someone about the theft also tells them that it happened. From then on, neither has to tell the other."""
+    from .knowledge import share
+    for teller, other in ((speaker, listener), (listener, speaker)):
+        mine = known(db, teller, minute)
+        # The thief needs no telling.
+        if mine and other != now(db).get("thief"):
+            row = db.execute("SELECT id FROM observations WHERE observer=? AND kind='stolen' AND event_id=?", (teller, mine[0])).fetchone()
+            share(db, teller, other, row[0], minute, place)
+
+
+def replies(db, speaker, listener, minute):
+    """Ways to respond when asked. The thief can lie or own up."""
+    mine = [m for m in moves(db, speaker, listener, minute) if m.startswith(("suspect:", "confess:"))]
+    return ["account:theft", "evade:theft", *mine]
+
+
+def knows(db, actor, minute):
+    """What this NPC would answer when asked who did it."""
+    if now(db).get("thief") == actor:
+        return "say that you did not see who did it, which is a lie"
+    mine = known(db, actor, minute)
+    if not mine:
+        return ""
+    found = answer(db, actor, mine[0])
+    return f"tell them what you know: {found[1]}" if found else "say that you did not see who did it"
+
+
+def account(db, speaker, asker, minute, place, evaded=False):
+    """The answer reaches only the person who asked. A lie sounds the same as the truth."""
+    from .perception import save, tell
+    key = known(db, asker, minute)[0]
+    found = not evaded and answer(db, speaker, key) and now(db).get("thief") != speaker
+    if found:
+        row = db.execute(f"SELECT id FROM observations WHERE observer=? AND kind IN {ANSWERS} AND event_id=? ORDER BY id LIMIT 1",
+                         (speaker, key.replace("stolen", "answer"))).fetchone()
+        tell(db, speaker, asker, row[0])
+    said = "would not say what they know" if evaded else "told you who did it" if found else "said they did not see who did it"
+    save(db, asker, Observation(f"{key.replace('stolen', 'account')}:{speaker}", minute, "self", "account", speaker, asker, place, f"{speaker} {said}"))
 
 
 def suspect(db, speaker, listener, person, minute, place):
@@ -179,6 +227,7 @@ def described(db, actor, minute):
         return notes + [f"{found[1][0].upper()+found[1][1:]}."]
     notes.append("You do not know who did it. It may have been a party companion or an outsider.")
     notes += [f"You last saw {n} {words} {ago(minute-seen)}." for n, (seen, words, _) in sorted(sightings(db, actor).items())]
+    notes += [f"You asked {n} about it {ago(minute-asked)}. {said}." for n, (said, asked) in accounts(db, actor, key).items()]
     for person, by, source in suspected(db, actor, key):
         if person != actor:
             notes.append(f"You suspect {person}, without proof." if by == actor else f"{source[5:]} told you that {by if by != source[5:] else 'they'} "

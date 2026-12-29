@@ -397,7 +397,7 @@ if __name__ == "__main__":
         raise SystemExit
 
     signal.signal(signal.SIGTERM, shutdown)
-    world.init()
+    world.init(minute=world.START)
     server = ThreadingHTTPServer(("127.0.0.1", 8765), Handler)
     print("Campfire is ready: http://127.0.0.1:8765/ (Ctrl+C to stop)", flush=True)
     server.serve_forever()
