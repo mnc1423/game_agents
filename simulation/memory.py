@@ -10,6 +10,8 @@ KINDS = {
     "repair": (50, 1, "{a} accepted an apology from {b}", "You often make amends with {person}"),
     "help": (30, 1, "{a} and {b} helped villagers", "You often help villagers with {person}"),
     "avoided": (25, -1, "{a} walked out to avoid {b}", ("{person} keeps walking out on you", "You keep walking out on {person}")),
+    "aided": (30, 1, "{b} looked after {a}", ("You often look after {person}", "{person} often looks after you")),
+    "unaided": (25, 0, "{b} did not want help from {a}", ("You keep turning down {person}'s help", "{person} keeps turning down your help")),
     "talked": (15, 1, "{a} talked with {b}", None),
     "refused": (20, -1, "{b} did not want to talk to {a}", ("You keep turning {person} away", "{person} keeps turning you away")),
     "train": (20, 1, "{a} trained with {b}", "You often train with {person}"),
@@ -20,6 +22,8 @@ KINDS = {
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
+# Told from one side: who did it matters.
+ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided")
 
 
 @dataclass(frozen=True)
@@ -74,7 +78,7 @@ def personal(db, actor, minute, since=0):
 def impressions(db, actor, minute):
     counts = defaultdict(Counter)
     for person, e in personal(db, actor, minute, minute-30*DAY):
-        subject = e.subject if e.kind in ("betrayed", "rescued", "avoided", "refused") else actor
+        subject = e.subject if e.kind in ONE_SIDED else actor
         counts[person][e.kind, subject] += 1
     shared = sorted((c["together", actor] for c in counts.values()), reverse=True) + [0, 0]
     result = {}
@@ -99,7 +103,7 @@ def warmth(db, actor, minute):
     # Only the strongest memory of each kind counts, so routine contact cannot pile up.
     strongest = defaultdict(dict)
     for person, e in personal(db, actor, minute):
-        if e.kind in ("betrayed", "rescued", "refused") and actor != e.subject:
+        if e.kind in ("betrayed", "rescued", "refused", "aided") and actor != e.subject:
             continue
         if e.kind == "avoided" and actor != e.other:
             continue

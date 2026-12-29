@@ -10,6 +10,7 @@ from simulation import activities as sim
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
+from simulation.helping import helpable
 from simulation.talking import partners
 
 NAMES = list(world.PROFILES)
@@ -208,3 +209,43 @@ def talking(character, other, bond, doing, asked):
     why = "they are asleep" if doing == "Resting" else {
         ASKED[0]: "they are here", ASKED[1]: "they talked recently", ASKED[2]: "they were turned down"}[asked]
     return {"Can talk": allowed, "Why": why}
+
+
+CONDITIONS = {"Fine": {}, "Tired": dict(fatigue=65, energy=35), "Hurt": dict(health=40, pain=50),
+              "Tired and hurt": dict(fatigue=85, energy=15, health=40, pain=50)}
+HELPED = ["Never", "Helped an hour ago", "Turned down an hour ago"]
+
+
+def help_saves(character, other, bond, condition, before, decided=True):
+    """The same moment, with the other person fine and then in the given condition."""
+    if character == other:
+        raise ValueError
+    saves = []
+    for looks in ("Fine", condition):
+        db = stage(character)
+        with db:
+            change(db, other, location="camp", **CONDITIONS[looks])
+            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?",
+                       (json.dumps(BONDS[bond]), character, other))
+            if bond in PAST:
+                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            if before == HELPED[2]:
+                record(db, Event("lab:help", START-60, "unaided", character, "camp", other))
+            elif before == HELPED[1]:
+                record(db, Event("lab:help", START-60, "aided", other, "camp", character))
+                for kind in ("tended", "fed"):
+                    db.execute("INSERT INTO events(event_id,minute,kind,actor,location,target,done) VALUES (?,?,?,?,?,?,1)",
+                               (f"{kind}:{other}:{character}:{START-90}", START-60, kind, other, "camp", character))
+        saves.append(db)
+    return saves
+
+
+def helping(character, other, bond, condition, before):
+    fine, db = help_saves(character, other, bond, condition, before)
+    aids = helpable(db, character).get(other, [])
+    fine.close()
+    db.close()
+    words = dict(tend="treat their wounds", feed="cook for them")
+    why = "they look fine" if condition == "Fine" else {
+        HELPED[0]: "it shows", HELPED[1]: "they were just helped", HELPED[2]: "they turned help down"}[before]
+    return {"Can offer to": " or ".join(words[aid] for aid in aids) or "nothing", "Why": why}

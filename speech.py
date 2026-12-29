@@ -4,8 +4,10 @@ import re
 from urllib.request import Request, urlopen
 
 import prompts
+from actions import helping
 from layers import LONG
 from motivation.utility import regard
+from simulation.helping import profile
 from simulation.knowledge import near, promises
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall
 from simulation.perception import nearby, perspective
@@ -25,6 +27,7 @@ FEELINGS = dict(anger="angry", sadness="sad", fear="afraid", anxiety="anxious", 
                 loneliness="lonely", gratitude="grateful", excitement="excited", jealousy="jealous",
                 embarrassment="embarrassed")
 BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry")
+STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]}
 DOING = dict(rest="resting", study="studying", train="training")
 
 
@@ -39,7 +42,7 @@ def at(place):
 def cause(happened, key):
     """The latest thing within a day that stirred this feeling, in words."""
     for e in happened:
-        if e.age < 1440 and EVENTS.get(e.kind, ("", {}))[1].get(key, 0) > 0:
+        if e.age < 1440 and STIRS.get(e.kind, {}).get(key, 0) > 0:
             return "since " + KINDS[e.kind][2].format(a="you", b=e.other) + " " + ago(e.age)
     return ""
 
@@ -64,12 +67,19 @@ def span(minutes):
     return f"{hours:g} hour{'s' * (hours != 1)}"
 
 
+def present(db, name):
+    """What anyone can see of someone at the same place."""
+    asleep = db.execute("SELECT 1 FROM events WHERE actor=? AND kind='rest' AND done=0", (name,)).fetchone()
+    looks = " and ".join(helping.signs(profile(db, name)).values())
+    return f"{name} is here with you" + (", asleep" if asleep else "") + (f", and looks {looks}" if looks else "") + "."
+
+
 def today(db, actor, minute):
     """What the NPC has done since they last slept, so they need not guess."""
     done, woke = [], None
     for event_id, kind, end, partner in db.execute("""
             SELECT event_id,kind,minute,target FROM events WHERE actor=? AND done=1
-            AND kind IN ('rest','study','train','idle') AND minute>? AND minute<=? ORDER BY minute,seq
+            AND kind IN ('rest','study','train','idle','tend','tended','feed','fed') AND minute>? AND minute<=? ORDER BY minute,seq
             """, (actor, minute-1440, minute)):
         length = end - int(event_id.rsplit(":", 1)[1])
         if kind == "rest" and length >= 60:
@@ -80,7 +90,8 @@ def today(db, actor, minute):
             else:
                 done.append([kind, partner, length])
     verbs = dict(rest="rested", study="studied", train="trained", idle="stood around doing nothing")
-    parts = [verbs[kind] + (f" with {partner}" if partner else "") + f" for {span(length)}" for kind, partner, length in done]
+    parts = [(helping.DONE[kind].format(partner) if kind in helping.DONE else
+              verbs[kind] + (f" with {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
     if woke is None:
         return ["So far you " + ", then ".join(parts) + "."] if parts else []
     return [f"You woke up {ago(minute-woke)}." + (" Since then you " + ", then ".join(parts) + "." if parts else "")]
@@ -111,7 +122,7 @@ def context(db, actor, partner=None):
         body.append("badly hurt")
 
     others = [n for n in nearby(db, view.location) if n != actor]
-    here = [f"{n} is here with you." for n in others] or ["Nobody else is here."]
+    here = [present(db, n) for n in others] or ["Nobody else is here."]
     away = []
     for memory in view.memories:
         if memory.kind == "whereabouts" and memory.subject not in others:

@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from pathlib import Path
 from threading import Barrier, Thread
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 import dashboard
 import world
@@ -126,6 +126,16 @@ class Simulation(unittest.TestCase):
         self.assertEqual(wizard["options"], ["study", "train"])
         for key in "fatigue energy sleepiness stress pain confidence motivation health mood".split():
             self.assertEqual(wizard[key], world.DEFAULTS[key])
+
+    def test_offer_help_in_the_lab(self):
+        def ask(*values):
+            data = dict(group="Helping", values=list(values), talk=True, model="m")
+            with patch.object(dashboard, "discover", return_value={"m": Mock(label="M")}), \
+                    patch.object(dashboard, "runner"), patch.object(dashboard, "chat", return_value=dict(lines=[])) as chat:
+                return self.request("/speak", data)[0], chat.call_args
+        status, call = ask("Cleric", "Wizard", "Friend", "Tired", "Never")
+        self.assertEqual((status, call.kwargs, call.args[1:3]), (200, dict(aid="feed"), ("Cleric", "Wizard")))
+        self.assertEqual(ask("Cleric", "Wizard", "Friend", "Fine", "Never"), (400, None))
 
     def test_knowledge(self):
         self.assertIn(b"Who knows what", self.request("/knowledge")[1])

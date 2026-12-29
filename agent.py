@@ -4,9 +4,11 @@ import json
 from urllib.request import Request, urlopen
 
 import prompts
+from actions.helping import AIDS, signs
 from motivation.utility import regard
 from simulation.clock import Clock
 from simulation.consequences import ACTIVITIES, prospect
+from simulation.helping import helpable, needs, profile
 from simulation.knowledge import news
 from simulation.talking import partners
 from simulation.memory import ago
@@ -52,7 +54,14 @@ def options(db, actor):
         row = db.execute("SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN ('study','train')", (name,)).fetchone()
         doing = ", " + DOING[row[0]] if row else ""
         found["talk@"+name] = (f"talk with {name}, who is here{doing}", "talk", view.location)
+    for name, aids in helpable(db, actor).items():
+        for aid in aids:
+            found[f"{aid}@{name}"] = (f"offer to {help_text(aid, name)}. They answer yes or no", aid, view.location)
     return found
+
+
+def help_text(aid, name):
+    return prompts.HELP[aid].format(who=name, whose=name+"'s")
 
 
 def impossible(db, actor):
@@ -62,8 +71,10 @@ def impossible(db, actor):
             for kind, module in ACTIVITIES.items() if not module.propose(view)]
 
 
-def limits(db, actor):
+def limits(db, actor, chatting=False):
     blocked = impossible(db, actor)
+    if not chatting:
+        blocked += [f"help {name}, who looks {signs(profile(db, name))[aid]}: {why}" for name, aid, why in needs(db, actor) if why]
     return "\nNot possible now:\n" + "\n".join(f"- {item}" for item in blocked) if blocked else ""
 
 
@@ -72,6 +83,10 @@ def meaning(choice, other, opening, known):
     verb, _, plan = choice.partition(":")
     if verb == "tell":
         return f"tell {other} what you know: {known[int(plan)]}"
+    if plan in AIDS:
+        return {"help": f"offer to {help_text(plan, other)}. They answer yes or no",
+                "accept": f"say yes, stop what you are doing and let {other} {prompts.HELP[plan].format(who='you', whose='your')}",
+                "refuse": f"say no to {other}'s help"}[verb]
     if plan:
         kind, place = plan.split("@")
         together = f"{kind} together {at(place)}, {prompts.WORDING[kind]}"
@@ -143,7 +158,7 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     # Neither choice is always listed first.
     choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
     known = news(db, actor, other, Clock(db).minute)
-    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known)}" for k in choices) + limits(db, actor)
+    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known)}" for k in choices) + limits(db, actor, chatting=True)
     feelings = ["closer", "same", "further"]
     fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),
                   say=dict(type="string"), feeling=dict(type="string", enum=feelings))

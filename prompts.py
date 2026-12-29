@@ -21,4 +21,10 @@ NEUTRAL = dict(
     decide="Decide what to do next.",
 )
 
+# Help for someone who looks hurt or tired, for both sets.
+HELP = dict(
+    tend="treat {whose} wounds for half an hour, eases pain and heals a little",
+    feed="cook {who} a warm meal, half an hour, eases tiredness a little",
+)
+
 WORDING = NEUTRAL

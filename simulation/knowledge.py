@@ -11,7 +11,8 @@ from .perception import save, tell
 
 # News, and the words that give it away when said aloud.
 NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail", "success": "succe|won",
-              "repair": "apolog", "avoided": "walked out|avoid", "refused": "refuse|turned .*(down|away)|not want to talk"}
+              "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|cooked for|helped",
+              "refused": "refuse|turned .*(down|away)|not want to talk"}
 PROMISE_LASTS = 2 * DAY
 
 

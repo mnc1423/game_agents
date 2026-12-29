@@ -1,5 +1,5 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
-from awareness import (ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
+from awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves)
 from personalities import MISSIONS, invitation
 from speech import context
@@ -144,6 +144,14 @@ GROUPS = {
         ("Recent chat", ["Wizard","Ranger","Neutral","Nothing",ASKED[1]], [False,"they talked recently"]),
         ("Turned down", ["Cleric","Wizard","Friend","Studying",ASKED[2]], [False,"they were turned down"]),
         ("Old betrayal", ["Wizard","Knight","Betrayer","Nothing","Never"], [True,"they are here"])]),
+    "Helping": (helping, dict(character=NAMES, other=NAMES, bond=list(BONDS), condition=list(CONDITIONS), before=HELPED), [
+        ("Hurt friend", ["Cleric","Wizard","Friend","Hurt","Never"], ["treat their wounds","it shows"]),
+        ("Tired companion", ["Ranger","Knight","Neutral","Tired","Never"], ["cook for them","it shows"]),
+        ("Tired and hurt", ["Wizard","Cleric","Neutral","Tired and hurt","Never"], ["treat their wounds or cook for them","it shows"]),
+        ("Hurt betrayer", ["Wizard","Knight","Betrayer","Hurt","Never"], ["treat their wounds","it shows"]),
+        ("Nobody needs help", ["Cleric","Ranger","Friend","Fine","Never"], ["nothing","they look fine"]),
+        ("Just helped", ["Cleric","Knight","Neutral","Hurt",HELPED[1]], ["nothing","they were just helped"]),
+        ("Turned down", ["Cleric","Knight","Neutral","Hurt",HELPED[2]], ["nothing","they turned help down"])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -200,7 +208,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Talking": (talk_saves, ("Alone", "With them")),
+SAVES = {"Helping": (help_saves, ("They look fine", "In this condition")),
+         "Talking": (talk_saves, ("Alone", "With them")),
          "State awareness": (state_saves, ("Rested and calm", "In this state")),
          "Situation awareness": (situation_saves, ("Alone", "With them")),
          "Memory": (memory_saves, ("If it never happened", "Remembering it"))}

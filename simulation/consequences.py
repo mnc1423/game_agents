@@ -4,19 +4,20 @@ import json
 from sqlite3 import Connection
 
 from layers import MEDIUM, normal
-from actions import resting, studying, training
+from actions import helping, resting, studying, training
 from .clock import Clock
 from .events import Event
 from .perception import perspective
 
 ACTIVITIES = {"rest": resting, "study": studying, "train": training}
+EFFECTS = {kind: module.EFFECTS for kind, module in ACTIVITIES.items()} | helping.EFFECTS
 
 
 def apply_once(db: Connection, event: Event) -> bool:
     row = db.execute("""
         SELECT event_id, minute, kind, actor, location, target, done FROM events WHERE event_id=?
     """, (event.event_id,)).fetchone()
-    if not row or Event(*row[:6]) != event or (event.kind != "idle" and event.kind not in ACTIVITIES):
+    if not row or Event(*row[:6]) != event or (event.kind != "idle" and event.kind not in EFFECTS):
         raise ValueError("invalid activity event")
     if event.minute > Clock(db).minute:
         raise ValueError("activity is not due")
@@ -27,7 +28,8 @@ def apply_once(db: Connection, event: Event) -> bool:
         db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
         return True
 
-    finish(db, event, event.minute, event.kind)
+    done = helping.DONE.get(event.kind, event.kind)
+    finish(db, event, event.minute, done.format(event.target))
     return True
 
 
@@ -75,7 +77,7 @@ def wear(profile, event, end):
     """Apply an activity's effects, in proportion when it ends early."""
     started = int(event.event_id.rsplit(":", 1)[1])
     changes = []
-    for key, delta in ACTIVITIES[event.kind].EFFECTS.items():
+    for key, delta in EFFECTS[event.kind].items():
         old = profile[key]
         if delta > 0 and key in MEDIUM:
             baseline = normal(profile, key)

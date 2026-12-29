@@ -76,6 +76,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <script>
 const byId = id => document.getElementById(id)
 const kinds = {rest:'Resting', study:'Studying', train:'Training'}
+const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', feed:'Cooking for someone', fed:'Eating a shared meal'}
 const pad = n => String(n).padStart(2,'0')
 function time(minute, separator=' · ') {
   return 'Day '+(1+Math.floor(minute/1440))+separator+pad(Math.floor(minute/60)%24)+':'+pad(minute%60)
@@ -93,14 +94,14 @@ function card(person, minute) {
   add(panel,'h2',person.name)
   const activity = person.activity
   const place = person.location === 'camp' ? 'at camp' : 'at the '+person.location
-  add(panel,'p',(activity ? kinds[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
-  if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join('. '))
+  add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
+  if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join(' '))
   if (person.reason) add(panel,"p","Why: "+person.reason)
   if (activity) {
     const progress = add(panel,'progress','')
     progress.max = activity.ends - activity.started
     progress.value = minute - activity.started
-    progress.setAttribute('aria-label',kinds[activity.kind])
+    progress.setAttribute('aria-label',doingWords[activity.kind])
   }
   for (const key of ['fatigue','energy','sleepiness','stress','pain','confidence']) {
     const label = add(panel,'label',key[0].toUpperCase()+key.slice(1))
@@ -135,8 +136,8 @@ function scene(characters) {
   for (const [i,name] of places.entries()) {
     const person = characters.find(c => c.name === name)
     const kind = person.activity?.kind
-    if (kind) paintIcon(ctx,kind,45+i*90)
-    labels.push(name+' '+(kinds[kind] || 'idle')+' ('+person.location+')')
+    if (kind in kinds) paintIcon(ctx,kind,45+i*90)
+    labels.push(name+' '+(doingWords[kind] || 'idle')+' ('+person.location+')')
     const bubble = add(voices,'div','')
     const button = add(bubble,'button',name)
     add(bubble,'small',person.location)
@@ -156,7 +157,7 @@ function render(state) {
   byId('journal').replaceChildren()
   for (const note of state.journal) add(byId('journal'),'li',note)
   byId('notice').textContent = (state.finished || []).map(
-    event => event.actor+' finished '+kinds[event.kind].toLowerCase()+' at '+time(event.minute,' ')
+    event => event.actor+' finished '+doingWords[event.kind].toLowerCase()+' at '+time(event.minute,' ')
   ).join('. ')
   if (state.mind) byId('notice').textContent += (state.finished?.length ? '. ' : '')+state.decisions+' decisions by '+state.mind+(state.mind_failed ? '. The model stopped answering, so scores decided the rest.' : '')
   if (state.backup) byId('notice').textContent = 'New game started. Your old save is in '+state.backup

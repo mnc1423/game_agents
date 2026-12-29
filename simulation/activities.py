@@ -2,10 +2,12 @@
 import json
 from dataclasses import replace
 import world
+from actions import helping
 from layers import fade
 from motivation.utility import IDLE_BELOW, choose, regard, score
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
-from .consequences import ACTIVITIES, apply_once, current, feasible, finish
+from .consequences import ACTIVITIES, EFFECTS, apply_once, current, feasible, finish
+from .helping import complete
 from .knowledge import keep
 from .talking import chat
 from .lines import line
@@ -21,7 +23,7 @@ def start(db, kind, actor, place=None, partner=None) -> Event:
         raise ValueError("unknown activity")
     view = perspective(db, actor)
     pending = db.execute("SELECT kind FROM events WHERE actor=? AND done=0", (actor,))
-    if any(row[0] in ACTIVITIES for row in pending):
+    if any(row[0] in EFFECTS for row in pending):
         raise ValueError("actor already busy")
     clock = Clock(db)
     if place is None:
@@ -106,11 +108,13 @@ def own_choice(db, actor, mind):
 def carry_out(db, view, pick, mind=None):
     """Do what the NPC decided and keep their reason and words with it."""
     actor, minute = view.actor, view.minute
-    if pick["kind"] == "talk":
+    if pick["kind"] == "talk" or pick["kind"] in helping.AIDS:
         other = pick["choice"].split("@")[1]
-        note = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose to talk with {other} · {pick['thought']}"
+        aid = pick["kind"] if pick["kind"] in helping.AIDS else None
+        does = f"offer {other} help" if aid else f"talk with {other}"
+        note = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose to {does} · {pick['thought']}"
         db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
-        if not talk(db, actor, other, mind, pick["thought"]):
+        if not talk(db, actor, other, mind, pick["thought"], aid):
             wait(db, view, PHYSICAL_INTERVAL)
         return
     if pick["kind"]:
@@ -125,25 +129,43 @@ def carry_out(db, view, pick, mind=None):
                (actor, f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose {doing} · {pick['thought']}"))
 
 
-def talk(db, actor, other, mind, reason):
-    """Chat, then do together whatever they agreed on. True if they did."""
-    result = chat(db, actor, other, mind, reason)
+def talk(db, actor, other, mind, reason, aid=None):
+    """Chat, then do whatever they agreed on. True if they did."""
+    result = chat(db, actor, other, mind, reason, aid)
     if not result or not result["plan"]:
         return False
-    kind, place = result["plan"].split("@")
+    helper = result["helper"]
+    kind, _, place = result["plan"].partition("@")
+    joining = "with" if helper else "joining"
     minute = Clock(db).minute
     for name, partner in ((actor, other), (other, actor)):
         if busy := current(db, name):
-            finish(db, busy, minute, f"stopped {busy.kind} early · joining {partner}")
+            finish(db, busy, minute, f"stopped {busy.kind} early · {joining} {partner}")
     stamp = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d}"
-    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other,
-               f"{stamp} · {actor} and {other} agreed to {kind} together at " + ("camp" if place == "camp" else "the "+place)))
+    if helper:
+        helped = other if helper == actor else actor
+        note = f"{stamp} · {helped} accepted {helper}'s help"
+    else:
+        note = f"{stamp} · {actor} and {other} agreed to {kind} together at " + ("camp" if place == "camp" else "the "+place)
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
     for name, partner in ((actor, other), (other, actor)):
-        event = start(db, kind, name, place, partner)
+        if helper:
+            event = lend(db, kind if name == helper else helping.AIDS[kind], name, partner)
+        else:
+            event = start(db, kind, name, place, partner)
         own = [line for line in result["lines"] if line["name"] == name][-1]
         choice = dict(event_id=event.event_id, reason=own["thought"], cause="own", say=own["say"])
         db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+name, json.dumps(choice)))
     return True
+
+
+def lend(db, kind, actor, partner):
+    """One side of half an hour of help. Nothing interrupts it."""
+    view = perspective(db, actor)
+    event = Event(f"{kind}:{actor}:{partner}:{view.minute}", view.minute + helping.MINUTES, kind, actor, view.location, partner)
+    db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind IN ('idle','react')", (actor,))
+    Clock(db).queue.schedule(event)
+    return event
 
 
 def wait(db, view, length=MOTIVATION_INTERVAL):
@@ -232,8 +254,9 @@ def react(db, event, mind=None):
             record(db, Event(f"{event.event_id}:{other}", view.minute, "avoided", view.actor, view.location, other))
 
     if pick := own_choice(db, event.actor, mind):
-        if pick["choice"].startswith("talk@"):
-            talk(db, view.actor, pick["choice"][5:], mind, pick["thought"])
+        kind, _, other = pick["choice"].partition("@")
+        if kind == "talk" or kind in helping.AIDS:
+            talk(db, view.actor, other, mind, pick["thought"], kind if kind in helping.AIDS else None)
         elif pick["choice"] != "stay":
             leave()
             carry_out(db, view, pick, mind)
@@ -272,9 +295,12 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
             if due[0].kind == "react":
                 react(db, due[0], mind)
             elif apply_once(db, due[0]):
-                if due[0].kind != "idle":
+                if due[0].kind in ACTIVITIES:
                     together(db, due[0])
                     keep(db, due[0])
+                elif due[0].kind in helping.AIDS:
+                    complete(db, due[0])
+                if due[0].kind != "idle":
                     finished.append(due[0])
                 if autonomous(db):
                     choose_next(db, due[0].actor, mind)
@@ -292,7 +318,7 @@ def overview(db) -> dict:
         SELECT actor, kind, event_id, minute FROM events WHERE done=0 ORDER BY minute, seq
     """).fetchall()
     busy = {actor: dict(kind=kind, started=int(event_id.rsplit(":", 1)[1]), ends=end)
-            for actor, kind, event_id, end in pending if kind in ACTIVITIES}
+            for actor, kind, event_id, end in pending if kind in EFFECTS}
     choices = {key[7:]: json.loads(value) for key, value in
                db.execute("SELECT key,value FROM meta WHERE key GLOB 'choice:*'")}
     current = {}
@@ -325,5 +351,5 @@ def overview(db) -> dict:
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, characters=characters, autonomous=autonomous(db),
-                next=next((end for _, kind, _, end in pending if kind in ACTIVITIES), None),
+                next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

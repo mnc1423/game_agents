@@ -62,6 +62,7 @@ const hints=[
 'The real NPC decides twice, first alone, then with someone around. They should react only to what they know. “Noticed” and “Hours since” apply when the other person is already there.',
 'Choose what happened, how many times and how many days ago. Repeats happened once a day before that. If the NPC only saw it or was told, it happened to someone else. Warmth runs from -5 to 5 and nudges whose company they seek.',
 'Choose who is here, what they are doing and when they last spoke or turned someone down.',
+'The other person shows their condition to anyone at the same place. Help can be offered if they are awake, were not just helped and did not turn it down.',
 'Scout only reacts to fatigue he has observed. Present means Knight is on the roster. Pay is per person.',
 'Wizard avoids Ranger after a conflict. Test an apology, an honored rest period and a willing follow-up.',
 'Select available companions for the mage. The ranger objects to sharing a dungeon.',
@@ -69,8 +70,8 @@ const hints=[
 'Simulate one encounter. Cleric offers help, Wizard keeps her plans, or a recipient responds to a compliment or gift.',
 'Simulate repeated model actions. Calls are simulated, including timeouts.'
 ]
-const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke'}
-const talks=['State awareness','Situation awareness','Memory','Talking']
+const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke',condition:'Other person is',before:'Help before'}
+const talks=['State awareness','Situation awareness','Memory','Talking','Helping']
 let data,group,index=0,version=0
 const cases=()=>data[group].cases
 function node(tag,text,cls=''){
@@ -111,9 +112,9 @@ function list(){
  if(!box.childElementCount)box.append(node('p','No matching cases in this group.'))
 }
 function select(i){
- version++;quiet();$('chat').hidden=group!=='Talking';$('speech').hidden=!talks.includes(group);index=i;list()
+ version++;quiet();$('chat').hidden=!['Talking','Helping'].includes(group);$('chat').textContent=group==='Helping'?'Let them offer help':'Let them talk';$('speech').hidden=!talks.includes(group);index=i;list()
  const c=cases()[i],g=Object.keys(data).indexOf(group)
- $('kind').textContent=g>4?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
+ $('kind').textContent=g>5?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
  $('name').textContent=c.name;$('hint').textContent=hints[g]
  $('fields').replaceChildren()
  Object.entries(data[group].fields).forEach(([key,spec],j)=>{
@@ -221,17 +222,18 @@ async function talk(decide,chat=false){
   if(chat){
    for(const line of r.lines){
     const card=node('article','')
-    card.append(node('strong',line.name+' · '+line.choice.replace(/^tell:.*/,'shares news').replace(':',' to ').replace('@',' at ')+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
+    card.append(node('strong',line.name+' · '+line.choice.replace(/^tell:.*/,'shares news').replace(/^(help|accept|refuse):(tend|feed)$/,(_,v)=>({help:'offers help',accept:'accepts help',refuse:'turns help down'})[v]).replace(':',' to ').replace('@',' at ')+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
     $('lines').append(card)
    }
-   if(r.plan)$('lines').append(node('p','They agreed to '+r.plan.replace('@',' together at ')))
+   if(r.helper)$('lines').append(node('p',r.helper+(r.plan==='tend'?' treats their wounds':' cooks for them')))
+   else if(r.plan)$('lines').append(node('p','They agreed to '+r.plan.replace('@',' together at ')))
    $('lines').append(node('p',r.declined?'Declined': 'Friendship · '+Object.entries(r.effects).map(([n,v])=>n+' '+(v>0?'+':'')+v).join(' · ')))
    return
   }
   r.sides.forEach((side,i)=>{
    const card=node('article',''),facts=node('dl',''),more=node('details','')
    card.append(node('small',side.title.toUpperCase()),node('q',side.line||side.say||'…'))
-   if(decide)card.insertBefore(node('h2',(side.kind||'wait')+' · '+side.place),card.lastChild),card.append(node('p','Why: '+side.thought))
+   if(decide)card.insertBefore(node('h2',({tend:'offer to treat wounds',feed:'offer to cook'}[side.kind]||side.kind||'wait')+' · '+side.place),card.lastChild),card.append(node('p','Why: '+side.thought))
    if(side.unknown.length)card.append(node('p','Brought up '+side.unknown.join(' and ')+' without knowing anything about them.','fail'))
    for(const [name,items] of Object.entries(side.layers)){
     if(!items.length)continue

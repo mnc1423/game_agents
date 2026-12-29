@@ -19,10 +19,12 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Let a chat lead to training, studying or resting together. Either side may invite, and the other accepts or refuses.
    - [ ] Help chats end naturally. Most run to the 6-line limit.
 2. **Helping**
-   - [ ] Show visible tiredness and injury to people at the same place only.
-   - [ ] Offer "help X". The other NPC may refuse, and both remember it.
+   - [x] Show visible tiredness and injury to people at the same place only.
+   - [x] Offer "help X". The other NPC may refuse, and both remember it.
+   - [ ] Let a hurt or tired NPC ask for help. The other may refuse.
+   - [ ] Tidy up how promises are kept. Some NPCs stand around waiting to keep one instead of going to do it or letting it go.
 3. **Checks**
-   - [ ] Add Scenario Lab cases for both, showing each side's decision and reason.
+   - [x] Add Scenario Lab cases for both, showing each side's decision and reason.
    - [ ] Run several days with the model. Nobody should chat nonstop, get stuck, or end up loving or hating everyone.
    - [ ] Keep it working without a model, using scores.
 4. **Improve decisions**
@@ -53,7 +55,7 @@ Working means available in the current backend for the stated purpose. Partial m
 | Needs and desires | Calculate what each NPC currently lacks and wants to satisfy. | Planned |
 | Personal goals | Persist priorities, progress and interrupted plans. | Planned |
 | Utility scoring and planning | Compare feasible activities and select the next action. | Working — a local model chooses among possible actions. Scores are the fallback without a model. |
-| Autonomous actions | Initiate training, rest, study, work, help and social contact. | Partial — NPCs choose rest, study, training, waiting or leaving. Talking and helping are next. |
+| Autonomous actions | Initiate training, rest, study, work, help and social contact. | Partial — NPCs choose rest, study, training, waiting or leaving. With a model they also talk, do things together and help each other. Work is pending. |
 | Consequences and self-reflection | Learn from outcomes and adjust future priorities. | Partial — event effects and caution changes exist. Goal review is pending. |
 | Loop prevention | Stop repeated interactions and rapid goal switching. | Partial — live dialogue checks repetition. Autonomous turn limits are prototypes. |
 | Dialogue | Express decisions in each character’s voice. | Partial — all four speak from their own knowledge in the Scenario Lab and Simulation. The Campfire page still uses the older Wizard and Knight dialogue. |

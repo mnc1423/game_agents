@@ -16,8 +16,9 @@ import mindmap
 import world
 from simulation import activities
 from agent import Mind, decide as decide_action
+from simulation.helping import helpable
 from simulation.talking import chat, partners
-from awareness import talk_saves
+from awareness import help_saves, talk_saves
 from scenarios import arguments, suite, evaluate, hear, choose
 from speech import speak
 from personalities import MISSIONS
@@ -165,13 +166,17 @@ class Handler(BaseHTTPRequestHandler):
             group, values = data["group"], data["values"]
             chatting = data.get("talk") is True
             if chatting:
-                if group != "Talking":
-                    return self.reply({"error": "Select a Talking case."}, 400)
-                alone, db = talk_saves(**arguments(group, values), decided=False)
-                alone.close()
-                if values[1] not in partners(db, values[0]):
+                if group not in ("Talking", "Helping"):
+                    return self.reply({"error": "Select a Talking or Helping case."}, 400)
+                other_side, db = (help_saves if group == "Helping" else talk_saves)(**arguments(group, values), decided=False)
+                other_side.close()
+                aid = None
+                if group == "Helping":
+                    aid = next(iter(helpable(db, values[0]).get(values[1], [])), None)
+                if not aid and (group == "Helping" or values[1] not in partners(db, values[0])):
                     db.close()
-                    return self.reply({"error": "They are asleep or the waiting period has not ended."}, 400)
+                    return self.reply({"error": "There is no help to offer them now." if group == "Helping" else
+                                       "They are asleep or the waiting period has not ended."}, 400)
             else:
                 question = data["question"]
                 if not isinstance(question, str) or not 1 <= len(question.strip()) <= 200:
@@ -196,7 +201,7 @@ class Handler(BaseHTTPRequestHandler):
             base = runner.endpoint(model)
             if chatting:
                 with db:
-                    result = chat(db, *values[:2], Mind(model.name, base, runner.token))
+                    result = chat(db, *values[:2], Mind(model.name, base, runner.token), aid=aid)
                     if result is None:
                         raise ValueError
             elif deciding:
