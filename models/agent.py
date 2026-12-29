@@ -4,6 +4,7 @@ import json
 from urllib.request import Request, urlopen
 
 from characters import prompts
+from actions import food
 from actions.helping import AIDS, signs
 from motivation.utility import regard
 from simulation.clock import Clock
@@ -71,6 +72,8 @@ def options(db, actor):
             verb, kind = action.split(":")
             if verb == "keep":
                 text = f"invite {name} to {kind} together {at(place)} as promised"
+            elif verb == "look" and kind in AIDS:
+                text = f"go to look for {name} {at(place)} to see if they still need help"
             elif verb == "look":
                 text = f"go to look for {name} {at(place)} about your promise to {kind}"
             else:
@@ -86,8 +89,17 @@ def help_text(aid, name):
 def impossible(db, actor):
     """What the NPC cannot do now and why, so a missing option is not a mystery."""
     view = prospect(db, actor)
-    return [f"{kind}: you are already fully rested" if kind == "rest" else f"{kind}: you are too tired or hurt until you rest"
-            for kind, module in ACTIVITIES.items() if not module.propose(view)]
+    blocked = []
+    for kind, module in ACTIVITIES.items():
+        if hasattr(module, "blocked"):
+            if kind == "eat" and view.attributes["hunger"] < food.EAT_FROM:
+                continue
+            if why := module.blocked(view):
+                blocked.append(f"{kind}: {why}")
+        elif not module.propose(view):
+            why = "already fully rested" if kind == "rest" else "too tired or hurt until you rest"
+            blocked.append(f"{kind}: you are {why}")
+    return blocked
 
 
 def limits(db, actor, chatting=False):
