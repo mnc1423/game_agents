@@ -3,8 +3,8 @@ import json
 
 from actions.helping import AIDS
 from .consequences import feasible
-from .helping import helpable, occupied
-from .knowledge import mentioned, news, open_promises, promise, share
+from .helping import helpable, occupied, requests
+from .knowledge import can_defer, can_search, drop, mentioned, news, open_promises, promise, share
 from .events import Event, Observation
 from .perception import nearby, perspective, record, save
 
@@ -14,6 +14,13 @@ TALK_AGAIN = 120
 PROMISE_AGAIN = 30
 ASK_AGAIN = 360
 CHATS_PER_DAY = 6
+
+
+def at_limit(db, minute):
+    return {name for name, in db.execute("""
+        SELECT observer FROM observations WHERE kind='talked' AND source='self'
+        AND minute>? AND minute<=? GROUP BY observer HAVING count(*)>=?
+    """, (minute-1440, minute, CHATS_PER_DAY))}
 
 
 def partners(db, actor, *, limit_listeners=False):
@@ -36,30 +43,102 @@ def partners(db, actor, *, limit_listeners=False):
         return []
     if limit_listeners:
         # Apply the rolling cap at both ends before offering a conversation.
-        blocked.update(name for name, in db.execute("""
-            SELECT observer FROM observations WHERE kind='talked' AND source='self'
-            AND minute>? AND minute<=? GROUP BY observer HAVING count(*)>=?
-        """, (view.minute-1440, view.minute, CHATS_PER_DAY)))
+        blocked.update(at_limit(db, view.minute))
     return [n for n in nearby(db, view.location) if n not in blocked]
 
 
-def chat(db, actor, other, mind, reason="", aid=None):
-    """Play one chat. With an aid, it opens with an offer of that help."""
-    if aid not in helpable(db, actor).get(other, ()) if aid else other not in partners(db, actor):
+def promise_actions(db, view, here=None):
+    """Promise choices and their destinations, from this person's observations."""
+    if here is None:
+        here = partners(db, view.actor, limit_listeners=True)
+    possible = None
+    places = {m.subject: m.place for m in view.memories if m.kind == "whereabouts"}
+    found = {}
+    for other, kind, made in open_promises(db, view.actor, view.minute):
+        suffix = f":{kind}@{other}"
+        if "drop"+suffix in found:
+            continue
+        found["drop"+suffix] = view.location
+        if other in here:
+            if possible is None:
+                possible = feasible(db, view.actor)
+            for activity, place in possible:
+                if activity == kind:
+                    found[f"keep{suffix}@{place}"] = place
+        elif other in places and places[other] != view.location:
+            if can_search(db, view, other, kind, made):
+                found["look"+suffix] = places[other]
+    return found
+
+
+def aid_moves(db, speaker, listener):
+    return (["help:"+kind for kind in helpable(db, speaker).get(listener, ())]
+            + ["ask:"+kind for kind in requests(db, speaker).get(listener, ())])
+
+
+def answers(db, speaker, listener, asked, possible, minute):
+    choices = ["refuse:"+asked]
+    if asked in AIDS or asked.startswith("ask:"):
+        return ["accept:"+asked, *choices]
+    if can_defer(db, speaker, listener, asked.split("@")[0], minute):
+        choices.insert(0, "later:"+asked)
+    if asked in possible:
+        choices.insert(0, "accept:"+asked)
+    return choices
+
+
+def opening_move(db, view, other, aid, invitation):
+    actor = view.actor
+    if aid:
+        opening = aid if aid.startswith("ask:") else "help:"+aid
+        allowed = opening in aid_moves(db, actor, other)
+    elif invitation:
+        opening = "invite:"+invitation
+        kind, destination = invitation.split("@")
+        allowed = f"keep:{kind}@{other}@{destination}" in promise_actions(db, view)
+    else:
+        opening = None
+        allowed = other in partners(db, actor)
+    if not allowed:
         raise ValueError("Cannot talk to this person now")
+    return opening
+
+
+def result_text(name, partner, helper, requested, plan, later, offer):
+    if requested:
+        answer = "agreed" if plan else "refused"
+        return f"You {answer} to help {partner}." if name == helper else f"{partner} {answer} to help you."
+    if helper and (plan in AIDS or not offer):
+        answer = "accepted" if plan in AIDS else "turned down"
+        return f"{partner} {answer} your help." if helper == name else f"You {answer} {partner}'s help."
+    if plan:
+        return f"You agreed to {plan.split('@')[0]} together."
+    if later:
+        return f"You said you would {offer[1]} together later."
+    if offer and offer[0] == name:
+        return f"{partner} turned down your offer to {offer[1]} together."
+    if offer:
+        return f"You turned down {partner}'s offer to {offer[1]} together."
+    return "You agreed on no plans."
+
+
+def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
+    """An optional opening move still needs an answer from the other person."""
+    view = perspective(db, actor)
+    minute, place = view.minute, view.location
+    opening = opening_move(db, view, other, aid, invitation)
     lines, spoken, last = [], [], {}
     asked = plan = offer = None
-    invited = later = False
+    invited = later = requested = rejected = False
     helper = helped = turned_down = None
     told = {}
     speaker, listener = actor, other
     for i in range(MAX_LINES):
         possible = [f"{kind}@{place}" for kind, place in feasible(db, speaker)]
         if asked:
-            choices = (["accept:"+asked, "refuse:"+asked] if asked in AIDS else
-                       ["accept:"+asked] * (asked in possible) + ["later:"+asked, "refuse:"+asked])
-        elif aid and i == 0:
-            choices = ["help:"+aid]
+            choices = answers(db, speaker, listener, asked, possible, minute)
+        elif opening and i == 0:
+            choices = [opening]
         elif i == MAX_LINES-1:
             choices = ["end"]
             if turned_down and speaker != helper:
@@ -70,7 +149,7 @@ def chat(db, actor, other, mind, reason="", aid=None):
             if not invited:
                 choices += ["invite:"+p for p in possible]
             if not helper:
-                choices += ["help:"+kind for kind in helpable(db, speaker).get(listener, ())]
+                choices += aid_moves(db, speaker, listener)
             # They may still change their mind.
             if turned_down and speaker != helper:
                 choices += ["accept:"+turned_down]
@@ -78,7 +157,7 @@ def chat(db, actor, other, mind, reason="", aid=None):
                 choices += [f"tell:{key}" for key in news(db, speaker, listener, perspective(db, speaker).minute)]
         reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
         if reply is None:
-            if i < 2:
+            if i < 2 or asked:
                 return None
             break
         if reply["choice"] not in choices:
@@ -92,11 +171,15 @@ def chat(db, actor, other, mind, reason="", aid=None):
         if verb in ("decline", "end"):
             break
         if verb == "accept":
-            plan = activity
-            helped = activity in AIDS
+            plan = activity.removeprefix("ask:")
+            helped = plan in AIDS
             break
         if verb == "tell":
             told[speaker] = int(activity)
+        if verb == "refuse" and activity.startswith("ask:"):
+            break
+        if verb == "refuse" and "@" in activity:
+            rejected = True
         if verb == "refuse" and activity in AIDS:
             turned_down = activity
         later = later or verb == "later"
@@ -105,15 +188,20 @@ def chat(db, actor, other, mind, reason="", aid=None):
         if verb == "help":
             helper = speaker
         asked = activity if verb in ("invite", "help") else None
+        if verb == "ask":
+            requested = True
+            helper = listener
+            asked = line["choice"]
+        if invitation and verb in ("refuse", "later"):
+            break
         invited = invited or verb == "invite"
         speaker, listener = listener, speaker
 
-    view = perspective(db, actor)
-    minute, place = view.minute, view.location
     key = f"talk:{actor}:{minute}:{other}"
+    stamp = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d}"
     for name, words in spoken:
         target = other if name == actor else actor
-        note = f'Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {name} to {target} · "{words}"'
+        note = f'{stamp} · {name} to {target} · "{words}"'
         db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (name, target, note))
     heard = {(name, observation) for name, observation in told.items()}
     for name, words in spoken:
@@ -122,7 +210,16 @@ def chat(db, actor, other, mind, reason="", aid=None):
         share(db, name, other if name == actor else actor, observation, minute, place)
     if later:
         promise(db, actor, other, offer[1], minute, place, key)
-    if helper and not helped:
+    if rejected:
+        drop(db, actor, other, offer[1])
+        drop(db, other, actor, offer[1])
+    if requested:
+        asker = other if helper == actor else actor
+        if not helped:
+            record(db, Event(key+":ask", minute, "denied", asker, place, helper))
+            db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
+                       (helper, asker, f"{stamp} · {helper} turned down {asker}'s request for help"))
+    elif helper and not helped:
         record(db, Event(key+":help", minute, "unaided", helper, place, other if helper == actor else actor))
     declined = lines[-1]["choice"] == "decline"
     effects = {}
@@ -138,25 +235,15 @@ def chat(db, actor, other, mind, reason="", aid=None):
         db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("talk:"+name, bubble))
         if declined:
             continue
-        if helper and (helped or not offer):
-            answer = "accepted" if helped else "turned down"
-            outcome = f"{partner} {answer} your help." if helper == name else f"You {answer} {partner}'s help."
-        elif plan:
-            outcome = f"You agreed to {plan.split('@')[0]} together."
-        elif later:
-            outcome = f"You said you would {offer[1]} together later."
-        elif offer and offer[0] == name:
-            outcome = f"{partner} turned down your offer to {offer[1]} together."
-        elif offer:
-            outcome = f"You turned down {partner}'s offer to {offer[1]} together."
-        else:
-            outcome = "You agreed on no plans."
+        outcome = result_text(name, partner, helper, requested, plan, later, offer)
         words = max((w for n, w in spoken if n == partner), key=len)
         save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
                                    f'{partner} said: "{words[:160]}" {outcome}'))
         side = view if name == actor else perspective(db, name)
         friendship = side.relationships[partner]["friendship"]
         delta = dict(closer=round(3*(100-friendship)/100), further=-round(3*friendship/100), same=0)[last[name]["feeling"]]
+        if requested and not helped:
+            delta = -min(2, friendship) if name == asker else 0
         effects[name] = delta
         db.execute("UPDATE relations SET bond=json_set(bond,'$.friendship',?) WHERE source=? AND target=?",
                    (friendship+delta, name, partner))
@@ -165,4 +252,4 @@ def chat(db, actor, other, mind, reason="", aid=None):
                 max(0,json_extract(profile,'$.loneliness')-10)) WHERE name=?
         """, (name,))
     return dict(lines=lines, declined=declined, effects=effects, plan=plan,
-                helper=helper if helped else None)
+                helper=helper if helped else None, requested=requested)
