@@ -117,7 +117,7 @@ Health and energy start at 100. The other physical fields start at 0. **Rest at 
 |---|---|---|
 | Health | Physical wellbeing | Improves readiness. At zero this character must rest. |
 | Fatigue | Accumulated exhaustion | Reduces both votes. At 95 or above both rest. Camp rest removes 40 points. |
-| Hunger | Need for food | Lowers willingness. |
+| Hunger | Need for food | Rises hourly, more slowly asleep. Drives eating and gathering, shows at 60 and drains energy and mood from 70. Also lowers willingness. |
 | Sleepiness | Immediate need for sleep | Lowers willingness. Camp rest removes 40 points. |
 | Pain | Current physical discomfort | Lowers willingness. Camp rest removes 5 points. |
 | Energy | Available stamina | Improves readiness. At zero this character must rest. Camp rest restores 30 points. |
