@@ -29,6 +29,11 @@ def promise_scores(db, view, here):
     for key, place in choices.items():
         action, other, *_ = key.split("@")
         verb, kind = action.split(":")
+        if verb == "look" and kind in AIDS:
+            parts = dict(care=round(.75*a["compassion"]), need=30 if kind == "tend" else 21,
+                         company=round(.22*regard(view.relationships[other])), tired=-round(.55*tired(a)))
+            found.append(Score(key, sum(parts.values()), parts, place))
+            continue
         fit = max((v for k, v in values.items() if k.startswith(kind+"@")), default=0)
         if verb == "keep":
             fit = values[kind+"@"+place]
@@ -65,7 +70,7 @@ def scores(db, view):
 
 
 def concern(other, aid):
-    return other + (" looks hurt." if aid == "tend" else " looks tired.")
+    return other + (" looks hurt." if aid == "tend" else " could use a meal.")
 
 
 def pick(view, choice):
@@ -75,6 +80,8 @@ def pick(view, choice):
         why = "I need help with my wounds." if plan == "tend" else "I could use a meal."
     elif verb == "drop":
         why = f"I don't feel like {'training' if plan == 'train' else plan + 'ing'} with {other} any more."
+    elif verb == "look" and plan in AIDS:
+        why = f"I want to see if {other} still needs help."
     elif verb in ("keep", "look"):
         why = f"We said we'd {plan} together."
     elif kind in AIDS:
