@@ -34,6 +34,38 @@ The model decides, as it does for activities. Code offers what is possible, chec
 
 After that: personal goals over several days, then apologies and making up.
 
+## Action plan
+
+Each step works with and without the model. Numbers are starting points to tune.
+
+| Action | Today | Plan |
+|---|---|---|
+| Study, train | Working | No change |
+| Rest | Working, 4 hours at any time | Keep as a daytime break |
+| Sleep | Missing | About 8 hours, preferred at night |
+| Talk, invite | Model only | Choose by score and speak short scripted lines |
+| Help | Model only | Choose by score. Let NPCs ask for help. Cook for hungry people, not only tired ones |
+| Eat | Outline only | 30 minutes at camp, uses 1 food, hunger −50 |
+| Gather | Outline only | 2 hours in a new forest area, brings back 3 food, tiring |
+| Work | Missing | Later. Earn coins to buy meals at the inn |
+| Wait, leave | Working | Also reconsider when a friend arrives or something important happens |
+
+Food is shared at camp. Hunger rises about 5 points an hour awake and half that asleep. It drains energy and mood but never kills.
+
+- [x] **Preparation** — Keep activity names in one list and give each activity its own scoring, so new ones are not scored as training.
+- [ ] **1. Talking and helping without a model** — Score whom to talk to, invite or help, and whether to accept. Keep the current chat limits and private knowledge.
+- [ ] **2. Asking for help and promises** — A hurt or tired NPC can ask, and the other may refuse. Go and keep a promise, or let it go.
+- [ ] **3. Hunger, eating and gathering** — Build these together, since eating needs a food supply.
+- [ ] **4. Sleep and a daily rhythm** — Sleepiness builds while awake. NPCs prefer to sleep at night.
+- [ ] **5. Reconsidering activities** — React to friends arriving and important events. Then add work and coins if still wanted.
+
+Check every step:
+
+- [ ] Existing and new tests pass, and old saves still load.
+- [ ] A 30-day run without a model gives the same result every time, including after a restart on day 15. Nobody gets stuck or starves.
+- [ ] NPCs act only on what they know.
+- [ ] After the last step, run several days with the local model.
+
 ## Internal motivation roadmap
 
 **Goal** — Leave Wizard, Knight, Cleric and Ranger alone for 30 simulated days. Each should choose activities, react to others and pursue personal goals without player commands. Use the [personality and attribute reference](docs/personality/README.md) for existing inputs.
