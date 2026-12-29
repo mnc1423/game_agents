@@ -7,6 +7,7 @@ import prompts
 from actions import helping
 from layers import LONG
 from motivation.utility import regard
+from simulation.consequences import SOLO
 from simulation.helping import profile
 from simulation.knowledge import near, promises
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall
@@ -77,9 +78,9 @@ def present(db, name):
 def today(db, actor, minute):
     """What the NPC has done since they last slept, so they need not guess."""
     done, woke = [], None
-    for event_id, kind, end, partner in db.execute("""
+    for event_id, kind, end, partner in db.execute(f"""
             SELECT event_id,kind,minute,target FROM events WHERE actor=? AND done=1
-            AND kind IN ('rest','study','train','idle','tend','tended','feed','fed') AND minute>? AND minute<=? ORDER BY minute,seq
+            AND (kind IN {SOLO} OR kind IN ('idle','tend','tended','feed','fed')) AND minute>? AND minute<=? ORDER BY minute,seq
             """, (actor, minute-1440, minute)):
         length = end - int(event_id.rsplit(":", 1)[1])
         if kind == "rest" and length >= 60:
@@ -157,7 +158,7 @@ def context(db, actor, partner=None):
 
 
 def decision_text(db, view):
-    row = db.execute("SELECT event_id,kind,location,target FROM events WHERE actor=? AND done=0 AND kind IN ('rest','study','train')",
+    row = db.execute(f"SELECT event_id,kind,location,target FROM events WHERE actor=? AND done=0 AND kind IN {SOLO}",
                      (view.actor,)).fetchone()
     if not row:
         return "You have no plans right now."
