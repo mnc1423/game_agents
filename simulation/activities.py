@@ -5,6 +5,7 @@ import world
 from actions import helping
 from layers import fade
 from motivation.utility import IDLE_BELOW, choose, regard, score
+from . import social
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, SOLO, apply_once, current, feasible, finish
 from .helping import complete
@@ -188,7 +189,11 @@ def choose_next(db, actor, mind=None):
     options = options_for(db, view)
     scores = best(options, view.location)
     seed = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()[0]
+    if mind is None and autonomous(db):
+        scores += social.scores(db, view)
     kind, impulses = choose(scores, seed, actor, minute)
+    if kind and "@" in kind:
+        return carry_out(db, view, social.pick(view, kind), social)
     if kind is None:
         wait(db, view)
         return
