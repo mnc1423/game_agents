@@ -1,16 +1,15 @@
-"""Recover energy and reduce fatigue in a safe place."""
+"""Take an awake break at camp or the inn."""
 from world import EVENTS
-from motivation.goals import Goal
 from motivation.needs import Need
-from simulation.events import Perspective
 from .base import Action
+from .sleeping import BREAK_EFFECTS as EFFECTS, BREAK_MINUTES, MAXIMUM, PLACES
 
-EFFECTS = EVENTS["rest"][1]
+LEGACY_EFFECTS = EVENTS["rest"][1]
 
 
-def propose(view: Perspective, goal: Goal | None = None) -> tuple[Action, ...]:
+def propose(view, goal=None):
     a = view.attributes
-    if a["fatigue"] > 0 or a["sleepiness"] > 0 or a["energy"] < 100 or a["pain"] > 0 or a["health"] < 100:
-        return tuple(Action("rest", view.actor, 240, {Need.REST: 40}, 0, EFFECTS, place)
-                     for place in ("camp", "inn"))
-    return ()
+    if not any(a[key] > 0 if delta < 0 else a[key] < MAXIMUM for key, delta in EFFECTS.items()):
+        return ()
+    return tuple(Action("rest", view.actor, BREAK_MINUTES, {Need.REST: -EFFECTS["fatigue"]},
+                        0, EFFECTS, place) for place in PLACES)
