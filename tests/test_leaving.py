@@ -102,7 +102,7 @@ class Leaving(unittest.TestCase):
         advance(self.db, 360)
         for minute in (5, 10, 60, 119, 130, 360):
             advance(copy, minute)
-        self.assertTrue(any("left the library" in note for note in overview(copy)["journal"]))
+        self.assertTrue(copy.execute("SELECT 1 FROM journal WHERE note LIKE '%left the library%'").fetchone())
         for table in ("characters", "relations", "events", "observations", "meta", "journal"):
             fields = "id,actor,target,note" if table == "journal" else "*"
             query = f"SELECT {fields} FROM {table} ORDER BY rowid"
