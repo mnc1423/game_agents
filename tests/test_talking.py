@@ -139,7 +139,7 @@ class Talking(unittest.TestCase):
     def test_sleep(self):
         with self.db:
             change(self.db, "Knight", fatigue=80)
-            sim.start(self.db, "rest", "Knight", "camp")
+            sim.start(self.db, "sleep", "Knight", "camp")
         self.assertNotIn("Knight", partners(self.db, "Wizard"))
 
     def test_review(self):
