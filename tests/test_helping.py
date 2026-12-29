@@ -71,7 +71,7 @@ class Helping(unittest.TestCase):
         self.assertEqual(helpable(db, "Cleric"), {"Knight": ["tend", "feed"]})
         self.assertIn("Knight is here with you, and looks badly hurt and exhausted.", speech.context(db, "Cleric")["Situation"])
         with db:
-            sim.start(db, "rest", "Knight", "camp")
+            sim.start(db, "sleep", "Knight", "camp")
         self.assertEqual(helpable(db, "Cleric"), {})
         self.assertIn("Knight is here with you, asleep, and looks badly hurt and exhausted.", speech.context(db, "Cleric")["Situation"])
         with self.assertRaises(ValueError):
@@ -162,7 +162,8 @@ class Helping(unittest.TestCase):
         self.assertNotIn("help Knight", agent.limits(db, "Ranger") + agent.limits(db, "Wizard"))
         self.assertNotIn("help Knight", agent.limits(db, "Cleric", chatting=True))
         with db:
-            sim.start(db, "rest", "Knight", "camp")
+            change(db, "Knight", sleepiness=75)
+            sim.start(db, "sleep", "Knight", "camp")
         self.assertIn("help Knight, who looks badly hurt: they are asleep", agent.limits(db, "Ranger"))
 
     def test_offer_during_a_chat(self):
