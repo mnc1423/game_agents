@@ -5,7 +5,7 @@ from actions import food
 from actions.helping import AIDS, signs
 from .clock import Clock
 from .events import Event
-from .perception import SIGHTING_MINUTES, nearby, record
+from .perception import SIGHTING_MINUTES, asleep, nearby, record
 
 # The same help does nothing more for someone until this has passed.
 HELP_AGAIN = 240
@@ -19,7 +19,7 @@ def profile(db, name):
 def occupied(db):
     """Those asleep, or in the middle of giving or getting help."""
     return {n for n, in db.execute("""SELECT actor FROM events WHERE done=0
-                                      AND kind IN ('rest','tend','tended','feed','fed')""")}
+                                      AND kind IN ('sleep','tend','tended','feed','fed')""")}
 
 
 def recent_aid(db, actor, minute):
@@ -53,10 +53,9 @@ def needs(db, actor):
         if name == actor:
             continue
         had = recent_aid(db, name, minute)
-        asleep = db.execute("SELECT 1 FROM events WHERE actor=? AND kind='rest' AND done=0", (name,)).fetchone()
         eating = db.execute("SELECT 1 FROM events WHERE actor=? AND kind='eat' AND done=0", (name,)).fetchone()
         for aid in signs(profile(db, name)):
-            yield name, aid, ("they are asleep, which already heals and eases tiredness" if asleep else
+            yield name, aid, ("they are asleep, which already heals and eases tiredness" if asleep(db, name) else
                               "they are already eating" if eating and aid == "feed" else
                               "someone is helping or being helped" if name in busy or actor in busy else
                               "they had this help in the last few hours" if AIDS[aid] in had else
