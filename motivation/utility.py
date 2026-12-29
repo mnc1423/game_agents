@@ -97,14 +97,24 @@ def score(view, action, recent) -> Score:
     return Score(kind, sum(parts.values()), parts, action.place)
 
 
-def choose(scores, seed, actor, minute):
+SPREAD_WEIGHTS = dict(adventure=.03, courage=.03, curiosity=.03, excitement=.03,
+                      caution=-.16, patience=-.05, duty=-.10)
+
+
+def spread(traits):
+    width = 8 + sum(weight * traits[name] for name, weight in SPREAD_WEIGHTS.items())
+    return max(3, min(12, round(width)))
+
+
+def choose(scores, seed, actor, minute, traits=None):
+    width = spread(traits) if traits is not None else 5
     top = max((s.total for s in scores), default=0)
-    candidates = [s for s in scores if s.total >= max(IDLE_BELOW, top-5)]
+    candidates = [s for s in scores if s.total >= max(IDLE_BELOW, top-width)]
     if len(candidates) < 2:
         return (candidates[0].kind if candidates else None), {}
     impulses = {}
     for s in candidates:
         data = json.dumps([seed, "activity", actor, minute, s.kind])
-        impulses[s.kind] = int(hashlib.sha256(data.encode()).hexdigest(), 16) % 11 - 5
+        impulses[s.kind] = int(hashlib.sha256(data.encode()).hexdigest(), 16) % (2*width + 1) - width
     winner = min(candidates, key=lambda s: (-s.total-impulses[s.kind], -s.total, s.kind))
     return winner.kind, impulses
