@@ -11,6 +11,8 @@ from time import strftime
 
 import networkx as nx
 
+from actions import food
+
 from characters.attributes import DEFAULTS, GROUPS, RELATIONS, TEXT, modifiers
 from characters.layers import LONG, learn
 from characters.personalities import WIZARD, KNIGHT, MISSIONS, Personality, evaluate
@@ -73,6 +75,7 @@ def init(path=DB):
         db.execute("INSERT OR IGNORE INTO meta VALUES ('seed', ?)", (secrets.token_hex(16),))
         db.execute("INSERT OR IGNORE INTO meta VALUES ('minute', '0')")
         db.execute("INSERT OR IGNORE INTO meta VALUES ('autonomous', '0')")
+        db.execute("INSERT OR IGNORE INTO meta VALUES ('food', ?)", (food.START,))
         migrate_names(db)
         for name, profile in PROFILES.items():
             attrs = {**DEFAULTS, **dict.fromkeys(TEXT, ""), **asdict(profile), "experience": 0}
