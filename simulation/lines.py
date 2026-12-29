@@ -1,24 +1,32 @@
 """Short camp remarks, stable for the life of an event."""
 from hashlib import sha256
 
-# Idle, rest, study, train
+# Idle, rest, study, train, eat, gather
 ACTIONS = {
     "Wizard": (("Silence, at last.", "No spells pending."),
                ("A pause between spells.", "Eyes closed. Still thinking."),
                ("Another dubious footnote.", "The margins are more interesting."),
-               ("Precision before spectacle.", "One spell, repeated precisely.")),
+               ("Precision before spectacle.", "One spell, repeated precisely."),
+               ("A measured bite.", "Soup merits study."),
+               ("Edible, I think.", "An excellent mushroom.")),
     "Knight": (("Who challenges me next?", "My record stands."),
                ("Even champions take breaks.", "Armor off for a spell."),
                ("I'll master this tactic.", "A chapter ahead!"),
-               ("Beat my time!", "Watch my blade!")),
+               ("Beat my time!", "Watch my blade!"),
+               ("Fuel for battle!", "Pass the bread!"),
+               ("One more basket!", "These are good berries!")),
     "Cleric": (("Come sit with me.", "There's room by the fire."),
                ("A quiet moment, dear.", "I'll breathe slowly here."),
                ("Let's learn this remedy.", "A page on healing herbs."),
-               ("Steady hands, gentle steps.", "Practice with me, gently.")),
+               ("Steady hands, gentle steps.", "Practice with me, gently."),
+               ("Lovely warm soup.", "A quiet meal."),
+               ("Enough for everyone.", "Fresh herbs for supper.")),
     "Ranger": (("Which trail next?", "Anything moving out there?"),
                ("Boots off for now.", "A quick stop here."),
                ("Where does this lead?", "Another map to conquer!"),
-               ("Three arrows, one mark!", "Watch this quick draw!")),
+               ("Three arrows, one mark!", "Watch this quick draw!"),
+               ("Gone in a flash!", "Delicious!"),
+               ("Berries over here!", "Found a whole patch!")),
 }
 
 REASONS = {
@@ -51,7 +59,8 @@ FEELINGS = {
 
 def line(name, kind, cause, key) -> str:
     index = sha256(key.encode()).digest()[0] % 2
-    action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train").index(kind)][index]
-    reasons = REASONS.get(name, {}) | dict(feelings=FEELINGS.get(name, {}).get(kind))
+    action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather").index(kind)][index]
+    reasons = REASONS.get(name, {}) | dict(feelings=FEELINGS.get(name, {}).get(kind),
+                                          hungry=("I'm hungry.", "Time to eat."))
     reason = reasons.get(cause)
     return reason[index] + " " + action if reason else action
