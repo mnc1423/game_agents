@@ -30,7 +30,7 @@ class Activities(unittest.TestCase):
         before = world.snapshot(self.path, dict(kind="edit", actor="Wizard", target="Knight",
                                 revision=0, values=dict(fatigue=5, energy=99)))
         for kind, duration, changes in [
-            ("rest", 240, dict(fatigue=-5, energy=1)),
+            ("rest", 60, dict(fatigue=-5, energy=1)),
             ("study", 120, dict(fatigue=10, energy=-10, sleepiness=5, confidence=2, motivation=3)),
             ("train", 120, dict(fatigue=20, energy=-20, pain=3, confidence=4)),
         ]:
@@ -41,8 +41,8 @@ class Activities(unittest.TestCase):
                                           {"study": "library", "train": "training ground", "rest": "camp"}[kind]))
             self.assertEqual(advance(self.db, event.minute), (event,))
             for name, node in before["characters"].items():
-                asleep = kind == "rest" and name == "Wizard"
-                node["hunger"] += 10 if asleep else duration // 60 * 5
+                node["hunger"] += duration // 60 * 5
+                node["sleepiness"] += duration // 60 * 4
             attrs = before["characters"]["Wizard"]
             attrs["location"] = event.location
             for key, delta in changes.items():
@@ -65,8 +65,10 @@ class Activities(unittest.TestCase):
             return module.propose(Perspective("Wizard", 0, "camp", DEFAULTS | values, {}))
 
         self.assertFalse(options(resting))
-        for values in (dict(fatigue=1), dict(sleepiness=1), dict(energy=99)):
-            self.assertIs(options(resting, **values)[0].effects, world.EVENTS["rest"][1])
+        self.assertEqual(resting.EFFECTS, dict(fatigue=-8, energy=6, stress=-2, pain=-1, health=2))
+        self.assertFalse(options(resting, sleepiness=1))
+        for values in (dict(fatigue=1), dict(energy=99)):
+            self.assertIs(options(resting, **values)[0].effects, resting.EFFECTS)
         for module, limit in [(studying, dict(health=1, fatigue=69, energy=20)),
                               (training, dict(health=30, fatigue=59, energy=30, pain=49))]:
             self.assertTrue(options(module, **limit))
