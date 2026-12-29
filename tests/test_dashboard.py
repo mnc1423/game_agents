@@ -52,6 +52,9 @@ class Simulation(unittest.TestCase):
         self.assertTrue(self.request("/sim/events", {"on": True})[1]["events"])
         self.assertEqual(self.request("/sim/event", {"kind": "storm"})[1]["weather"], "clouds")
         self.assertEqual(self.request("/sim/event", {"kind": "storm"})[0], 400)
+        sick = self.request("/sim/event", {"kind": "sickness"})[1]["characters"]
+        self.assertEqual(sorted(c["illness"] for c in sick), [0, 0, 0, 60])
+        self.assertEqual(self.request("/sim/event", {"kind": "sickness"})[0], 400)
         for path, data in (("/sim/event", {}), ("/sim/event", {"kind": "flood"}), ("/sim/events", {"on": 1})):
             self.assertEqual(self.request(path, data)[0], 400)
         # The next finish is an activity, never the weather.

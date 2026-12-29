@@ -1,7 +1,7 @@
 """Who can be helped here, and what help leaves behind."""
 import json
 
-from actions import food, market, money
+from actions import food, market, money, sickness
 from actions.helping import AIDS, EFFECTS, signs, wanted
 from .clock import Clock
 from .events import Event
@@ -33,7 +33,8 @@ def refusals(db, actor, minute, kind):
 
 def able_to_help(db, name):
     # A physical requirement checked by the simulation for both offers and requests.
-    return profile(db, name)["health"] >= 30
+    me = profile(db, name)
+    return me["health"] >= 30 and me["illness"] < sickness.WEAK
 
 
 def cooking_obstacle(db, me):
@@ -54,12 +55,12 @@ def needs(db, actor):
         had = recent_aid(db, name, minute)
         eating = db.execute("SELECT 1 FROM events WHERE actor=? AND kind IN ('eat','dine') AND done=0", (name,)).fetchone()
         for aid in wanted(profile(db, name), me["location"]):
-            yield name, aid, ("they are asleep, which already heals and eases tiredness" if asleep(db, name) else
-                              "they are already eating" if eating and aid != "tend" else
+            yield name, aid, ("they are asleep, which already helps them recover" if asleep(db, name) else
+                              "they are already eating" if eating and aid in ("feed", "buy") else
                               "someone is helping or being helped" if name in busy or actor in busy else
                               "they had this help in the last few hours" if AIDS[aid] in had else
                               "they turned you down a while ago" if name in refused else
-                              "you are too badly hurt yourself" if not able else
+                              "you are too badly hurt or sick yourself" if not able else
                               cooking_obstacle(db, me) if aid == "feed" else
                               f"a meal here costs {money.count(money.PRICE)} and you have {me['coins']}"
                               if aid == "buy" and me["coins"] < money.PRICE else None)
@@ -80,7 +81,7 @@ def seekable(db, view, places):
         return
     refused = refusals(db, view.actor, view.minute, "unaided")
     helped = set(db.execute("""SELECT target,kind FROM events WHERE actor=? AND done=1
-                               AND kind IN ('feed','tend','buy') AND minute>?""",
+                               AND kind IN ('feed','tend','buy','nurse') AND minute>?""",
                             (view.actor, view.minute-HELP_AGAIN)))
     for other, seen in signs_seen.items():
         place = places.get(other)
@@ -95,23 +96,28 @@ def seekable(db, view, places):
                 yield other, aid, place
 
 
-def injured(db, view):
-    """How many others this NPC knows to be hurt, from seeing them now or in the last hours."""
+def known(db, view, aid):
+    """How many others this NPC knows to need this kind of help, from seeing them now or in the last hours."""
     here = {n: signs(profile(db, n)) for n in nearby(db, view.location) if n != view.actor}
-    return sum("tend" in seen for seen in (remembered(db, view) | here).values())
+    return sum(aid in seen for seen in (remembered(db, view) | here).values())
 
 
-def dress(db, helper, other):
-    """Use a roll of bandages, if the helper has one."""
-    if not db.execute("""UPDATE characters SET profile=json_set(profile,'$.bandages',json_extract(profile,'$.bandages')-1)
-                         WHERE name=? AND json_extract(profile,'$.bandages')>0""", (helper,)).rowcount:
+# What each kind of help uses up when the helper has it, and what that adds.
+SUPPLIES = {"tend": ("bandages", "a roll of bandages", market.DRESSING),
+            "nurse": ("medicine", "a dose of medicine", {"illness": -sickness.MEDICINE})}
+
+
+def supply(db, helper, other, aid):
+    item, what, gains = SUPPLIES[aid]
+    if not db.execute("""UPDATE characters SET profile=json_set(profile,'$.'||?,json_extract(profile,'$.'||?)-1)
+                         WHERE name=? AND json_extract(profile,'$.'||?)>0""", (item, item, helper, item)).rowcount:
         return
-    for key, delta in market.DRESSING.items():
+    for key, delta in gains.items():
         db.execute("""UPDATE characters SET profile=json_set(profile,'$.'||?,
                       max(0,min(100,json_extract(profile,'$.'||?)+?))) WHERE name=?""", (key, key, delta, other))
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
-               (helper, other, f"{helper} used a roll of bandages on {other} · "
-                               + ", ".join(f"{key} {delta:+d}" for key, delta in market.DRESSING.items())))
+               (helper, other, f"{helper} used {what} on {other} · "
+                               + ", ".join(f"{key} {delta:+d}" for key, delta in gains.items())))
 
 
 def helpable(db, actor):
@@ -146,8 +152,8 @@ def requests(db, actor):
 def complete(db, event):
     """Both remember the help. Each step up is smaller than the last."""
     helper, other = event.actor, event.target
-    if event.kind == "tend":
-        dress(db, helper, other)
+    if event.kind in SUPPLIES:
+        supply(db, helper, other, event.kind)
     record(db, Event(event.event_id+":done", event.minute, "aided", other, event.location, helper))
     for source, target, gains in ((other, helper, dict(trust=5, friendship=5)), (helper, other, dict(friendship=2))):
         for key, most in gains.items():

@@ -11,14 +11,18 @@ from .knowledge import untold
 from .talking import partners, promise_actions
 
 
+def need_for(a, aid):
+    return {"tend": max(100-a["health"], a["pain"]), "nurse": a.get("illness", 0), "buy": a["hunger"]}.get(
+        aid, max(a["fatigue"], a["hunger"]))
+
+
 def tired(a):
-    return max(a["fatigue"], a["sleepiness"], 100-a["energy"], 100-a["health"])
+    return max(a.get("illness", 0), a["fatigue"], a["sleepiness"], 100-a["energy"], 100-a["health"])
 
 
 def asking(view, other, aid):
     a = view.attributes
-    need = max(100-a["health"], a["pain"]) if aid == "tend" else a["hunger"] if aid == "buy" else max(a["fatigue"], a["hunger"])
-    return dict(need=need, exhaustion=-3*max(0, a["fatigue"]-70), trust=round(.5*view.relationships[other]["trust"]), pride=-round(.65*a["pride"]))
+    return dict(need=need_for(a, aid), exhaustion=-3*max(0, a["fatigue"]-70), trust=round(.5*view.relationships[other]["trust"]), pride=-round(.65*a["pride"]))
 
 
 def promise_scores(db, view, here):
@@ -32,7 +36,7 @@ def promise_scores(db, view, here):
         action, other, *_ = key.split("@")
         verb, kind = action.split(":")
         if verb == "look" and kind in AIDS:
-            parts = dict(care=round(.75*a["compassion"]), need=30 if kind == "tend" else 21,
+            parts = dict(care=round(.75*a["compassion"]), need=30 if kind in ("tend", "nurse") else 21,
                          company=round(.22*regard(view.relationships[other])), tired=-round(.55*tired(a)))
             found.append(Score(key, sum(parts.values()), parts, place))
             continue
@@ -70,9 +74,9 @@ def scores(db, view):
             parts = asking(view, other, aid)
             found.append(Score(f"ask:{aid}@{other}", sum(parts.values()), parts))
         for aid in aids.get(other, ()):
-            parts = dict(common, need=32 if aid == "tend" else 23, care=round(.75*a["compassion"]))
-            if aid == "tend":
-                # Sleepiness alone need not stop someone from treating a wound.
+            parts = dict(common, need=32 if aid in ("tend", "nurse") else 23, care=round(.75*a["compassion"]))
+            if aid in ("tend", "nurse"):
+                # Sleepiness alone need not stop someone from treating a wound or an illness.
                 parts["tired"] = -tired_penalty(max(a["fatigue"], 100-a["energy"], 100-a["health"]))
             if aid == "buy":
                 parts["price"] = -max(0, money.SAVINGS-a["coins"])
@@ -86,14 +90,14 @@ def scores(db, view):
 
 
 def concern(other, aid):
-    return other + (" looks hurt." if aid == "tend" else " could use a meal.")
+    return other + dict(tend=" looks hurt.", nurse=" looks sick.").get(aid, " could use a meal.")
 
 
 def pick(view, choice):
     kind, other, *_ = choice.split("@")
     verb, _, plan = kind.partition(":")
     if verb == "ask":
-        why = "I need help with my wounds." if plan == "tend" else "I could use a meal."
+        why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.").get(plan, "I could use a meal.")
     elif verb == "drop":
         why = f"I don't feel like {(plan.replace("buy", "buying") if plan.startswith("buy ") else dict(train="training", dine="dining").get(plan, plan + "ing"))} with {other} any more."
     elif verb == "look" and plan in AIDS:
@@ -129,7 +133,7 @@ def answer(view, choices, bond, roll):
     if bond <= -40:
         return no, "I don't trust them."
     if plan in AIDS:
-        need = max(100-a["health"], a["pain"]) if plan == "tend" else max(a["fatigue"], a["hunger"])
+        need = need_for(a, plan)
         if yes not in choices or a["pride"] > need*.6 + bond*.3 + roll%31:
             return no, "I'd rather manage on my own."
         return yes, "I could use the help."
@@ -232,13 +236,13 @@ def reaction(bond, verb, mood):
 
 # Asking for help, and answering someone who asks.
 PLEA = {
-    "Wizard": dict(tend="This wound needs a steadier hand. Yours, perhaps?", feed="I seem to have forgotten to eat. Would you cook?", buy="My purse is empty and my stomach agrees. A loan of supper?",
+    "Wizard": dict(tend="This wound needs a steadier hand. Yours, perhaps?", feed="I seem to have forgotten to eat. Would you cook?", buy="My purse is empty and my stomach agrees. A loan of supper?", nurse="I am unwell. Would you sit with me?",
                    yes="Very well. Hold still a while.", no="Not now, I'm afraid."),
-    "Knight": dict(tend="I'm hurt. Patch me up?", feed="I'm spent. Cook me something?", buy="Out of coins. Stand me a meal?",
+    "Knight": dict(tend="I'm hurt. Patch me up?", feed="I'm spent. Cook me something?", buy="Out of coins. Stand me a meal?", nurse="I'm sick. Help me out?",
                    yes="Done. Sit down.", no="Can't. Ask someone else."),
-    "Cleric": dict(tend="Would you see to my wounds, please?", feed="I'm worn out. Could you make me something warm?", buy="I can't pay for supper. Would you treat me, just this once?",
+    "Cleric": dict(tend="Would you see to my wounds, please?", feed="I'm worn out. Could you make me something warm?", buy="I can't pay for supper. Would you treat me, just this once?", nurse="I feel poorly. Would you look after me a while?",
                    yes="Of course. Let me look after you.", no="Forgive me, I can't just now."),
-    "Ranger": dict(tend="Ow! Got a bandage and a minute?", feed="I'm running on fumes! Cook me a bite?", buy="Pockets empty, belly empty! Buy me a bite?",
+    "Ranger": dict(tend="Ow! Got a bandage and a minute?", feed="I'm running on fumes! Cook me a bite?", buy="Pockets empty, belly empty! Buy me a bite?", nurse="Ugh, I feel awful. Stay and help?",
                    yes="On it! Sit tight!", no="Sorry, no can do!"),
 }
 
@@ -254,6 +258,7 @@ VOICE = {
         refuse=("No, thank you.", "I think I'll pass."),
         tend=("May I see to that injury?", "Shall I dress that wound?"),
         feed=("Shall I cook something?", "A warm meal, perhaps? My treat."),
+        nurse=("You look unwell. May I help?", "Let me see to that fever."),
         buy=("Supper is on me, if you like.", "Allow me to pay for a meal."),
         tell=("Of some interest. {}", "A small report. {}")),
     "Knight": dict(
@@ -267,6 +272,7 @@ VOICE = {
         refuse=("No. I'll pass.", "Count me out."),
         tend=("Let me patch you up.", "Want that wound bound?"),
         feed=("I'll cook. Hungry?", "Hot food? I'll make it."),
+        nurse=("You're sick. Let me help.", "Lie down. I'll look after you."),
         buy=("Sit. I'm paying.", "You need food. My coin."),
         tell=("Listen up. {}", "Word of the day. {}")),
     "Cleric": dict(
@@ -280,6 +286,7 @@ VOICE = {
         refuse=("No, but thank you.", "I'll pass, if you don't mind."),
         tend=("May I tend to your wounds?", "Let me ease that hurt, if I may."),
         feed=("May I make you some soup?", "Would you like me to cook for you?"),
+        nurse=("You look poorly, dear. May I care for you?", "Let me look after you a while."),
         buy=("Let me buy you something warm.", "May I treat you to a meal?"),
         tell=("I wanted you to know. {}", "Something to share. {}")),
     "Ranger": dict(
@@ -293,6 +300,7 @@ VOICE = {
         refuse=("Nah, I'll skip it.", "Nope, not for me!"),
         tend=("Quick patch-up? I can do it!", "Let me wrap that up for you!"),
         feed=("Want me to whip up a bite?", "Quick stew? I'll cook!"),
+        nurse=("You look rough! Need a hand?", "Sick? I've got you!"),
         buy=("Grub's on me!", "Hungry? I'll pay!"),
         tell=("Psst! {}", "Guess what? {}")),
 }

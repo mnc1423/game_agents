@@ -4,14 +4,15 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import dining, eating, food, gathering, helping, market, money, resting, shopping, sleeping, studying, training, working
+from actions import dining, eating, food, gathering, helping, market, medicine, money, resting, shopping, sleeping, studying, training, working
 from . import reviews
 from .clock import Clock
 from .events import Event, Observation
 from .perception import nearby, perspective, save
 
 ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering,
-              "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages}
+              "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages,
+              market.MEDICINE: shopping.medicine, medicine.KIND: medicine}
 # These end with the walk back to camp.
 ERRANDS = ("gather", *market.GOODS)
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
@@ -37,7 +38,8 @@ def apply_once(db: Connection, event: Event) -> bool:
 
     done = {"sleep": "woke up", "eat": "ate at camp", "gather": "gathered food in the forest",
             "work": "worked at the inn", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}",
-            market.FOOD: "went to the market for food", market.BANDAGES: "went to the market for bandages"}.get(event.kind, event.kind)
+            market.FOOD: "went to the market for food", market.BANDAGES: "went to the market for bandages",
+            market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
     return True
@@ -66,7 +68,7 @@ def feasible(db, actor, *, joint=False):
     """Every activity this NPC could start now, as (kind, place)."""
     view = prospect(db, actor)
     return [(a.kind, a.place) for module in ACTIVITIES.values() for a in module.propose(view)
-            if not joint or (a.kind != "sleep" and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
+            if not joint or (a.kind not in ("sleep", medicine.KIND) and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
 
 
 def finish(db, event, end, description):
@@ -107,7 +109,7 @@ def shop(db, profile, event, end):
         return ["bought nothing"]
     if kind == market.FOOD:
         return [f"camp food +{amount}", f"coins -{amount*market.PRICES[kind]}"]
-    return [f"bandages +{amount}", f"coins -{amount*market.PRICES[kind]}"]
+    return [f"{market.GOODS[kind]} +{amount}", f"coins -{amount*market.PRICES[kind]}"]
 
 
 def wear(profile, event, end):

@@ -95,7 +95,7 @@ class Town(unittest.TestCase):
     def test_word_spreads_and_expires(self):
         self.change("Knight", location="camp", coins=20)
         with self.db:
-            self.db.execute("INSERT INTO meta VALUES ('market',?)", (json.dumps(dict(day=market.day(START), left={FOOD: 1, BANDAGES: 2})),))
+            self.db.execute("INSERT INTO meta VALUES ('market',?)", (json.dumps(dict(day=market.day(START), left={FOOD: 1, BANDAGES: 2, market.MEDICINE: 2})),))
         self.go()
         sim.advance(self.db, START+90)
         (key, text), = news(self.db, "Wizard", "Knight", START+90).items()
@@ -192,7 +192,7 @@ class Town(unittest.TestCase):
             with closing(sqlite3.connect(path)) as db:
                 state = sim.overview(db)
         self.assertEqual({c["bandages"] for c in state["characters"]}, {0})
-        self.assertEqual(state["market"], dict(food=8, bandages=2))
+        self.assertEqual(state["market"], dict(food=8, bandages=2, medicine=2))
 
 
 if __name__ == "__main__":

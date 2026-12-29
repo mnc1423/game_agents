@@ -95,7 +95,9 @@ def impossible(db, actor):
     blocked = []
     for kind, module in ACTIVITIES.items():
         if hasattr(module, "blocked"):
-            if kind == "sleep" or kind == market.BANDAGES and view.attributes.get("bandages", 0) >= market.MOST_BANDAGES or (kind in ("eat", "dine") and view.attributes["hunger"] < food.EAT_FROM):
+            # Leave out what they have no reason to want.
+            if (kind in ("sleep", "take medicine") or (kind in ("eat", "dine") and view.attributes["hunger"] < food.EAT_FROM)
+                    or (kind in (market.BANDAGES, market.MEDICINE) and view.attributes[market.GOODS[kind]] >= market.MOST)):
                 continue
             if why := module.blocked(view):
                 blocked.append(f"{kind}: {why}")

@@ -2,13 +2,13 @@
 import json
 from dataclasses import replace
 import world
-from actions import dining, eating, food, gathering, helping, market, money, sleeping, training, weather, working
+from actions import dining, eating, food, gathering, helping, market, medicine, money, sickness, sleeping, training, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
 from . import happenings, reviews, social
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, finish, prospect
-from .helping import complete, injured
+from .helping import complete, known
 from .knowledge import drop, keep, search
 from .talking import chat, promise_actions
 from .lines import line
@@ -46,6 +46,8 @@ def begin(db, kind, view, place, partner=None) -> Event | None:
         return None
     if kind == "dine" and not money.pay(db, actor):
         raise ValueError("not enough coins")
+    if kind == medicine.KIND:
+        db.execute("UPDATE characters SET profile=json_set(profile,'$.medicine',json_extract(profile,'$.medicine')-1) WHERE name=?", (actor,))
     clock.queue.schedule(event)
     return event
 
@@ -59,7 +61,7 @@ def options_for(db, view):
         SELECT kind FROM events WHERE actor=? AND done=1 AND kind IN {SOLO}
         ORDER BY minute DESC, seq DESC LIMIT 3
     """, (view.actor,)))
-    view = replace(view, attributes={**view.attributes, "injured": injured(db, view)})
+    view = replace(view, attributes={**view.attributes, "injured": known(db, view, "tend"), "sick": known(db, view, "nurse")})
     return [score(view, action, recent) for module in ACTIVITIES.values()
             for action in module.propose(view)]
 
@@ -390,14 +392,19 @@ def advance_to_event(db, clock, until):
         after = clock.minute
         if after == boundary:
             sleepers = {name for name, in db.execute("SELECT actor FROM events WHERE kind='sleep' AND done=0")}
+            resting = {name for name, in db.execute("SELECT actor FROM events WHERE kind='rest' AND done=0")}
             for name, node in world.load(db).nodes.items():
                 previous = node.copy()
                 fade(node, after-60, after)
                 food.hourly(db, name, node, name in sleepers)
                 if name not in sleepers:
                     sleeping.hourly(node)
+                well = sickness.hourly(node, name in sleepers, name in resting)
                 db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
+                if well:
+                    happenings.recover(db, name, after)
                 reviews.changed(db, name, previous, node)
+            happenings.spread(db, after)
             happenings.daily(db, after)
         if due or after == until:
             return due
@@ -469,7 +476,7 @@ def overview(db) -> dict:
         bubble = json.loads(value)
         if minute-bubble["minute"] < 10:
             current[key[5:]] = bubble["say"]
-    fields = ("coins", "bandages", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
+    fields = ("coins", "bandages", "medicine", "illness", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
@@ -481,7 +488,7 @@ def overview(db) -> dict:
                                activity=busy.get(name), options=list(scores),
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
-                                            **{k: ACTIVITIES[k].blocked(view) for k in market.GOODS}),
+                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND)}),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")

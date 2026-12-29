@@ -69,6 +69,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <p id="weather"></p>
 <div class="row">
 <button id="storm">Bring a storm</button>
+<button id="sickness">Make someone ill</button>
 <label class="row"><input type="checkbox" id="events">Random events</label>
 <button id="new">New game…</button>
 </div>
@@ -81,8 +82,8 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <script src="/scene.js"></script>
 <script>
 const byId = id => document.getElementById(id)
-const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering', work:'Working', dine:'Eating a bought meal', 'buy food':'Buying food', 'buy bandages':'Buying bandages'}
-const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', feed:'Cooking for someone', fed:'Eating a shared meal', buy:'Buying someone a meal', bought:'Eating a gifted meal'}
+const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering', work:'Working', dine:'Eating a bought meal', 'buy food':'Buying food', 'buy bandages':'Buying bandages', 'buy medicine':'Buying medicine', 'take medicine':'Taking medicine'}
+const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', nurse:'Looking after someone sick', nursed:'Being looked after', feed:'Cooking for someone', fed:'Eating a shared meal', buy:'Buying someone a meal', bought:'Eating a gifted meal'}
 const buttons = {dine:'Buy meal'}
 const weathers = {clouds:'Dark clouds are gathering. Only NPCs outdoors can see them.', storm:'A storm is raging. The forest, the training ground and the road to town are closed.'}
 const pad = n => String(n).padStart(2,'0')
@@ -103,7 +104,7 @@ function card(person, minute) {
   const activity = person.activity
   const place = person.location === 'camp' ? 'at camp' : person.location === 'town' ? 'in town' : 'at the '+person.location
   add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
-  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : ''))
+  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : ''))
   if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join(' '))
   if (person.reason) add(panel,"p","Why: "+person.reason)
   if (activity) {
@@ -112,7 +113,7 @@ function card(person, minute) {
     progress.value = minute - activity.started
     progress.setAttribute('aria-label',doingWords[activity.kind])
   }
-  for (const key of ['hunger','fatigue','energy','sleepiness','stress','pain','confidence']) {
+  for (const key of [...(person.illness ? ['illness'] : []),'hunger','fatigue','energy','sleepiness','stress','pain','confidence']) {
     const label = add(panel,'label',key[0].toUpperCase()+key.slice(1))
     const meter = add(label,'meter','')
     meter.max = 100
@@ -159,9 +160,10 @@ function render(state) {
   scene(state.characters, state.dark, state.weather)
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
-  byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food, '+state.market.bandages+' bandages'
+  byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food, '+state.market.bandages+' bandages, '+state.market.medicine+' medicine'
   byId('weather').textContent = weathers[state.weather] || 'Clear sky.'
   byId('storm').disabled = !!state.weather
+  byId('sickness').disabled = state.characters.some(c => c.illness)
   byId('events').checked = state.events
   byId('time').textContent = time(state.minute)
   byId('next').disabled = state.next === null
@@ -209,6 +211,7 @@ for (const button of document.querySelectorAll('[data-minutes]')) {
 }
 byId('next').onclick = () => request('/sim/advance',{to:'next',...mind()})
 byId('storm').onclick = () => request('/sim/event',{kind:'storm'})
+byId('sickness').onclick = () => request('/sim/event',{kind:'sickness'})
 byId('events').onchange = () => request('/sim/events',{on:byId('events').checked})
 byId('new').onclick = () => {
   if (confirm('Start a new game? This resets every character, relationship, edit and journal entry. Your current save is backed up first.')) request('/sim/new',{confirm:true})

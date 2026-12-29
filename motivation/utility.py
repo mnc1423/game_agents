@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import food, market, money, sleeping, weather
+from actions import food, market, medicine, money, sickness, sleeping, weather
 
 IDLE_BELOW = 15
 
@@ -23,13 +23,13 @@ def regard(bond):
 
 def rest(a):
     tired = max(a["fatigue"], 100 - a["energy"], 100 - a["health"])
-    return dict(need=.7*tired + .1*a["stress"] + .1*a["pain"],
+    return dict(need=.7*tired + .1*a["stress"] + .1*a["pain"], illness=sickness.REST_WEIGHT*a.get("illness", 0),
                 feelings=.1*a["sadness"] + .1*a["anxiety"])
 
 
 def sleep(a):
     tired = max(a["fatigue"], sleeping.MAXIMUM - a["energy"])
-    return dict(sleepiness=sleeping.SLEEPY_WEIGHT*a["sleepiness"], tired=sleeping.TIRED_WEIGHT*tired,
+    return dict(sleepiness=sleeping.SLEEPY_WEIGHT*a["sleepiness"], illness=sickness.SLEEP_WEIGHT*a.get("illness", 0), tired=sleeping.TIRED_WEIGHT*tired,
                 drive=-sleeping.DRIVE_WEIGHT*a["motivation"], anxiety=-sleeping.ANXIETY_WEIGHT*a["anxiety"])
 
 
@@ -40,7 +40,8 @@ def drive(a):
 def study(a):
     return dict(interest=.25*a["curiosity"] + .25*a["knowledge"],
                 personality=.3*a["caution"] + .1*a["compassion"],
-                growth=.1*(100-a["confidence"]), feelings=drive(a) - .15*a["anger"])
+                growth=.1*(100-a["confidence"]), feelings=drive(a) - .15*a["anger"],
+                illness=-sickness.STUDY_WEIGHT*a.get("illness", 0))
 
 
 def train(a):
@@ -99,9 +100,21 @@ def buy_bandages(a):
                 tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
 
 
+def buy_medicine(a):
+    # Each dose in hand already covers one person.
+    need = max(0, min(2, a.get("sick", 0) + (a.get("illness", 0) >= sickness.VISIBLE) - a.get("medicine", 0)))
+    return dict(sick=market.SICK*need, spare=spare(a, min(1, need)),
+                personality=market.COMPASSION_WEIGHT*a["compassion"] if need else 0,
+                tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
+def take_medicine(a):
+    return dict(illness=sickness.TAKE_WEIGHT*a["illness"])
+
+
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
-    market.FOOD: buy_food, market.BANDAGES: buy_bandages}
+    market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine}
 
 
 def score(view, action, recent) -> Score:
@@ -111,6 +124,10 @@ def score(view, action, recent) -> Score:
     if kind == "gather":
         # Someone already seen heading to the forest can cover a small shortage.
         parts["coverage"] = -food.FOREST_COVERAGE * sum(
+            m.place == action.place and m.kind == "whereabouts" for m in view.memories)
+    if kind in (market.BANDAGES, market.MEDICINE):
+        # Someone already seen heading to town may well be buying the same thing.
+        parts["coverage"] = -market.TOWN_COVERAGE * sum(
             m.place == action.place and m.kind == "whereabouts" for m in view.memories)
     if kind == "dine" and view.location == "camp" and a.get("food"):
         parts["walk"] = -money.WALK_COST

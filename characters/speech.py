@@ -4,7 +4,7 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, helping, market, money, sleeping
+from actions import food, helping, market, medicine, money, sickness, sleeping
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
@@ -28,11 +28,12 @@ CENTER = {key: sum(getattr(p, key) for p in PROFILES.values()) / len(PROFILES)
 FEELINGS = dict(anger="angry", sadness="sad", fear="afraid", anxiety="anxious", stress="stressed",
                 loneliness="lonely", gratitude="grateful", excitement="excited", jealousy="jealous",
                 embarrassment="embarrassed")
-BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry")
+BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry", illness="sick")
 STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]}
 DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food",
              work="working", dine="eating a bought meal") | {
-    market.FOOD: "on a trip to buy food", market.BANDAGES: "on a trip to buy bandages"}
+    market.FOOD: "on a trip to buy food", market.BANDAGES: "on a trip to buy bandages",
+    market.MEDICINE: "on a trip to buy medicine", medicine.KIND: "taking medicine"}
 
 
 def degree(value, word):
@@ -90,7 +91,8 @@ def today(db, actor, minute):
                 done.append([kind, partner, length])
     verbs = dict(rest="rested", study="studied", train="trained", eat="ate", gather="gathered food",
                  work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing") | {
-        market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages"}
+        market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages",
+        market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited"}
     parts = [(helping.DONE[kind].format(partner) if kind in helping.DONE else
               verbs[kind] + (f" with {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
     if woke is None:
@@ -118,7 +120,7 @@ def context(db, actor, partner=None):
                 for part in ([" and ".join(words) + " " + why] if why else words)]
     if not 35 <= a["mood"] <= 65:
         feelings.append("in a good mood" if a["mood"] > 65 else "in a bad mood")
-    body = [degree(a[k], word) for k, word in BODY.items() if a[k] >= 20]
+    body = [degree(a[k], word) for k, word in BODY.items() if a.get(k, 0) >= 20]
     if a["health"] < 50:
         body.append("badly hurt")
 
@@ -137,6 +139,11 @@ def context(db, actor, partner=None):
     elif a.get("clouds"):
         away.append("Dark clouds are gathering, but no storm has broken yet and every place is still open. "
                     "If one breaks, the forest, the training ground and the road to town close until it passes.")
+    if a.get("illness"):
+        away.append("Your illness passes faster with rest, sleep, care from others and medicine."
+                    + (" You are too weak to train, gather, work or walk to town." if a["illness"] >= sickness.WEAK else ""))
+    if a.get("illness", 0) >= sickness.VISIBLE or any("nurse" in helping.signs(profile(db, n)) for n in others):
+        away.append("This illness can spread to people in the same place.")
     signs = remembered(db, view)
     for memory in view.memories:
         if memory.kind == "whereabouts" and memory.subject not in others:
@@ -162,7 +169,9 @@ def context(db, actor, partner=None):
         "Situation": [f"It is {part}, {clock:02d}:{minute%60:02d}. You are {at(view.location)}.", *here, *away],
         "Coins": [f"You have {money.count(a['coins'])}."],
         "Carrying": [f"You have {a['bandages']} roll{'s' * (a['bandages'] > 1)} of bandages. "
-                     "Treating someone's wounds uses one and heals them much more."] if a.get("bandages") else [],
+                     "Treating someone's wounds uses one and heals them much more."] * (a.get("bandages", 0) > 0) + [
+                     f"You have {a['medicine']} dose{'s' * (a['medicine'] > 1)} of medicine. "
+                     "Looking after someone sick uses one and helps them much more."] * (a.get("medicine", 0) > 0),
         "Today": today(db, actor, minute),
         "Memories": memories or ["nothing important"],
         "Promises": promises(db, actor, minute),

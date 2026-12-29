@@ -311,6 +311,35 @@ def town(character, coins, food, hurt, told):
     return result
 
 
+WHO = ["They are", "A companion is"]
+
+
+def sick_saves(character, who, illness, medicine, coins, decided=True):
+    """The same moment, first with everyone well and then with someone ill beside them, or ill themselves."""
+    saves = []
+    patient = character if who == WHO[0] else next(n for n in NAMES if n != character)
+    for ill in (0, illness):
+        db = stage(character, medicine=medicine, coins=coins)
+        with db:
+            change(db, patient, location="camp", illness=ill)
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def sick(character, who, illness, medicine, coins):
+    well, db = sick_saves(character, who, illness, medicine, coins, decided=False)
+    aids = [aid for found in helpable(db, character).values() for aid in found]
+    for side in (well, db):
+        decide(side, character)
+    result = {"Everyone well": outcome(well, character)[0], "Someone sick": outcome(db, character)[0],
+              "Can look after them": "nurse" in aids}
+    well.close()
+    db.close()
+    return result
+
+
 def helping(character, other, bond, condition, before):
     fine, db = help_saves(character, other, bond, condition, before)
     aids = helpable(db, character).get(other, [])

@@ -1,0 +1,192 @@
+# Plans
+
+[Back to the README](../README.md) · [Task list](../TODO.md#action-plan)
+
+What to build next, in order. Numbers are starting points to tune. Nothing here is built yet.
+
+**Situations** happen to the NPCs, like the storm and sickness. Each changes what they know, feel and can choose.
+
+| Step | What it adds | Builds on |
+|---|---|---|
+| [10. Someone goes missing](#10-someone-goes-missing) | Worry, searching together, rescue | Sightings, looking for people, storms, wounds |
+| [11. Food shortage](#11-food-shortage) | Sharing or keeping when there is not enough | Camp stores, market, coins |
+| [12. Theft and suspicion](#12-theft-and-suspicion) | Wrong beliefs, accusations | Private knowledge, news |
+| [13. Attack on the camp](#13-attack-on-the-camp) | Danger, courage, protecting others | Storm warnings, wounds, bandages |
+| [14. Visitors and paid jobs](#14-visitors-and-paid-jobs) | A stranger, group work | Market, promises, coins |
+| [15. Festival and bad news](#15-festival-and-bad-news) | Shared joy and grief | Town, feelings |
+
+**Other work** improves how the NPCs behave in every situation.
+
+| Step | What it adds | Builds on |
+|---|---|---|
+| [16. Better decisions and chats](#16-better-decisions-and-chats) | Reasons that match choices, chats that end | Saved runs, chat prompts |
+| [17. Apologies and making up](#17-apologies-and-making-up) | A way back after conflict | Resentment, grievances, theft |
+| [18. Personal goals](#18-personal-goals) | Plans that last for days | Ambitions, activities, coins |
+| [19. Errands and debts](#19-errands-and-debts) | Asking favors, paying back | Market, promises |
+
+## Rules for every step
+
+- The model chooses. Code offers what is possible, checks the choice and applies the result. Scores only choose without a model.
+- Prompts state facts, never advice.
+- NPCs know only what they did, saw or were told. They can be wrong.
+- Every situation has a button on the Simulation page. **Random events** may also start it, but never while another serious one is under way.
+- The same save always gives the same result, in small steps or after a restart. With no event, results stay as they are now.
+- Each step ends with tests, Scenario Lab cases comparing the same moment with and without the change, a 30-day run without a model, a check with the local model, and an updated guide.
+
+## 10. Someone goes missing
+
+**How it starts.** The **Someone goes missing** button, or 1 day in 12 with **Random events** on.
+
+**What happens.** An NPC sets out for the forest and does not come back. They are lost or hurt, too weak to walk home, and get hungrier and colder while they wait.
+
+**Who knows.** Only the missing NPC knows. The others notice an absence. Each remembers when they last saw them and where they said they were going. After about 8 waking hours without a sighting, this becomes “You have not seen Knight since yesterday morning.” Anyone can pass on a sighting.
+
+**Choices**
+- Ask others when they last saw them.
+- Search one place for 90 minutes, alone or together. The forest has three parts, so one trip may find nothing.
+- Carry on as usual. Someone who resents them may not care.
+- The missing NPC can wait, call out or try to walk home, which may fail.
+
+**How it ends.** A searcher in the right part finds them and helps them back, where they need care. The rescue is remembered like any other. If nobody comes, they struggle home after two days, badly hurt, and remember that nobody came. Nobody dies.
+
+**Together with storms.** The forest stays closed during a storm, so searchers must wait or go before it breaks.
+
+**Without a model.** The urge to search grows with friendship, compassion and hours missing, and shrinks with tiredness.
+
+**Done when** nobody searches before they could have noticed, searchers go where they believe the person is, and the missing NPC always gets home.
+
+## 11. Food shortage
+
+**How it starts.** The **Start a food shortage** button, or 1 day in 12 with **Random events** on.
+
+**What happens.** Part of the camp stores spoils. For three days the forest yields one portion a trip instead of three, and the market has half its usual food at double the price.
+
+**Who knows.** Spoiled food is seen at camp. A poor harvest is learned by gathering, and prices by visiting town. All of it can be told.
+
+**Choices.** Eat now or leave it for someone hungrier. Give someone a portion. Buy for everyone or eat alone at the inn. Agree on a fair share in a chat.
+
+**How it ends.** Harvest and prices return to normal after three days. Hunger drains energy and mood as it does now, but never kills.
+
+**Without a model.** Compassion and duty favor leaving food for others. Hunger and resentment work against it.
+
+**Done when** the generous and the selfish act differently, others remember who did what, and nobody is stuck at full hunger.
+
+## 12. Theft and suspicion
+
+**How it starts.** The **Steal something** button, or 1 day in 14 with **Random events** on.
+
+**What happens.** Food or coins disappear while nobody is watching. The thief is an outsider by default. A setting allows an NPC in serious need to take something.
+
+**Who knows.** Only a witness knows who did it. The others notice what is missing when they next look, and know who they have seen near the camp.
+
+**Choices.** Ask around, share a suspicion, accuse someone, keep watch, or say nothing. The accused can deny it, admit it or give it back.
+
+**New rule.** A suspicion is stored as a belief, separate from facts and marked as uncertain. Hearing “I think it was Ranger” never becomes “it was Ranger”.
+
+**How it ends.** The truth comes out through a witness or a confession, or the matter fades. A false accusation is remembered by the person accused.
+
+**Done when** NPCs can be wrong for good reasons, change their minds on new evidence, and never know the culprit without a source.
+
+## 13. Attack on the camp
+
+**How it starts.** The **Attack the camp** button, or 1 day in 20 with **Random events** on.
+
+**What happens.** Wolves or bandits approach. There are tracks in the forest first, then the attack at camp some hours later.
+
+**Who knows.** Only those who were in the forest see the tracks, and they can warn the others.
+
+**Choices.** Before: warn people, stay at the inn, prepare defenses or carry on. During: defend, protect a chosen person, hide or flee.
+
+**How it ends.** The number of defenders, their combat skill and any preparation decide the result, with a little luck from the save's seed. NPCs may be hurt and food may be lost. Nobody dies. Protecting someone and running away are both remembered.
+
+**Without a model.** Courage, combat and friendship favor staying. Fear, wounds and tiredness favor leaving.
+
+**Done when** a warned camp does better than a surprised one, and bravery and fear both show up in the same party.
+
+## 14. Visitors and paid jobs
+
+**How it starts.** The **Send a visitor** and **Post a job** buttons, or 1 day in 8 with **Random events** on.
+
+**Visitor.** A traveler stays at the inn for two days. They follow a small script and need no model. They bring news, sell one rare item or ask for help. NPCs who meet them can tell the others.
+
+**Paid job.** A notice at the inn offers 40 coins for a job that needs two people for half a day. Only those who visit the inn see it. They must find a partner, agree on the split and both turn up.
+
+**Done when** word about the visitor or the job spreads only by being told, and someone who does not turn up is remembered for it.
+
+## 15. Festival and bad news
+
+**How it starts.** The **Announce a festival** and **Send bad news** buttons, or 1 day in 15 with **Random events** on.
+
+**Festival.** The town announces an evening festival two days ahead. NPCs can go, invite someone, or stay away. Going together lifts mood and friendship. Being left out can hurt.
+
+**Bad news.** A letter reaches one NPC about someone at home. They grieve for several days. Only they know why, unless they tell someone. Others see a low mood and can ask or keep them company.
+
+**Done when** the same festival brings some closer and leaves others lonely, and nobody mentions the letter without having been told.
+
+## 16. Better decisions and chats
+
+**The problem.** Some reasons do not fit the choice, such as “I'll grab a bite” followed by resting. About a third of chats run to the six-line limit.
+
+**Reasons**
+1. Collect about 200 real decisions from saved runs and mark the ones that do not fit. This gives a score to beat.
+2. Try three changes separately on the same decisions: choice before reason, shorter option texts, and a second look only when the reason names a different listed action.
+3. Keep whichever lowers the mismatches most without slowing decisions by more than a quarter.
+
+**Chats**
+1. Show each speaker how many lines have been spoken and what has already been agreed.
+2. End the chat when a plan is made or both have said they are leaving.
+3. Compare lengths and repeated points before and after.
+
+**Campfire page.** Use the same speech there as in the simulation, so all four characters can talk.
+
+**Done when** mismatches are at least halved and fewer than one chat in ten reaches the limit.
+
+## 17. Apologies and making up
+
+Comes after theft, which gives NPCs more to apologize for.
+
+**What it adds.** Someone who caused a grievance can apologize in a chat. The other can accept, ask for time or refuse. They can also make amends by returning something, helping or keeping a promise.
+
+**Rules**
+- Each grievance accepts one apology, as it does now. Repeating it changes nothing.
+- Accepting lowers resentment. It does not erase the memory or restore full trust.
+- Someone who asked for time is left alone for a day before the subject can come up again.
+
+**Without a model.** Forgivingness, the size of the hurt and time since decide the answer. Pride makes apologizing harder.
+
+**Done when** a resentful pair can become civil over several days, some pairs never do, and nobody apologizes in a loop.
+
+## 18. Personal goals
+
+**What it adds.** Each NPC has one goal at a time, taken from their ambition. It has a reason, progress and a way to finish.
+
+| Example | Progress | Finished by |
+|---|---|---|
+| Wizard: master a difficult spell | Hours studied | 12 hours, then a test that can fail |
+| Knight: beat their own best | Hours trained | 12 hours, then a trial |
+| Cleric: be ready for any illness | Medicine and bandages held | Two of each |
+| Ranger: know every trail | Places explored | All parts of the forest |
+
+**Choices.** Work on it, set it aside for something urgent, return to it, ask for help or give it up. The model picks the next goal from a few that fit.
+
+**Prompt.** One line, such as “Your goal: master a difficult spell. 7 of 12 hours done.”
+
+**Done when** goals survive interruptions and restarts, most finish within a week, and a crisis comes first without erasing them.
+
+## 19. Errands and debts
+
+**What it adds.** An NPC can ask someone going to town to buy something for them, and lend, give or repay coins.
+
+**Rules**
+- A debt is a promise between two people, with an amount and a day. Only those two know about it unless they tell someone.
+- The buyer pays at the market. The other pays when they next meet.
+- Someone who cannot pay can ask for more time. A forgotten debt lowers trust.
+
+**Useful for.** A very sick NPC who cannot walk to town can send a friend for medicine.
+
+**Done when** a sick NPC can get medicine through someone else, and debts are paid, forgiven or resented, never lost.
+
+## After these
+
+- Run a full week with the local model and every event switched on. Look for repeated chats, stuck NPCs, and friendships that all drift the same way.
+- Check why sleepiness still reaches 100 at times.

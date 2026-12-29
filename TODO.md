@@ -33,7 +33,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Reconsider an activity when a friend arrives or something important happens, not only when a resented person does.
    - [ ] Use the new speech on the Campfire page.
 
-After that: personal goals over several days, then apologies and making up.
+What comes next is in the action plan below.
 
 ## Action plan
 
@@ -50,7 +50,7 @@ Each step works with and without the model. Numbers are starting points to tune.
 | Gather | Working, 2 hours in the forest, brings back 3 food, tiring | No change |
 | Work | Working, 2 hours at the inn, earns 8 coins, tiring | No change |
 | Buy a meal | Working, 4 coins at the inn, hunger −50, can pay for a hungry friend | No change |
-| Shop in town | Working, 90 minutes there and back, food for camp or bandages | No change |
+| Shop in town | Working, 90 minutes there and back, food for camp, bandages or medicine | No change |
 | Wait, leave | Working, including reconsidering after arrivals and important events | No change |
 
 Food is shared at camp. Hunger rises about 5 points an hour awake and half that asleep. It drains energy and mood but never kills.
@@ -82,9 +82,29 @@ Food is shared at camp. Hunger rises about 5 points an hour awake and half that 
    - [x] Let NPCs carry what they buy and put food into the camp stores. Others see it only when they are there.
    - [x] Limit the market's stock and refill it each day. NPCs know something sold out only from being there or being told.
    - [x] Close the road during a storm, so buying ahead matters.
-- [ ] **Later: errands and debts** — Ask another NPC to buy something, and pay them back.
-- [ ] **9. Sickness** — Someone falls ill and needs rest and care.
+- [x] **9. Sickness** — Someone falls ill and needs rest and care.
+   - [x] Illness drains energy and mood. The very sick cannot train, gather, work or walk to town.
+   - [x] Sleep, rest, care and medicine shorten it. The market sells medicine.
+   - [x] Others see it only in the same place, and may catch it there.
+   - [x] Offer, ask for and accept care, with or without a model.
+
+The steps below are described in [docs/plans.md](docs/plans.md).
+
+Situations, like the storm and sickness:
+
 - [ ] **10. Someone goes missing** — The others notice, worry and decide whether to search.
+- [ ] **11. Food shortage** — Share, save or look after yourself when there is not enough.
+- [ ] **12. Theft and suspicion** — Something is stolen, and NPCs can suspect the wrong person.
+- [ ] **13. Attack on the camp** — Warn, defend, protect, hide or flee.
+- [ ] **14. Visitors and paid jobs** — A stranger at the inn, and work that needs a partner.
+- [ ] **15. Festival and bad news** — Shared joy and private grief.
+
+Other work:
+
+- [ ] **16. Better decisions and chats** — Reasons that fit the choice, and chats that end naturally.
+- [ ] **17. Apologies and making up** — A way back after a grievance.
+- [ ] **18. Personal goals** — One goal at a time that lasts for days.
+- [ ] **19. Errands and debts** — Ask someone to buy something, and pay them back.
 
 Check every step:
 

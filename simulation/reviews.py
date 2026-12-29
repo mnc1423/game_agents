@@ -1,7 +1,7 @@
 """Schedule a review only for a change the busy character noticed."""
 import json
 
-from actions import food, helping, sleeping
+from actions import food, helping, sickness, sleeping
 from motivation.utility import regard
 from .clock import Clock, PHYSICAL_INTERVAL
 from .events import Event
@@ -9,11 +9,11 @@ from .events import Event
 QUIET = 60
 REPEAT = 240
 FINAL_MINUTES = 15
-URGENT = ("resent", "badly hurt", "storm")
+URGENT = ("resent", "badly hurt", "very sick", "ill", "storm")
 
 
 def eligible(kind, remaining):
-    return kind not in ("sleep", "eat", "dine", "idle", "react") and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
+    return kind not in ("sleep", "eat", "dine", "take medicine", "idle", "react") and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
 
 
 def get(db, key):
@@ -80,6 +80,8 @@ def signs(a):
     found = []
     if "tend" in visible:
         found.append("badly hurt" if visible["tend"] == "badly hurt" else "hurt")
+    if "nurse" in visible:
+        found.append(visible["nurse"])
     meal = visible.get("feed", "")
     if "hungry" in meal:
         found.append("hungry")
@@ -110,9 +112,11 @@ def changed(db, name, before, after):
         schedule(db, name, "hunger", name, "You feel very hungry.")
     if before["sleepiness"] < sleeping.DRAIN_FROM <= after["sleepiness"]:
         schedule(db, name, "sleepiness", name, "You feel very sleepy.")
+    if after.get("illness", 0) >= sickness.VISIBLE > before.get("illness", 0):
+        schedule(db, name, "ill", name, "You have fallen ill.")
     old = signs(before)
     for sign in signs(after):
-        if sign in old or (sign == "hurt" and "badly hurt" in old):
+        if sign in old or (sign == "hurt" and "badly hurt" in old) or (sign == "sick" and "very sick" in old):
             continue
         for actor, in db.execute("""SELECT name FROM characters WHERE name!=?
                                     AND json_extract(profile,'$.location')=? ORDER BY rowid""", (name, after["location"])):

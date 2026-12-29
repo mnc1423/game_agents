@@ -12,7 +12,7 @@ from .perception import move, save, tell
 
 # News, and the words that give it away when said aloud.
 NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail", "success": "succe|won",
-              "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|cooked for|bought|helped",
+              "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|nursed|cared for|cooked for|bought|helped",
               "refused": "refuse|turned .*(down|away)|not want to talk",
               "clouds": "cloud|storm", "soldout": "sold out|run out|ran out|market.*(no|empty)"}
 PROMISE_LASTS = 2 * DAY

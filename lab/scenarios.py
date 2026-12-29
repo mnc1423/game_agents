@@ -1,6 +1,7 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
-                       situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves)
+                       situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
+                           WHO, sick, sick_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
 
@@ -161,12 +162,20 @@ GROUPS = {
         ("Storm, food has run out", ["Cleric","Storm","camp",0,60,0], ["gather · forest","dine · inn","the storm"]),
         ("Storm, already indoors", ["Wizard","Storm","library",6,20,0], ["study · library","study · library","the storm"])]),
     "Town": (town, dict(character=NAMES, coins=100, food=20, hurt=True, told=TOLD), [
-        ("Spare coins, food is short", ["Wizard",24,1,False,"Nothing"], ["work · inn","buy food · town","food or bandages"]),
-        ("Told that food sold out", ["Wizard",24,1,False,"Food has sold out"], ["work · inn","gather · forest","bandages"]),
-        ("Few coins, food is short", ["Wizard",10,1,False,"Nothing"], ["work · inn","gather · forest","food or bandages"]),
-        ("Enough food", ["Knight",24,12,False,"Nothing"], ["work · inn","train · training ground","food or bandages"]),
-        ("Someone is hurt", ["Cleric",24,12,True,"Nothing"], ["work · inn","buy bandages · town","food or bandages"]),
+        ("Spare coins, food is short", ["Wizard",24,1,False,"Nothing"], ["work · inn","buy food · town","food or bandages or medicine"]),
+        ("Told that food sold out", ["Wizard",24,1,False,"Food has sold out"], ["work · inn","gather · forest","bandages or medicine"]),
+        ("Few coins, food is short", ["Wizard",10,1,False,"Nothing"], ["work · inn","gather · forest","food or bandages or medicine"]),
+        ("Enough food", ["Knight",24,12,False,"Nothing"], ["work · inn","train · training ground","food or bandages or medicine"]),
+        ("Someone is hurt", ["Cleric",24,12,True,"Nothing"], ["work · inn","buy bandages · town","food or bandages or medicine"]),
         ("Someone is hurt, too few coins", ["Cleric",4,12,True,"Nothing"], ["work · inn","work · inn","food"])]),
+    "Sickness": (sick, dict(character=NAMES, who=WHO, illness=100, medicine=3, coins=100), [
+        ("Falling ill", ["Knight",WHO[0],60,0,24], ["train · training ground","rest · camp",False]),
+        ("Ill with medicine", ["Knight",WHO[0],60,1,24], ["train · training ground","take medicine · camp",False]),
+        ("Nearly over it, no medicine", ["Ranger",WHO[0],35,0,24], ["train · training ground","buy medicine · town",False]),
+        ("Companion is sick", ["Cleric",WHO[1],60,0,24], ["study · library","buy medicine · town",True]),
+        ("Companion is sick, medicine at hand", ["Cleric",WHO[1],60,1,24], ["study · library","study · library",True]),
+        ("Companion is sick, too few coins", ["Wizard",WHO[1],60,0,4], ["work · inn","work · inn",True]),
+        ("Hardly shows", ["Cleric",WHO[1],20,0,24], ["study · library","study · library",False])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -223,7 +232,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Town": (town_saves, ("Without coins", "With these coins")),
+SAVES = {"Sickness": (sick_saves, ("Everyone well", "Someone sick")),
+         "Town": (town_saves, ("Without coins", "With these coins")),
          "Storm": (storm_saves, ("Clear sky", "In this weather")),
          "Helping": (help_saves, ("They look fine", "In this condition")),
          "Talking": (talk_saves, ("Alone", "With them")),

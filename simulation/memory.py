@@ -26,6 +26,7 @@ KINDS = {
     "soldout": (19, 0, "{fact}", None),
     "buy food": (20, 1, "{a} went to market for food with {b}", "You often go to market with {person}"),
     "buy bandages": (20, 1, "{a} went to market for bandages with {b}", "You often go to market with {person}"),
+    "buy medicine": (20, 1, "{a} went to market for medicine with {b}", "You often go to market with {person}"),
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts about the world, stated elsewhere while they matter.
@@ -141,7 +142,7 @@ def sentence(text):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""

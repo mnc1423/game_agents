@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import food, market, money, sleeping
+from actions import food, market, medicine, money, sickness, sleeping
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness",
                 sleep=f"sleep for {sleeping.MINUTES // 60} hours, eases sleepiness, fatigue and pain, restores energy and health")
@@ -12,7 +12,10 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
     market.FOOD: f"walk to the market and back in {market.TRIP_MINUTES} minutes with up to {market.CARRY[market.FOOD]} portions "
                  f"of food for camp, as many as you can pay for at {money.count(market.PRICES[market.FOOD])} each",
     market.BANDAGES: f"walk to the market and back in {market.TRIP_MINUTES} minutes with a roll of bandages you keep, costs "
-                     f"{money.count(market.PRICES[market.BANDAGES])}, makes treating someone's wounds work much better"}
+                     f"{money.count(market.PRICES[market.BANDAGES])}, makes treating someone's wounds work much better",
+    market.MEDICINE: f"walk to the market and back in {market.TRIP_MINUTES} minutes with a dose of medicine you keep, costs "
+                     f"{money.count(market.PRICES[market.MEDICINE])}, speeds up recovery from illness for you or someone you look after",
+    medicine.KIND: f"take your own medicine and wait {medicine.MINUTES} minutes for it to work, uses one dose and speeds up recovery"}
 
 # The first version, kept as a backup. It nudges: it says what to weigh, whom to avoid and what is pointless.
 ORIGINAL = MEALS | dict(
@@ -35,9 +38,10 @@ NEUTRAL = MEALS | dict(
     decide="Decide what to do next.",
 )
 
-# Help for someone who looks hurt, hungry or tired, for both sets.
+# Help for someone who looks hurt, sick, hungry or tired, for both sets.
 HELP = dict(
     tend="treat {whose} wounds for half an hour, eases pain and heals a little",
+    nurse="look after {who} through their illness for half an hour, speeds up recovery a little",
     feed=f"cook {{who}} a warm meal, half an hour at camp, uses {food.MEAL} portion, "
          f"reduces hunger by {food.FEED_RELIEF} and eases tiredness",
     buy=f"buy {{who}} a meal here for half an hour, costs the buyer {money.count(money.PRICE)} and reduces hunger by {food.EAT_RELIEF}",

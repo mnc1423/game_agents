@@ -2,7 +2,7 @@
 import hashlib
 import json
 
-from actions import weather
+from actions import sickness, weather
 from . import reviews
 from .clock import Clock
 from .consequences import current, finish
@@ -10,9 +10,10 @@ from .events import Event
 from .perception import asleep, move, notice, perspective
 
 WORLD = "world"
-KINDS = ("clouds", "storm", "clear")
 DAWN = 6 * 60
-RARE = 7  # With random events on, one day in this many brings a storm.
+# With random events on, one day in this many brings each of these.
+STORMS = 7
+ILLNESSES = 10
 
 
 def roll(db, *key):
@@ -28,7 +29,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind='clouds' AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -36,20 +37,30 @@ def queue(db, kind, minute):
 
 
 def daily(db, minute):
-    """At dawn, decide whether clouds will gather at some point that day."""
-    if minute % 1440 != DAWN or not random_events(db) or weather.now(db):
+    """At dawn, decide whether something will happen at some point that day."""
+    if minute % 1440 != DAWN or not random_events(db):
         return
-    if roll(db, "storm", minute) % RARE == 0:
+    if not weather.now(db) and roll(db, "storm", minute) % STORMS == 0:
         queue(db, "clouds", minute + 1 + roll(db, "hour", minute) % (12*60))
+
+
+    if not anyone_sick(db) and roll(db, "illness", minute) % ILLNESSES == 0:
+        queue(db, "sick", minute + 1 + roll(db, "onset", minute) % (12*60))
 
 
 def trigger(db, kind):
     """Start something now, at the player's request."""
+    if kind == "sickness":
+        if anyone_sick(db):
+            raise ValueError("Someone is already sick.")
+        if not sick(db, Clock(db).minute):
+            raise ValueError("Everyone has just recovered and cannot fall ill again yet.")
+        return
     if kind != "storm":
         raise ValueError("Unknown event.")
     if weather.now(db):
         raise ValueError("A storm is already here or on its way.")
-    db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0", (WORLD,))
+    db.execute("UPDATE events SET done=1 WHERE actor=? AND kind='clouds' AND done=0", (WORLD,))
     clouds(db, Clock(db).minute)
 
 
@@ -108,7 +119,55 @@ def clear(db, minute):
     tell_all(db, "cleared", "The storm has passed.")
 
 
+def illness(db):
+    return {name: (ill, place) for name, ill, place in db.execute("""
+        SELECT name,json_extract(profile,'$.illness'),json_extract(profile,'$.location') FROM characters ORDER BY rowid""")}
+
+
+def anyone_sick(db):
+    return any(ill for ill, _ in illness(db).values())
+
+
+def immune(db, name, minute):
+    row = db.execute("SELECT value FROM meta WHERE key=?", ("immune:"+name,)).fetchone()
+    return bool(row) and minute < int(row[0])
+
+
+def infect(db, name, minute, why):
+    profile, = db.execute("SELECT profile FROM characters WHERE name=?", (name,)).fetchone()
+    before = json.loads(profile)
+    after = before | {"illness": sickness.ONSET}
+    db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(after), name))
+    journal(db, minute, f"{name} {why}")
+    reviews.changed(db, name, before, after)
+
+
+def sick(db, minute):
+    """Someone falls ill out of nowhere. True unless nobody can."""
+    able = [name for name, (ill, _) in illness(db).items() if not ill and not immune(db, name, minute)]
+    if able and not anyone_sick(db):
+        infect(db, able[roll(db, "who", minute) % len(able)], minute, "fell ill.")
+        return True
+
+
+def spread(db, minute):
+    """Each hour near someone visibly sick may pass it on."""
+    now = illness(db)
+    places = {place for ill, place in now.values() if ill >= sickness.VISIBLE}
+    for name, (ill, place) in now.items():
+        if place in places and not ill and not immune(db, name, minute) and roll(db, "catch", minute, name) % sickness.CATCHING == 0:
+            infect(db, name, minute, "caught the illness.")
+
+
+def recover(db, name, minute):
+    db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("immune:"+name, str(minute+sickness.IMMUNE_MINUTES)))
+    journal(db, minute, f"{name} is well again.")
+
+
 def happen(db, event):
     """Apply one world event. Return the NPCs it left with nothing to do."""
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if event.kind == "sick":
+        sick(db, event.minute)
+        return ()
     return dict(clouds=clouds, storm=storm, clear=clear)[event.kind](db, event.minute) or ()

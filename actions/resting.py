@@ -9,7 +9,7 @@ LEGACY_EFFECTS = EVENTS["rest"][1]
 
 def propose(view, goal=None):
     a = view.attributes
-    if not any(a[key] > 0 if delta < 0 else a[key] < MAXIMUM for key, delta in EFFECTS.items()):
+    if not a.get("illness") and not any(a[key] > 0 if delta < 0 else a[key] < MAXIMUM for key, delta in EFFECTS.items()):
         return ()
     return tuple(Action("rest", view.actor, BREAK_MINUTES, {Need.REST: -EFFECTS["fatigue"]},
                         0, EFFECTS, place) for place in PLACES)
