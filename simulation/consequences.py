@@ -10,6 +10,9 @@ from .events import Event
 from .perception import perspective
 
 ACTIVITIES = {"rest": resting, "study": studying, "train": training}
+# Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
+SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
+AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "rest") + ")"
 EFFECTS = {kind: module.EFFECTS for kind, module in ACTIVITIES.items()} | helping.EFFECTS
 
 
@@ -35,9 +38,9 @@ def apply_once(db: Connection, event: Event) -> bool:
 
 def current(db, actor):
     """The activity this NPC is in the middle of, if any."""
-    row = db.execute("""
+    row = db.execute(f"""
         SELECT event_id,minute,kind,actor,location,target FROM events
-        WHERE actor=? AND done=0 AND kind IN ('rest','study','train')
+        WHERE actor=? AND done=0 AND kind IN {SOLO}
     """, (actor,)).fetchone()
     return Event(*row) if row else None
 
