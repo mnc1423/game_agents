@@ -76,7 +76,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <script src="/scene.js"></script>
 <script>
 const byId = id => document.getElementById(id)
-const kinds = {rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering'}
+const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering'}
 const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', feed:'Cooking for someone', fed:'Eating a shared meal'}
 const pad = n => String(n).padStart(2,'0')
 function time(minute, separator=' · ') {
@@ -125,12 +125,12 @@ function card(person, minute) {
   }
   if (reasons.size) add(panel,'p',[...reasons].join(' · '))
 }
-function scene(characters) {
+function scene(characters, dark) {
   const canvas = document.querySelector('canvas')
   const ctx = canvas.getContext('2d')
   const places = ['Wizard','Knight','Cleric','Ranger']
   const doing = name => characters.find(c => c.name === name).activity?.kind
-  paintCamp(ctx,false,places.map(name => [name.toLowerCase(),doing(name) === 'rest']))
+  paintCamp(ctx,false,places.map(name => [name.toLowerCase(),doing(name) === 'sleep']),dark)
   const voices = byId('voices')
   voices.replaceChildren()
   const labels = []
@@ -148,7 +148,7 @@ function scene(characters) {
   canvas.setAttribute('aria-label','The party from left to right, '+labels.join(', '))
 }
 function render(state) {
-  scene(state.characters)
+  scene(state.characters, state.dark)
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
   byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')
