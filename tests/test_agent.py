@@ -5,6 +5,7 @@ from unittest.mock import patch
 
 import agent
 import dashboard
+import prompts
 from awareness import change, situation_saves, stage, state_saves
 from simulation import activities as sim
 from simulation.perception import nearby
@@ -120,3 +121,11 @@ class Agent(unittest.TestCase):
         for key in ("none", 5, []):
             with self.assertRaisesRegex(ValueError, "Model unavailable"):
                 dashboard.simulate("/sim/advance", {"minutes": 30, "mind": key})
+
+    def test_wording(self):
+        self.assertEqual(prompts.ORIGINAL.keys(), prompts.NEUTRAL.keys())
+        for wording in (prompts.ORIGINAL, prompts.NEUTRAL):
+            with patch("prompts.WORDING", wording):
+                offered = agent.options(self.save("Wizard", health=10), "Wizard")
+            self.assertIn(wording["rest"], offered["rest@camp"][0])
+            self.assertIn(wording["wait"].format(place="at camp"), offered["wait"][0])

@@ -3,6 +3,7 @@ import hashlib
 import json
 from urllib.request import Request, urlopen
 
+import prompts
 from motivation.utility import regard
 from simulation.clock import Clock
 from simulation.consequences import ACTIVITIES
@@ -10,8 +11,6 @@ from simulation.memory import ago
 from simulation.perception import perspective
 from speech import DOING, VOICES, at, context, unknown
 
-ABOUT = {"rest": "sleep for 4 hours, the only way to recover from tiredness", "study": "read and learn for 2 hours, slightly tiring",
-         "train": "hard physical practice for 2 hours, very tiring and it hurts"}
 # Used until the player writes an ambition for the character.
 WANTS = {"Wizard": "to understand magic better than anyone, through patient study",
          "Knight": "to be the strongest fighter alive, through hard training",
@@ -43,9 +42,9 @@ def options(db, actor):
         for action in module.propose(view):
             if busy and action.place == view.location:
                 continue
-            found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {ABOUT[kind]}{company(view, action.place)}", kind, action.place)
+            found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.WORDING[kind]}{company(view, action.place)}", kind, action.place)
     if not busy:
-        found["wait"] = (f"stand around {at(view.location)} for half an hour, which gains and recovers nothing{company(view, view.location)}", None, view.location)
+        found["wait"] = (prompts.WORDING["wait"].format(place=at(view.location)) + company(view, view.location), None, view.location)
     return found
 
 
@@ -62,8 +61,7 @@ def decide(model, db, actor, *, base, token=None, seed=7):
                       for name, items in layers.items() if items)
     system = (f"You are {actor}, {VOICES[actor]}.\n"
               f"Your own notes, the only things you know:\n{facts}\n\n"
-              "Decide for yourself what to do next, as this person would. Weigh what you want against your body, feelings, "
-              "memories, and who is or may be at each place. Going somewhere means being around whoever is there.\n"
+              f"{prompts.WORDING['decide']}\n"
               "thought: your honest private reason in one short sentence, using only your notes.\n"
               "choice: the ID of the action that follows from your thought.\n"
               "say: what you say aloud about it, in your own voice, under 20 words.")

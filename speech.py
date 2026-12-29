@@ -3,6 +3,7 @@ import json
 import re
 from urllib.request import Request, urlopen
 
+import prompts
 from layers import LONG
 from motivation.utility import regard
 from simulation.memory import ago, impressions, memory_text, recall
@@ -36,7 +37,7 @@ def at(place):
 
 def bond_text(name, bond):
     value = regard(bond)
-    return (f"You resent {name} and want to keep away from them." if value <= -60 else
+    return (prompts.WORDING["resent"].format(name=name) if value <= -60 else
             f"You are wary of {name}." if value < -20 else
             f"{name} is a close friend." if value >= 50 else
             f"You like {name}." if value > 20 else f"You have no strong feelings about {name}.")
