@@ -6,6 +6,7 @@ import sqlite3
 import tempfile
 
 import world
+from actions import sleeping
 from simulation import activities as sim
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
@@ -172,14 +173,14 @@ def memory(character, other, *rest, **named):
     return result
 
 
-DOING = ["Nothing", "Studying", "Training", "Resting"]
+DOING = ["Nothing", "Studying", "Training", "Resting", "Sleeping"]
 ASKED = ["Never", "Talked an hour ago", "Turned down an hour ago"]
 
 
 def talk_saves(character, other, bond, doing, asked, decided=True):
     if character == other:
         raise ValueError
-    place = dict(Nothing="camp", Studying="library", Training="training ground", Resting="inn")[doing]
+    place = dict(Nothing="camp", Studying="library", Training="training ground", Resting="inn", Sleeping="inn")[doing]
     alone, db = stage(character), stage(character)
     for save_db in (alone, db):
         with save_db:
@@ -196,8 +197,8 @@ def talk_saves(character, other, bond, doing, asked, decided=True):
         if doing == "Nothing":
             change(db, other, location=place)
         else:
-            change(db, other, fatigue=70 if doing == "Resting" else 20)
-            sim.start(db, PLACES[place], other, place)
+            change(db, other, fatigue=sleeping.EXHAUSTED if doing == "Sleeping" else 20)
+            sim.start(db, "sleep" if doing == "Sleeping" else PLACES[place], other, place)
     return alone, db
 
 
@@ -206,7 +207,7 @@ def talking(character, other, bond, doing, asked):
     allowed = other in partners(db, character)
     alone.close()
     db.close()
-    why = "they are asleep" if doing == "Resting" else {
+    why = "they are asleep" if doing == "Sleeping" else {
         ASKED[0]: "they are here", ASKED[1]: "they talked recently", ASKED[2]: "they were turned down"}[asked]
     return {"Can talk": allowed, "Why": why}
 
