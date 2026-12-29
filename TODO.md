@@ -42,8 +42,8 @@ Each step works with and without the model. Numbers are starting points to tune.
 | Action | Today | Plan |
 |---|---|---|
 | Study, train | Working | No change |
-| Rest | Working, 4 hours at any time | Keep as a daytime break |
-| Sleep | Missing | About 8 hours, preferred at night |
+| Rest | Working, a one-hour break while awake | No change |
+| Sleep | Working, 8 hours, mostly at night | No change |
 | Talk, invite | Working, with or without a model | No change |
 | Help | Working, including asking for help and cooking for the hungry | No change |
 | Eat | Working, 30 minutes at camp, uses 1 food, hunger −50 | No change |
@@ -57,7 +57,7 @@ Food is shared at camp. Hunger rises about 5 points an hour awake and half that 
 - [x] **1. Talking and helping without a model** — Score whom to talk to, invite or help, and whether to accept. Keep the current chat limits and private knowledge.
 - [x] **2. Asking for help and promises** — A hurt or tired NPC can ask, and the other may refuse. Go and keep a promise, or let it go.
 - [x] **3. Hunger, eating and gathering** — Build these together, since eating needs a food supply.
-- [ ] **4. Sleep and a daily rhythm** — Sleepiness builds while awake. NPCs prefer to sleep at night.
+- [x] **4. Sleep and a daily rhythm** — Sleepiness builds while awake. NPCs prefer to sleep at night.
 - [ ] **5. Reconsidering activities** — React to friends arriving and important events. Then add work and coins if still wanted.
 
 Check every step:
