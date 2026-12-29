@@ -215,12 +215,15 @@ def snapshot(path=DB, change=None):
             a, b = change["actor"], change["target"]
             kind = change["kind"]
             remember = kind in EVENTS and kind != "rest" and (kind != "repair" or graph[a][b]["grievances"])
+            before = dict(graph.nodes[a])
             note = apply(graph, change)
             db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(graph.nodes[a]), a))
             db.execute("UPDATE relations SET bond=? WHERE source=? AND target=?",
                        (json.dumps(graph[a][b]), a, b))
             revision = db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
                                   (a, b, note)).lastrowid
+            from simulation.reviews import changed
+            changed(db, a, before, graph.nodes[a])
             if remember:
                 from simulation.perception import record
                 from simulation.clock import Clock
