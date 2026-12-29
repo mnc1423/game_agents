@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import food, sleeping
+from actions import food, money, sleeping
 
 IDLE_BELOW = 15
 
@@ -63,8 +63,22 @@ def gather(a):
                 tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
 
 
+def work(a):
+    return dict(savings=money.NEED_WEIGHT*(money.SAVINGS-a.get("coins", 0)), duty=money.DUTY_WEIGHT*a["duty"],
+                interest=money.WEALTH_WEIGHT*a["wealth"],
+                tired=-money.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
+def dine(a):
+    # The fewer coins, the more a meal costs them. Short camp stores are better left to the others.
+    stock = a.get("food")
+    return dict(hunger=food.EAT_URGENCY * a["hunger"] - food.EAT_FROM, price=-max(0, money.THRIFT-a.get("coins", 0)),
+                supplies=money.SPARE_STORES if stock is not None and stock <= food.SHORT else 0,
+                interest=money.COMFORT_WEIGHT*a["comfort"])
+
+
 # What draws an NPC to each activity. Every activity needs its own entry.
-APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather)
+APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine)
 
 
 def score(view, action, recent) -> Score:
@@ -75,10 +89,12 @@ def score(view, action, recent) -> Score:
         # Someone already seen heading to the forest can cover a small shortage.
         parts["coverage"] = -food.FOREST_COVERAGE * sum(
             m.place == action.place and m.kind == "whereabouts" for m in view.memories)
+    if kind == "dine" and view.location == "camp" and a.get("food"):
+        parts["walk"] = -money.WALK_COST
     if sleeping.night(view.minute):
         if kind == "sleep":
             parts["night"] = sleeping.NIGHT_BONUS
-        elif kind in ("train", "study", "gather"):
+        elif kind in ("train", "study", "gather", "work"):
             parts["night"] = -sleeping.NIGHT_COST
     elif kind == "sleep" and sleeping.dark(view.minute):
         parts["evening"] = sleeping.DUSK_BONUS

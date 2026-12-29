@@ -1,8 +1,8 @@
 """Who can be helped here, and what help leaves behind."""
 import json
 
-from actions import food
-from actions.helping import AIDS, signs
+from actions import food, money
+from actions.helping import AIDS, EFFECTS, signs, wanted
 from .clock import Clock
 from .events import Event
 from .perception import SIGHTING_MINUTES, asleep, nearby, record
@@ -18,8 +18,7 @@ def profile(db, name):
 
 def occupied(db):
     """Those asleep, or in the middle of giving or getting help."""
-    return {n for n, in db.execute("""SELECT actor FROM events WHERE done=0
-                                      AND kind IN ('sleep','tend','tended','feed','fed')""")}
+    return {n for n, kind in db.execute("SELECT actor,kind FROM events WHERE done=0") if kind == "sleep" or kind in EFFECTS}
 
 
 def recent_aid(db, actor, minute):
@@ -53,15 +52,17 @@ def needs(db, actor):
         if name == actor:
             continue
         had = recent_aid(db, name, minute)
-        eating = db.execute("SELECT 1 FROM events WHERE actor=? AND kind='eat' AND done=0", (name,)).fetchone()
-        for aid in signs(profile(db, name)):
+        eating = db.execute("SELECT 1 FROM events WHERE actor=? AND kind IN ('eat','dine') AND done=0", (name,)).fetchone()
+        for aid in wanted(profile(db, name), me["location"]):
             yield name, aid, ("they are asleep, which already heals and eases tiredness" if asleep(db, name) else
-                              "they are already eating" if eating and aid == "feed" else
+                              "they are already eating" if eating and aid != "tend" else
                               "someone is helping or being helped" if name in busy or actor in busy else
                               "they had this help in the last few hours" if AIDS[aid] in had else
                               "they turned you down a while ago" if name in refused else
                               "you are too badly hurt yourself" if not able else
-                              cooking_obstacle(db, me) if aid == "feed" else None)
+                              cooking_obstacle(db, me) if aid == "feed" else
+                              f"a meal here costs {money.count(money.PRICE)} and you have {me['coins']}"
+                              if aid == "buy" and me["coins"] < money.PRICE else None)
 
 
 def remembered(db, view):
@@ -79,14 +80,16 @@ def seekable(db, view, places):
         return
     refused = refusals(db, view.actor, view.minute, "unaided")
     helped = set(db.execute("""SELECT target,kind FROM events WHERE actor=? AND done=1
-                               AND kind IN ('feed','tend') AND minute>?""",
+                               AND kind IN ('feed','tend','buy') AND minute>?""",
                             (view.actor, view.minute-HELP_AGAIN)))
     for other, seen in signs_seen.items():
         place = places.get(other)
         if not place or place == view.location or other in refused:
             continue
         for aid in seen:
-            if aid == "feed" and (place != "camp" or not view.attributes["food"]):
+            if aid == "feed" and place == money.PLACE and "hungry" in seen[aid] and view.attributes["coins"] >= money.PRICE:
+                aid = "buy"
+            elif aid == "feed" and (place != "camp" or not view.attributes["food"]):
                 continue
             if (other, aid) not in helped:
                 yield other, aid, place
@@ -104,7 +107,7 @@ def helpable(db, actor):
 def requests(db, actor):
     """Only eligibility is visible. The helper decides whether to say yes."""
     me = profile(db, actor)
-    aids = signs(me)
+    aids = wanted(me, me["location"])
     if not aids:
         return {}
     busy = occupied(db)
@@ -113,7 +116,8 @@ def requests(db, actor):
     minute = Clock(db).minute
     had = recent_aid(db, actor, minute)
     available = [aid for aid in aids if AIDS[aid] not in had
-                 and (aid != "feed" or not cooking_obstacle(db, me))]
+                 and (aid != "feed" or not cooking_obstacle(db, me))
+                 and (aid != "buy" or me["coins"] < money.PRICE)]
     rejected = refusals(db, actor, minute, "denied")
     return {name: available for name in nearby(db, me["location"])
             if available and name != actor and name not in busy and name not in rejected

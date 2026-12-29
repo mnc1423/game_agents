@@ -205,7 +205,7 @@ class Food(unittest.TestCase):
             sim.choose_next(db, "Wizard", mind)
             self.assertEqual(sim.current(db, "Wizard").kind, "eat")
             self.stock(0)
-            change(db, "Knight", hunger=100)
+            change(db, "Knight", hunger=100, coins=0)
             request.side_effect = OSError
             sim.choose_next(db, "Knight", mind)
             self.assertTrue(mind.failed)
@@ -238,7 +238,7 @@ class Food(unittest.TestCase):
         hunger, eaters, gatherers = [], set(), set()
         for hour in range(1, 7*24+1):
             for event in sim.advance(db, START+hour*60):
-                if event.kind == "eat":
+                if event.kind in ("eat", "dine"):
                     eaters.add(event.actor)
                 elif event.kind == "gather":
                     gatherers.add(event.actor)

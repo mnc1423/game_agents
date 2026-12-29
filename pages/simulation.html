@@ -76,8 +76,9 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <script src="/scene.js"></script>
 <script>
 const byId = id => document.getElementById(id)
-const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering'}
-const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', feed:'Cooking for someone', fed:'Eating a shared meal'}
+const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering', work:'Working', dine:'Eating a bought meal'}
+const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', feed:'Cooking for someone', fed:'Eating a shared meal', buy:'Buying someone a meal', bought:'Eating a gifted meal'}
+const buttons = {dine:'Buy meal'}
 const pad = n => String(n).padStart(2,'0')
 function time(minute, separator=' · ') {
   return 'Day '+(1+Math.floor(minute/1440))+separator+pad(Math.floor(minute/60)%24)+':'+pad(minute%60)
@@ -96,6 +97,7 @@ function card(person, minute) {
   const activity = person.activity
   const place = person.location === 'camp' ? 'at camp' : 'at the '+person.location
   add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
+  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins'))
   if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join(' '))
   if (person.reason) add(panel,"p","Why: "+person.reason)
   if (activity) {
@@ -115,7 +117,7 @@ function card(person, minute) {
   actions.className = 'row'
   const reasons = new Set()
   for (const kind of Object.keys(kinds)) {
-    const button = add(actions,'button',kind[0].toUpperCase()+kind.slice(1))
+    const button = add(actions,'button',buttons[kind] || kind[0].toUpperCase()+kind.slice(1))
     button.onclick = () => request('/sim/start',{actor:person.name,kind})
     button.disabled = !person.options.includes(kind)
     if (button.disabled) {

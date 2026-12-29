@@ -1,19 +1,31 @@
 """What one NPC can do for another who looks hurt, hungry or tired. It takes both of them half an hour."""
-from . import food
+from . import food, money
 
 MINUTES = 30
 # What the helper does, and what the other goes through meanwhile.
-AIDS = {"tend": "tended", "feed": "fed"}
+AIDS = {"tend": "tended", "feed": "fed", "buy": "bought"}
 EFFECTS = {
     "tend": {"fatigue": 2, "mood": 3},
     "tended": {"health": 10, "pain": -15, "gratitude": 10, "mood": 5},
+    "buy": {"mood": 3},
+    "bought": {"hunger": -food.EAT_RELIEF, "gratitude": 10, "mood": 5},
     "feed": {"fatigue": 2, "mood": 3},
     "fed": {"fatigue": -10, "energy": 10, "hunger": -food.FEED_RELIEF, "gratitude": 10, "mood": 5},
 }
 DOING = {"tend": "treating {}'s wounds", "tended": "having wounds treated by {}",
-         "feed": "cooking for {}", "fed": "eating a meal from {}"}
+         "feed": "cooking for {}", "fed": "eating a meal from {}",
+         "buy": "buying {} a meal", "bought": "eating a meal paid for by {}"}
 DONE = {"tend": "treated {}'s wounds", "tended": "had wounds treated by {}",
-        "feed": "cooked for {}", "fed": "ate a meal from {}"}
+        "feed": "cooked for {}", "fed": "ate a meal from {}",
+        "buy": "bought {} a meal", "bought": "ate a meal paid for by {}"}
+
+
+def wanted(a, place):
+    """The kinds of help that suit someone here. The inn sells meals, so hungry people there need a payer, not a cook."""
+    found = signs(a)
+    if place == money.PLACE and a["hunger"] >= food.VISIBLE:
+        found["buy"] = found.pop("feed")
+    return found
 
 
 def signs(a):

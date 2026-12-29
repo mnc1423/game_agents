@@ -1,6 +1,7 @@
 """Conversations at one place and minute."""
 import json
 
+from actions import money
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -81,6 +82,8 @@ def aid_moves(db, speaker, listener):
 
 def answers(db, speaker, listener, asked, possible, minute):
     choices = ["refuse:"+asked]
+    if asked == "ask:buy" and perspective(db, speaker).attributes["coins"] < money.PRICE:
+        return choices
     if asked in AIDS or asked.startswith("ask:"):
         return ["accept:"+asked, *choices]
     if can_defer(db, speaker, listener, asked.split("@")[0], minute):

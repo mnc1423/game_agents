@@ -123,7 +123,7 @@ class Simulation(unittest.TestCase):
         self.assertEqual([c["name"] for c in state["characters"]], list(world.PROFILES))
         wizard = state["characters"][0]
         self.assertIsNone(wizard["activity"])
-        self.assertEqual(wizard["options"], ["study", "train", "gather"])
+        self.assertEqual(wizard["options"], ["study", "train", "gather", "work"])
         self.assertEqual(state["food"], 6)
         for key in "hunger fatigue energy sleepiness stress pain confidence motivation health mood".split():
             self.assertEqual(wizard[key], world.DEFAULTS[key])

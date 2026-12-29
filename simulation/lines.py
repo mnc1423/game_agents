@@ -1,7 +1,7 @@
 """Short camp remarks, stable for the life of an event."""
 from hashlib import sha256
 
-# Idle, rest, study, train, eat, gather, sleep
+# Idle, rest, study, train, eat, gather, sleep, work, dine
 ACTIONS = {
     "Wizard": (("Silence, at last.", "No spells pending."),
                ("A pause between spells.", "Still thinking."),
@@ -9,28 +9,36 @@ ACTIONS = {
                ("Precision before spectacle.", "One spell, repeated precisely."),
                ("A measured bite.", "Soup merits study."),
                ("Edible, I think.", "An excellent mushroom."),
-               ("Dreams await.", "Books closed for bed.")),
+               ("Dreams await.", "Books closed for bed."),
+               ("Tankards, alphabetized.", "Scrubbing by hand. How novel."),
+               ("The stew is worth the coin.", "Someone else cooked. Good.")),
     "Knight": (("Who challenges me next?", "My record stands."),
                ("Even champions take breaks.", "Armor off for a spell."),
                ("I'll master this tactic.", "A chapter ahead!"),
                ("Beat my time!", "Watch my blade!"),
                ("Fuel for battle!", "Pass the bread!"),
                ("One more basket!", "These are good berries!"),
-               ("Off duty till dawn.", "Time for some sleep.")),
+               ("Off duty till dawn.", "Time for some sleep."),
+               ("Honest work!", "I can carry four barrels!"),
+               ("A meal I earned!", "Bring me the big plate!")),
     "Cleric": (("Come sit with me.", "There's room by the fire."),
                ("A quiet moment, dear.", "I'll breathe slowly here."),
                ("Let's learn this remedy.", "A page on healing herbs."),
                ("Steady hands, gentle steps.", "Practice with me, gently."),
                ("Lovely warm soup.", "A quiet meal."),
                ("Enough for everyone.", "Fresh herbs for supper."),
-               ("Sleep well, dear.", "Peaceful dreams.")),
+               ("Sleep well, dear.", "Peaceful dreams."),
+               ("Let me clear that table.", "A little work, gladly done."),
+               ("Such a kind cook here.", "A warm plate at the inn.")),
     "Ranger": (("Which trail next?", "Anything moving out there?"),
                ("Boots off for now.", "A quick stop here."),
                ("Where does this lead?", "Another map to conquer!"),
                ("Three arrows, one mark!", "Watch this quick draw!"),
                ("Gone in a flash!", "Delicious!"),
                ("Berries over here!", "Found a whole patch!"),
-               ("Bedroll ready!", "Dreaming of trails.")),
+               ("Bedroll ready!", "Dreaming of trails."),
+               ("Coming through, hot soup!", "Coins, coins, coins!"),
+               ("Best pie in town!", "Hot food, no washing up!")),
 }
 
 REASONS = {
@@ -63,7 +71,7 @@ FEELINGS = {
 
 def line(name, kind, cause, key) -> str:
     index = sha256(key.encode()).digest()[0] % 2
-    action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep").index(kind)][index]
+    action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep", "work", "dine").index(kind)][index]
     reasons = REASONS.get(name, {}) | dict(feelings=FEELINGS.get(name, {}).get(kind),
                                           hungry=("I'm hungry.", "Time to eat."))
     reason = reasons.get(cause)

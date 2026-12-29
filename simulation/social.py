@@ -1,7 +1,7 @@
 """Choose company and answer in character without a model."""
 import hashlib
 
-from actions import sleeping
+from actions import money, sleeping
 from actions.helping import AIDS
 from motivation.utility import Score, regard, score
 from .consequences import ACTIVITIES, prospect
@@ -16,7 +16,7 @@ def tired(a):
 
 def asking(view, other, aid):
     a = view.attributes
-    need = max(100-a["health"], a["pain"]) if aid == "tend" else max(a["fatigue"], a["hunger"])
+    need = max(100-a["health"], a["pain"]) if aid == "tend" else a["hunger"] if aid == "buy" else max(a["fatigue"], a["hunger"])
     return dict(need=need, exhaustion=-3*max(0, a["fatigue"]-70), trust=round(.5*view.relationships[other]["trust"]), pride=-round(.65*a["pride"]))
 
 
@@ -73,6 +73,8 @@ def scores(db, view):
             if aid == "tend":
                 # Sleepiness alone need not stop someone from treating a wound.
                 parts["tired"] = -tired_penalty(max(a["fatigue"], 100-a["energy"], 100-a["health"]))
+            if aid == "buy":
+                parts["price"] = -max(0, money.SAVINGS-a["coins"])
             found.append(Score(aid+"@"+other, sum(parts.values()), parts))
     if sleeping.night(view.minute):
         for i, option in enumerate(found):
@@ -92,7 +94,7 @@ def pick(view, choice):
     if verb == "ask":
         why = "I need help with my wounds." if plan == "tend" else "I could use a meal."
     elif verb == "drop":
-        why = f"I don't feel like {'training' if plan == 'train' else plan + 'ing'} with {other} any more."
+        why = f"I don't feel like {dict(train='training', dine='dining').get(plan, plan + 'ing')} with {other} any more."
     elif verb == "look" and plan in AIDS:
         why = f"I want to see if {other} still needs help."
     elif verb in ("keep", "look"):
@@ -229,13 +231,13 @@ def reaction(bond, verb, mood):
 
 # Asking for help, and answering someone who asks.
 PLEA = {
-    "Wizard": dict(tend="This wound needs a steadier hand. Yours, perhaps?", feed="I seem to have forgotten to eat. Would you cook?",
+    "Wizard": dict(tend="This wound needs a steadier hand. Yours, perhaps?", feed="I seem to have forgotten to eat. Would you cook?", buy="My purse is empty and my stomach agrees. A loan of supper?",
                    yes="Very well. Hold still a while.", no="Not now, I'm afraid."),
-    "Knight": dict(tend="I'm hurt. Patch me up?", feed="I'm spent. Cook me something?",
+    "Knight": dict(tend="I'm hurt. Patch me up?", feed="I'm spent. Cook me something?", buy="Out of coins. Stand me a meal?",
                    yes="Done. Sit down.", no="Can't. Ask someone else."),
-    "Cleric": dict(tend="Would you see to my wounds, please?", feed="I'm worn out. Could you make me something warm?",
+    "Cleric": dict(tend="Would you see to my wounds, please?", feed="I'm worn out. Could you make me something warm?", buy="I can't pay for supper. Would you treat me, just this once?",
                    yes="Of course. Let me look after you.", no="Forgive me, I can't just now."),
-    "Ranger": dict(tend="Ow! Got a bandage and a minute?", feed="I'm running on fumes! Cook me a bite?",
+    "Ranger": dict(tend="Ow! Got a bandage and a minute?", feed="I'm running on fumes! Cook me a bite?", buy="Pockets empty, belly empty! Buy me a bite?",
                    yes="On it! Sit tight!", no="Sorry, no can do!"),
 }
 
@@ -251,6 +253,7 @@ VOICE = {
         refuse=("No, thank you.", "I think I'll pass."),
         tend=("May I see to that injury?", "Shall I dress that wound?"),
         feed=("Shall I cook something?", "A warm meal, perhaps? My treat."),
+        buy=("Supper is on me, if you like.", "Allow me to pay for a meal."),
         tell=("Of some interest. {}", "A small report. {}")),
     "Knight": dict(
         talk=("Got a moment?", "Spare a word?"),
@@ -263,6 +266,7 @@ VOICE = {
         refuse=("No. I'll pass.", "Count me out."),
         tend=("Let me patch you up.", "Want that wound bound?"),
         feed=("I'll cook. Hungry?", "Hot food? I'll make it."),
+        buy=("Sit. I'm paying.", "You need food. My coin."),
         tell=("Listen up. {}", "Word of the day. {}")),
     "Cleric": dict(
         talk=("Have a moment to talk?", "May I sit with you a moment?"),
@@ -275,6 +279,7 @@ VOICE = {
         refuse=("No, but thank you.", "I'll pass, if you don't mind."),
         tend=("May I tend to your wounds?", "Let me ease that hurt, if I may."),
         feed=("May I make you some soup?", "Would you like me to cook for you?"),
+        buy=("Let me buy you something warm.", "May I treat you to a meal?"),
         tell=("I wanted you to know. {}", "Something to share. {}")),
     "Ranger": dict(
         talk=("Hey, got a tick?", "Quick chat before I dash?"),
@@ -287,5 +292,6 @@ VOICE = {
         refuse=("Nah, I'll skip it.", "Nope, not for me!"),
         tend=("Quick patch-up? I can do it!", "Let me wrap that up for you!"),
         feed=("Want me to whip up a bite?", "Quick stew? I'll cook!"),
+        buy=("Grub's on me!", "Hungry? I'll pay!"),
         tell=("Psst! {}", "Guess what? {}")),
 }

@@ -13,7 +13,7 @@ URGENT = ("resent", "badly hurt")
 
 
 def eligible(kind, remaining):
-    return kind not in ("sleep", "eat", "idle", "react") and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
+    return kind not in ("sleep", "eat", "dine", "idle", "react") and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
 
 
 def get(db, key):

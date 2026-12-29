@@ -22,6 +22,8 @@ Each waking hour adds 4 sleepiness. From 85, sleepiness drains energy and mood. 
 
 Hunger rises by 5 each waking hour and half as fast during sleep. From 70 it drains energy and mood. At 25 hunger an NPC can eat at camp for half an hour, using one portion and reducing hunger by 50. Two hours gathering in the forest brings back three portions. Camp starts with six and holds twenty. Away from camp, characters rely on the count they last saw.
 
+Each NPC has their own coins and starts with 10. A two-hour shift at the inn pays 8 and is tiring. Leaving early pays for the time worked. A meal at the inn costs 4 coins, reduces hunger by 50 and uses no camp food. An NPC at the inn can pay for someone there who looks hungry, or ask someone to pay when they cannot afford a meal. The other may refuse, and both remember it. Nobody can see how many coins another NPC has. Without a model, characters work more when they have few coins and prefer camp food while it is in front of them.
+
 **New game** resets the characters, relationships, clock and journal. It first copies your save to `backups/`. To go back, stop the dashboard and copy a backup over `campfire.sqlite3`.
 
 ### Scores or a model

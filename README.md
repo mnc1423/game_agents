@@ -60,6 +60,7 @@ Numbers become plain words, such as `fatigue 30` becoming “a little tired”. 
 | | Just now | What made them reconsider, such as “Knight just arrived, and looks badly hurt.” |
 | | Elsewhere | Where they last saw others, how those people looked, and the food last seen at camp |
 | | Not known | Whose whereabouts they do not know |
+| | Coins | How many coins they have. Nobody else can see this |
 | **Past** | Today | What they have done since waking |
 | | Memories | Up to six, with those about people nearby first |
 | | Promises | Plans made and not yet kept |
@@ -81,6 +82,7 @@ Feelings: calm
 Body: a little tired, hungry
 Situation: It is morning, 09:00. You are at camp. Wizard is here with you.
   Knight is here with you, and looks badly hurt. Food at camp is short (2 portions).
+Coins: You have 10 coins.
 Memories: Knight rescued you 10 hours ago.
 Promises: You and Wizard said 2 hours ago that you would study together later.
   You have not done it yet.
@@ -92,6 +94,8 @@ What you can do now:
 - keep:study@Wizard@library: invite Wizard to study together at the library as promised
 - eat@camp: eat at camp, eat for 30 minutes, uses 1 portion and reduces hunger by 50
 - gather@forest: gather at the forest, collect 3 portions of food in 120 minutes and return to camp, tiring
+- work@inn: work at the inn, serve and clean for 2 hours, pays 8 coins, tiring
+- dine@inn: dine at the inn, buy a meal and eat it for 30 minutes, costs 4 coins each and reduces hunger by 50
 ```
 
 The model must answer with three fields:
@@ -141,7 +145,7 @@ Each line is a separate decision by the character speaking. They get their own n
 | Folder | What is inside |
 |---|---|
 | `simulation/` | Game time, activities, talking, helping, knowledge and memory |
-| `actions/` | What NPCs can do, with the rules for food and sleep |
+| `actions/` | What NPCs can do, with the rules for food, sleep and money |
 | `motivation/` | How activities are scored |
 | `characters/` | Traits, feelings, votes, voices and prompt wording |
 | `models/` | Finding, running and asking local models |

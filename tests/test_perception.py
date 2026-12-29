@@ -17,6 +17,8 @@ class Perception(unittest.TestCase):
         world.init(self.path)
         self.db = sqlite3.connect(self.path)
         self.addCleanup(self.db.close)
+        with self.db:
+            self.db.execute("UPDATE characters SET profile=json_set(profile,'$.coins',24)")
 
     def test_perceive(self):
         event = Event("journal:1", 5, "rescued", "Wizard", "camp", "Knight")

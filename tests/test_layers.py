@@ -108,6 +108,7 @@ class Layers(unittest.TestCase):
 
     def test_choice(self):
         with self.db:
+            self.db.execute("UPDATE characters SET profile=json_set(profile,'$.coins',24)")
             choose_next(self.db, "Wizard")
             self.assertEqual(overview(self.db)["characters"][0]["activity"]["kind"], "study")
             self.db.rollback()

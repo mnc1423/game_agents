@@ -54,6 +54,8 @@ function paintIcon(ctx,kind,center){
   study:['kkkkk kkkkk','kwwwwkwwwwk','kwbbwkwbbwk','kwwwwkwwwwk','kwbbwkwbbwk','kwwwwkwwwwk','krrrrkrrrrk',' kkkkkkkkk '],
   train:['       kkk','      kssk','     kssk ','    kssk  ','kk kssk   ','kgkssk    ',' kggk     ','kbkgk     ','bk kk     '],
   rest:['    w w    ','   w w     ',' kkkkkkkk  ',' kwggggwkkk',' kwggggwk k',' kwggggwkkk','  kwwwwk   ',' kkkkkkkk  '],
+  work:['    kkk    ','   kgggk   ','  kgwgggk  ',' kgwgkgggk ',' kgggkgggk ',' kgggkgggk ','  kgggggk  ','   kgggk   ','    kkk    '],
+  dine:['           ','  w w w w  ','           ',' kkkkkkkkk ','kwwwwwwwwwk','kwrrgglrrwk',' kwwwwwwwk ','  kkkkkkk  ','           '],
   sleep:['       wwww','         w ','        w  ','wwwww  wwww','   w       ','  w        ',' w         ','wwwww      '],
  }[kind],colors={k:'#19192e',w:'#fff5cf',b:'#8a5a3c',r:'#9c3f3b',s:'#dce6f5',g:'#ffbe54',l:'#94cf67'}
  rows.forEach((row,j)=>[...row].forEach((n,i)=>{

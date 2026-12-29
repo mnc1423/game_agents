@@ -4,7 +4,7 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, helping, sleeping
+from actions import food, helping, money, sleeping
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
@@ -29,7 +29,8 @@ FEELINGS = dict(anger="angry", sadness="sad", fear="afraid", anxiety="anxious", 
                 embarrassment="embarrassed")
 BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry")
 STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]}
-DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food")
+DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food",
+             work="working", dine="eating a bought meal")
 
 
 def degree(value, word):
@@ -79,7 +80,7 @@ def today(db, actor, minute):
     done, woke = [], None
     for event_id, kind, end, partner in db.execute(f"""
             SELECT event_id,kind,minute,target FROM events WHERE actor=? AND done=1
-            AND (kind IN {SOLO} OR kind IN ('idle','tend','tended','feed','fed')) AND minute>? AND minute<=? ORDER BY minute,seq
+            AND (kind IN {SOLO} OR kind IN {tuple(helping.EFFECTS)} OR kind='idle') AND minute>? AND minute<=? ORDER BY minute,seq
             """, (actor, minute-1440, minute)):
         length = end - int(event_id.rsplit(":", 1)[1])
         if kind == "sleep" or (kind == "rest" and length > sleeping.BREAK_MINUTES):
@@ -89,7 +90,8 @@ def today(db, actor, minute):
                 done[-1][2] += length
             else:
                 done.append([kind, partner, length])
-    verbs = dict(rest="rested", study="studied", train="trained", eat="ate", gather="gathered food", idle="stood around doing nothing")
+    verbs = dict(rest="rested", study="studied", train="trained", eat="ate", gather="gathered food",
+                 work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing")
     parts = [(helping.DONE[kind].format(partner) if kind in helping.DONE else
               verbs[kind] + (f" with {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
     if woke is None:
@@ -153,6 +155,7 @@ def context(db, actor, partner=None):
         "Feelings": feelings or ["calm"],
         "Body": body or ["rested and well"],
         "Situation": [f"It is {part}, {clock:02d}:{minute%60:02d}. You are {at(view.location)}.", *here, *away],
+        "Coins": [f"You have {money.count(a['coins'])}."],
         "Today": today(db, actor, minute),
         "Memories": memories or ["nothing important"],
         "Promises": promises(db, actor, minute),

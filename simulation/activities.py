@@ -2,7 +2,7 @@
 import json
 from dataclasses import replace
 import world
-from actions import eating, food, gathering, helping, sleeping
+from actions import dining, eating, food, gathering, helping, money, sleeping, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
 from . import reviews, social
@@ -44,6 +44,8 @@ def begin(db, kind, view, place, partner=None) -> Event | None:
     if kind == "eat" and not food.take(db):
         db.execute("INSERT INTO journal(actor,note) VALUES (?,?)", (actor, f"{actor} found no food at camp."))
         return None
+    if kind == "dine" and not money.pay(db, actor):
+        raise ValueError("not enough coins")
     clock.queue.schedule(event)
     return event
 
@@ -92,7 +94,7 @@ def choice_cause(scores, kind, options=None, location="camp"):
         return "feelings"
     if kind in ("rest", "sleep"):
         return "tired"
-    if kind == "eat":
+    if kind in ("eat", "dine"):
         return "hungry"
     return "personality" if parts.get("personality", 0) > parts.get("interest", 0) else "interest"
 
@@ -176,6 +178,8 @@ def talk(db, actor, other, mind, reason, aid=None, invitation=None, review=""):
     helper = result["helper"]
     kind, _, place = result["plan"].partition("@")
     if kind == "feed" and not food.take(db):
+        return False
+    if kind == "buy" and not money.pay(db, helper):
         return False
     joining = "with" if helper else "joining"
     minute = Clock(db).minute
@@ -458,7 +462,7 @@ def overview(db) -> dict:
         bubble = json.loads(value)
         if minute-bubble["minute"] < 10:
             current[key[5:]] = bubble["say"]
-    fields = ("hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
+    fields = ("coins", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
@@ -468,7 +472,8 @@ def overview(db) -> dict:
         characters.append(dict(name=name, line=speech, location=view.location,
                                memories=[memory_text(name, e) for e in recall(db, name, minute, 3)],
                                activity=busy.get(name), options=list(scores),
-                               blocked=dict(sleep=sleeping.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view)),
+                               blocked=dict(sleep=sleeping.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
+                                            work=working.blocked(view), dine=dining.blocked(view)),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")

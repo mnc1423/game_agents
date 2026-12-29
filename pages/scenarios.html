@@ -222,7 +222,7 @@ async function talk(decide,chat=false){
   if(chat){
    for(const line of r.lines){
     const card=node('article','')
-    card.append(node('strong',line.name+' · '+line.choice.replace(/^tell:.*/,'shares news').replace(/^(help|accept|refuse):(tend|feed)$/,(_,v)=>({help:'offers help',accept:'accepts help',refuse:'turns help down'})[v]).replace(':',' to ').replace('@',' at ')+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
+    card.append(node('strong',line.name+' · '+line.choice.replace(/^tell:.*/,'shares news').replace(/^(help|accept|refuse):(tend|feed|buy)$/,(_,v)=>({help:'offers help',accept:'accepts help',refuse:'turns help down'})[v]).replace(':',' to ').replace('@',' at ')+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
     $('lines').append(card)
    }
    if(r.helper)$('lines').append(node('p',r.helper+(r.plan==='tend'?' treats their wounds':' cooks for them')))
@@ -233,7 +233,7 @@ async function talk(decide,chat=false){
   r.sides.forEach((side,i)=>{
    const card=node('article',''),facts=node('dl',''),more=node('details','')
    card.append(node('small',side.title.toUpperCase()),node('q',side.line||side.say||'…'))
-   if(decide)card.insertBefore(node('h2',({tend:'offer to treat wounds',feed:'offer to cook'}[side.kind]||side.kind||'wait')+' · '+side.place),card.lastChild),card.append(node('p','Why: '+side.thought))
+   if(decide)card.insertBefore(node('h2',({tend:'offer to treat wounds',feed:'offer to cook',buy:'offer to buy a meal'}[side.kind]||side.kind||'wait')+' · '+side.place),card.lastChild),card.append(node('p','Why: '+side.thought))
    if(side.unknown.length)card.append(node('p','Brought up '+side.unknown.join(' and ')+' without knowing anything about them.','fail'))
    for(const [name,items] of Object.entries(side.layers)){
     if(!items.length)continue

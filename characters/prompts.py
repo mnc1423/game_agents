@@ -1,12 +1,14 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import food, sleeping
+from actions import food, money, sleeping
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness",
                 sleep=f"sleep for {sleeping.MINUTES // 60} hours, eases sleepiness, fatigue and pain, restores energy and health")
 
 MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion and reduces hunger by {food.EAT_RELIEF}",
-             gather=f"collect {food.HARVEST} portions of food in {food.GATHER_MINUTES} minutes and return to camp, tiring")
+             gather=f"collect {food.HARVEST} portions of food in {food.GATHER_MINUTES} minutes and return to camp, tiring",
+             work=f"serve and clean for {money.WORK_MINUTES // 60} hours, pays {money.count(money.WAGE)}, tiring",
+             dine=f"buy a meal and eat it for {food.EAT_MINUTES} minutes, costs {money.count(money.PRICE)} each and reduces hunger by {food.EAT_RELIEF}")
 
 # The first version, kept as a backup. It nudges: it says what to weigh, whom to avoid and what is pointless.
 ORIGINAL = dict(
@@ -36,6 +38,7 @@ HELP = dict(
     tend="treat {whose} wounds for half an hour, eases pain and heals a little",
     feed=f"cook {{who}} a warm meal, half an hour at camp, uses {food.MEAL} portion, "
          f"reduces hunger by {food.FEED_RELIEF} and eases tiredness",
+    buy=f"buy {{who}} a meal here for half an hour, costs the buyer {money.count(money.PRICE)} and reduces hunger by {food.EAT_RELIEF}",
 )
 
 WORDING = NEUTRAL

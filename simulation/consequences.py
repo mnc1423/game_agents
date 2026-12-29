@@ -4,13 +4,14 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import eating, food, gathering, helping, resting, sleeping, studying, training
+from actions import dining, eating, food, gathering, helping, money, resting, sleeping, studying, training, working
 from . import reviews
 from .clock import Clock
 from .events import Event
 from .perception import perspective
 
-ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering}
+ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering,
+              "work": working, "dine": dining}
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
 SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
 AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "sleep") + ")"
@@ -32,7 +33,8 @@ def apply_once(db: Connection, event: Event) -> bool:
         db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
         return True
 
-    done = {"sleep": "woke up", "eat": "ate at camp", "gather": "gathered food in the forest"}.get(event.kind, event.kind)
+    done = {"sleep": "woke up", "eat": "ate at camp", "gather": "gathered food in the forest",
+            "work": "worked at the inn", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
     return True
@@ -71,9 +73,13 @@ def finish(db, event, end, description):
     profile = json.loads(saved[0])
     before = profile.copy()
     changes = wear(profile, event, end)
+    elapsed = end - int(event.event_id.rsplit(":", 1)[1])
     if event.kind == "gather":
-        elapsed = end - int(event.event_id.rsplit(":", 1)[1])
         changes.append(f"camp food +{food.deposit(db, elapsed)}")
+    if event.kind == "work":
+        wage = money.earned(elapsed)
+        profile["coins"] += wage
+        changes.append(f"coins +{wage}")
     day, minute = divmod(end, 1440)
     note = f"Day {day+1} {minute//60:02d}:{minute%60:02d} · {event.actor} {description}"
     if changes:

@@ -17,6 +17,7 @@ class Leaving(unittest.TestCase):
         self.addCleanup(self.db.close)
         self.db.execute("UPDATE relations SET bond=json_set(bond,'$.trust',50,'$.friendship',50,'$.resentment',0)")
         self.db.execute("UPDATE characters SET profile=json_set(profile,'$.fatigue',65) WHERE name='Wizard'")
+        self.db.execute("UPDATE characters SET profile=json_set(profile,'$.coins',24)")
 
     def regard(self, value):
         self.db.execute("""

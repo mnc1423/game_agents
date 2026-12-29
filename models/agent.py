@@ -5,7 +5,7 @@ from urllib.request import Request, urlopen
 
 from characters import prompts
 from actions import food
-from actions.helping import AIDS, signs
+from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from simulation.clock import Clock
 from simulation.consequences import ACTIVITIES, AWAKE, SOLO, prospect
@@ -95,7 +95,7 @@ def impossible(db, actor):
     blocked = []
     for kind, module in ACTIVITIES.items():
         if hasattr(module, "blocked"):
-            if kind == "sleep" or (kind == "eat" and view.attributes["hunger"] < food.EAT_FROM):
+            if kind == "sleep" or (kind in ("eat", "dine") and view.attributes["hunger"] < food.EAT_FROM):
                 continue
             if why := module.blocked(view):
                 blocked.append(f"{kind}: {why}")
@@ -108,7 +108,8 @@ def impossible(db, actor):
 def limits(db, actor, chatting=False):
     blocked = impossible(db, actor)
     if not chatting:
-        blocked += [f"help {name}, who looks {signs(profile(db, name))[aid]}: {why}" for name, aid, why in needs(db, actor) if why]
+        blocked += [f"help {name}, who looks {wanted(them, them['location'])[aid]}: {why}" for name, aid, why in needs(db, actor) if why
+                    for them in [profile(db, name)]]
     return "\nNot possible now:\n" + "\n".join(f"- {item}" for item in blocked) if blocked else ""
 
 

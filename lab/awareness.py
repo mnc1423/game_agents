@@ -6,6 +6,7 @@ import sqlite3
 import tempfile
 
 import world
+from actions import money
 from actions import sleeping
 from simulation import activities as sim
 from simulation.events import Event, Observation
@@ -33,6 +34,8 @@ def blank():
         db = sqlite3.connect(path)
         # Everyone starts out of sight, so only the people in a case can matter.
         db.execute("UPDATE characters SET profile=json_set(profile,'$.location','road')")
+        # Nobody is short of coins, so work only matters in a case about it.
+        db.execute("UPDATE characters SET profile=json_set(profile,'$.coins',?)", (money.SAVINGS,))
         db.execute("UPDATE meta SET value='lab' WHERE key='seed'")
         db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(START),))
         db.commit()

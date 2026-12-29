@@ -54,7 +54,7 @@ class Reconsider(unittest.TestCase):
                 self.assertEqual(self.pending(db)["kind"], kind)
                 if kind == "hunger":
                     sim.advance(db, START+70)
-                    self.assertEqual(sim.current(db, "Wizard").kind, "eat")
+                    self.assertIn(sim.current(db, "Wizard").kind, ("eat", "dine"))
                     self.assertIn("hungry", sim.overview(db)["characters"][0]["reason"])
                     self.assertTrue(db.execute("SELECT 1 FROM journal WHERE note LIKE '%left%hungry%'").fetchone())
 
