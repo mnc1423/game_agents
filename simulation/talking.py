@@ -16,7 +16,7 @@ ASK_AGAIN = 360
 CHATS_PER_DAY = 6
 
 
-def partners(db, actor):
+def partners(db, actor, *, limit_listeners=False):
     view = perspective(db, actor)
     busy = occupied(db)
     recent = db.execute("""
@@ -34,6 +34,12 @@ def partners(db, actor):
             blocked.add(other)
     if count >= CHATS_PER_DAY:
         return []
+    if limit_listeners:
+        # Apply the rolling cap at both ends before offering a conversation.
+        blocked.update(name for name, in db.execute("""
+            SELECT observer FROM observations WHERE kind='talked' AND source='self'
+            AND minute>? AND minute<=? GROUP BY observer HAVING count(*)>=?
+        """, (view.minute-1440, view.minute, CHATS_PER_DAY)))
     return [n for n in nearby(db, view.location) if n not in blocked]
 
 
