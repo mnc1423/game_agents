@@ -1,4 +1,5 @@
 import json
+import sqlite3
 import tempfile
 import unittest
 from contextlib import closing
@@ -10,6 +11,9 @@ from unittest.mock import patch
 
 import dashboard
 import world
+from simulation.events import Event
+from simulation.knowledge import share
+from simulation.perception import record
 
 
 class Simulation(unittest.TestCase):
@@ -35,7 +39,7 @@ class Simulation(unittest.TestCase):
                 conn.request("POST", path, json.dumps(data), {"Content-Type": "application/json"})
             response = conn.getresponse()
             body = response.read()
-            return response.status, body if path == "/simulation" else json.loads(body)
+            return response.status, body if path in ("/simulation", "/knowledge") else json.loads(body)
         finally:
             conn.close()
 
@@ -122,6 +126,21 @@ class Simulation(unittest.TestCase):
         self.assertEqual(wizard["options"], ["study", "train"])
         for key in "fatigue energy sleepiness stress pain confidence motivation health mood".split():
             self.assertEqual(wizard[key], world.DEFAULTS[key])
+
+    def test_knowledge(self):
+        self.assertIn(b"Who knows what", self.request("/knowledge")[1])
+        with sqlite3.connect(world.DB) as db:
+            record(db, Event("x", 0, "betrayed", "Wizard", "camp", "Knight"))
+            db.execute("DELETE FROM observations WHERE observer IN ('Cleric','Ranger') AND kind='betrayed'")
+            key, = db.execute("SELECT id FROM observations WHERE observer='Wizard' AND kind='betrayed'").fetchone()
+            share(db, "Wizard", "Cleric", key, 0, "camp")
+        db.close()
+        status, state = self.request("/minds")
+        self.assertEqual(status, 200)
+        self.assertEqual(state["news"][0]["text"], "Knight betrayed Wizard")
+        self.assertEqual(state["news"][0]["known"], {"Wizard": "was part of it", "Knight": "was part of it", "Cleric": "told by Wizard"})
+        self.assertEqual([(l["how"], l["by"]) for l in state["minds"]["Cleric"]["links"]], [("told", "Wizard")])
+        self.assertEqual(state["minds"]["Ranger"]["links"], [])
 
     def test_advance(self):
         status, state = self.start()

@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · Knowledge</title>
+<style>
+*{box-sizing:border-box;min-width:0}
+body{margin:24px auto;width:min(1140px,94%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif;--self:#94edd0;--seen:#8fc1ff;--told:#ffb565}
+header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between}
+a,span.mark{color:#ffc586}
+h1{font-size:24px}h1 small{color:#a6b9d3;font:bold 12px monospace;letter-spacing:1px}
+h2{font-size:19px;margin:0 0 6px}h3{font-size:15px;margin:16px 0 2px}
+section{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:16px}
+p{color:#bdcbe0;margin:4px 0;font-size:14px;max-width:75ch}
+button{padding:9px 14px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#ffb565;border-color:#ffb565;color:#24170a;font-weight:650}
+button:hover,:focus-visible{outline:2px solid #ffbf7a}
+#who{margin-bottom:12px}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+#news{grid-column:1/-1}
+svg{width:100%;height:auto;display:block}
+svg text{fill:#edf1f8;font:15px system-ui,sans-serif;text-anchor:middle}
+svg .small{font-size:13px;fill:#bdcbe0}
+svg image{image-rendering:pixelated}
+svg g[role=button]{cursor:pointer}
+.self{color:var(--self)}.seen{color:var(--seen)}.told{color:var(--told)}
+ul{list-style:none;margin:0;padding:0}
+li{padding:8px 0;border-top:1px solid #354358;overflow-wrap:anywhere}
+li small{display:block;font-size:13px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:620px}
+th,td{text-align:left;padding:9px 12px 9px 0;border-top:1px solid #354358;vertical-align:top}
+th{color:#bdcbe0;font-weight:400;border:0}td:first-child small{display:block;color:#a6b9d3}
+.none{color:#8294b0}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header>
+<h1><span class="mark">◆</span> Campfire <small> / KNOWLEDGE</small></h1>
+<nav><a href="/">Campfire</a><a href="/simulation">Simulation</a><a href="/graph">Relationships</a><a href="/scenarios">Scenario Lab</a></nav>
+</header>
+<nav id="who" aria-label="Whose mind"></nav>
+<main>
+<section><h2 id="title">Loading…</h2>
+<p>Lines are memories. <b class="self">Lived it</b> · <b class="seen">Saw it</b> · <b class="told">Was told</b>. Select a person to see only what is linked to them.</p>
+<svg id="map" viewBox="0 0 560 470" role="group" aria-label="Map of what this NPC knows"></svg></section>
+<section><h2 id="about"></h2><div id="facts"></div></section>
+<section id="news"><h2>Who knows what</h2><p>News spreads only when someone sees it or is told. The NPCs cannot see this table.</p><div class="scroll"><table></table></div></section>
+</main>
+<script>
+const $=id=>document.getElementById(id),how={self:'Lived it',seen:'Saw it',told:'Was told'}
+const color={self:'#94edd0',seen:'#8fc1ff',told:'#ffb565'}
+let data,me,focus=null
+function node(tag,text='',cls=''){const n=document.createElement(tag);n.textContent=text;if(cls)n.className=cls;return n}
+function shape(tag,attrs,text){const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const k in attrs)n.setAttribute(k,attrs[k]);if(text)n.textContent=text;return n}
+const linked=(l,name)=>[l.a,l.b,l.by].includes(name)
+function draw(){
+ const mind=data.minds[me],others=Object.keys(mind.people),svg=$('map'),at={[me]:[280,235]}
+ others.forEach((n,i)=>at[n]=[[280,62],[82,385],[478,385]][i])
+ svg.replaceChildren()
+ const pairs={}
+ for(const l of mind.links){const key=[l.a,l.b].sort().join('|');((pairs[key]??={})[l.how]??=[]).push(l)}
+ const labels=[]
+ for(const key in pairs){
+  const [a,b]=key.split('|'),groups=Object.entries(pairs[key])
+  if(!at[a]||!at[b])continue
+  groups.forEach(([kind,links],i)=>{
+   const [x1,y1]=at[a],[x2,y2]=at[b],dx=x2-x1,dy=y2-y1,d=Math.hypot(dx,dy)
+   const outer=a!==me&&b!==me,bend=(i-(groups.length-1)/2)*56
+   let nx=-dy/d,ny=dx/d
+   const mx=(x1+x2)/2,my=(y1+y2)/2
+   if(outer&&(mx-280)*nx+(my-235)*ny<0){nx=-nx;ny=-ny}
+   const off=bend+(outer?26:0),cx=mx+nx*off*2,cy=my+ny*off*2
+   const dim=focus&&!links.some(l=>linked(l,focus))
+   svg.append(shape('path',{d:`M${x1} ${y1} Q${cx} ${cy} ${x2} ${y2}`,fill:'none',stroke:color[kind],'stroke-width':Math.min(6,1.5+links.length*.8),opacity:dim?.15:.85,...(kind==='told'?{'stroke-dasharray':'7 6'}:{})}))
+   labels.push([mx+nx*off,my+ny*off,links.length,color[kind],dim])
+  })
+ }
+ for(const [x,y,n,c,dim] of labels){
+  const g=shape('g',{opacity:dim?.2:1});g.append(shape('circle',{cx:x,cy:y,r:13,fill:'#10151e',stroke:c,'stroke-width':1.5}),shape('text',{x,y:y+5,class:'small'},String(n)));svg.append(g)
+ }
+ for(const n in at){
+  const [x,y]=at[n],mine=n===me,g=shape('g',mine?{}:{role:'button',tabindex:0,'aria-pressed':focus===n,'aria-label':'Show what is linked to '+n})
+  g.append(shape('circle',{cx:x,cy:y,r:mine?50:42,fill:'#273449',stroke:mine?'#ffb565':focus===n?'#edf1f8':'#445672','stroke-width':mine||focus===n?3:1.5}))
+  const s=mine?70:58
+  g.append(shape('image',{href:`/art/${n.toLowerCase()}.png`,x:x-s/2,y:y-s/2,width:s,height:s}))
+  g.append(shape('text',{x,y:y+(mine?70:62),'paint-order':'stroke',stroke:'#1b2331','stroke-width':5},n))
+  if(!mine){
+   const pick=()=>{focus=focus===n?null:n;show();$('map').querySelector(`[aria-label$=" ${n}"]`)?.focus()}
+   g.onclick=pick;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick()}}
+  }
+  svg.append(g)
+ }
+}
+function facts(){
+ const mind=data.minds[me],box=$('facts');box.replaceChildren()
+ $('about').textContent=focus?`What ${me} knows about ${focus}`:`Everything on ${me}'s mind`
+ if(focus||mind.links.length||mind.promises.length)box.append(node('p',`“You” here means ${me}.`))
+ if(focus){const p=mind.people[focus];box.append(node('p',`${p.feeling} ${p.seen[0].toUpperCase()+p.seen.slice(1)}.`))}
+ const plans=mind.promises.filter(t=>!focus||t.includes(focus))
+ if(plans.length){box.append(node('h3','Promises'));const ul=node('ul');plans.forEach(t=>ul.append(node('li',t)));box.append(ul)}
+ const links=mind.links.filter(l=>!focus||linked(l,focus))
+ box.append(node('h3','Memories, strongest first'))
+ if(!links.length)return box.append(node('p',focus?'Nothing.':'Nothing yet. Let some time pass in the Simulation, or record an event in Relationships.'))
+ const ul=node('ul')
+ for(const l of links){const li=node('li',l.text);li.append(node('small',how[l.how]+(l.by?' by '+l.by:'')+' · strength '+l.strength,l.how));ul.append(li)}
+ box.append(ul)
+}
+function table(){
+ const t=document.querySelector('table'),names=Object.keys(data.minds);t.replaceChildren()
+ if(!data.news.length)return t.append(node('caption','No news yet.'))
+ const head=node('tr');head.append(node('th','What happened'),...names.map(n=>node('th',n)));t.append(head)
+ for(const row of data.news){
+  const tr=node('tr'),what=node('td',row.text);what.append(node('small',row.ago));tr.append(what)
+  for(const n of names){const k=row.known[n];tr.append(node('td',k?k[0].toUpperCase()+k.slice(1):'Does not know',!k?'none':k.startsWith('told')?'told':k==='saw it'?'seen':'self'))}
+  t.append(tr)
+ }
+}
+function show(){
+ $('who').replaceChildren(...Object.keys(data.minds).map(n=>{const b=node('button',n);b.setAttribute('aria-pressed',n===me);b.onclick=()=>{me=n;focus=null;show()};return b}))
+ $('title').textContent=`${me}'s mind`
+ draw();facts()
+}
+fetch('/minds').then(r=>{if(!r.ok)throw Error();return r.json()}).then(d=>{data=d;me=Object.keys(d.minds)[0];show();table()}).catch(()=>$('title').textContent='Could not load. Reload the page.')
+</script>
+</html>

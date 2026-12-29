@@ -15,7 +15,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Let chats change friendship slowly in either direction. Cap lines per chat and chats per day.
    - [x] Let NPCs pass on what they know, so news spreads only by being told.
    - [x] Recall what is linked to the person they are with first. Keep promises to do something later until they are done or two days old.
-   - [ ] Show each NPC's knowledge graph on a page.
+   - [x] Show each NPC's knowledge graph on a page.
    - [x] Let a chat lead to training, studying or resting together. Either side may invite, and the other accepts or refuses.
    - [ ] Help chats end naturally. Most run to the 6-line limit.
 2. **Helping**

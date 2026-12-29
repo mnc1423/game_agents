@@ -12,6 +12,7 @@ from time import monotonic
 import signal
 from model_catalog import ModelError, discover, runner, server_binary
 
+import mindmap
 import world
 from simulation import activities
 from agent import Mind, decide as decide_action
@@ -128,6 +129,12 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == "/sim":
             with closing(sqlite3.connect(world.DB)) as db:
                 return self.reply(activities.overview(db))
+        if self.path == "/knowledge":
+            return self.reply(PAGE.with_name("knowledge.html").read_bytes())
+        if self.path == "/minds":
+            with closing(sqlite3.connect(world.DB)) as db:
+                db.execute("BEGIN")
+                return self.reply(mindmap.everything(db))
         if self.path == "/graph":
             return self.reply(PAGE.with_name("graph.html").read_bytes())
         if self.path == "/world":

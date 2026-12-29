@@ -43,6 +43,10 @@ Live votes with a margin from −5 to +5 can gain or lose up to 5 points from im
 
 The selected model writes the dialogue for these votes. The dashboard checks the last four exchanges for repetition. Scripted replacements are labeled. Clear or reload to start over.
 
+## Knowledge
+
+The [Knowledge page](http://127.0.0.1:8765/knowledge) shows what each NPC knows: what they lived through, saw or were told, and by whom. It also shows how each piece of news has spread. It only reads your save.
+
 ## Scenario Lab
 
 Start the same dashboard and visit [Scenario Lab](http://127.0.0.1:8765/scenarios). Choose a group, pick a preset, edit the inputs and select **Run case**. **Reset** restores the selected preset. **Run all checks** recomputes saved presets only. **Export suite JSON** downloads those results. Custom inputs without a saved expectation are ungraded.
