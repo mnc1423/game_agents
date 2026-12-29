@@ -61,6 +61,15 @@ class Social(unittest.TestCase):
         found = [s.kind for s in social.scores(db, perspective(db, "Cleric"))]
         self.assertEqual(found, ["tend@Knight"])
 
+    def test_help_after_a_busy_day(self):
+        db = self.save()
+        with db:
+            for i in range(CHATS_PER_DAY):
+                record(db, Event(f"chat:{i}", START-300-i, "talked", "Cleric", "camp", "Knight"))
+            change(db, "Knight", health=30)
+        found = [s.kind for s in social.scores(db, perspective(db, "Cleric"))]
+        self.assertEqual(found, ["tend@Knight"])
+
     def test_rest_before_company(self):
         db = self.save(fatigue=90, loneliness=100, sociability=100, compassion=100)
         with db:
@@ -140,6 +149,8 @@ class Social(unittest.TestCase):
                                    WHERE source='self' AND kind='talked' ORDER BY minute"""))
         self.assertEqual({(m-START)//1440 for _, m, _ in chats if m < START+5*1440}, set(range(5)))
         self.assertTrue(any("turned down" in fact for _, _, fact in chats))
+        # Asking for or offering help is allowed after the last chat of the day.
+        chats = [c for c in chats if " help" not in c[2]]
         for name, minute, _ in chats:
             count = sum(n == name and minute-1440 < m <= minute for n, m, _ in chats)
             self.assertLessEqual(count, CHATS_PER_DAY)
