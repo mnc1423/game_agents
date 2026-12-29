@@ -4,11 +4,11 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import helping
+from actions import food, helping
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
-from simulation.helping import profile
+from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall
 from simulation.perception import nearby, perspective
@@ -29,7 +29,7 @@ FEELINGS = dict(anger="angry", sadness="sad", fear="afraid", anxiety="anxious", 
                 embarrassment="embarrassed")
 BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry")
 STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]}
-DOING = dict(rest="resting", study="studying", train="training")
+DOING = dict(rest="resting", study="studying", train="training", eat="eating", gather="gathering food")
 
 
 def degree(value, word):
@@ -90,7 +90,7 @@ def today(db, actor, minute):
                 done[-1][2] += length
             else:
                 done.append([kind, partner, length])
-    verbs = dict(rest="rested", study="studied", train="trained", idle="stood around doing nothing")
+    verbs = dict(rest="rested", study="studied", train="trained", eat="ate", gather="gathered food", idle="stood around doing nothing")
     parts = [(helping.DONE[kind].format(partner) if kind in helping.DONE else
               verbs[kind] + (f" with {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
     if woke is None:
@@ -124,9 +124,18 @@ def context(db, actor, partner=None):
 
     others = [n for n in nearby(db, view.location) if n != actor]
     here = [present(db, n) for n in others] or ["Nobody else is here."]
+    count = a["food"]
     away = []
+    if count is not None:
+        state = "gone" if not count else "short" if count <= food.SHORT else "in stock"
+        when = "Food at camp is" if view.location == "camp" else "When you last saw camp, food was"
+        away.append(f"{when} {state} ({count} portion{'s' if count != 1 else ''}).")
+    signs = remembered(db, view)
     for memory in view.memories:
         if memory.kind == "whereabouts" and memory.subject not in others:
+            if memory.subject in signs:
+                looks = " and ".join(signs[memory.subject].values())
+                away.append(f"{memory.subject} looked {looks} when you last saw them.")
             away.append(f"You last saw {memory.subject} {at(memory.place)} {ago(minute-memory.minute)}.")
     around = [partner] if partner else others
     recalled = recall(db, actor, minute, 6, lambda e: near(e, around))
@@ -172,7 +181,7 @@ def decision_text(db, view):
              for m in view.memories if m.kind == "whereabouts"}
     names = " and ".join(n for n, v in liked.items() if (v < 0 if cause == "avoid" else v > 0))
     why = {"avoid": f" to keep away from {names or 'someone'}", "join": f" to be near {names or 'a friend'}",
-           "tired": " because you need rest", "feelings": " because of how you feel",
+           "hungry": " because you are hungry", "tired": " because you need rest", "feelings": " because of how you feel",
            "interest": " because it interests you", "personality": " because it suits you",
            "impulse": " on a whim"}.get(cause, "")
     return f"You chose {DOING[row[1]]} {at(row[2])}{why}."
