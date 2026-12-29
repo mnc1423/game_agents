@@ -48,8 +48,9 @@ Each step works with and without the model. Numbers are starting points to tune.
 | Help | Working, including asking for help and cooking for the hungry | No change |
 | Eat | Working, 30 minutes at camp, uses 1 food, hunger −50 | No change |
 | Gather | Working, 2 hours in the forest, brings back 3 food, tiring | No change |
-| Work | Missing | Later. Earn coins to buy meals at the inn |
-| Wait, leave | Working | Also reconsider when a friend arrives or something important happens |
+| Work | Missing | Step 6. Work at the inn to earn coins |
+| Buy a meal | Missing | Step 6. Spend coins at the inn, uses no camp food |
+| Wait, leave | Working, including reconsidering after arrivals and important events | No change |
 
 Food is shared at camp. Hunger rises about 5 points an hour awake and half that asleep. It drains energy and mood but never kills.
 
@@ -59,7 +60,14 @@ Food is shared at camp. Hunger rises about 5 points an hour awake and half that 
 - [x] **3. Hunger, eating and gathering** — Build these together, since eating needs a food supply.
 - [x] **4. Sleep and a daily rhythm** — Sleepiness builds while awake. NPCs prefer to sleep at night.
 - [x] **5. Reconsidering activities** — React to friends arriving, visible needs, their own body and important news. Impulses vary with personality.
-- [ ] **6. Work and coins** — Only if still wanted.
+- [ ] **6. Work and coins** — Give NPCs a second way to eat, and something to earn and share.
+   - [ ] Save coins for each NPC. Old saves start everyone with the same small amount.
+   - [ ] Work at the inn for 2 hours to earn coins. It is tiring, and leaving early pays for the time worked.
+   - [ ] Buy a meal at the inn. It reduces hunger like eating at camp, but costs coins instead of camp food.
+   - [ ] Let an NPC pay for a hungry friend's meal. The friend may refuse, and both remember it.
+   - [ ] Tell the model its own coins and the prices. Nobody knows how many coins another NPC has unless told.
+   - [ ] Score work by need for coins, duty and tiredness, so NPCs neither work all day nor go broke.
+   - [ ] Show coins on the Simulation page.
 
 Check every step:
 
