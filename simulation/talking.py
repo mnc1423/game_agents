@@ -23,8 +23,8 @@ def at_limit(db, minute):
     """, (minute-1440, minute, CHATS_PER_DAY))}
 
 
-def partners(db, actor, *, limit_listeners=False):
-    view = perspective(db, actor)
+def partners(db, actor, *, limit_listeners=False, view=None):
+    view = view or perspective(db, actor)
     busy = occupied(db)
     recent = db.execute("""
         SELECT kind,other,minute FROM observations WHERE observer=? AND subject=? AND source='self'
@@ -50,7 +50,7 @@ def partners(db, actor, *, limit_listeners=False):
 def promise_actions(db, view, here=None):
     """Promises and searches for someone last seen in need."""
     if here is None:
-        here = partners(db, view.actor, limit_listeners=True)
+        here = partners(db, view.actor, limit_listeners=True, view=view)
     possible = None
     places = {m.subject: m.place for m in view.memories if m.kind == "whereabouts"}
     found = {}
@@ -157,7 +157,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
             if turned_down and speaker != helper:
                 choices += ["accept:"+turned_down]
             if speaker not in told:
-                choices += [f"tell:{key}" for key in news(db, speaker, listener, perspective(db, speaker).minute)]
+                choices += [f"tell:{key}" for key in news(db, speaker, listener, minute)]
         reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
         if reply is None:
             if i < 2 or asked:
