@@ -111,7 +111,9 @@ These fields describe current self-belief and capacity to cope. Stress starts at
 
 ### Physical state
 
-Health and energy start at 100. The other physical fields start at 0. **Rest at camp** affects only the selected character.
+Health and energy start at 100. The other physical fields start at 0. The relationship editor’s **Rest at camp** affects only the selected character. Its effects below are separate from simulation activities.
+
+In the simulation, an hour of awake rest removes 8 fatigue, 2 stress and 1 pain and restores 6 energy and 2 health. Eight hours of sleep removes 100 sleepiness, 80 fatigue, 15 stress and 10 pain and restores 80 energy and 20 health. Sleepiness rises 4 each waking hour. At 85 or more it costs 2 energy and 2 mood per waking hour. Driven or anxious characters may stay up later.
 
 | Attribute | Meaning | Effect of a higher value |
 |---|---|---|
