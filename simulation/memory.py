@@ -15,6 +15,8 @@ KINDS = {
     "unaided": (25, 0, "{b} did not want help from {a}", ("You keep turning down {person}'s help", "{person} keeps turning down your help")),
     "talked": (15, 1, "{a} talked with {b}", None),
     "refused": (20, -1, "{b} did not want to talk to {a}", ("You keep turning {person} away", "{person} keeps turning you away")),
+    "eat": (20, 1, "{a} ate with {b}", "You often eat with {person}"),
+    "gather": (20, 1, "{a} gathered food with {b}", "You often gather food with {person}"),
     "train": (20, 1, "{a} trained with {b}", "You often train with {person}"),
     "study": (20, 1, "{a} studied with {b}", "You often study with {person}"),
     "rest": (20, 1, "{a} rested with {b}", "You often rest where {person} does"),
@@ -131,7 +133,7 @@ def sentence(text):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""
