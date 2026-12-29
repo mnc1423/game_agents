@@ -5,6 +5,7 @@ from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
 from actions import eating, food, gathering, helping, resting, sleeping, studying, training
+from . import reviews
 from .clock import Clock
 from .events import Event
 from .perception import perspective
@@ -68,6 +69,7 @@ def finish(db, event, end, description):
     if not saved:
         raise ValueError("unknown actor")
     profile = json.loads(saved[0])
+    before = profile.copy()
     changes = wear(profile, event, end)
     if event.kind == "gather":
         elapsed = end - int(event.event_id.rsplit(":", 1)[1])
@@ -79,6 +81,7 @@ def finish(db, event, end, description):
     db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(profile), event.actor))
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)", (event.actor, note))
     db.execute("UPDATE events SET done=1, minute=? WHERE event_id=?", (end, event.event_id))
+    reviews.changed(db, event.actor, before, profile)
 
 
 def wear(profile, event, end):
