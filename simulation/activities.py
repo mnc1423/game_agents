@@ -2,7 +2,7 @@
 import json
 from dataclasses import replace
 import world
-from actions import eating, food, gathering, helping
+from actions import eating, food, gathering, helping, sleeping
 from characters.layers import fade
 from motivation.utility import IDLE_BELOW, choose, regard, score
 from . import social
@@ -13,16 +13,20 @@ from .knowledge import drop, keep, search
 from .talking import chat, promise_actions
 from .lines import line
 from .events import Event
-from .perception import move, nearby, perspective, record, together
+from .perception import asleep, move, nearby, perspective, record, together
 from .memory import recall, memory_text
 
 LEAVE_MARGIN = 5
 
 
 def start(db, kind, actor, place=None, partner=None) -> Event | None:
+    return begin(db, kind, perspective(db, actor), place, partner)
+
+
+def begin(db, kind, view, place, partner=None) -> Event | None:
+    actor = view.actor
     if kind not in ACTIVITIES:
         raise ValueError("unknown activity")
-    view = perspective(db, actor)
     pending = db.execute("SELECT kind FROM events WHERE actor=? AND done=0", (actor,))
     if any(row[0] in EFFECTS for row in pending):
         raise ValueError("actor already busy")
@@ -46,7 +50,10 @@ def start(db, kind, actor, place=None, partner=None) -> Event | None:
             if other == actor:
                 continue
             for name, target in ((actor, other), (other, actor)):
-                bond = perspective(db, name).relationships[target]
+                if asleep(db, name):
+                    continue
+                raw, = db.execute("SELECT bond FROM relations WHERE source=? AND target=?", (name, target)).fetchone()
+                bond = json.loads(raw)
                 if regard(bond) <= -60:
                     review = Event(f"react:{name}:{view.minute}", view.minute + PHYSICAL_INTERVAL,
                                    "react", name, event.location)
@@ -99,7 +106,7 @@ def choice_cause(scores, kind, options=None, location="camp"):
         return "join" if parts.get("company", 0) > 0 else "avoid"
     if parts.get("feelings", 0) >= 3:
         return "feelings"
-    if kind == "rest":
+    if kind in ("rest", "sleep"):
         return "tired"
     if kind == "eat":
         return "hungry"
@@ -259,12 +266,12 @@ def choose_next(db, actor, mind=None):
 
 def start_choice(db, view, winner, scores, impulses, cause):
     actor, minute = view.actor, view.minute
-    event = start(db, winner.kind, actor, winner.place)
+    event = begin(db, winner.kind, view, winner.place)
     if event is None:
         return wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
 
     def label(item):
-        return "rest at the inn" if item.kind == "rest" and item.place == "inn" else item.kind
+        return item.kind + " at the inn" if item.place == "inn" else item.kind
 
     details = []
     for item in sorted(scores, key=lambda s: -s.total):
@@ -301,7 +308,7 @@ def react(db, event, mind=None):
     if not autonomous(db):
         return
     busy = current(db, event.actor)
-    if not busy:
+    if not busy or busy.kind == "sleep":
         return
     view = perspective(db, event.actor)
     avoiding = [m.subject for m in view.memories if m.place == view.location
@@ -333,7 +340,7 @@ def react(db, event, mind=None):
     if not winner or winner.total < max(IDLE_BELOW, staying.total + LEAVE_MARGIN):
         return
     leave()
-    start_choice(db, view, winner, elsewhere, {}, "avoid")
+    start_choice(db, perspective(db, view.actor), winner, elsewhere, {}, "avoid")
 
 
 def advance(db, until, mind=None) -> tuple[Event, ...]:
@@ -348,11 +355,13 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
             due = clock.advance_to(until)
             after = clock.minute
             if before // 60 != after // 60:
-                asleep = {name for name, in db.execute("SELECT actor FROM events WHERE kind='rest' AND done=0")}
+                sleepers = {name for name, in db.execute("SELECT actor FROM events WHERE kind='sleep' AND done=0")}
                 for name, node in world.load(db).nodes.items():
                     for hour in range(before//60 + 1, after//60 + 1):
                         fade(node, (hour-1)*60, hour*60)
-                        food.hourly(db, name, node, name in asleep)
+                        food.hourly(db, name, node, name in sleepers)
+                        if name not in sleepers:
+                            sleeping.hourly(node)
                     db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
             if not due:
                 return tuple(finished)
@@ -361,7 +370,8 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
             elif apply_once(db, due[0]):
                 event = due[0]
                 if event.kind in ACTIVITIES:
-                    together(db, event)
+                    if event.kind != "sleep":
+                        together(db, event)
                     keep(db, event)
                     if event.kind == "gather":
                         arrival = replace(event, event_id=event.event_id+":return", location="camp")
@@ -415,10 +425,10 @@ def overview(db) -> dict:
         characters.append(dict(name=name, line=speech, location=view.location,
                                memories=[memory_text(name, e) for e in recall(db, name, minute, 3)],
                                activity=busy.get(name), options=list(scores),
-                               blocked=dict(eat=eating.blocked(view), gather=gathering.blocked(view)),
+                               blocked=dict(sleep=sleeping.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view)),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
-    return dict(minute=minute, food=food.stock(db), characters=characters, autonomous=autonomous(db),
+    return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
                 next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])
