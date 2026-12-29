@@ -7,7 +7,7 @@ import prompts
 from actions.helping import AIDS, signs
 from motivation.utility import regard
 from simulation.clock import Clock
-from simulation.consequences import ACTIVITIES, prospect
+from simulation.consequences import ACTIVITIES, AWAKE, SOLO, prospect
 from simulation.helping import helpable, needs, profile
 from simulation.knowledge import news
 from simulation.talking import partners
@@ -37,7 +37,7 @@ def company(view, place):
 def options(db, actor):
     """Every feasible action by ID. Being busy adds the choice to carry on."""
     view = perspective(db, actor)
-    busy = db.execute("SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN ('rest','study','train')",
+    busy = db.execute(f"SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN {SOLO}",
                       (actor,)).fetchone()
     found = {}
     if busy:
@@ -51,7 +51,7 @@ def options(db, actor):
     if not busy:
         found["wait"] = (prompts.WORDING["wait"].format(place=at(view.location)) + company(view, view.location), None, view.location)
     for name in partners(db, actor):
-        row = db.execute("SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN ('study','train')", (name,)).fetchone()
+        row = db.execute(f"SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN {AWAKE}", (name,)).fetchone()
         doing = ", " + DOING[row[0]] if row else ""
         found["talk@"+name] = (f"talk with {name}, who is here{doing}", "talk", view.location)
     for name, aids in helpable(db, actor).items():
