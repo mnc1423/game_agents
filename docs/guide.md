@@ -8,7 +8,15 @@
 
 Open [Simulation](http://127.0.0.1:8765/simulation) to assign Sleep, Rest, Study, Train, Eat or Gather. The camp shows each character’s activity and a short line. Select a name to focus their card. Characters are PNG files in `art/characters` (one image pixel per dot, transparent background, about 60 pixels tall), so you can replace any of them. `-rest` files are the closed-eye versions used for sleep. The full-size drawings are in `art/original-size`. Advance game time in steps or use **Next finish** to reach the first activity finish. Finished activities update your saved characters and journal.
 
-Turn on **NPCs choose** to let each character score available activities by needs, interests, personality, effort and recent repetition. A small saved-seed impulse can break close calls. Resting happens at camp or the inn, studying at the library and training at the training ground. Characters know only what they did, saw or were told, and prefer places without people they distrust. Ten minutes after meeting someone they dislike, NPCs may leave early if another place scores high enough. Idle NPCs reconsider every 30 minutes.
+Turn on **NPCs choose** to let each character score available activities by needs, interests, personality, effort and recent repetition. A saved-seed impulse can break close calls. How far it reaches depends on personality, from 3 to 12 points: Ranger starts at 7 and Wizard at 4. Resting happens at camp or the inn, studying at the library and training at the training ground. Characters know only what they did, saw or were told, and prefer places without people they distrust. Busy NPCs may change their minds ten minutes after something important:
+
+- someone they resent or a friend arrives
+- someone beside them looks hurt, hungry or tired
+- they become very hungry, very sleepy or exhausted
+- they are told about a rescue or betrayal involving someone they care about or resent
+
+They can stay, talk, offer or ask for help, or leave. Without a model, only a resented person or their own body makes them leave to do something alone. The further along an activity is, the harder it is to abandon. Reviews are at least an hour apart unless someone resented or badly hurt appears.
+ Idle NPCs reconsider every 30 minutes.
 
 Each waking hour adds 4 sleepiness. From 85, sleepiness drains energy and mood. At camp or the inn, a one-hour rest is an awake break that restores a little energy. People can take breaks together. Eight hours of sleep restores energy and health and relieves sleepiness, fatigue, stress and pain. Sleep is available from 30 sleepiness between 22:00 and 06:00, from 75 otherwise, or whenever fatigue reaches 80 or energy falls to 20. Night favors sleep, but hunger, injuries and personal priorities still matter. Sleepers miss events around them and cannot be interrupted by others.
 
