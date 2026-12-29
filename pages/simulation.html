@@ -65,6 +65,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <button id="next" disabled>Next finish</button>
 </div>
 </div>
+<p id="food"></p>
 <button id="new">New game…</button>
 <p id="note">You choose activities for now. Changes are saved to your game.</p>
 </section>
@@ -75,7 +76,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <script src="/scene.js"></script>
 <script>
 const byId = id => document.getElementById(id)
-const kinds = {rest:'Resting', study:'Studying', train:'Training'}
+const kinds = {rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering'}
 const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', feed:'Cooking for someone', fed:'Eating a shared meal'}
 const pad = n => String(n).padStart(2,'0')
 function time(minute, separator=' · ') {
@@ -103,7 +104,7 @@ function card(person, minute) {
     progress.value = minute - activity.started
     progress.setAttribute('aria-label',doingWords[activity.kind])
   }
-  for (const key of ['fatigue','energy','sleepiness','stress','pain','confidence']) {
+  for (const key of ['hunger','fatigue','energy','sleepiness','stress','pain','confidence']) {
     const label = add(panel,'label',key[0].toUpperCase()+key.slice(1))
     const meter = add(label,'meter','')
     meter.max = 100
@@ -118,7 +119,7 @@ function card(person, minute) {
     button.onclick = () => request('/sim/start',{actor:person.name,kind})
     button.disabled = !person.options.includes(kind)
     if (button.disabled) {
-      button.title = activity ? 'Busy' : kind === 'rest' ? 'Already fully rested' : 'Too tired, hurt or low on energy'
+      button.title = activity ? 'Busy' : person.blocked[kind] || (kind === 'rest' ? 'Already fully rested' : 'Too tired, hurt or low on energy')
       reasons.add(button.title)
     }
   }
@@ -150,6 +151,7 @@ function render(state) {
   scene(state.characters)
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
+  byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')
   byId('time').textContent = time(state.minute)
   byId('next').disabled = state.next === null
   byId('party').replaceChildren()
