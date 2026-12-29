@@ -154,7 +154,7 @@ def answer(view, choices, bond, roll):
 def decide(view, other, choices, count, roll, reason):
     a = view.attributes
     bond = regard(view.relationships[other])
-    if any(c.startswith("refuse:") for c in choices):
+    if any(c.startswith("refuse:") for c in choices) and "refuse:pact" not in choices:
         return answer(view, choices, bond, roll)
     if len(choices) == 1 and choices[0].startswith("invite:"):
         return choices[0], reason or "I'd like company."
@@ -168,6 +168,10 @@ def decide(view, other, choices, count, roll, reason):
     tell = next((c for c in choices if c.startswith("tell:")), None)
     if tell and len(choices) == 2 and "talk" in choices:
         return tell, "They need to know what I saw."
+    if "accept:pact" in choices:
+        if a["compassion"] + a["duty"] + .4*bond - .4*a["hunger"] >= 20 + roll%31:
+            return "accept:pact", "That seems fair to everyone."
+        return "refuse:pact", "I eat when I need to."
     if "decline" in choices:
         if tired(a) >= 70:
             return "decline", "I'm worn out."
@@ -175,6 +179,8 @@ def decide(view, other, choices, count, roll, reason):
             return "decline", "I want to be alone."
     if bond > -40 and (about := next((c for c in choices if c.startswith("about:")), None)):
         return about, f"I am worried about {about[6:]}."
+    if "pact:food" in choices and bond > -20 and a["compassion"] + a["duty"] >= 30 + roll%41:
+        return "pact:food", "There is too little food for everyone."
     invites = [c for c in choices if c.startswith("invite:")]
     if "end" in choices and (count >= 3 or roll%3 or tired(a) >= 50 or not invites):
         return "end", "That's enough conversation for now."
@@ -216,6 +222,7 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         source = item.source[5:] + " told me " if item.source.startswith("told:") else ""
         words = retold(speaker, KINDS[item.kind][2].format(a=item.subject, b=item.other, fact=item.fact) if item.kind == "returned" else item.fact, "I")
         plan, words = source + words.rstrip(".") + ".", None
+        plan = plan[0].upper() + plan[1:]
     elif verb == "help":
         verb = plan
     elif "@" in plan:
@@ -223,6 +230,8 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         plan = kind + " " + at(place)
     if verb == "talk" and spoken:
         verb = "reply"
+    if plan == "pact" or verb == "pact":
+        words = PACT[speaker][dict(accept="yes", refuse="no").get(verb, "ask")]
     if words is None:
         words = VOICE[speaker][verb][variant%2].format(plan)
     feeling = reaction(view.relationships[listener], verb, mood)
@@ -241,6 +250,14 @@ def reaction(bond, verb, mood):
         feeling = "further"
     return feeling
 
+
+# Agreeing to eat less while food is short.
+PACT = {
+    "Wizard": dict(ask="Food is short. Shall we eat only when we must?", yes="A sensible measure. Agreed.", no="I would rather decide that myself."),
+    "Knight": dict(ask="Food's low. We eat only when we're starving. Deal?", yes="Deal. I can take it.", no="No. A fighter needs to eat."),
+    "Cleric": dict(ask="There's so little left. Shall we save it for those who need it?", yes="Yes, let's leave some for the others.", no="I'm sorry, I can't promise that."),
+    "Ranger": dict(ask="Stores are thin! Only eat when we're starving, deal?", yes="Deal! Belt's getting tighter!", no="Nah, I eat when I'm hungry!"),
+}
 
 # Asking for help, and answering someone who asks.
 PLEA = {

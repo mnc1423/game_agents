@@ -3,8 +3,8 @@ import hashlib
 import json
 
 import world
-from actions import lost, searching, sickness, weather
-from . import absence, reviews
+from actions import food, lost, market, scarcity, searching, sickness, weather
+from . import absence, reviews, shortage
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import current, finish, wait
 from .events import Event, Observation
@@ -17,6 +17,7 @@ DAWN = 6 * 60
 STORMS = 7
 ILLNESSES = 10
 LOST = 12
+SHORTAGES = 12
 
 
 def roll(db, *key):
@@ -32,7 +33,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost') AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -49,6 +50,8 @@ def daily(db, minute):
         queue(db, "sick", minute + 1 + roll(db, "onset", minute) % (12*60))
     if roll(db, "lost", minute) % LOST == 0:
         queue(db, "lost", minute + 1 + roll(db, "walk", minute) % (10*60))
+    if not shortage.now(db) and roll(db, "shortage", minute) % SHORTAGES == 0:
+        queue(db, "spoil", minute + 1 + roll(db, "spoiling", minute) % (12*60))
 
 
 def trigger(db, kind):
@@ -66,6 +69,11 @@ def trigger(db, kind):
             raise ValueError("The forest is closed until the storm passes.")
         if not lose(db, Clock(db).minute):
             raise ValueError("Everyone is asleep, busy helping someone, sick or badly hurt.")
+        return
+    if kind == "shortage":
+        if shortage.now(db):
+            raise ValueError("Food is already short.")
+        spoil(db, Clock(db).minute)
         return
     if kind != "storm":
         raise ValueError("Unknown event.")
@@ -175,6 +183,22 @@ def recover(db, name, minute):
     journal(db, minute, f"{name} is well again.")
 
 
+def spoil(db, minute):
+    """Half the stores rot at once. Poor harvests and high prices are left for the NPCs to discover."""
+    lost_food = (food.stock(db)+1)//2
+    food.take(db, lost_food)
+    left = market.stock(db, minute)
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('shortage',?)", (json.dumps(dict(since=minute)),))
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('market',?)", (json.dumps(dict(
+        day=market.day(minute), left=left | {market.FOOD: min(left[market.FOOD], scarcity.STOCK)})),))
+    queue(db, "harvest", minute + scarcity.DAYS*1440)
+    journal(db, minute, f"A food shortage began. {lost_food} portion{'s' * (lost_food != 1)} of camp food spoiled.")
+    for name in people(db) if lost_food else ():
+        if profile(db, name)["location"] == "camp" and save(db, name, Observation(
+                f"spoiled:{minute}", minute, "seen", "spoiled", "", "", "camp", "half of the food at camp had spoiled")):
+            reviews.schedule(db, name, "spoiled", name, "Half of the food at camp has just spoiled.")
+
+
 def put(db, name, **values):
     db.execute("UPDATE characters SET profile=json_patch(profile,?) WHERE name=?", (json.dumps(values), name))
 
@@ -269,6 +293,14 @@ def look_around(db, event):
 def happen(db, event):
     """Apply one world event. Return the NPCs it left with nothing to do."""
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if event.kind == "spoil":
+        if not (absence.missing(db) or shortage.now(db)):
+            spoil(db, event.minute)
+        return ()
+    if event.kind == "harvest":
+        db.execute("DELETE FROM meta WHERE key='shortage'")
+        journal(db, event.minute, "The forest and the market have plenty of food again.")
+        return ()
     if event.kind == "home":
         name = absence.missing(db).get("name")
         return [name] if name and come_home(db, name, event.minute) else ()

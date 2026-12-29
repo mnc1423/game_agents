@@ -6,7 +6,7 @@ from sqlite3 import Connection
 from characters.layers import MEDIUM, normal
 from actions import (dining, eating, food, gathering, helping, lost, market, medicine, money, resting, searching, shopping, sleeping,
                      studying, training, working)
-from . import reviews
+from . import reviews, shortage
 from .clock import Clock, MOTIVATION_INTERVAL
 from .events import Event, Observation
 from .perception import nearby, perspective, save
@@ -99,6 +99,8 @@ def finish(db, event, end, description):
     elapsed = end - int(event.event_id.rsplit(":", 1)[1])
     if event.kind == "gather":
         changes.append(f"camp food +{food.deposit(db, elapsed)}")
+        if end >= event.minute:
+            shortage.learn(db, event.actor, end, "scarce", event.location)
     if event.kind == "work":
         wage = money.earned(elapsed)
         profile["coins"] += wage
@@ -118,6 +120,8 @@ def finish(db, event, end, description):
 def shop(db, profile, event, end):
     """Everyone at the market sees when something runs out."""
     kind = event.kind
+    cost = market.price(db, kind)
+    shortage.learn(db, event.actor, end, "dear", event.location)
     amount, left = market.purchase(db, profile, kind, end)
     if not left:
         for name in nearby(db, event.location):
@@ -126,8 +130,8 @@ def shop(db, profile, event, end):
     if not amount:
         return ["bought nothing"]
     if kind == market.FOOD:
-        return [f"camp food +{amount}", f"coins -{amount*market.PRICES[kind]}"]
-    return [f"{market.GOODS[kind]} +{amount}", f"coins -{amount*market.PRICES[kind]}"]
+        return [f"camp food +{amount}", f"coins -{amount*cost}"]
+    return [f"{market.GOODS[kind]} +{amount}", f"coins -{amount*cost}"]
 
 
 def wear(profile, event, end):

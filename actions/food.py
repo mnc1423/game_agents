@@ -1,4 +1,6 @@
 """Food rules and camp stores. Only people at camp can see the current stock."""
+from . import scarcity
+
 START = 6
 CAPACITY = 20
 SHORT = 3
@@ -42,7 +44,8 @@ def take(db, amount=MEAL):
 
 
 def deposit(db, elapsed):
-    return store(db, HARVEST * elapsed // GATHER_MINUTES)
+    short = db.execute("SELECT 1 FROM meta WHERE key='shortage'").fetchone()
+    return store(db, (scarcity.HARVEST if short else HARVEST) * elapsed // GATHER_MINUTES)
 
 
 def store(db, amount):

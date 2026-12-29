@@ -5,7 +5,7 @@ import world
 from actions import dining, eating, food, gathering, helping, lost, market, medicine, money, searching, sickness, sleeping, training, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
-from . import absence, happenings, reviews, social
+from . import absence, happenings, reviews, shortage, social
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, finish, offered, prospect, wait
 from .helping import complete, known
@@ -41,9 +41,12 @@ def begin(db, kind, view, place, partner=None) -> Event | None:
     event = Event(key, view.minute + action.duration_minutes, action.kind, actor, action.place, partner)
     db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind IN ('idle','react')", (actor,))
     move(db, view, event)
+    stock = food.stock(db)
     if kind == "eat" and not food.take(db):
         db.execute("INSERT INTO journal(actor,note) VALUES (?,?)", (actor, f"{actor} found no food at camp."))
         return None
+    if kind == "eat":
+        shortage.eaten(db, actor, view.minute, view.attributes["hunger"], stock)
     if kind == "dine" and not money.pay(db, actor):
         raise ValueError("not enough coins")
     if kind == medicine.KIND:
@@ -424,7 +427,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                 for name in happenings.happen(db, due[0]):
                     if autonomous(db):
                         choose_next(db, name, mind)
-            elif apply_once(db, due[0]):
+            elif (stock := food.stock(db)) is not None and apply_once(db, due[0]):
                 event, freed = due[0], ()
                 if event.kind in ACTIVITIES:
                     if event.kind != "sleep":
@@ -437,6 +440,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                     if event.kind in ERRANDS:
                         arrival = replace(event, event_id=event.event_id+":return", location="camp")
                         move(db, perspective(db, event.actor), arrival)
+                        shortage.brought(db, event.actor, event.minute, stock, food.stock(db))
                 elif event.kind in helping.AIDS:
                     complete(db, event)
                 notice(db, event.actor)
@@ -496,7 +500,7 @@ def overview(db) -> dict:
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
-                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), missing=absence.missing(db).get("name"),
+                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
                 events=happenings.random_events(db),
                 next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

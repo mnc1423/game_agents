@@ -2,7 +2,7 @@
 import json
 
 from actions import lost, money, searching, weather
-from . import absence
+from . import absence, shortage
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -85,6 +85,8 @@ def aid_moves(db, speaker, listener):
 
 def answers(db, speaker, listener, asked, possible, minute):
     choices = ["refuse:"+asked]
+    if asked == "pact":
+        return ["accept:pact", *choices]
     if asked == "ask:buy" and perspective(db, speaker).attributes["coins"] < money.PRICE:
         return choices
     if asked in AIDS or asked.startswith("ask:"):
@@ -140,7 +142,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
     asked = plan = offer = None
     invited = later = requested = rejected = False
     helper = helped = turned_down = None
-    told, asked_after, question = set(), set(), None
+    told, asked_after, question, agreed = set(), set(), None, None
     speaker, listener = actor, other
     for i in range(MAX_LINES):
         possible = [f"{kind}@{place}" for kind, place in feasible(db, speaker, joint=True)]
@@ -166,6 +168,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
                 choices += [f"tell:{key}" for key in news(db, speaker, listener, minute)]
             if i < MAX_LINES-2:
                 choices += ["about:"+p for p in absence.absent(db, speaker, minute) if p != listener and p not in asked_after]
+            if not agreed and i < MAX_LINES-1 and shortage.can_suggest(db, speaker, listener, minute):
+                choices.append("pact:food")
             # Someone just asked when they last saw a person and they can say.
             if question and (known := [e.id for e in untold(db, speaker, listener, minute) if e.kind == "absent" and e.other == question]):
                 choices = [f"tell:{known[0]}", "talk"]
@@ -193,7 +197,9 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
                     share(db, speaker, listener, e.id, minute, place)
         if verb in ("decline", "end"):
             break
-        if verb == "accept":
+        if verb == "accept" and activity == "pact":
+            agreed = "yes"
+        elif verb == "accept":
             plan = activity.removeprefix("ask:")
             helped = plan in AIDS
             break
@@ -211,6 +217,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         if verb == "help":
             helper = speaker
         asked = activity if verb in ("invite", "help") else None
+        if verb == "pact":
+            asked, agreed = "pact", "no"
         if verb == "ask":
             requested = True
             helper = listener
@@ -231,6 +239,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         heard |= {(name, key) for key in mentioned(db, name, other if name == actor else actor, minute, words)}
     for name, observation in sorted(heard):
         share(db, name, other if name == actor else actor, observation, minute, place)
+    if agreed == "yes":
+        shortage.agree(db, actor, other, minute, place, key)
     if later:
         promise(db, actor, other, offer[1], minute, place, key)
     if rejected:
@@ -259,6 +269,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         if declined:
             continue
         outcome = result_text(name, partner, helper, requested, plan, later, offer)
+        if agreed == "yes":
+            outcome = "You agreed to eat camp food only when very hungry." + (" " + outcome if plan or later else "")
         words = max((w for n, w in spoken if n == partner), key=len)
         save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
                                    f'{partner} said: "{words[:160]}" {outcome}'))

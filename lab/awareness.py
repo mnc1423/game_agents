@@ -8,7 +8,7 @@ import tempfile
 import world
 from actions import market, money, searching
 from actions import sleeping
-from simulation import absence, activities as sim, happenings
+from simulation import absence, activities as sim, happenings, shortage
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -336,6 +336,37 @@ def sick(character, who, illness, medicine, coins):
     result = {"Everyone well": outcome(well, character)[0], "Someone sick": outcome(db, character)[0],
               "Can look after them": "nurse" in aids}
     well.close()
+    db.close()
+    return result
+
+
+def shortage_saves(character, food, hunger, coins, pact, decided=True):
+    """The same moment, first with plenty and then knowing that forest and market have little. Food at camp is the same."""
+    saves = []
+    other = next(n for n in NAMES if n != character)
+    for short in (False, True):
+        db = stage(character, hunger=hunger, coins=coins)
+        with db:
+            db.execute("UPDATE meta SET value=? WHERE key='food'", (str(food),))
+            if short:
+                db.execute("INSERT INTO meta VALUES ('shortage',?)", (json.dumps(dict(since=START-600)),))
+                shortage.learn(db, character, START-300, "scarce", "forest")
+                shortage.learn(db, character, START-200, "dear", "town")
+                if pact:
+                    shortage.agree(db, character, other, START-100, "camp", "lab:pact")
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def short(character, food, hunger, coins, pact):
+    plenty, db = shortage_saves(character, food, hunger, coins, pact, decided=False)
+    able = not market.blocked(perspective(db, character), market.FOOD)
+    for side in (plenty, db):
+        decide(side, character)
+    result = {"Plenty everywhere": outcome(plenty, character)[0], "Food is short": outcome(db, character)[0], "Could buy food": able}
+    plenty.close()
     db.close()
     return result
 

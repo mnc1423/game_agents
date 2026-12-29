@@ -4,7 +4,7 @@ import json
 
 from actions import food, helping, market, weather
 from motivation.utility import regard
-from . import absence, reviews
+from . import absence, reviews, shortage
 from .clock import Clock
 from .memory import KINDS, warmth
 from .events import Event, Observation, Perspective, perceive, whereabouts
@@ -173,6 +173,9 @@ def perspective(db, actor):
     attrs["sold out"] = [kind for kind in market.GOODS if db.execute(
         "SELECT 1 FROM observations WHERE observer=? AND kind='soldout' AND event_id=?",
         (actor, market.sold_out(kind, minute))).fetchone()]
+    attrs.update(shortage.believes(db, actor, minute))
+    if agreed := shortage.pacts(db, actor, minute):
+        attrs["pacts"] = list(agreed)
     if missing := absence.absent(db, actor, minute):
         attrs["absent"] = missing
         attrs["searched"] = absence.searched(db, actor, min(m["minute"] for m in missing.values()))

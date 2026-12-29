@@ -67,6 +67,7 @@ const hints=[
 'The real NPC decides twice, first without coins, then with the coins you set. The market sells food for camp at 2 coins a portion and bandages at 5. Someone hurt means a companion beside them is badly hurt.',
 'The real NPC decides twice, first with everyone well, then with someone ill. From 50 illness an NPC is too weak to train, gather, work or walk to town. Offers of help are listed, since the scores here only choose what to do alone.',
 'The real NPC decides twice, first having just seen the other person leave for the forest, then not having seen them for some hours. After 8 waking hours they count as missing. Already looked means the NPC searched the waterfall an hour ago.',
+'The real NPC decides twice with the same food at camp, first with plenty in the forest and market, then knowing that both have little. Agreement means they agreed with a companion to eat only when very hungry.',
 'Scout only reacts to fatigue he has observed. Present means Knight is on the roster. Pay is per person.',
 'Wizard avoids Ranger after a conflict. Test an apology, an honored rest period and a willing follow-up.',
 'Select available companions for the mage. The ranger objects to sharing a dungeon.',
@@ -74,8 +75,8 @@ const hints=[
 'Simulate one encounter. Cleric offers help, Wizard keeps her plans, or a recipient responds to a compliment or gift.',
 'Simulate repeated model actions. Calls are simulated, including timeouts.'
 ]
-const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke',condition:'Other person is',before:'Help before',weather:'Weather',place:'NPC is at',food:'Camp food',hurt:'Someone hurt',told:'What they were told',who:'Who is sick',medicine:'Doses they carry',looked:'Already looked'}
-const talks=['State awareness','Situation awareness','Memory','Talking','Helping','Storm','Town','Sickness','Missing person']
+const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke',condition:'Other person is',before:'Help before',weather:'Weather',place:'NPC is at',food:'Camp food',hurt:'Someone hurt',told:'What they were told',who:'Who is sick',medicine:'Doses they carry',looked:'Already looked',pact:'Agreement'}
+const talks=['State awareness','Situation awareness','Memory','Talking','Helping','Storm','Town','Sickness','Missing person','Food shortage']
 let data,group,index=0,version=0
 const cases=()=>data[group].cases
 function node(tag,text,cls=''){
@@ -118,7 +119,7 @@ function list(){
 function select(i){
  version++;quiet();$('chat').hidden=!['Talking','Helping'].includes(group);$('chat').textContent=group==='Helping'?'Let them offer help':'Let them talk';$('speech').hidden=!talks.includes(group);index=i;list()
  const c=cases()[i],g=Object.keys(data).indexOf(group)
- $('kind').textContent=g>9?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
+ $('kind').textContent=g>10?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
  $('name').textContent=c.name;$('hint').textContent=hints[g]
  $('fields').replaceChildren()
  Object.entries(data[group].fields).forEach(([key,spec],j)=>{

@@ -9,7 +9,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 | Step | What it adds | Builds on |
 |---|---|---|
 | [10. Someone goes missing](#10-someone-goes-missing) · **Built** | Worry, searching together, rescue | Sightings, looking for people, storms, wounds |
-| [11. Food shortage](#11-food-shortage) | Sharing or keeping when there is not enough | Camp stores, market, coins |
+| [11. Food shortage](#11-food-shortage) · **Built** | Sharing or keeping when there is not enough | Camp stores, market, coins |
 | [12. Theft and suspicion](#12-theft-and-suspicion) | Wrong beliefs, accusations | Private knowledge, news |
 | [13. Attack on the camp](#13-attack-on-the-camp) | Danger, courage, protecting others | Storm warnings, wounds, bandages |
 | [14. Visitors and paid jobs](#14-visitors-and-paid-jobs) | A stranger, group work | Market, promises, coins |
@@ -58,6 +58,8 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 **Done when** nobody searches before they could have noticed, searchers go where they believe the person is, and the missing NPC always gets home.
 
 ## 11. Food shortage
+
+**Built.**
 
 **How it starts.** The **Start a food shortage** button, or 1 day in 12 with **Random events** on.
 

@@ -53,7 +53,7 @@ def options(db, actor):
                 continue
             when = able.attributes.get("searched", {}).get(action.place) if kind == searching.KIND else None
             looked = f". Already searched {ago(view.minute-when)}, nobody was found" if when is not None else ""
-            found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.WORDING[kind]}{looked}{company(view, action.place)}", kind, action.place)
+            found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.wording(kind, able.attributes)}{looked}{company(view, action.place)}", kind, action.place)
     if not busy and not lost.is_lost(view):
         found["wait"] = (prompts.WORDING["wait"].format(place=at(view.location)) + company(view, view.location), None, view.location)
     for name in partners(db, actor):
@@ -117,11 +117,15 @@ def limits(db, actor, chatting=False):
     return "\nNot possible now:\n" + "\n".join(f"- {item}" for item in blocked) if blocked else ""
 
 
-def meaning(choice, other, opening, known):
+def meaning(choice, other, opening, known, a={}):
     """One possible reply in a chat, in plain words."""
     verb, _, plan = choice.partition(":")
     if verb == "tell":
         return f"tell {other} what you know: {known[int(plan)]}"
+    if verb == "pact":
+        return f"suggest that you and {other} both eat camp food only when very hungry while food is short"
+    if plan == "pact":
+        return "agree to eat camp food only when very hungry while food is short" if verb == "accept" else "do not agree to eat less"
     if verb == "about":
         return f"ask {other} when they last saw {plan}"
     if plan.startswith("ask:"):
@@ -136,7 +140,7 @@ def meaning(choice, other, opening, known):
                 "refuse": f"say no to {other}'s help"}[verb]
     if plan:
         kind, place = plan.split("@")
-        together = f"{kind} together {at(place)}, {prompts.WORDING[kind]}"
+        together = f"{kind} together {at(place)}, {prompts.wording(kind, a)}"
         return {"invite": f"ask {other} to come and {together}",
                 "accept": f"say yes, stop what you are doing and go now to {together}",
                 "later": f"say you will {kind} together later, but not now",
@@ -206,8 +210,8 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     words = "\n".join(f'{name}: "{say}"' for name, say in lines) or "Nothing has been said yet."
     # Neither choice is always listed first.
     choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
-    known = news(db, actor, other, Clock(db).minute)
-    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known)}" for k in choices) + limits(db, actor, chatting=True)
+    known, mine = news(db, actor, other, Clock(db).minute), perspective(db, actor).attributes
+    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known, mine)}" for k in choices) + limits(db, actor, chatting=True)
     feelings = ["closer", "same", "further"]
     fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),
                   say=dict(type="string"), feeling=dict(type="string", enum=feelings))

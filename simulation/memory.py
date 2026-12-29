@@ -28,6 +28,15 @@ KINDS = {
     "lost": (45, 0, "{a} got lost in the forest", None),
     "returned": (45, 0, "{a} got back to camp alone after being lost in the forest", None),
     "search": (20, 1, "{a} searched the forest with {b}", "You often search the forest with {person}"),
+    "scarce": (60, 0, "{fact}", None),
+    "plenty": (60, 0, "{fact}", None),
+    "dear": (60, 0, "{fact}", None),
+    "cheap": (60, 0, "{fact}", None),
+    "spoiled": (60, 0, "{fact}", None),
+    "pact": (30, 1, "{a} and {b} agreed to eat camp food only when very hungry", None),
+    "broke": (60, -1, "{a} ate early against the agreement with {b}", (None, "{person} keeps breaking your agreements")),
+    "took": (25, -1, "{a} ate one of the last portions while {b} went hungry", (None, "{person} keeps eating while you go hungry")),
+    "brought": (30, 1, "{a} brought food for {b} and the camp when it was short", (None, "{person} keeps bringing food when camp is short")),
     "soldout": (19, 0, "{fact}", None),
     "buy food": (20, 1, "{a} went to market for food with {b}", "You often go to market with {person}"),
     "buy bandages": (20, 1, "{a} went to market for bandages with {b}", "You often go to market with {person}"),
@@ -35,12 +44,12 @@ KINDS = {
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts about the world, stated elsewhere while they matter.
-PASSING = ("clouds", "soldout", "absent", "searched")
+PASSING = ("clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied")
+ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought")
 
 
 @dataclass(frozen=True)
@@ -88,7 +97,7 @@ def recall(db, actor, minute, limit=4, linked=lambda e: False):
 
 def personal(db, actor, minute, since=0):
     for e in episodes(db, actor, minute, since):
-        if e.source == "self" and actor in (e.subject, e.other):
+        if e.source == "self" and e.other and actor in (e.subject, e.other):
             yield (e.other if actor == e.subject else e.subject), e
 
 
@@ -127,7 +136,7 @@ def warmth(db, actor, minute):
             continue
         if e.kind in ("betrayed", "rescued", "refused", "aided", "denied") and actor != e.subject:
             continue
-        if e.kind == "avoided" and actor != e.other:
+        if e.kind in ("avoided", "broke", "took", "brought") and actor != e.other:
             continue
         strongest[person][e.kind] = max(e.strength, strongest[person].get(e.kind, 0))
     return {person: max(-5, min(5, round(sum(KINDS[k][1]*v for k, v in kinds.items()) / 20)))
@@ -152,7 +161,7 @@ def retold(actor, fact, me="you"):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "search"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "search", "pact"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""

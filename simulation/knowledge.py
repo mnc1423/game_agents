@@ -5,8 +5,8 @@ Nothing here reads another NPC's links, except to hand over news that is told al
 """
 import re
 
-from actions import market, weather
-from . import absence
+from actions import market, scarcity, weather
+from . import absence, shortage
 from .events import Event, Observation
 from .memory import DAY, PASSING, ago, episodes, memory_text
 from .perception import move, save, tell
@@ -16,6 +16,8 @@ NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail"
               "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|nursed|cared for|cooked for|bought|helped",
               "refused": "refuse|turned .*(down|away)|not want to talk",
               "absent": "seen|saw|missing|gone", "searched": "search|looked", "returned": "back|home|return",
+              "scarce": "forest|gather|harvest|berr", "plenty": "forest|gather|harvest", "dear": "price|cost|coin|expensive",
+              "cheap": "price|cost|coin", "spoiled": "spoil|rot",
               "clouds": "cloud|storm", "soldout": "sold out|run out|ran out|market.*(no|empty)"}
 PROMISE_LASTS = 2 * DAY
 SEARCH_AGAIN = 6 * 60
@@ -97,7 +99,12 @@ def fresh(db, actor, minute):
     """How old each passing fact can be and still matter. Nobody needs to be told of clouds under an open sky or once the storm is here."""
     sky = weather.now(db)
     place, = db.execute("SELECT json_extract(profile,'$.location') FROM characters WHERE name=?", (actor,)).fetchone()
-    return dict(clouds=minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1,
+    believed = shortage.believes(db, actor, minute)
+    limits = {kind: scarcity.BELIEVED if bad in believed or kind != bad else -1 for bad, good in shortage.OPPOSITES.items() for kind in (bad, good)}
+    for bad, good in shortage.OPPOSITES.items():
+        if bad in believed:
+            limits[good] = -1
+    return limits | dict(spoiled=DAY, clouds=minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1,
                 soldout=(minute-market.OPENS*60) % DAY)
 
 

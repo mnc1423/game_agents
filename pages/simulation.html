@@ -71,6 +71,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <button id="storm">Bring a storm</button>
 <button id="sickness">Make someone ill</button>
 <button id="missing">Someone goes missing</button>
+<button id="shortage">Start a food shortage</button>
 <label class="row"><input type="checkbox" id="events">Random events</label>
 <button id="new">New game…</button>
 </div>
@@ -163,11 +164,12 @@ function render(state) {
   scene(state.characters, state.dark, state.weather)
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
-  byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food, '+state.market.bandages+' bandages, '+state.market.medicine+' medicine'
-  byId('weather').textContent = (weathers[state.weather] || 'Clear sky.')+(state.missing ? ' '+state.missing+' is lost in the deep forest, and nobody else knows.' : '')
+  byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food at '+state.food_price+' coins, '+state.market.bandages+' bandages, '+state.market.medicine+' medicine'
+  byId('weather').textContent = (weathers[state.weather] || 'Clear sky.')+(state.missing ? ' '+state.missing+' is lost in the deep forest, and nobody else knows.' : '')+(state.shortage ? ' Food is short: the forest yields little and the market charges double.' : '')
   byId('storm').disabled = !!state.weather
   byId('sickness').disabled = state.characters.some(c => c.illness)
   byId('missing').disabled = !!state.missing || state.weather === 'storm'
+  byId('shortage').disabled = state.shortage
   byId('events').checked = state.events
   byId('time').textContent = time(state.minute)
   byId('next').disabled = state.next === null
@@ -217,6 +219,7 @@ byId('next').onclick = () => request('/sim/advance',{to:'next',...mind()})
 byId('storm').onclick = () => request('/sim/event',{kind:'storm'})
 byId('sickness').onclick = () => request('/sim/event',{kind:'sickness'})
 byId('missing').onclick = () => request('/sim/event',{kind:'missing'})
+byId('shortage').onclick = () => request('/sim/event',{kind:'shortage'})
 byId('events').onchange = () => request('/sim/events',{on:byId('events').checked})
 byId('new').onclick = () => {
   if (confirm('Start a new game? This resets every character, relationship, edit and journal entry. Your current save is backed up first.')) request('/sim/new',{confirm:true})

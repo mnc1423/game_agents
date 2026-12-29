@@ -11,7 +11,7 @@ from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence
+from simulation import absence, shortage
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -138,6 +138,7 @@ def context(db, actor, partner=None):
         state = "gone" if not count else "short" if count <= food.SHORT else "in stock"
         when = "Food at camp is" if view.location == "camp" else "When you last saw camp, food was"
         away.append(f"{when} {state} ({count} portion{'s' if count != 1 else ''}).")
+    away += shortage.described(actor, a, a.get("pacts"))
     if lost.is_lost(view):
         since = absence.missing(db).get("since", minute)
         away.append(f"You fell and lost your way in the deep forest {ago(minute-since)}. You are hurt and do not know the way back. "

@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import food, lost, market, medicine, money, searching, sickness, sleeping
+from actions import food, lost, market, medicine, money, scarcity, searching, sickness, sleeping
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness",
                 sleep=f"sleep for {sleeping.MINUTES // 60} hours, eases sleepiness, fatigue and pain, restores energy and health")
@@ -52,3 +52,15 @@ HELP = dict(
 )
 
 WORDING = NEUTRAL
+
+
+def wording(kind, a):
+    """What an activity brings, as far as this NPC knows."""
+    text = WORDING[kind]
+    if kind == "gather" and a.get("scarce"):
+        text = text.replace(f"{food.HARVEST} portions", f"only {scarcity.HARVEST} portion")
+    if kind == market.FOOD and a.get("dear"):
+        text = text.replace(money.count(market.PRICES[kind]), money.count(scarcity.PRICE))
+    if kind == "eat" and a.get("pacts") and a["hunger"] < scarcity.PACT_HUNGER:
+        text += f". You agreed with {' and '.join(a['pacts'])} not to do this until you are very hungry"
+    return text

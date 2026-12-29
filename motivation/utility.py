@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import food, lost, market, medicine, money, searching, sickness, sleeping, weather
+from actions import food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, weather
 
 IDLE_BELOW = 15
 
@@ -51,7 +51,13 @@ def train(a):
 
 
 def eat(a):
-    return dict(hunger=food.EAT_URGENCY * a["hunger"] - food.EAT_FROM)
+    parts = dict(hunger=food.EAT_URGENCY * a["hunger"] - food.EAT_FROM)
+    if a.get("scarce") or a.get("dear"):
+        # The hungrier they are, the less they hold back for the others.
+        parts["leave"] = -(scarcity.COMPASSION_WEIGHT*a["compassion"] + scarcity.DUTY_WEIGHT*a["duty"]) * (100-a["hunger"])/50
+    if a.get("pacts") and a["hunger"] < scarcity.PACT_HUNGER:
+        parts["pact"] = -scarcity.PACT_WEIGHT*(a["duty"] + a.get("loyalty", 50))
+    return parts
 
 
 def gather(a):
@@ -60,7 +66,7 @@ def gather(a):
     urgency = food.EMPTY_HUNGER_WEIGHT if stock == 0 else food.HUNGER_WEIGHT
     return dict(supplies=food.SHORTAGE_WEIGHT * shortage, hunger=urgency * a["hunger"],
                 personality=food.DUTY_WEIGHT*a["duty"] + food.COMPASSION_WEIGHT*a["compassion"],
-                interest=food.ADVENTURE_WEIGHT*a["adventure"],
+                interest=food.ADVENTURE_WEIGHT*a["adventure"], yields=-scarcity.POOR_HARVEST if a.get("scarce") else 0,
                 tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
 
 
@@ -88,7 +94,7 @@ def buy_food(a):
     stock = a.get("food")
     shortage = max(0, food.SHORT + 1 - stock) if stock is not None else 0
     return dict(supplies=market.SHORTAGE_WEIGHT*shortage, hunger=food.HUNGER_WEIGHT*a["hunger"],
-                spare=spare(a, shortage/(food.SHORT+1)),
+                spare=spare(a, shortage/(food.SHORT+1)), price=-scarcity.HIGH_PRICE if a.get("dear") else 0,
                 personality=market.DUTY_WEIGHT*a["duty"] + market.COMPASSION_WEIGHT*a["compassion"],
                 tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
 

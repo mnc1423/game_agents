@@ -1,7 +1,7 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
-                           WHO, sick, sick_saves, missing, missing_saves)
+                           WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
 
@@ -183,6 +183,12 @@ GROUPS = {
         ("Already looked there", ["Knight","Ranger","Neutral",12,20,True], ["train · training ground","search · old quarry",True]),
         ("Someone who betrayed them", ["Ranger","Wizard","Betrayer",12,20,False], ["train · training ground","train · training ground",True]),
         ("Too tired to go", ["Cleric","Knight","Friend",9,75,False], ["rest · camp","rest · camp",True])]),
+    "Food shortage": (short, dict(character=NAMES, food=20, hunger=100, coins=100, pact=True), [
+        ("Leaves food for others", ["Cleric",3,45,24,False], ["eat · camp","dine · inn",True]),
+        ("Very hungry, agreement or not", ["Cleric",3,80,24,True], ["eat · camp","eat · camp",True]),
+        ("A trip hardly pays", ["Cleric",3,30,24,False], ["gather · forest","study · library",True]),
+        ("Hungry and nearly broke", ["Wizard",1,45,3,False], ["gather · forest","work · inn",False]),
+        ("Stores are empty", ["Knight",0,30,24,False], ["buy food · town","buy food · town",True])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -239,7 +245,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Missing person": (missing_saves, ("Seen just now", "Not seen for hours")),
+SAVES = {"Food shortage": (shortage_saves, ("Plenty everywhere", "Food is short")),
+         "Missing person": (missing_saves, ("Seen just now", "Not seen for hours")),
          "Sickness": (sick_saves, ("Everyone well", "Someone sick")),
          "Town": (town_saves, ("Without coins", "With these coins")),
          "Storm": (storm_saves, ("Clear sky", "In this weather")),
