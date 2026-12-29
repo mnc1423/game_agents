@@ -11,6 +11,7 @@ KINDS = {
     "help": (30, 1, "{a} and {b} helped villagers", "You often help villagers with {person}"),
     "avoided": (25, -1, "{a} walked out to avoid {b}", ("{person} keeps walking out on you", "You keep walking out on {person}")),
     "aided": (30, 1, "{b} looked after {a}", ("You often look after {person}", "{person} often looks after you")),
+    "denied": (25, -1, "{b} turned down a request for help from {a}", ("You keep refusing to help {person}", "{person} keeps refusing to help you")),
     "unaided": (25, 0, "{b} did not want help from {a}", ("You keep turning down {person}'s help", "{person} keeps turning down your help")),
     "talked": (15, 1, "{a} talked with {b}", None),
     "refused": (20, -1, "{b} did not want to talk to {a}", ("You keep turning {person} away", "{person} keeps turning you away")),
@@ -23,7 +24,7 @@ FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided")
+ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied")
 
 
 @dataclass(frozen=True)
@@ -102,8 +103,13 @@ def impressions(db, actor, minute):
 def warmth(db, actor, minute):
     # Only the strongest memory of each kind counts, so routine contact cannot pile up.
     strongest = defaultdict(dict)
-    for person, e in personal(db, actor, minute):
-        if e.kind in ("betrayed", "rescued", "refused", "aided") and actor != e.subject:
+    memories = list(personal(db, actor, minute))
+    denied = {(person, e.age) for person, e in memories if e.kind == "denied"}
+    for person, e in memories:
+        # A refused request does not also count as a friendly chat.
+        if e.kind == "talked" and (person, e.age) in denied:
+            continue
+        if e.kind in ("betrayed", "rescued", "refused", "aided", "denied") and actor != e.subject:
             continue
         if e.kind == "avoided" and actor != e.other:
             continue
