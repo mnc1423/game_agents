@@ -4,7 +4,7 @@ import json
 
 from actions import food, helping, market, weather
 from motivation.utility import regard
-from . import absence, attack, reviews, shortage, theft
+from . import absence, attack, reviews, shortage, theft, visitors
 from .clock import Clock
 from .memory import KINDS, warmth
 from .events import Event, Observation, Perspective, perceive, whereabouts
@@ -95,6 +95,7 @@ def move(db, view, event):
     notice(db, view.actor)
     theft.notice(db, view.actor, view.minute)
     attack.notice(db, view.actor, view.minute)
+    visitors.notice(db, view.actor, view.minute)
     if view.location != place and weather.now(db).get("phase") == "storm":
         for key, delta in weather.SOAKED.items():
             db.execute("""UPDATE characters SET profile=json_set(profile,'$.'||?,
@@ -178,6 +179,7 @@ def perspective(db, actor):
     attrs.update(shortage.believes(db, actor, minute))
     if agreed := shortage.pacts(db, actor, minute):
         attrs["pacts"] = list(agreed)
+    attrs.update(visitors.senses(db, actor, minute))
     attrs.update(attack.senses(db, actor, place, minute, sleeping_now))
     if mine := theft.known(db, actor, minute):
         attrs["stolen"], attrs["solved"] = mine[1], bool(theft.answer(db, actor, mine[0]))

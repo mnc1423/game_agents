@@ -42,6 +42,11 @@ def called(place):
     return place if place in ("camp", "town") else "the " + place
 
 
+def phrase(kind):
+    """An activity as it reads in a sentence: we agreed to ... together."""
+    return {"repair bridge": "repair the bridge", "meet traveler": "meet the traveler"}.get(kind, kind)
+
+
 def at(place):
     return ("in " if place in ("town", "deep forest") else "at ") + called(place)
 

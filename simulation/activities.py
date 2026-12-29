@@ -2,17 +2,17 @@
 import json
 from dataclasses import replace
 import world
-from actions import defending, dining, eating, food, gathering, helping, lost, market, medicine, money, searching, sickness, sleeping, training, watching, weather, working
+from actions import defending, dining, eating, food, gathering, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
-from . import absence, attack, happenings, reviews, shortage, social, theft
+from . import absence, attack, happenings, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
-from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, finish, offered, prospect, wait
+from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
 from .knowledge import drop, keep, search
 from .talking import chat, promise_actions
 from .lines import line
-from .events import Event, at, called
+from .events import Event, at, called, phrase
 from .perception import move, notice, perspective, record, together
 from .memory import recall, memory_text
 
@@ -27,6 +27,8 @@ def begin(db, kind, view, place, partner=None) -> Event | None:
     actor = view.actor
     if kind not in ACTIVITIES:
         raise ValueError("unknown activity")
+    if kind in visiting.JOINT and not partner:
+        raise ValueError("this takes two people")
     pending = db.execute("SELECT kind FROM events WHERE actor=? AND done=0", (actor,))
     if any(row[0] in EFFECTS for row in pending):
         raise ValueError("actor already busy")
@@ -47,6 +49,9 @@ def begin(db, kind, view, place, partner=None) -> Event | None:
         return None
     if kind == "eat":
         shortage.eaten(db, actor, view.minute, view.attributes["hunger"], stock)
+    if kind == visiting.TRINKET and not visitors.sell(db, actor):
+        db.execute("INSERT INTO journal(actor,note) VALUES (?,?)", (actor, f"{actor} found the trinket already sold."))
+        return None
     if kind == "dine" and not money.pay(db, actor):
         raise ValueError("not enough coins")
     if kind == medicine.KIND:
@@ -66,7 +71,7 @@ def options_for(db, view):
     """, (view.actor,)))
     view = replace(view, attributes={**view.attributes, "injured": known(db, view, "tend"), "sick": known(db, view, "nurse")})
     return [score(view, action, recent) for module in offered(view).values()
-            for action in module.propose(view)]
+            for action in module.propose(view) if action.kind not in visiting.JOINT]
 
 
 def best(options, location):
@@ -137,6 +142,9 @@ def social_action(db, view, pick, mind):
         does = f"protect {other}"
         db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+actor, json.dumps(
             dict(event_id=event.event_id, reason=pick["thought"], cause="own", say=pick.get("say")))))
+    elif verb == "gift":
+        visitors.give(db, view, other)
+        does = f"give {other} a trinket"
     elif verb == "steal":
         theft.steal(db, view, other)
         does = f"steal from {other}"
@@ -148,7 +156,7 @@ def social_action(db, view, pick, mind):
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
     if verb == "protect":
         return
-    if verb in ("look", "drop", "steal") or not talk(db, actor, other, mind, pick["thought"], aid, invitation):
+    if verb in ("look", "drop", "steal", "gift") or not talk(db, actor, other, mind, pick["thought"], aid, invitation):
         wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
 
 
@@ -205,6 +213,11 @@ def talk(db, actor, other, mind, reason, aid=None, invitation=None, review=""):
         if busy := current(db, name):
             why = review if name == actor and review else f"{joining} {partner}"
             finish(db, busy, minute, f"stopped {busy.kind} early · {why}")
+    if kind == visiting.JOB and not visitors.claim(db, actor, other, minute):
+        db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, f"{actor} and {other} found the bridge job already taken."))
+        for name in (actor, other) if autonomous(db) else ():
+            wait(db, perspective(db, name), PHYSICAL_INTERVAL)
+        return False
     if kind == "eat" and not meal_for_two(db, actor, other, minute):
         return False
     stamp = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d}"
@@ -215,7 +228,7 @@ def talk(db, actor, other, mind, reason, aid=None, invitation=None, review=""):
         else:
             note = f"{stamp} · {helped} accepted {helper}'s help"
     else:
-        note = f"{stamp} · {actor} and {other} agreed to {kind} together " + at(place)
+        note = f"{stamp} · {actor} and {other} agreed to {phrase(kind)} together " + at(place)
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
     for name, partner in ((actor, other), (other, actor)):
         if helper:
@@ -443,6 +456,10 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                     if event.kind != "sleep":
                         together(db, event)
                     keep(db, event)
+                    if event.kind == visiting.MEET:
+                        visitors.met(db, event)
+                    if event.kind == visiting.JOB:
+                        visitors.worked(db, event)
                     if event.kind == defending.PREPARE:
                         happenings.strengthen(db)
                     if event.kind == searching.KIND:
@@ -458,6 +475,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                 notice(db, event.actor)
                 theft.notice(db, event.actor, event.minute)
                 attack.notice(db, event.actor, event.minute)
+                visitors.notice(db, event.actor, event.minute)
                 if event.kind != "idle":
                     finished.append(event)
                 if autonomous(db):
@@ -496,7 +514,7 @@ def overview(db) -> dict:
         bubble = json.loads(value)
         if minute-bubble["minute"] < 10:
             current[key[5:]] = bubble["say"]
-    fields = ("coins", "bandages", "medicine", "illness", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
+    fields = ("coins", "trinkets", "bandages", "medicine", "illness", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
@@ -508,13 +526,13 @@ def overview(db) -> dict:
                                activity=busy.get(name), options=list(scores),
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
-                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE)}) if view.location != lost.PLACE else
+                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
                                scores=scores, reason=reasons.get(name),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
-                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
+                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), traveler=bool(visitors.get(db, "traveler")), job=bool(visitors.get(db, "job")), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
                 events=happenings.random_events(db),
                 next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

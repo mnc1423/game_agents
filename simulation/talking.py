@@ -1,13 +1,13 @@
 """Conversations at one place and minute."""
 import json
 
-from actions import lost, money, searching, weather
+from actions import lost, money, searching, visiting, weather
 from . import absence, shortage, theft
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
 from .knowledge import can_defer, can_search, drop, mentioned, news, open_promises, promise, share, untold
-from .events import Event, Observation
+from .events import Event, Observation, phrase
 from .perception import nearby, perspective, record, save
 
 MAX_LINES = 6
@@ -125,13 +125,13 @@ def result_text(name, partner, helper, requested, plan, later, offer):
         answer = "accepted" if plan in AIDS else "turned down"
         return f"{partner} {answer} your help." if helper == name else f"You {answer} {partner}'s help."
     if plan:
-        return f"You agreed to {plan.split('@')[0]} together."
+        return f"You agreed to {phrase(plan.split('@')[0])} together."
     if later:
-        return f"You said you would {offer[1]} together later."
+        return f"You said you would {phrase(offer[1])} together later."
     if offer and offer[0] == name:
-        return f"{partner} turned down your offer to {offer[1]} together."
+        return f"{partner} turned down your offer to {phrase(offer[1])} together."
     if offer:
-        return f"You turned down {partner}'s offer to {offer[1]} together."
+        return f"You turned down {partner}'s offer to {phrase(offer[1])} together."
     return "You agreed on no plans."
 
 
@@ -195,10 +195,11 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
         if question:
             asked_after.add(question)
             absence.sighting(db, listener, question)
-        if verb == "invite" and activity.startswith(searching.KIND+"@"):
-            # Asking someone to join a search tells them who is missing.
+        secret = {searching.KIND: "absent", visiting.JOB: "job"}.get(activity.split("@")[0]) if verb == "invite" else None
+        if secret:
+            # Asking someone to join a search or a job tells them about it.
             for e in untold(db, speaker, listener, minute):
-                if e.kind == "absent":
+                if e.kind == secret:
                     share(db, speaker, listener, e.id, minute, place)
         if verb in ("decline", "end"):
             break

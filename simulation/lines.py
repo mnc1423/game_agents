@@ -3,7 +3,8 @@ from hashlib import sha256
 
 # Idle, rest, study, train, eat, gather, sleep, work, dine, buy food, buy bandages, buy medicine, take medicine,
 # search, shelter, call out, try to get home, keep watch,
-# prepare defenses, defend, hide, flee
+# prepare defenses, defend, hide, flee,
+# meet traveler, buy trinket, repair bridge
 ACTIONS = {
     "Wizard": (("Silence, at last.", "No spells pending."),
                ("A pause between spells.", "Still thinking."),
@@ -22,7 +23,9 @@ ACTIONS = {
                ("Hello? Anyone?", "A little help, if convenient."), ("North, or possibly not.", "That tree looks familiar."),
                ("I see further than thieves think.", "Eyes open. Ears too."),
                ("A ward here, a stake there.", "Preparation beats panic."), ("Stay behind the fire!", "That is quite enough of you."),
-               ("Not a sound.", "Invisible would be ideal."), ("Retreat is also a strategy.", "To the inn. Quickly.")),
+               ("Not a sound.", "Invisible would be ideal."), ("Retreat is also a strategy.", "To the inn. Quickly."),
+               ("Go on. What did it look like?", "Implausible. Continue."), ("Charming. I shall take it.", "For someone in particular."),
+               ("Beams, angles, mud.", "Applied geometry.")),
     "Knight": (("Who challenges me next?", "My record stands."),
                ("Even champions take breaks.", "Armor off for a spell."),
                ("I'll master this tactic.", "A chapter ahead!"),
@@ -40,7 +43,9 @@ ACTIONS = {
                ("Over here!", "Hey! Anyone there?"), ("I can walk it off!", "Home is this way. I think."),
                ("Nobody gets past me!", "Come back, thief. I dare you."),
                ("Stakes up! Move!", "Let them come!"), ("Behind me!", "You picked the wrong camp!"),
-               ("I hate this.", "Not my proudest hour."), ("Fall back!", "I'll be back for you!")),
+               ("I hate this.", "Not my proudest hour."), ("Fall back!", "I'll be back for you!"),
+               ("And then? Who won?", "I could have beaten that!"), ("I'll take it!", "Someone will like this."),
+               ("Heave!", "I'll carry that beam alone!")),
     "Cleric": (("Come sit with me.", "There's room by the fire."),
                ("A quiet moment, dear.", "I'll breathe slowly here."),
                ("Let's learn this remedy.", "A page on healing herbs."),
@@ -58,7 +63,9 @@ ACTIONS = {
                ("Can anyone hear me?", "Help! Please!"), ("One careful step at a time.", "I must get back to them."),
                ("Sleep easy. I'm awake.", "I'll mind the fire tonight."),
                ("Let's make camp safe.", "One more rope here."), ("Leave my friends alone!", "Stay back!"),
-               ("Please let it pass.", "Breathe. Just breathe."), ("Run, please run!", "To the inn, quickly!")),
+               ("Please let it pass.", "Breathe. Just breathe."), ("Run, please run!", "To the inn, quickly!"),
+               ("What a lovely story.", "You must be tired from the road."), ("I know who would love this.", "How pretty."),
+               ("Careful with that plank.", "People will be glad of this bridge.")),
     "Ranger": (("Which trail next?", "Anything moving out there?"),
                ("Boots off for now.", "A quick stop here."),
                ("Where does this lead?", "Another map to conquer!"),
@@ -76,7 +83,9 @@ ACTIONS = {
                ("Oi! Over here!", "Yoo-hoo! Lost ranger!"), ("Was it left at the stream?", "I never get lost! Mostly!"),
                ("Nothing sneaks past me!", "Here, thiefy thiefy!"),
                ("Trip wires! My favorite!", "Nobody walks in on us!"), ("Come and get it!", "Arrow number one!"),
-               ("Shh! Not here!", "Up the tree I go!"), ("Nope! Nope! Nope!", "Catch me if you can!")),
+               ("Shh! Not here!", "Up the tree I go!"), ("Nope! Nope! Nope!", "Catch me if you can!"),
+               ("No way! Tell me more!", "I want to go there!"), ("Ooh, shiny! Mine!", "Got it before anyone else!"),
+               ("Race you across!", "Hammer time!")),
 }
 
 REASONS = {
@@ -111,7 +120,8 @@ def line(name, kind, cause, key) -> str:
     index = sha256(key.encode()).digest()[0] % 2
     action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep", "work", "dine", "buy food", "buy bandages", "buy medicine", "take medicine",
                                                        "search", "shelter", "call out", "try to get home", "keep watch",
-                                                       "prepare defenses", "defend", "hide", "flee").index(kind)][index]
+                                                       "prepare defenses", "defend", "hide", "flee",
+                                                       "meet traveler", "buy trinket", "repair bridge").index(kind)][index]
     reasons = REASONS.get(name, {}) | dict(feelings=FEELINGS.get(name, {}).get(kind),
                                           hungry=("I'm hungry.", "Time to eat."),
                                           worried=("I'm worried.", "Someone is missing."))

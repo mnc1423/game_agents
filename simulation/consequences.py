@@ -5,7 +5,7 @@ from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
 from actions import (defending, dining, eating, food, gathering, helping, lost, market, medicine, money, resting, searching, shopping, sleeping,
-                     studying, training, watching, working)
+                     studying, training, visiting, watching, working)
 from . import reviews, shortage
 from .clock import Clock, MOTIVATION_INTERVAL
 from .events import Event, Observation
@@ -14,9 +14,9 @@ from .perception import nearby, perspective, save
 ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering,
               "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages,
               market.MEDICINE: shopping.medicine, medicine.KIND: medicine, searching.KIND: searching, watching.KIND: watching,
-              defending.PREPARE: defending.prepare} | lost.KINDS | defending.RESPONSES
+              defending.PREPARE: defending.prepare} | visiting.KINDS | lost.KINDS | defending.RESPONSES
 # These end with the walk back to camp.
-ERRANDS = ("gather", *market.GOODS, searching.KIND)
+ERRANDS = ("gather", *market.GOODS, searching.KIND, visiting.JOB)
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
 SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
 AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "sleep") + ")"
@@ -58,7 +58,8 @@ def apply_once(db: Connection, event: Event) -> bool:
             "work": "worked at the inn", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}",
             market.FOOD: "went to the market for food", market.BANDAGES: "went to the market for bandages",
             market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine",
-            defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", lost.SHELTER: "sheltered in the forest",
+            visiting.MEET: "listened to the traveler", visiting.TRINKET: f"bought a trinket for {money.count(visiting.PRICE)}",
+            visiting.JOB: "worked on the bridge", defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", lost.SHELTER: "sheltered in the forest",
             lost.CALL: "called out in the forest", lost.HOME: "tried to find the way home"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
@@ -88,7 +89,7 @@ def feasible(db, actor, *, joint=False):
     """Every activity this NPC could start now, as (kind, place)."""
     view = prospect(db, actor)
     return [(a.kind, a.place) for module in offered(view).values() for a in module.propose(view)
-            if not joint or (a.kind not in ("sleep", medicine.KIND) and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
+            if (joint or a.kind not in visiting.JOINT) and (not joint or a.kind not in ("sleep", medicine.KIND, visiting.TRINKET) and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
 
 
 def finish(db, event, end, description):

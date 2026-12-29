@@ -5,7 +5,7 @@ from actions import money, sleeping
 from actions.helping import AIDS
 from motivation.utility import Score, defend, regard, score
 from .consequences import offered, prospect
-from .events import at
+from .events import at, phrase
 from .helping import helpable, requests
 from .knowledge import untold
 from .memory import KINDS, retold
@@ -96,6 +96,9 @@ def scores(db, view):
             if aid == "buy":
                 parts["price"] = -max(0, money.SAVINGS-a["coins"])
             found.append(Score(aid+"@"+other, sum(parts.values()), parts))
+    for other in here if a.get("trinkets") else ():
+        parts = dict(company=round(.6*bonded(view, other)), care=round(.4*a["compassion"]), sociability=round(.3*a["sociability"]))
+        found.append(Score("gift@"+other, sum(parts.values()), parts))
     for other in theft.can_steal(db, view):
         parts = dict(need=round(.5*a["hunger"]) + 40, conscience=-a["duty"]-a["compassion"], company=-round(bonded(view, other)*.2))
         found.append(Score("steal@"+other, sum(parts.values()), parts))
@@ -118,14 +121,17 @@ def pick(view, choice):
         why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.").get(plan, "I could use a meal.")
     elif verb == "protect":
         why = f"Nobody touches {other}."
+    elif verb == "gift":
+        why = f"This made me think of {other}."
     elif verb == "steal":
         why = "I need the coins more than they do."
     elif verb == "drop":
-        why = f"I don't feel like {(plan.replace("buy", "buying") if plan.startswith("buy ") else dict(train="training", dine="dining").get(plan, plan + "ing"))} with {other} any more."
+        why = f"I don't feel like {(plan.replace("buy", "buying") if plan.startswith("buy ") else {"train": "training", "dine": "dining", "repair bridge": "repairing the bridge",
+               "prepare defenses": "preparing defenses", "meet traveler": "meeting the traveler"}.get(plan, plan + "ing"))} with {other} any more."
     elif verb == "look" and plan in AIDS:
         why = f"I want to see if {other} still needs help."
     elif verb in ("keep", "look"):
-        why = f"We said we'd {plan} together."
+        why = f"We said we'd {phrase(plan)} together."
     elif kind in AIDS:
         why = concern(other, kind)
     elif view.attributes["loneliness"] >= 20:
@@ -164,10 +170,10 @@ def answer(view, choices, bond, roll):
         return no, "I'm too tired for that."
     value = appeal(view).get(plan, 0)
     if yes in choices and value >= 20 and value + bond*.3 + a["sociability"]*.1 >= 32 + roll%17:
-        return yes, f"I'd like to {kind} with them."
+        return yes, f"I'd like to {phrase(kind)} with them."
     if "later:"+plan in choices and bond >= 0 and value >= 20 and roll%2:
-        return "later:"+plan, f"I'd rather {kind} another time."
-    return no, f"I don't want to {kind}."
+        return "later:"+plan, f"I'd rather {phrase(kind)} another time."
+    return no, f"I don't want to {phrase(kind)}."
 
 
 def decide(view, other, choices, count, roll, reason):
@@ -223,7 +229,7 @@ def decide(view, other, choices, count, roll, reason):
         values = appeal(view)
         best = max(invites, key=lambda c: values.get(c[7:], 0))
         if values.get(best[7:], 0) >= 24:
-            return best, "I'd like company while I " + best[7:].split("@")[0] + "."
+            return best, "I'd like company while I " + phrase(best[7:].split("@")[0]) + "."
     if "end" in choices:
         return "end", "I'll let them get on with their day."
     if "talk" in choices:
@@ -259,7 +265,7 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         verb = plan
     elif "@" in plan:
         kind, place = plan.split("@")
-        plan = kind + " " + at(place)
+        plan = phrase(kind) + " " + at(place)
     if verb == "talk" and spoken:
         verb = "reply"
     if verb in THEFT[speaker]:

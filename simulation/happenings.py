@@ -3,8 +3,8 @@ import hashlib
 import json
 
 import world
-from actions import defending, food, lost, market, scarcity, searching, sickness, watching, weather
-from . import absence, attack, reviews, shortage, theft
+from actions import defending, food, lost, market, scarcity, searching, sickness, visiting, watching, weather
+from . import absence, attack, reviews, shortage, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import current, finish, wait
 from .events import Event, Observation
@@ -20,6 +20,7 @@ LOST = 12
 SHORTAGES = 12
 THEFTS = 14
 ATTACKS = 20
+GUESTS = 8
 # How often a thief checks an occupied camp, how long they bother, and the chance that someone outdoors sees them run.
 PROWL = 30
 PATIENCE = 2 * 1440
@@ -39,7 +40,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks') AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks','guest','offer') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -62,6 +63,9 @@ def daily(db, minute):
         queue(db, "prowl", minute + 1 + roll(db, "prowl", minute) % (16*60))
     if not attack.now(db) and roll(db, "attack", minute) % ATTACKS == 0:
         queue(db, "tracks", minute + 1 + roll(db, "approach", minute) % (14*60))
+    if roll(db, "guest", minute) % GUESTS == 0:
+        kind = "guest" if roll(db, "which", minute) % 2 else "offer"
+        queue(db, kind, minute + 1 + roll(db, "arrival", minute) % (12*60))
 
 
 def trigger(db, kind):
@@ -84,6 +88,11 @@ def trigger(db, kind):
         if shortage.now(db):
             raise ValueError("Food is already short.")
         spoil(db, Clock(db).minute)
+        return
+    if kind in ("visitor", "job"):
+        if visitors.get(db, "traveler" if kind == "visitor" else "job"):
+            raise ValueError("A traveler is already at the inn." if kind == "visitor" else "A job is already on offer.")
+        (arrive if kind == "visitor" else post)(db, Clock(db).minute)
         return
     if kind == "attack":
         if attack.now(db):
@@ -295,6 +304,22 @@ def forget(db, minute):
     db.execute("DELETE FROM meta WHERE key='theft'")
 
 
+def arrive(db, minute):
+    visitors.put(db, "traveler", dict(id=minute, tale=roll(db, "tale", minute) % len(visiting.TALES)))
+    queue(db, "leaves", minute + visiting.STAYS)
+    journal(db, minute, "A traveler took a room at the inn.")
+    for name in people(db):
+        visitors.notice(db, name, minute)
+
+
+def post(db, minute):
+    visitors.put(db, "job", dict(id=minute))
+    queue(db, "expires", minute + visiting.OPEN)
+    journal(db, minute, f"A notice went up at the inn: {visiting.PAY} coins for two people to repair the bridge.")
+    for name in people(db):
+        visitors.notice(db, name, minute)
+
+
 def approach(db, minute):
     """Something is on its way to camp. Only the forest shows it."""
     foe = defending.FOES[roll(db, "foe", minute) % len(defending.FOES)]
@@ -421,6 +446,18 @@ def look_around(db, event):
 def happen(db, event):
     """Apply one world event. Return the NPCs it left with nothing to do."""
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if event.kind in ("guest", "offer"):
+        if not visitors.get(db, "traveler" if event.kind == "guest" else "job"):
+            (arrive if event.kind == "guest" else post)(db, event.minute)
+        return ()
+    if event.kind == "leaves":
+        db.execute("DELETE FROM meta WHERE key='traveler'")
+        journal(db, event.minute, "The traveler left the inn.")
+        return ()
+    if event.kind == "expires":
+        if visitors.expire(db, event.minute):
+            journal(db, event.minute, "The offer to repair the bridge ended.")
+        return ()
     if event.kind == "tracks":
         if not (attack.now(db) or absence.missing(db) or weather.now(db)):
             approach(db, event.minute)

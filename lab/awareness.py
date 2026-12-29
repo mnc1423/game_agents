@@ -8,7 +8,7 @@ import tempfile
 import world
 from actions import defending, market, money, searching
 from actions import sleeping
-from simulation import absence, activities as sim, attack, happenings, shortage, theft
+from simulation import absence, activities as sim, attack, happenings, shortage, theft, visitors
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -367,6 +367,41 @@ def short(character, food, hunger, coins, pact):
         decide(side, character)
     result = {"Plenty everywhere": outcome(plenty, character)[0], "Food is short": outcome(db, character)[0], "Could buy food": able}
     plenty.close()
+    db.close()
+    return result
+
+
+GUESTS = ["A traveler", "A job for two"]
+
+
+def visitor_saves(character, other, bond, guest, coins, fatigue, decided=True):
+    """The same moment at the inn beside someone, on an ordinary day and then with something new there."""
+    if character == other:
+        raise ValueError
+    saves = []
+    for new in (False, True):
+        db = stage(character, coins=coins, fatigue=fatigue, energy=100-fatigue)
+        with db:
+            for name in (character, other):
+                change(db, name, location="inn")
+            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
+            if bond in PAST:
+                record(db, Event("lab:past", START-2880, PAST[bond], character, "inn", other))
+            if new:
+                (happenings.arrive if guest == GUESTS[0] else happenings.post)(db, START)
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def visited(character, other, bond, guest, coins, fatigue):
+    plain, db = visitor_saves(character, other, bond, guest, coins, fatigue, decided=False)
+    able = ("repair bridge", "river") in sim.feasible(db, character, joint=True)
+    for side in (plain, db):
+        decide(side, character)
+    result = {"Ordinary day": outcome(plain, character)[0], "Something new": outcome(db, character)[0], "Could take the job with them": able}
+    plain.close()
     db.close()
     return result
 

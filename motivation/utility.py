@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import defending, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, watching, weather
+from actions import defending, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching, weather
 
 IDLE_BELOW = 15
 
@@ -149,6 +149,19 @@ def flee(a):
     return dict(danger=15, personality=.4*a["caution"] - .2*a.get("loyalty", 50), fear=.4*a["fear"], wounds=.3*wounded(a))
 
 
+def meet(a):
+    return dict(novelty=visiting.NOVELTY, interest=visiting.CURIOSITY_WEIGHT*a["curiosity"], personality=visiting.SOCIABLE_WEIGHT*a["sociability"], lonely=.4*a["loneliness"])
+
+
+def trinket(a):
+    return dict(novelty=visiting.GIFT, personality=.4*a["compassion"] + .2*a["sociability"], price=1.5*(min(a["coins"], 40)-24))
+
+
+def repair(a):
+    return dict(savings=visiting.PAY_WEIGHT*(money.SAVINGS-a["coins"]), duty=.2*a["duty"], interest=30 + .2*a["wealth"],
+                tired=-money.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
 def shelter(a):
     return dict(need=.6*max(a["fatigue"], a["sleepiness"], 100-a["energy"], a["pain"]), personality=.3*a["patience"])
 
@@ -164,6 +177,7 @@ def try_home(a):
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
     market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
+    visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair,
     defending.PREPARE: prepare, defending.DEFEND: defend, defending.HIDE: hide, defending.FLEE: flee,
     searching.KIND: search, watching.KIND: watch, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home}
 
@@ -198,7 +212,7 @@ def score(view, action, recent) -> Score:
     if sleeping.night(view.minute):
         if kind == "sleep":
             parts["night"] = sleeping.NIGHT_BONUS
-        elif kind in ("train", "study", "gather", "work", searching.KIND):
+        elif kind in ("train", "study", "gather", "work", searching.KIND, visiting.MEET, visiting.TRINKET, visiting.JOB):
             parts["night"] = -sleeping.NIGHT_COST
     elif kind == "sleep" and sleeping.dark(view.minute):
         parts["evening"] = sleeping.DUSK_BONUS

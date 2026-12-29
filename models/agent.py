@@ -4,11 +4,12 @@ import json
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, lost, market, money, searching, watching
+from actions import food, lost, market, money, searching, visiting, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from simulation import attack, theft
 from simulation.clock import Clock
+from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
 from simulation.helping import helpable, needs, profile, requests
 from simulation.knowledge import news
@@ -49,7 +50,7 @@ def options(db, actor):
         found["stay"] = (f"stay {at(view.location)} and keep {DOING[busy[0]]}{company(view, view.location)}", busy[0], view.location)
     able = prospect(db, actor)
     for kind, module in modules(able).items():
-        for action in module.propose(able):
+        for action in module.propose(able) if kind not in visiting.JOINT else ():
             if busy and action.place == view.location:
                 continue
             when = able.attributes.get("searched", {}).get(action.place) if kind == searching.KIND else None
@@ -66,6 +67,8 @@ def options(db, actor):
         row = db.execute(f"SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN {AWAKE}", (name,)).fetchone()
         doing = ", " + DOING[row[0]] if row else ""
         found["talk@"+name] = (f"talk with {name}, who is here{doing}", "talk", view.location)
+    for name in partners(db, actor) if view.attributes.get("trinkets") and not busy else ():
+        found["gift@"+name] = (f"give {name} your trinket as a present", "gift", view.location)
     for name in () if busy else theft.can_steal(db, view):
         found["steal@"+name] = (f"secretly take up to {money.count(watching.TAKES)} from {name}, who is asleep. Nobody would see it", "steal", view.location)
     for name, aids in helpable(db, actor).items():
@@ -155,11 +158,11 @@ def meaning(choice, other, opening, known, a={}):
                 "refuse": f"say no to {other}'s help"}[verb]
     if plan:
         kind, place = plan.split("@")
-        together = f"{kind} together {at(place)}, {prompts.wording(kind, a)}"
+        together = f"{phrase(kind)} together {at(place)}, {prompts.wording(kind, a)}"
         return {"invite": f"ask {other} to come and {together}",
                 "accept": f"say yes, stop what you are doing and go now to {together}",
-                "later": f"say you will {kind} together later, but not now",
-                "refuse": f"say no to {kind} together {at(place)}"}[verb]
+                "later": f"say you will {phrase(kind)} together later, but not now",
+                "refuse": f"say no to {phrase(kind)} together {at(place)}"}[verb]
     return dict(talk=f"start talking with {other}" if opening else f"say something and wait for {other} to answer",
                 decline="turn them down, you do not talk now",
                 end="say a last thing, then both go on with their day")[verb]

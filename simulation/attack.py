@@ -184,7 +184,8 @@ def described(db, actor, a, minute):
             f"{name} {doing[kind]}" + (f" and protecting {'you' if target == actor else target}" if target else "") + "."
             for name, (kind, target) in responses(db).items() if name != actor]
     if known := expected(db, actor, minute):
-        notes = [f"{known[2][0].upper()+known[2][1:]}, found {ago(minute-known[1])}. They have not attacked as far as you know."]
+        notes = [f"{known[2][0].upper()+known[2][1:]}, found {ago(minute-known[1])}. They have not attacked as far as you know. "
+                 f"Raiders usually arrive about {defending.WARNING // 60} hours after leaving tracks like these."]
         if a.get("defenses"):
             notes.append(f"The camp's defenses are {'half ' if a['defenses'] < defending.READY else ''}ready.")
         return notes

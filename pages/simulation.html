@@ -74,6 +74,8 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <button id="shortage">Start a food shortage</button>
 <button id="theft">Send a thief</button>
 <button id="attack">Attack the camp</button>
+<button id="visitor">Send a visitor</button>
+<button id="job">Post a job</button>
 <label class="row"><input type="checkbox" id="events">Random events</label>
 <label class="row" title="An NPC with almost no coins may take some from a sleeping companion"><input type="checkbox" id="thieves">NPCs may steal</label>
 <button id="new">New game…</button>
@@ -88,10 +90,10 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <script>
 const byId = id => document.getElementById(id)
 const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering', work:'Working', dine:'Eating a bought meal', 'buy food':'Buying food', 'buy bandages':'Buying bandages', 'buy medicine':'Buying medicine', 'take medicine':'Taking medicine'}
-const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', nurse:'Looking after someone sick', nursed:'Being looked after', feed:'Cooking for someone', search:'Searching for someone', 'keep watch':'Keeping watch', 'prepare defenses':'Preparing defenses', defend:'Defending', hide:'Hiding', flee:'Fleeing', shelter:'Sheltering', 'call out':'Calling for help', 'try to get home':'Looking for the way home', fed:'Eating a shared meal', buy:'Buying someone a meal', bought:'Eating a gifted meal'}
+const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', nurse:'Looking after someone sick', nursed:'Being looked after', feed:'Cooking for someone', search:'Searching for someone', 'keep watch':'Keeping watch', 'prepare defenses':'Preparing defenses', defend:'Defending', hide:'Hiding', flee:'Fleeing', 'meet traveler':'Listening to the traveler', 'buy trinket':'Buying a trinket', 'repair bridge':'Repairing the bridge', shelter:'Sheltering', 'call out':'Calling for help', 'try to get home':'Looking for the way home', fed:'Eating a shared meal', buy:'Buying someone a meal', bought:'Eating a gifted meal'}
 const buttons = {dine:'Buy meal'}
 // These only get a button while they are possible.
-const rare = ['search', 'keep watch', 'prepare defenses', 'defend', 'hide', 'flee', 'shelter', 'call out', 'try to get home']
+const rare = ['search', 'keep watch', 'prepare defenses', 'defend', 'hide', 'flee', 'meet traveler', 'buy trinket', 'shelter', 'call out', 'try to get home']
 const weathers = {clouds:'Dark clouds are gathering. Only NPCs outdoors can see them.', storm:'A storm is raging. The forest, the training ground and the road to town are closed.'}
 const pad = n => String(n).padStart(2,'0')
 function time(minute, separator=' · ') {
@@ -111,7 +113,7 @@ function card(person, minute) {
   const activity = person.activity
   const place = person.location === 'camp' ? 'at camp' : ['town','deep forest'].includes(person.location) ? 'in '+(person.location === 'town' ? 'town' : 'the deep forest') : 'at the '+person.location
   add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
-  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : ''))
+  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : '')+(person.trinkets ? ' · a trinket' : ''))
   if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join(' '))
   if (person.reason) add(panel,"p","Why: "+person.reason)
   if (activity) {
@@ -168,7 +170,7 @@ function render(state) {
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
   byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food at '+state.food_price+' coins, '+state.market.bandages+' bandages, '+state.market.medicine+' medicine'
-  byId('weather').textContent = (weathers[state.weather] || 'Clear sky.')+(state.missing ? ' '+state.missing+' is lost in the deep forest, and nobody else knows.' : '')+(state.attack === 'tracks' ? ' '+(state.foe === 'wolves' ? 'Wolves' : 'Bandits')+' are on their way to camp. Only someone in the forest can see their tracks.' : state.attack ? ' The camp is under attack!' : '')+(state.shortage ? ' Food is short: the forest yields little and the market charges double.' : '')
+  byId('weather').textContent = (weathers[state.weather] || 'Clear sky.')+(state.missing ? ' '+state.missing+' is lost in the deep forest, and nobody else knows.' : '')+(state.attack === 'tracks' ? ' '+(state.foe === 'wolves' ? 'Wolves' : 'Bandits')+' are on their way to camp. Only someone in the forest can see their tracks.' : state.attack ? ' The camp is under attack!' : '')+(state.traveler ? ' A traveler is at the inn.' : '')+(state.job ? ' A job is on offer at the inn.' : '')+(state.shortage ? ' Food is short: the forest yields little and the market charges double.' : '')
   byId('storm').disabled = !!state.weather
   byId('sickness').disabled = state.characters.some(c => c.illness)
   byId('missing').disabled = !!state.missing || state.weather === 'storm'
@@ -176,6 +178,8 @@ function render(state) {
   byId('theft').disabled = state.theft
   byId('thieves').checked = state.thieves
   byId('attack').disabled = !!state.attack
+  byId('visitor').disabled = state.traveler
+  byId('job').disabled = state.job
   byId('events').checked = state.events
   byId('time').textContent = time(state.minute)
   byId('next').disabled = state.next === null
@@ -228,6 +232,8 @@ byId('missing').onclick = () => request('/sim/event',{kind:'missing'})
 byId('shortage').onclick = () => request('/sim/event',{kind:'shortage'})
 byId('theft').onclick = () => request('/sim/event',{kind:'theft'})
 byId('attack').onclick = () => request('/sim/event',{kind:'attack'})
+byId('visitor').onclick = () => request('/sim/event',{kind:'visitor'})
+byId('job').onclick = () => request('/sim/event',{kind:'job'})
 byId('thieves').onchange = () => request('/sim/thieves',{on:byId('thieves').checked})
 byId('events').onchange = () => request('/sim/events',{on:byId('events').checked})
 byId('new').onclick = () => {
