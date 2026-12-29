@@ -4,15 +4,15 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import eating, food, gathering, helping, resting, studying, training
+from actions import eating, food, gathering, helping, resting, sleeping, studying, training
 from .clock import Clock
 from .events import Event
 from .perception import perspective
 
-ACTIVITIES = {"rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering}
+ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering}
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
 SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
-AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "rest") + ")"
+AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "sleep") + ")"
 EFFECTS = {kind: module.EFFECTS for kind, module in ACTIVITIES.items()} | helping.EFFECTS
 
 
@@ -31,7 +31,7 @@ def apply_once(db: Connection, event: Event) -> bool:
         db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
         return True
 
-    done = {"eat": "ate at camp", "gather": "gathered food in the forest"}.get(event.kind, event.kind)
+    done = {"sleep": "woke up", "eat": "ate at camp", "gather": "gathered food in the forest"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
     return True
@@ -60,7 +60,7 @@ def feasible(db, actor, *, joint=False):
     """Every activity this NPC could start now, as (kind, place)."""
     view = prospect(db, actor)
     return [(a.kind, a.place) for module in ACTIVITIES.values() for a in module.propose(view)
-            if not joint or a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR]
+            if not joint or (a.kind != "sleep" and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
 
 
 def finish(db, event, end, description):
@@ -85,7 +85,10 @@ def wear(profile, event, end):
     """Apply an activity's effects, in proportion when it ends early."""
     started = int(event.event_id.rsplit(":", 1)[1])
     changes = []
-    for key, delta in EFFECTS[event.kind].items():
+    effects = EFFECTS[event.kind]
+    if event.kind == "rest" and event.minute-started > sleeping.BREAK_MINUTES:
+        effects = resting.LEGACY_EFFECTS
+    for key, delta in effects.items():
         old = profile[key]
         if delta > 0 and key in MEDIUM:
             baseline = normal(profile, key)
