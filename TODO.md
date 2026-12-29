@@ -26,7 +26,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
 3. **Checks**
    - [x] Add Scenario Lab cases for both, showing each side's decision and reason.
    - [ ] Run several days with the model. Nobody should chat nonstop, get stuck, or end up loving or hating everyone.
-   - [ ] Keep it working without a model, using scores.
+   - [x] Keep it working without a model, using scores.
 4. **Improve decisions**
    - [ ] Reduce reasons that do not fit the choice, such as "I wish to study, but Cleric is here" followed by waiting.
    - [ ] Reconsider an activity when a friend arrives or something important happens, not only when a resented person does.
@@ -53,7 +53,7 @@ Each step works with and without the model. Numbers are starting points to tune.
 Food is shared at camp. Hunger rises about 5 points an hour awake and half that asleep. It drains energy and mood but never kills.
 
 - [x] **Preparation** — Keep activity names in one list and give each activity its own scoring, so new ones are not scored as training.
-- [ ] **1. Talking and helping without a model** — Score whom to talk to, invite or help, and whether to accept. Keep the current chat limits and private knowledge.
+- [x] **1. Talking and helping without a model** — Score whom to talk to, invite or help, and whether to accept. Keep the current chat limits and private knowledge.
 - [ ] **2. Asking for help and promises** — A hurt or tired NPC can ask, and the other may refuse. Go and keep a promise, or let it go.
 - [ ] **3. Hunger, eating and gathering** — Build these together, since eating needs a food supply.
 - [ ] **4. Sleep and a daily rhythm** — Sleepiness builds while awake. NPCs prefer to sleep at night.
