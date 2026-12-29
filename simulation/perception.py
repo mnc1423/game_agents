@@ -15,7 +15,13 @@ def nearby(db, place):
     """, (place,))]
 
 
+def asleep(db, name):
+    return db.execute("SELECT 1 FROM events WHERE actor=? AND kind='sleep' AND done=0", (name,)).fetchone() is not None
+
+
 def save(db, name, observation):
+    if asleep(db, name):
+        return
     if observation.kind == "whereabouts":
         db.execute("DELETE FROM observations WHERE observer=? AND subject=? AND kind='whereabouts'",
                    (name, observation.subject))
@@ -41,8 +47,7 @@ SIGHTING_MINUTES = 4 * 60
 def part(db, observer, subject, place, event, view):
     """Record only the destination and outward signs at separation."""
     minute = view.minute
-    if observer != event.actor and db.execute(
-            "SELECT 1 FROM events WHERE actor=? AND kind='rest' AND done=0", (observer,)).fetchone():
+    if asleep(db, observer):
         return
     key = f"{event.event_id}:{subject}"
     db.execute("DELETE FROM observations WHERE observer=? AND subject=? AND kind='signs'", (observer, subject))
@@ -99,7 +104,7 @@ def tell(db, teller, listener, observation_id):
 def together(db, event):
     """Remember the company. Something they agreed to do is remembered as that, once both saw it through."""
     for companion in nearby(db, event.location):
-        if companion == event.actor:
+        if companion == event.actor or asleep(db, companion):
             continue
         if companion == event.target:
             if db.execute("SELECT 1 FROM events WHERE actor=? AND target=? AND kind=? AND minute=? AND done=0",
@@ -125,14 +130,17 @@ def perspective(db, actor):
     attrs = json.loads(row[0])
     minute = Clock(db).minute
     place = attrs["location"]
-    if place == "camp":
+    sleeping_now = asleep(db, actor)
+    if sleeping_now:
+        attrs["food"] = None
+    elif place == "camp":
         attrs["food"] = food.stock(db)
     else:
         last = db.execute("SELECT value FROM meta WHERE key=?", ("food:"+actor,)).fetchone()
         attrs["food"] = int(last[0]) if last else None
     bonds = {name: json.loads(raw) for name, raw in db.execute(
         "SELECT target,bond FROM relations WHERE source=?", (actor,))}
-    present = set(nearby(db, place)) - {actor}
+    present = set() if sleeping_now else set(nearby(db, place)) - {actor}
     known = [Observation("", minute, "seen", "whereabouts", name, None, place, whereabouts(name, place))
              for name in sorted(present)]
     rows = db.execute("""
