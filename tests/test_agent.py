@@ -30,7 +30,7 @@ class Agent(unittest.TestCase):
         return db
 
     def test_options(self):
-        self.assertEqual(set(agent.options(self.save("Wizard"), "Wizard")), {"study@library", "train@training ground", "wait"})
+        self.assertEqual(set(agent.options(self.save("Wizard"), "Wizard")), {"study@library", "train@training ground", "gather@forest", "wait"})
         hurt = agent.options(self.save("Wizard", health=10), "Wizard")
         self.assertEqual(set(hurt), {"study@library", "rest@camp", "rest@inn", "wait"})
         for case in (["Already there", True, 0], ["Walks in later", True, 0]):
