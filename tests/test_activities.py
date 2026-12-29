@@ -40,6 +40,9 @@ class Activities(unittest.TestCase):
             self.assertEqual(event, Event(f"{kind}:Wizard:{minute}", minute+duration, kind, "Wizard",
                                           {"study": "library", "train": "training ground", "rest": "camp"}[kind]))
             self.assertEqual(advance(self.db, event.minute), (event,))
+            for name, node in before["characters"].items():
+                asleep = kind == "rest" and name == "Wizard"
+                node["hunger"] += 10 if asleep else duration // 60 * 5
             attrs = before["characters"]["Wizard"]
             attrs["location"] = event.location
             for key, delta in changes.items():
