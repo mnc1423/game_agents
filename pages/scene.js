@@ -6,17 +6,18 @@ const artReady=Promise.all(['wizard','knight','cleric','ranger'].flatMap(name=>[
  return art[name].decode().catch(()=>console.error('Missing art/characters/'+name+'.png'))
 }))
 // The canvas has four real pixels per scene unit. party lists [name, resting] from left to right.
-function paintCamp(ctx,tired=false,party=null){
+function paintCamp(ctx,tired=false,party=null,night=false){
  ctx.setTransform(4,0,0,4,0,0)
  let seed=31
  const rand=n=>Math.floor((seed=seed*16807%2147483647)/2147483647*n)
  function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(Math.floor(x),Math.floor(y),w,h)}
  const sky=ctx.createLinearGradient(0,0,0,90)
- ;['#444784','#ab6995','#f8957d','#ffd284'].forEach((c,i)=>sky.addColorStop(i/3,c))
+ const shades=night?['#101633','#202a53','#414574','#746596']:['#444784','#ab6995','#f8957d','#ffd284']
+ shades.forEach((c,i)=>sky.addColorStop(i/3,c))
  rect(0,0,360,140,sky)
  for(let i=0;i<60;i++)rect(rand(360),rand(32),1,1,'#fff4d9')
- for(let y=-14;y<=14;y++){let w=Math.round(Math.sqrt(200-y*y));rect(180-w,42+y,2*w,1,'#ffe5a1')}
- for(let i=0;i<38;i++)rect(rand(360),23+rand(36),rand(40)+5,rand(2)+1,'#ffb89b77')
+ for(let y=-14;y<=14;y++){let w=Math.round(Math.sqrt(200-y*y));rect(180-w,42+y,2*w,1,night?'#e6efff':'#ffe5a1')}
+ for(let i=0;i<38;i++)rect(rand(360),23+rand(36),rand(40)+5,rand(2)+1,night?'#94a6e533':'#ffb89b77')
  for(let j=0;j<3;j++)for(let x=0;x<360;x+=2){
  let y=57+j*13+Math.floor(11*Math.sin(x/24+j)+6*Math.sin(x/9+j)+rand(4))
  rect(x,y,2,110-y,['#995a78','#57496d','#303957'][j])}
@@ -52,7 +53,8 @@ function paintIcon(ctx,kind,center){
   gather:['   kkkkk   ','  kb   bk  ',' kb  l  bk ',' krrllrr k ','kgggggggggk',' kbgbgbgbk ',' kgbgbgbgk ','  kbgbgbk  ','   kkkkk   '],
   study:['kkkkk kkkkk','kwwwwkwwwwk','kwbbwkwbbwk','kwwwwkwwwwk','kwbbwkwbbwk','kwwwwkwwwwk','krrrrkrrrrk',' kkkkkkkkk '],
   train:['       kkk','      kssk','     kssk ','    kssk  ','kk kssk   ','kgkssk    ',' kggk     ','kbkgk     ','bk kk     '],
-  rest:['       wwww','         w ','        w  ','wwwww  wwww','   w       ','  w        ',' w         ','wwwww      '],
+  rest:['    w w    ','   w w     ',' kkkkkkkk  ',' kwggggwkkk',' kwggggwk k',' kwggggwkkk','  kwwwwk   ',' kkkkkkkk  '],
+  sleep:['       wwww','         w ','        w  ','wwwww  wwww','   w       ','  w        ',' w         ','wwwww      '],
  }[kind],colors={k:'#19192e',w:'#fff5cf',b:'#8a5a3c',r:'#9c3f3b',s:'#dce6f5',g:'#ffbe54',l:'#94cf67'}
  rows.forEach((row,j)=>[...row].forEach((n,i)=>{
   if(colors[n]){ctx.fillStyle=colors[n];ctx.fillRect(center-Math.floor(rows[0].length/2)+i,42+j,1,1)}
