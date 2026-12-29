@@ -2,9 +2,9 @@ import json
 import unittest
 from unittest.mock import patch
 
-import speech
-from awareness import START, situation_saves, stage, state_saves
-from scenarios import hear
+from characters import speech
+from lab.awareness import START, situation_saves, stage, state_saves
+from lab.scenarios import hear
 from simulation.events import Event
 from simulation.perception import record
 
@@ -90,7 +90,7 @@ class Speech(unittest.TestCase):
 
         def voice(actor, layers):
             return speech.speak("m", actor, layers, "Where is Knight?", base="http://x/v1", token="t")
-        with patch("speech.urlopen", return_value=Reply()) as call:
+        with patch("characters.speech.urlopen", return_value=Reply()) as call:
             sides = hear("Situation awareness", BETRAYER + [True, 0], voice)
         self.assertEqual([s["title"] for s in sides], ["Alone", "With them"])
         self.assertEqual(sides[1]["line"], "Ranger went home.")

@@ -3,10 +3,10 @@ import sqlite3
 import unittest
 from unittest.mock import patch
 
-import agent
+from models import agent
 import dashboard
-import prompts
-from awareness import change, situation_saves, stage, state_saves
+from characters import prompts
+from lab.awareness import change, situation_saves, stage, state_saves
 from simulation import activities as sim
 from simulation.perception import nearby
 
@@ -110,14 +110,14 @@ class Agent(unittest.TestCase):
         good = json.dumps(dict(thought="Magic waits.", choice="study@library", say="To the books."))
         db = self.save("Wizard")
         mind = agent.Mind("m", "http://x/v1")
-        with patch("agent.urlopen", side_effect=[Reply(""), Reply(good)]) as call:
+        with patch("models.agent.urlopen", side_effect=[Reply(""), Reply(good)]) as call:
             pick = mind(db, "Wizard")
         self.assertEqual((pick["kind"], pick["place"], mind.calls, mind.failed), ("study", "library", 2, False))
         sent = json.loads(call.call_args[0][0].data)
         self.assertEqual(set(sent["response_format"]["json_schema"]["schema"]["properties"]["choice"]["enum"]),
                          set(agent.options(db, "Wizard")))
         answer = dict(thought=" Private. ", say=" Hello. ", choice="talk", feeling="same")
-        with patch("agent.urlopen", side_effect=[Reply(json.dumps(dict(answer, say=" "))), Reply(json.dumps(answer))]) as call:
+        with patch("models.agent.urlopen", side_effect=[Reply(json.dumps(dict(answer, say=" "))), Reply(json.dumps(answer))]) as call:
             reply = mind.turn(db, "Wizard", "Knight", [("Knight", "Ranger!")], ["talk", "decline"])
         self.assertEqual((reply["say"], reply["thought"], call.call_count), ("Hello.", "Private.", 2))
         sent = json.loads(call.call_args[0][0].data)
@@ -126,13 +126,13 @@ class Agent(unittest.TestCase):
         self.assertEqual(sent["max_tokens"], 180)
         db.execute("UPDATE characters SET profile=json_set(profile,'$.location','camp') WHERE name='Knight'")
         self.assertEqual(agent.options(db, "Wizard")["talk@Knight"], ("talk with Knight, who is here", "talk", "camp"))
-        with patch("agent.urlopen", return_value=Reply(json.dumps(answer))) as call:
+        with patch("models.agent.urlopen", return_value=Reply(json.dumps(answer))) as call:
             mind.turn(db, "Knight", "Wizard", [("Wizard", reply["say"])], ["talk", "decline"])
         messages = json.loads(call.call_args[0][0].data)["messages"]
         self.assertNotIn("Private.", str(messages))
         self.assertIn('Wizard: "Hello."', messages[1]["content"])
         cheat = json.dumps(dict(thought="", choice="fly@moon", say=""))
-        with patch("agent.urlopen", side_effect=[Reply(cheat), Reply(cheat)]) as call:
+        with patch("models.agent.urlopen", side_effect=[Reply(cheat), Reply(cheat)]) as call:
             with db:
                 sim.choose_next(db, "Wizard", mind)
             self.assertIsNone(mind(db, "Wizard"))
@@ -148,7 +148,7 @@ class Agent(unittest.TestCase):
     def test_wording(self):
         self.assertEqual(prompts.ORIGINAL.keys(), prompts.NEUTRAL.keys())
         for wording in (prompts.ORIGINAL, prompts.NEUTRAL):
-            with patch("prompts.WORDING", wording):
+            with patch("characters.prompts.WORDING", wording):
                 offered = agent.options(self.save("Wizard", health=10), "Wizard")
             self.assertIn(wording["rest"], offered["rest@camp"][0])
             self.assertIn(wording["wait"].format(place="at camp"), offered["wait"][0])

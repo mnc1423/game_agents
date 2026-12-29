@@ -2,7 +2,7 @@ import sqlite3
 import unittest
 from unittest.mock import Mock, patch
 
-from awareness import NAMES, START, change, stage
+from lab.awareness import NAMES, START, change, stage
 from simulation import activities as sim, social
 from simulation.events import Event
 from simulation.knowledge import news

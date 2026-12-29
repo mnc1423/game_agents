@@ -3,7 +3,7 @@ from simulation.clock import Clock
 from simulation.knowledge import NEWSWORTHY, promises
 from simulation.memory import KINDS, ago, memory_text, recall
 from simulation.perception import perspective
-from speech import at, bond_text
+from characters.speech import at, bond_text
 
 
 def mind(db, actor, names, minute):

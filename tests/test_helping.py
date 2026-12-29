@@ -1,9 +1,9 @@
 import sqlite3
 import unittest
 
-import agent
-import speech
-from awareness import START, change, stage
+from models import agent
+from characters import speech
+from lab.awareness import START, change, stage
 from simulation import activities as sim
 from simulation.helping import helpable
 from simulation.memory import impressions, memory_text, recall, warmth

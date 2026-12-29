@@ -14,7 +14,7 @@ import time
 from urllib.request import Request, urlopen
 
 
-LOG = Path(__file__).with_name(".runtime") / "campfire-llama.log"
+LOG = Path(__file__).parent.parent / ".runtime" / "campfire-llama.log"
 QWEN4_DOWNLOAD = LOG.parent / "qwen4"
 GGUF_SHARD = re.compile(r"(.+)-(\d{5})-of-(\d{5})\.gguf")
 

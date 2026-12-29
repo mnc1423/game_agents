@@ -10,19 +10,19 @@ from pathlib import Path
 from threading import Lock
 from time import monotonic
 import signal
-from model_catalog import ModelError, discover, runner, server_binary
+from models.model_catalog import ModelError, discover, runner, server_binary
 
 import mindmap
 import world
 from simulation import activities
-from agent import Mind, decide as decide_action
+from models.agent import Mind, decide as decide_action
 from simulation.helping import helpable
 from simulation.talking import chat, partners
-from awareness import help_saves, talk_saves
-from scenarios import arguments, suite, evaluate, hear, choose
-from speech import speak
-from personalities import MISSIONS
-from check_model import decide
+from lab.awareness import help_saves, talk_saves
+from lab.scenarios import arguments, suite, evaluate, hear, choose
+from characters.speech import speak
+from characters.personalities import MISSIONS
+from models.check_model import decide
 
 PAGE = Path(__file__).with_name("pages") / "dashboard.html"
 lock = Lock()

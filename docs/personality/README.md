@@ -158,4 +158,4 @@ Each value belongs to one direction. **Wizard → Knight** describes Wizard’s 
 
 The backend decides the votes before asking the selected model to speak. Each refusal records its cause, such as fatigue, relationship or caution, and the prompt asks the character to give that reason. The prompt includes mood, confidence, trust and resentment, plus up to five other numeric attributes that differ most from their catalog defaults. It also includes nonempty ambitions, likes and dislikes. A dialogue cue may influence wording without appearing explicitly in a reply.
 
-See [attributes.py](../../attributes.py) for defaults and weights, [personalities.py](../../personalities.py) for the base vote, [world.py](../../world.py) for saved state and event effects, and [check_model.py](../../check_model.py) for dialogue generation.
+See [attributes.py](../../characters/attributes.py) for defaults and weights, [personalities.py](../../characters/personalities.py) for the base vote, [world.py](../../world.py) for saved state and event effects, and [check_model.py](../../models/check_model.py) for dialogue generation.

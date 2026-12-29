@@ -5,16 +5,16 @@ from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from check_model import decide
-from model_catalog import discover, runner
+from models.check_model import decide
+from models.model_catalog import discover, runner
 
 
 class CatalogTests(unittest.TestCase):
-    @patch("model_catalog.urlopen")
+    @patch("models.model_catalog.urlopen")
     def test_discovery_is_offline(self, mock):
         with TemporaryDirectory() as tmp, patch.dict(os.environ, {
             "HF_HUB_CACHE": tmp, "CAMPFIRE_MODELS": tmp + "/other"
-        }), patch("model_catalog.QWEN4_DOWNLOAD", Path(tmp) / "staged"):
+        }), patch("models.model_catalog.QWEN4_DOWNLOAD", Path(tmp) / "staged"):
             root = Path(tmp) / "models--owner--test/snapshots/abc"
             root.mkdir(parents=True)
             for name in ["good.gguf", "mmproj-test.gguf", "part-00001-of-00002.gguf"]:
@@ -33,7 +33,7 @@ class CatalogTests(unittest.TestCase):
                 {"good.gguf", "part-00001-of-00002.gguf"},
             )
 
-    @patch("check_model.urlopen")
+    @patch("models.check_model.urlopen")
     def test_gguf_schema_and_token(self, mock):
         answer = {"action": "join", "line": "Ready?", "knight": "Lead on."}
         mock.return_value.__enter__.return_value.read.return_value = json.dumps(

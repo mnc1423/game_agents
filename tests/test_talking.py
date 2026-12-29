@@ -1,8 +1,8 @@
 import sqlite3
 import unittest
 
-import agent
-from awareness import stage, change, talk_saves, START
+from models import agent
+from lab.awareness import stage, change, talk_saves, START
 from simulation import activities as sim
 from simulation.talking import chat, partners, MAX_LINES
 from simulation.memory import memory_text, recall, warmth

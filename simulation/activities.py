@@ -3,7 +3,7 @@ import json
 from dataclasses import replace
 import world
 from actions import helping
-from layers import fade
+from characters.layers import fade
 from motivation.utility import IDLE_BELOW, choose, regard, score
 from . import social
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL

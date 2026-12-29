@@ -3,7 +3,7 @@ from dataclasses import replace
 import json
 from sqlite3 import Connection
 
-from layers import MEDIUM, normal
+from characters.layers import MEDIUM, normal
 from actions import helping, resting, studying, training
 from .clock import Clock
 from .events import Event

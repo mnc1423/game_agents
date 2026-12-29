@@ -3,9 +3,8 @@
 import argparse
 import os
 from pathlib import Path
-import re
 
-from model_catalog import LOG, server_binary
+from models.model_catalog import LOG, gguf_shards, server_binary
 
 
 def main():
@@ -32,14 +31,9 @@ def main():
         model = matches[0]
 
     model = model.expanduser().absolute()
-    split = re.fullmatch(r"(.+)-(\d{5})-of-(\d{5})\.gguf", model.name)
-    shards = [model]
-    if split:
-        stem, index, count = split.groups()
-        if index != "00001" or int(count) < 2:
-            parser.error("pass the first GGUF shard")
-        shards = [model.with_name(f"{stem}-{i:05d}-of-{count}.gguf")
-                  for i in range(1, int(count) + 1)]
+    shards = gguf_shards(model)
+    if not shards:
+        parser.error("pass the first GGUF shard")
     for shard in shards:
         try:
             with shard.open("rb") as file:

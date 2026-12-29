@@ -5,8 +5,8 @@ import re
 from difflib import SequenceMatcher
 from urllib.request import Request, urlopen
 
-from attributes import dialogue_details
-from personalities import KNIGHT, WIZARD, MISSIONS, invitation
+from characters.attributes import dialogue_details
+from characters.personalities import KNIGHT, WIZARD, MISSIONS, invitation
 
 
 
@@ -202,7 +202,7 @@ def decide(model, state, history=(), fatigue=None, mission="patrol", votes=None,
 
 
 def main():
-    from model_catalog import discover, runner
+    from models.model_catalog import discover, runner
 
     parser = argparse.ArgumentParser(description="List or smoke-test one local GGUF model.")
     parser.add_argument("model", nargs="?", help="Model ID from the list")

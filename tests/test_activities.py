@@ -6,7 +6,7 @@ from pathlib import Path
 
 import world
 from actions import resting, studying, training
-from attributes import DEFAULTS
+from characters.attributes import DEFAULTS
 from simulation.activities import start, advance
 from simulation.clock import Clock
 from simulation.consequences import apply_once

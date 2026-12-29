@@ -3,9 +3,9 @@ import json
 import re
 from urllib.request import Request, urlopen
 
-import prompts
+from characters import prompts
 from actions import helping
-from layers import LONG
+from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
 from simulation.helping import profile

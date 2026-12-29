@@ -3,7 +3,7 @@ import hashlib
 import json
 from urllib.request import Request, urlopen
 
-import prompts
+from characters import prompts
 from actions.helping import AIDS, signs
 from motivation.utility import regard
 from simulation.clock import Clock
@@ -13,7 +13,7 @@ from simulation.knowledge import news
 from simulation.talking import partners
 from simulation.memory import ago
 from simulation.perception import perspective
-from speech import DOING, VOICES, at, context, unknown
+from characters.speech import DOING, VOICES, at, context, unknown
 
 # Used until the player writes an ambition for the character.
 WANTS = {"Wizard": "to understand magic better than anyone, through patient study",

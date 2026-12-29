@@ -11,9 +11,9 @@ from time import strftime
 
 import networkx as nx
 
-from attributes import DEFAULTS, GROUPS, RELATIONS, TEXT, modifiers
-from layers import LONG, learn
-from personalities import WIZARD, KNIGHT, MISSIONS, Personality, evaluate
+from characters.attributes import DEFAULTS, GROUPS, RELATIONS, TEXT, modifiers
+from characters.layers import LONG, learn
+from characters.personalities import WIZARD, KNIGHT, MISSIONS, Personality, evaluate
 
 DB = Path(__file__).with_name("campfire.sqlite3")
 PROFILES = {

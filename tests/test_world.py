@@ -3,7 +3,7 @@ from pathlib import Path
 import unittest
 
 import world
-from personalities import invitation, MISSIONS
+from characters.personalities import invitation, MISSIONS
 
 
 class WorldTest(unittest.TestCase):
@@ -35,7 +35,7 @@ class WorldTest(unittest.TestCase):
             self.assertEqual(vote(state, 45, seed)["roll"], rolls[int(seed)])
 
     def test_impulse_limits(self):
-        from personalities import evaluate, WIZARD
+        from characters.personalities import evaluate, WIZARD
         def score(margin, roll, social=0):
             return evaluate(WIZARD, MISSIONS["patrol"], 45 + social - margin,
                             social=social, roll=roll)
@@ -85,7 +85,7 @@ class WorldTest(unittest.TestCase):
         self.assertEqual(state["edges"]["Wizard"]["Knight"]["trust"],100)
 
     def test_new_fields_persist_and_are_directional(self):
-        from attributes import DEFAULTS, RELATIONS, TEXT
+        from characters.attributes import DEFAULTS, RELATIONS, TEXT
         edits = {key: 61 for key in (*DEFAULTS, *RELATIONS)}
         edits.update(dict.fromkeys(TEXT, "봄의 숲"))
         state = self.event("edit", values=edits)

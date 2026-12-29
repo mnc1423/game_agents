@@ -6,8 +6,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 import world
-from attributes import DEFAULTS
-from layers import LONG, fade, learn, normal
+from characters.attributes import DEFAULTS
+from characters.layers import LONG, fade, learn, normal
 from simulation.activities import advance, choose_next, overview, start
 
 

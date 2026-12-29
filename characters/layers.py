@@ -1,5 +1,5 @@
 """Persistent traits and recovery on game-clock boundaries."""
-from attributes import DEFAULTS, GROUPS
+from characters.attributes import DEFAULTS, GROUPS
 
 LONG = GROUPS["Personality"].keys() | GROUPS["Interests"].keys()
 MEDIUM = {"confidence", "motivation", "resilience", "self_esteem", "hope"}

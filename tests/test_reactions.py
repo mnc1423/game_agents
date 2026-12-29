@@ -5,12 +5,12 @@ import unittest
 from unittest.mock import patch
 
 import world
-from attributes import WEIGHTS
-from check_model import NEUTRAL, REFUSALS, decide
+from characters.attributes import WEIGHTS
+from models.check_model import NEUTRAL, REFUSALS, decide
 
 
 class Reactions(unittest.TestCase):
-    @patch("check_model.urlopen")
+    @patch("models.check_model.urlopen")
     def test_repeat_preserves_decision_and_changes_lines(self, request):
         previous = {"action": "rest", "line": "Time to sleep.", "knight": "Fine.", "fatigue": 50}
         reply = dict(previous, line="Wizard: Time to sleep!")
@@ -23,7 +23,7 @@ class Reactions(unittest.TestCase):
         self.assertNotEqual(result["knight"], previous["knight"])
         self.assertEqual(request.call_count, 1)
 
-    @patch("check_model.urlopen")
+    @patch("models.check_model.urlopen")
     def test_empty_speaker_labels(self, request):
         reply = {"action": "join", "line": "Wizard:", "knight": "Knight:"}
         request.return_value.__enter__.return_value.read.return_value = json.dumps(
@@ -34,7 +34,7 @@ class Reactions(unittest.TestCase):
 
     def ask(self, edits, fatigue, mission="patrol", knight="Lead on."):
         """Run one decision on a fresh world. Return the prompt and the result."""
-        with TemporaryDirectory() as tmp, patch("check_model.urlopen") as request:
+        with TemporaryDirectory() as tmp, patch("models.check_model.urlopen") as request:
             path = Path(tmp) / "test.sqlite3"
             world.init(path)
             state = world.snapshot(path)
@@ -70,8 +70,8 @@ class Reactions(unittest.TestCase):
         self.assertIn(result["line"], NEUTRAL["wizard"]["rest"])
 
     def test_impulse_direction(self):
-        from check_model import refusal
-        from personalities import evaluate, WIZARD, MISSIONS
+        from models.check_model import refusal
+        from characters.personalities import evaluate, WIZARD, MISSIONS
         vote = evaluate(WIZARD, MISSIONS["patrol"], 45, roll=-1)
         self.assertEqual(vote["cause"], "impulse")
         self.assertIn("something about today does not feel right", refusal("Wizard", "Knight", vote))
@@ -83,7 +83,7 @@ class Reactions(unittest.TestCase):
 
 class PersonalityTests(unittest.TestCase):
     def test_same_fatigue_different_priorities(self):
-        from personalities import invitation
+        from characters.personalities import invitation
         patrol = invitation(50, "patrol")
         rescue = invitation(50, "rescue")
         self.assertEqual(patrol["wizard"]["vote"], "rest")
@@ -91,7 +91,7 @@ class PersonalityTests(unittest.TestCase):
         self.assertEqual(rescue["wizard"]["vote"], "join")
 
     def test_pride_and_limit(self):
-        from personalities import invitation
+        from characters.personalities import invitation
         self.assertEqual(invitation(85, "patrol")["knight"]["vote"], "rest")
         self.assertEqual(invitation(85, "duel")["knight"]["vote"], "join")
         self.assertEqual(invitation(100, "duel")["knight"]["vote"], "rest")

@@ -125,12 +125,12 @@ Module outlines are available in [simulation](simulation/), [motivation](motivat
 
 ## Architecture diagrams
 
-- [Backend architecture](architecture/01-backend.svg)
-- [Individual character architecture](architecture/02-characters.svg)
-- [Memory and reconciliation](architecture/03-reconciliation.svg)
-- [Directional relationship graph](architecture/04-relationships.svg)
-- [Party decision engine](architecture/05-party-choice.svg)
-- [Loop prevention](architecture/06-loop-prevention.svg)
+- [Backend architecture](docs/architecture/01-backend.svg)
+- [Individual character architecture](docs/architecture/02-characters.svg)
+- [Memory and reconciliation](docs/architecture/03-reconciliation.svg)
+- [Directional relationship graph](docs/architecture/04-relationships.svg)
+- [Party decision engine](docs/architecture/05-party-choice.svg)
+- [Loop prevention](docs/architecture/06-loop-prevention.svg)
 
 ## Backend architecture
 

@@ -2,6 +2,20 @@
 
 Campfire runs NPC decisions locally. The [relationship editor](http://127.0.0.1:8765/graph) and [Scenario Lab](http://127.0.0.1:8765/scenarios) work without a language model. For dialogue, the dashboard starts one private llama.cpp process on demand.
 
+## Folders
+
+| Folder | What is inside |
+|---|---|
+| `simulation/` | Game time, activities, talking, helping and memory |
+| `actions/`, `motivation/` | What NPCs can do and how they choose |
+| `characters/` | Traits, feelings, votes, voices and prompt wording |
+| `models/` | Finding, running and asking local models |
+| `lab/` | Scenario Lab cases |
+| `pages/`, `art/` | Web pages and character images |
+| `docs/` | Personality reference and architecture diagrams |
+
+`dashboard.py` serves the pages and `world.py` owns the save file.
+
 ## Start
 
 From this project directory, run `./run.sh` and open [Campfire](http://127.0.0.1:8765/). Select **Dialogue model**, then **Ask both**. Votes appear at once and the dialogue follows when the model is ready. Choose **Votes only (no model)** to skip loading a model. No separate server command is needed. Ctrl+C stops the dashboard and its managed model.
@@ -23,7 +37,7 @@ llama.cpp selects GPU offload automatically. On this RTX 4060 setup, the CUDA 13
 ### Troubleshooting
 
 - Check `.runtime/campfire-llama.log` if a model fails to load.
-- Run `.venv/bin/python check_model.py` to list local model IDs. To smoke-test a model, unload any active dashboard model first, then run `.venv/bin/python check_model.py MODEL_ID` with a listed ID. The test starts its own temporary server, checks two replies and releases it.
+- Run `.venv/bin/python -m models.check_model` to list local model IDs. To smoke-test a model, unload any active dashboard model first, then run `.venv/bin/python -m models.check_model MODEL_ID` with a listed ID. The test starts its own temporary server, checks two replies and releases it.
 
 ## Relationships and persistent state
 
@@ -55,7 +69,7 @@ Party votes exercise the same Python decision engine as Campfire with default pr
 
 **State awareness**, **Situation awareness** and **Memory** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. Memory cases show what is recalled, any lasting impression and its pull on company. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings and their causes, body, situation, day so far, memories, relationships and current decision, all shown on the page. **Let the model decide** lets it choose the action on each side instead. **Talking** cases check who can be approached, and **Let them talk** plays a whole chat with each side's private thoughts shown, including any invitation to train, study or rest together, and any news passed on. **Helping** cases check who can be offered help, and **Let them offer help** plays the offer and the answer. Speech varies by model and is not graded. Qwen3.5 9B (Q4_K_M) is the default when it is installed.
 
-The other six groups use isolated prototype rules in scenarios.py. They illustrate planned behavior and do not test saved games, actual conversations, model timeouts, or state across restarts. The suite runs without a GPU. Run the tests from a terminal with `.venv/bin/python -m unittest`.
+The other six groups use isolated prototype rules in lab/scenarios.py. They illustrate planned behavior and do not test saved games, actual conversations, model timeouts, or state across restarts. The suite runs without a GPU. Run the tests from a terminal with `.venv/bin/python -m unittest`.
 
 ## Simulation
 

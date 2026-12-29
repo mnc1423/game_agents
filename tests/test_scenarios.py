@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import patch
 
-from scenarios import evaluate, suite
+from lab.scenarios import evaluate, suite
 
 
 class ScenarioTests(unittest.TestCase):

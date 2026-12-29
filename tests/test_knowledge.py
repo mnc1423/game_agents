@@ -1,7 +1,7 @@
 import unittest
 
-import agent
-from awareness import START, change, stage
+from models import agent
+from lab.awareness import START, change, stage
 from simulation import activities as sim
 from simulation.events import Event
 from simulation.knowledge import news, promises

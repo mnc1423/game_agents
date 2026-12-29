@@ -1,8 +1,8 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
-from awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
+from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves)
-from personalities import MISSIONS, invitation
-from speech import context
+from characters.personalities import MISSIONS, invitation
+from characters.speech import context
 
 
 def party(mission, fatigue):
