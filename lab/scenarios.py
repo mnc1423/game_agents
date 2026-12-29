@@ -140,7 +140,7 @@ GROUPS = {
         ("At camp", ["Wizard","Cleric","Neutral","Nothing","Never"], [True,"they are here"]),
         ("Reading", ["Knight","Wizard","Friend","Studying","Never"], [True,"they are here"]),
         ("Practicing", ["Ranger","Knight","Neutral","Training","Never"], [True,"they are here"]),
-        ("Asleep", ["Wizard","Knight","Friend","Resting","Never"], [False,"they are asleep"]),
+        ("Asleep", ["Wizard","Knight","Friend","Sleeping","Never"], [False,"they are asleep"]),
         ("Recent chat", ["Wizard","Ranger","Neutral","Nothing",ASKED[1]], [False,"they talked recently"]),
         ("Turned down", ["Cleric","Wizard","Friend","Studying",ASKED[2]], [False,"they were turned down"]),
         ("Old betrayal", ["Wizard","Knight","Betrayer","Nothing","Never"], [True,"they are here"])]),
