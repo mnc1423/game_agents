@@ -2,6 +2,7 @@
 from dataclasses import astuple, replace
 import json
 
+from actions import food, helping
 from motivation.utility import regard
 from .clock import Clock
 from .memory import KINDS, warmth
@@ -34,10 +35,37 @@ def record(db, event):
         save(db, name, perceive(event, view))
 
 
+SIGHTING_MINUTES = 4 * 60
+
+
+def part(db, observer, subject, place, event, view):
+    """Record only the destination and outward signs at separation."""
+    minute = view.minute
+    if observer != event.actor and db.execute(
+            "SELECT 1 FROM events WHERE actor=? AND kind='rest' AND done=0", (observer,)).fetchone():
+        return
+    key = f"{event.event_id}:{subject}"
+    db.execute("DELETE FROM observations WHERE observer=? AND subject=? AND kind='signs'", (observer, subject))
+    raw, = db.execute("SELECT profile FROM characters WHERE name=?", (subject,)).fetchone()
+    visible = helping.signs(json.loads(raw))
+    if visible or subject == event.actor:
+        save(db, observer, Observation(key, minute, "seen", "whereabouts", subject, None, place,
+                                       whereabouts(subject, place)))
+    if visible:
+        save(db, observer, Observation(key, minute, "seen", "signs", subject, None, view.location, json.dumps(visible)))
+
+
 def move(db, view, event):
     place = event.location
     witnesses = nearby(db, view.location)
     occupants = nearby(db, place)
+    if view.location != place:
+        if view.location == "camp":
+            db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("food:"+view.actor, food.stock(db)))
+        for name in witnesses:
+            if name != view.actor:
+                part(db, view.actor, name, view.location, event, view)
+                part(db, name, view.actor, place, event, view)
     db.execute("UPDATE characters SET profile=json_set(profile,'$.location',?) WHERE name=?",
                (place, view.actor))
     # Seeing who is here also corrects old beliefs about who is not.
@@ -46,12 +74,10 @@ def move(db, view, event):
         if subject not in occupants:
             db.execute("DELETE FROM observations WHERE observer=? AND kind='whereabouts' AND subject=?",
                        (view.actor, subject))
-    for name in dict.fromkeys(witnesses + occupants):
+    for name in occupants:
         if name != view.actor:
             save(db, name, Observation(event.event_id, view.minute, "seen", "whereabouts",
                                        view.actor, None, place, whereabouts(view.actor, place)))
-    for name in occupants:
-        if name != view.actor:
             save(db, view.actor, Observation(f"{event.event_id}:{name}", view.minute, "seen",
                                              "whereabouts", name, None, place, whereabouts(name, place)))
 
@@ -99,6 +125,11 @@ def perspective(db, actor):
     attrs = json.loads(row[0])
     minute = Clock(db).minute
     place = attrs["location"]
+    if place == "camp":
+        attrs["food"] = food.stock(db)
+    else:
+        last = db.execute("SELECT value FROM meta WHERE key=?", ("food:"+actor,)).fetchone()
+        attrs["food"] = int(last[0]) if last else None
     bonds = {name: json.loads(raw) for name, raw in db.execute(
         "SELECT target,bond FROM relations WHERE source=?", (actor,))}
     present = set(nearby(db, place)) - {actor}
@@ -108,6 +139,6 @@ def perspective(db, actor):
         SELECT event_id,minute,source,kind,subject,other,place,fact FROM observations
         WHERE observer=? AND kind='whereabouts' AND minute BETWEEN ? AND ? AND place<>?
         ORDER BY id
-    """, (actor, minute-240, minute, place))
+    """, (actor, minute-SIGHTING_MINUTES, minute, place))
     known.extend(Observation(*row) for row in rows if row[4] not in present)
     return Perspective(actor, minute, place, attrs, bonds, tuple(known), warmth(db, actor, minute))
