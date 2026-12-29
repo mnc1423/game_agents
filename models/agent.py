@@ -13,6 +13,7 @@ from simulation.helping import helpable, needs, profile, requests
 from simulation.knowledge import news
 from simulation.talking import partners, promise_actions
 from simulation.memory import ago
+from simulation.reviews import pending_reason
 from simulation.perception import perspective
 from characters.speech import DOING, VOICES, at, context, unknown
 
@@ -142,6 +143,8 @@ def notes(db, actor, partner=None):
     layers = context(db, actor, partner)
     if not partner:
         layers.pop("Decision")
+        if reason := pending_reason(db, actor):
+            layers["Just now"] = [reason["fact"]]
     ambition = perspective(db, actor).attributes["ambitions"]
     layers = {"You want": [ambition or WANTS[actor]], **layers}
     facts = "\n".join(f"{name}: {' '.join(items) if items[0].endswith('.') else ', '.join(items)}"
