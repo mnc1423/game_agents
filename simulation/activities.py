@@ -6,7 +6,7 @@ from actions import helping
 from layers import fade
 from motivation.utility import IDLE_BELOW, choose, regard, score
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
-from .consequences import ACTIVITIES, EFFECTS, apply_once, current, feasible, finish
+from .consequences import ACTIVITIES, EFFECTS, SOLO, apply_once, current, feasible, finish
 from .helping import complete
 from .knowledge import keep
 from .talking import chat
@@ -58,8 +58,8 @@ def autonomous(db):
 
 
 def options_for(db, view):
-    recent = tuple(row[0] for row in db.execute("""
-        SELECT kind FROM events WHERE actor=? AND done=1 AND kind IN ('study','train','rest')
+    recent = tuple(row[0] for row in db.execute(f"""
+        SELECT kind FROM events WHERE actor=? AND done=1 AND kind IN {SOLO}
         ORDER BY minute DESC, seq DESC LIMIT 3
     """, (view.actor,)))
     return [score(view, action, recent) for module in ACTIVITIES.values()
