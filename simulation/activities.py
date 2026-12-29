@@ -5,7 +5,7 @@ import world
 from layers import fade
 from motivation.utility import IDLE_BELOW, choose, regard, score
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
-from .consequences import ACTIVITIES, apply_once, finish
+from .consequences import ACTIVITIES, apply_once, current, feasible, finish
 from .talking import chat
 from .lines import line
 from .events import Event
@@ -15,7 +15,7 @@ from .memory import recall, memory_text
 LEAVE_MARGIN = 5
 
 
-def start(db, kind, actor, place=None) -> Event:
+def start(db, kind, actor, place=None, partner=None) -> Event:
     if kind not in ACTIVITIES:
         raise ValueError("unknown activity")
     view = perspective(db, actor)
@@ -29,8 +29,8 @@ def start(db, kind, actor, place=None) -> Event:
     if not options:
         raise ValueError("infeasible activity")
     action = options[0]
-    event = Event(f"{kind}:{actor}:{view.minute}", view.minute + action.duration_minutes,
-                  action.kind, actor, action.place)
+    key = f"{kind}:{actor}:{partner}:{view.minute}" if partner else f"{kind}:{actor}:{view.minute}"
+    event = Event(key, view.minute + action.duration_minutes, action.kind, actor, action.place, partner)
     db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind IN ('idle','react')", (actor,))
     clock.queue.schedule(event)
     move(db, view, event)
@@ -109,8 +109,9 @@ def carry_out(db, view, pick, mind=None):
         other = pick["choice"].split("@")[1]
         note = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose to talk with {other} · {pick['thought']}"
         db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
-        chat(db, actor, other, mind, pick["thought"])
-        return wait(db, view, PHYSICAL_INTERVAL)
+        if not talk(db, actor, other, mind, pick["thought"]):
+            wait(db, view, PHYSICAL_INTERVAL)
+        return
     if pick["kind"]:
         event = start(db, pick["kind"], actor, pick["place"])
         doing = pick["kind"] + (" at camp" if pick["place"] == "camp" else " at the " + pick["place"])
@@ -121,6 +122,27 @@ def carry_out(db, view, pick, mind=None):
     db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+actor, json.dumps(choice)))
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)",
                (actor, f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose {doing} · {pick['thought']}"))
+
+
+def talk(db, actor, other, mind, reason):
+    """Chat, then do together whatever they agreed on. True if they did."""
+    result = chat(db, actor, other, mind, reason)
+    if not result or not result["plan"]:
+        return False
+    kind, place = result["plan"].split("@")
+    minute = Clock(db).minute
+    for name, partner in ((actor, other), (other, actor)):
+        if busy := current(db, name):
+            finish(db, busy, minute, f"stopped {busy.kind} early · joining {partner}")
+    stamp = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d}"
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other,
+               f"{stamp} · {actor} and {other} agreed to {kind} together at " + ("camp" if place == "camp" else "the "+place)))
+    for name, partner in ((actor, other), (other, actor)):
+        event = start(db, kind, name, place, partner)
+        own = [line for line in result["lines"] if line["name"] == name][-1]
+        choice = dict(event_id=event.event_id, reason=own["thought"], cause="own", say=own["say"])
+        db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+name, json.dumps(choice)))
+    return True
 
 
 def wait(db, view, length=MOTIVATION_INTERVAL):
@@ -193,13 +215,9 @@ def react(db, event, mind=None):
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
     if not autonomous(db):
         return
-    row = db.execute("""
-        SELECT event_id,minute,kind,actor,location,target FROM events
-        WHERE actor=? AND done=0 AND kind IN ('rest','study','train')
-    """, (event.actor,)).fetchone()
-    if not row:
+    busy = current(db, event.actor)
+    if not busy:
         return
-    current = Event(*row)
     view = perspective(db, event.actor)
     avoiding = [m.subject for m in view.memories if m.place == view.location
                 and regard(view.relationships[m.subject]) <= -60]
@@ -208,22 +226,23 @@ def react(db, event, mind=None):
     place = "camp" if view.location == "camp" else "the " + view.location
 
     def leave():
-        finish(db, current, view.minute, f"left {place} early · avoiding " + " and ".join(avoiding))
+        finish(db, busy, view.minute, f"left {place} early · avoiding " + " and ".join(avoiding))
         for other in avoiding:
             record(db, Event(f"{event.event_id}:{other}", view.minute, "avoided", view.actor, view.location, other))
 
     if pick := own_choice(db, event.actor, mind):
         if pick["choice"].startswith("talk@"):
-            chat(db, view.actor, pick["choice"][5:], mind, pick["thought"])
+            talk(db, view.actor, pick["choice"][5:], mind, pick["thought"])
         elif pick["choice"] != "stay":
             leave()
             carry_out(db, view, pick, mind)
         return
     options = options_for(db, view)
-    staying = next((s for s in options if s.kind == current.kind and s.place == view.location), None)
+    staying = next((s for s in options if s.kind == busy.kind and s.place == view.location), None)
     if not staying or staying.parts.get("company", 0) >= 0:
         return
-    elsewhere = best([s for s in options if s.place != view.location], view.location)
+    possible = feasible(db, event.actor)
+    elsewhere = best([s for s in options if s.place != view.location and (s.kind, s.place) in possible], view.location)
     winner = max(elsewhere, key=lambda s: s.total, default=None)
     if not winner or winner.total < max(IDLE_BELOW, staying.total + LEAVE_MARGIN):
         return

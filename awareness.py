@@ -186,7 +186,7 @@ def talk_saves(character, other, bond, doing, asked, decided=True):
             save_db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?",
                             (json.dumps(BONDS[bond]), character, other))
             if bond in PAST:
-                record(save_db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+                record(save_db, Event("lab:past", START-2880, PAST[bond], character, place, other))
             if asked != "Never":
                 kind = "talked" if asked == ASKED[1] else "refused"
                 save(save_db, character, Observation("lab:asked", START-60, "self", kind,

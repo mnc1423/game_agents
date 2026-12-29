@@ -1,4 +1,5 @@
 """Apply saved activities within the caller's transaction."""
+from dataclasses import replace
 import json
 from sqlite3 import Connection
 
@@ -6,6 +7,7 @@ from layers import MEDIUM, normal
 from actions import resting, studying, training
 from .clock import Clock
 from .events import Event
+from .perception import perspective
 
 ACTIVITIES = {"rest": resting, "study": studying, "train": training}
 
@@ -29,12 +31,49 @@ def apply_once(db: Connection, event: Event) -> bool:
     return True
 
 
+def current(db, actor):
+    """The activity this NPC is in the middle of, if any."""
+    row = db.execute("""
+        SELECT event_id,minute,kind,actor,location,target FROM events
+        WHERE actor=? AND done=0 AND kind IN ('rest','study','train')
+    """, (actor,)).fetchone()
+    return Event(*row) if row else None
+
+
+def prospect(db, actor):
+    """The NPC's view as it would be if they stopped their activity now."""
+    view, event = perspective(db, actor), current(db, actor)
+    if not event:
+        return view
+    attributes = dict(view.attributes)
+    wear(attributes, event, view.minute)
+    return replace(view, attributes=attributes)
+
+
+def feasible(db, actor):
+    """Every activity this NPC could start now, as (kind, place)."""
+    view = prospect(db, actor)
+    return [(a.kind, a.place) for module in ACTIVITIES.values() for a in module.propose(view)]
+
+
 def finish(db, event, end, description):
-    started = int(event.event_id.rsplit(":", 1)[1])
     saved = db.execute("SELECT profile FROM characters WHERE name=?", (event.actor,)).fetchone()
     if not saved:
         raise ValueError("unknown actor")
     profile = json.loads(saved[0])
+    changes = wear(profile, event, end)
+    day, minute = divmod(end, 1440)
+    note = f"Day {day+1} {minute//60:02d}:{minute%60:02d} · {event.actor} {description}"
+    if changes:
+        note += " · " + ", ".join(changes)
+    db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(profile), event.actor))
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)", (event.actor, note))
+    db.execute("UPDATE events SET done=1, minute=? WHERE event_id=?", (end, event.event_id))
+
+
+def wear(profile, event, end):
+    """Apply an activity's effects, in proportion when it ends early."""
+    started = int(event.event_id.rsplit(":", 1)[1])
     changes = []
     for key, delta in ACTIVITIES[event.kind].EFFECTS.items():
         old = profile[key]
@@ -47,10 +86,4 @@ def finish(db, event, end, description):
         profile[key] = max(0, min(100, old + delta))
         if profile[key] != old:
             changes.append(f"{key} {profile[key]-old:+d}")
-    day, minute = divmod(end, 1440)
-    note = f"Day {day+1} {minute//60:02d}:{minute%60:02d} · {event.actor} {description}"
-    if changes:
-        note += " · " + ", ".join(changes)
-    db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(profile), event.actor))
-    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)", (event.actor, note))
-    db.execute("UPDATE events SET done=1, minute=? WHERE event_id=?", (end, event.event_id))
+    return changes

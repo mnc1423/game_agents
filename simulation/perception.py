@@ -71,8 +71,16 @@ def tell(db, teller, listener, observation_id):
 
 
 def together(db, event):
+    """Remember the company. Something they agreed to do is remembered as that, once both saw it through."""
     for companion in nearby(db, event.location):
         if companion == event.actor:
+            continue
+        if companion == event.target:
+            if db.execute("SELECT 1 FROM events WHERE actor=? AND target=? AND kind=? AND minute=? AND done=0",
+                          (companion, event.actor, event.kind, event.minute)).fetchone():
+                for name, other in ((event.actor, companion), (companion, event.actor)):
+                    view = Perspective(name, event.minute, event.location, {}, {})
+                    save(db, name, perceive(replace(event, actor=name, target=other), view))
             continue
         shared = Event(f"{event.event_id}:{companion}", event.minute, "together",
                        event.actor, event.location, companion)

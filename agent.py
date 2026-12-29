@@ -6,7 +6,7 @@ from urllib.request import Request, urlopen
 import prompts
 from motivation.utility import regard
 from simulation.clock import Clock
-from simulation.consequences import ACTIVITIES
+from simulation.consequences import ACTIVITIES, prospect
 from simulation.talking import partners
 from simulation.memory import ago
 from simulation.perception import perspective
@@ -39,8 +39,9 @@ def options(db, actor):
     found = {}
     if busy:
         found["stay"] = (f"stay {at(view.location)} and keep {DOING[busy[0]]}{company(view, view.location)}", busy[0], view.location)
+    able = prospect(db, actor)
     for kind, module in ACTIVITIES.items():
-        for action in module.propose(view):
+        for action in module.propose(able):
             if busy and action.place == view.location:
                 continue
             found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.WORDING[kind]}{company(view, action.place)}", kind, action.place)
@@ -55,9 +56,28 @@ def options(db, actor):
 
 def impossible(db, actor):
     """What the NPC cannot do now and why, so a missing option is not a mystery."""
-    view = perspective(db, actor)
+    view = prospect(db, actor)
     return [f"{kind}: you are already fully rested" if kind == "rest" else f"{kind}: you are too tired or hurt until you rest"
             for kind, module in ACTIVITIES.items() if not module.propose(view)]
+
+
+def limits(db, actor):
+    blocked = impossible(db, actor)
+    return "\nNot possible now:\n" + "\n".join(f"- {item}" for item in blocked) if blocked else ""
+
+
+def meaning(choice, other, opening):
+    """One possible reply in a chat, in plain words."""
+    verb, _, plan = choice.partition(":")
+    if plan:
+        kind, place = plan.split("@")
+        together = f"{kind} together {at(place)}, {prompts.WORDING[kind]}"
+        return {"invite": f"ask {other} to come and {together}. They answer yes or no",
+                "accept": f"say yes, stop what you are doing and go now to {together}",
+                "refuse": f"say no to {kind} together {at(place)}"}[verb]
+    return dict(talk=f"start talking with {other}" if opening else f"say something and wait for {other} to answer",
+                decline="turn them down, you do not talk now",
+                end="say a last thing, then both go on with their day")[verb]
 
 
 def notes(db, actor, talking):
@@ -93,8 +113,7 @@ def decide(model, db, actor, *, base, token=None, seed=7):
               "choice: the ID of the action that follows from your thought.\n"
               "say: what you say aloud about it, in your own voice, under 20 words.")
     user = "What you can do now:\n" + "\n".join(f"- {k}: {offered[k][0]}" for k in order)
-    if blocked := impossible(db, actor):
-        user += "\nNot possible now:\n" + "\n".join(f"- {item}" for item in blocked)
+    user += limits(db, actor)
     schema = dict(type="object", additionalProperties=False, required=["thought", "choice", "say"], properties=dict(
         thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=order),
         say=dict(type="string", maxLength=160)))
@@ -117,12 +136,9 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
               f"say: your exact words to {other}, in your own voice, under 25 words, using only your notes and what was said. Do not repeat a line already spoken.\n"
               f"feeling: how this chat makes you feel about {other} (closer, same, further).")
     words = "\n".join(f'{name}: "{say}"' for name, say in lines) or "Nothing has been said yet."
-    actions = dict(talk=f"say something and wait for {other} to answer" if lines else f"start talking with {other}",
-                   decline="turn them down, you do not talk now",
-                   end="say a last thing, then both go on with their day")
     # Neither choice is always listed first.
     choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
-    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {actions[k]}" for k in choices)
+    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines)}" for k in choices) + limits(db, actor)
     feelings = ["closer", "same", "further"]
     fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),
                   say=dict(type="string"), feeling=dict(type="string", enum=feelings))

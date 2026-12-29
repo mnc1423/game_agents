@@ -1,5 +1,7 @@
 """Conversations at one place and minute."""
 import json
+
+from .consequences import feasible
 from .events import Event, Observation
 from .perception import nearby, perspective, record, save
 
@@ -33,11 +35,20 @@ def chat(db, actor, other, mind, reason=""):
     if other not in partners(db, actor):
         raise ValueError("Cannot talk to this person now")
     lines, spoken, last = [], [], {}
+    asked = plan = None
+    invited = False
     speaker, listener = actor, other
     for i in range(MAX_LINES):
-        choices = ["talk"] if i == 0 else ["talk", "decline"] if i == 1 else ["talk", "end"]
-        if i == MAX_LINES-1:
+        possible = [f"{kind}@{place}" for kind, place in feasible(db, speaker)]
+        if asked:
+            choices = ["accept:"+asked] * (asked in possible) + ["refuse:"+asked]
+        elif i == MAX_LINES-1:
             choices = ["end"]
+        else:
+            choices = ["talk"] if i == 0 else ["talk", "decline"] if i == 1 else ["talk", "end"]
+            # One invitation per chat, and never as the last line, so it always gets an answer.
+            if not invited:
+                choices += ["invite:"+p for p in possible]
         reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
         if reply is None:
             if i < 2:
@@ -50,8 +61,14 @@ def chat(db, actor, other, mind, reason=""):
         lines.append(line)
         last[speaker] = line
         spoken.append((speaker, line["say"]))
-        if line["choice"] != "talk":
+        verb, _, activity = line["choice"].partition(":")
+        if verb in ("decline", "end"):
             break
+        if verb == "accept":
+            plan = activity
+            break
+        asked = activity if verb == "invite" else None
+        invited = invited or verb == "invite"
         speaker, listener = listener, speaker
 
     view = perspective(db, actor)
@@ -88,4 +105,4 @@ def chat(db, actor, other, mind, reason=""):
             UPDATE characters SET profile=json_set(profile,'$.loneliness',
                 max(0,json_extract(profile,'$.loneliness')-10)) WHERE name=?
         """, (name,))
-    return dict(lines=lines, declined=declined, effects=effects)
+    return dict(lines=lines, declined=declined, effects=effects, plan=plan)

@@ -14,7 +14,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Remember chats and refusals. Do not offer the same person again soon after a no.
    - [x] Let chats change friendship slowly in either direction. Cap lines per chat and chats per day.
    - [ ] Let NPCs pass on what they know, so news spreads only by being told. For now they remember one thing the other person said.
-   - [ ] Let a chat lead to doing something together. NPCs agree to spar or study, and nothing happens.
+   - [x] Let a chat lead to training, studying or resting together. Either side may invite, and the other accepts or refuses.
    - [ ] Help chats end naturally. Most run to the 6-line limit.
 2. **Helping**
    - [ ] Show visible tiredness and injury to people at the same place only.

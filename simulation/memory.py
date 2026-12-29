@@ -12,6 +12,9 @@ KINDS = {
     "avoided": (25, -1, "{a} walked out to avoid {b}", ("{person} keeps walking out on you", "You keep walking out on {person}")),
     "talked": (15, 1, "{a} talked with {b}", None),
     "refused": (20, -1, "{b} did not want to talk to {a}", ("You keep turning {person} away", "{person} keeps turning you away")),
+    "train": (20, 1, "{a} trained with {b}", "You often train with {person}"),
+    "study": (20, 1, "{a} studied with {b}", "You often study with {person}"),
+    "rest": (20, 1, "{a} rested with {b}", "You often rest where {person} does"),
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 FORGOTTEN = 5
@@ -116,7 +119,7 @@ def sentence(text):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""
