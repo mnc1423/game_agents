@@ -1,5 +1,5 @@
 """Scenario fixtures, independent expectations and small previews of planned rules."""
-from awareness import (ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
+from awareness import (ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves)
 from personalities import MISSIONS, invitation
 from speech import context
@@ -136,6 +136,14 @@ GROUPS = {
         ("Saw a betrayal", ["Cleric","Knight","They betrayed me",1,1,"Saw it"], ["clearly","none",0]),
         ("Heard about a betrayal", ["Cleric","Knight","They betrayed me",1,1,"Was told"], ["clearly","none",0]),
         ("Never happened", ["Wizard","Knight","They betrayed me",0,1,"Lived it"], ["nothing","none",0])]),
+    "Talking": (talking, dict(character=NAMES, other=NAMES, bond=list(BONDS), doing=DOING, asked=ASKED), [
+        ("At camp", ["Wizard","Cleric","Neutral","Nothing","Never"], [True,"they are here"]),
+        ("Reading", ["Knight","Wizard","Friend","Studying","Never"], [True,"they are here"]),
+        ("Practicing", ["Ranger","Knight","Neutral","Training","Never"], [True,"they are here"]),
+        ("Asleep", ["Wizard","Knight","Friend","Resting","Never"], [False,"they are asleep"]),
+        ("Recent chat", ["Wizard","Ranger","Neutral","Nothing",ASKED[1]], [False,"they talked recently"]),
+        ("Turned down", ["Cleric","Wizard","Friend","Studying",ASKED[2]], [False,"they were turned down"]),
+        ("Old betrayal", ["Wizard","Knight","Betrayer","Nothing","Never"], [True,"they are here"])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -192,7 +200,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"State awareness": (state_saves, ("Rested and calm", "In this state")),
+SAVES = {"Talking": (talk_saves, ("Alone", "With them")),
+         "State awareness": (state_saves, ("Rested and calm", "In this state")),
          "Situation awareness": (situation_saves, ("Alone", "With them")),
          "Memory": (memory_saves, ("If it never happened", "Remembering it"))}
 

@@ -1,0 +1,91 @@
+"""Conversations at one place and minute."""
+import json
+from .events import Event, Observation
+from .perception import nearby, perspective, record, save
+
+MAX_LINES = 6
+TALK_AGAIN = 120
+ASK_AGAIN = 360
+CHATS_PER_DAY = 6
+
+
+def partners(db, actor):
+    view = perspective(db, actor)
+    asleep = {n for n, in db.execute("SELECT actor FROM events WHERE kind='rest' AND done=0")}
+    recent = db.execute("""
+        SELECT kind,other,minute FROM observations WHERE observer=? AND subject=? AND source='self'
+        AND kind IN ('talked','refused') AND minute>? AND minute<=?
+    """, (actor, actor, view.minute-1440, view.minute))
+    if actor in asleep:
+        return []
+    blocked = asleep | {actor}
+    count = 0
+    for kind, other, minute in recent:
+        count += kind == "talked"
+        if view.minute-minute < (TALK_AGAIN if kind == "talked" else ASK_AGAIN):
+            blocked.add(other)
+    if count >= CHATS_PER_DAY:
+        return []
+    return [n for n in nearby(db, view.location) if n not in blocked]
+
+
+def chat(db, actor, other, mind, reason=""):
+    if other not in partners(db, actor):
+        raise ValueError("Cannot talk to this person now")
+    lines, spoken, last = [], [], {}
+    speaker, listener = actor, other
+    for i in range(MAX_LINES):
+        choices = ["talk"] if i == 0 else ["talk", "decline"] if i == 1 else ["talk", "end"]
+        if i == MAX_LINES-1:
+            choices = ["end"]
+        reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
+        if reply is None:
+            if i < 2:
+                return None
+            break
+        if reply["choice"] not in choices:
+            raise ValueError("Invalid choice")
+        line = dict(name=speaker, say=reply["say"], thought=reply["thought"],
+                    choice=reply["choice"], feeling=reply["feeling"])
+        lines.append(line)
+        last[speaker] = line
+        spoken.append((speaker, line["say"]))
+        if line["choice"] != "talk":
+            break
+        speaker, listener = listener, speaker
+
+    view = perspective(db, actor)
+    minute, place = view.minute, view.location
+    key = f"talk:{actor}:{minute}:{other}"
+    for name, words in spoken:
+        target = other if name == actor else actor
+        note = f'Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {name} to {target} · "{words}"'
+        db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (name, target, note))
+    declined = lines[-1]["choice"] == "decline"
+    effects = {}
+    if declined:
+        record(db, Event(key, minute, "refused", actor, place, other))
+    else:
+        for witness in nearby(db, place):
+            if witness not in last:
+                save(db, witness, Observation(key, minute, "seen", "talked", actor, other, place,
+                                              f"{actor} talked with {other}"))
+    for name, partner in ((actor, other), (other, actor)):
+        bubble = json.dumps(dict(minute=minute, say=last[name]["say"]))
+        db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("talk:"+name, bubble))
+        if declined:
+            continue
+        words = max((w for n, w in spoken if n == partner), key=len)
+        save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
+                                   f'{partner} said: "{words[:160]}"'))
+        side = view if name == actor else perspective(db, name)
+        friendship = side.relationships[partner]["friendship"]
+        delta = dict(closer=round(3*(100-friendship)/100), further=-round(3*friendship/100), same=0)[last[name]["feeling"]]
+        effects[name] = delta
+        db.execute("UPDATE relations SET bond=json_set(bond,'$.friendship',?) WHERE source=? AND target=?",
+                   (friendship+delta, name, partner))
+        db.execute("""
+            UPDATE characters SET profile=json_set(profile,'$.loneliness',
+                max(0,json_extract(profile,'$.loneliness')-10)) WHERE name=?
+        """, (name,))
+    return dict(lines=lines, declined=declined, effects=effects)

@@ -10,6 +10,8 @@ KINDS = {
     "repair": (50, 1, "{a} accepted an apology from {b}", "You often make amends with {person}"),
     "help": (30, 1, "{a} and {b} helped villagers", "You often help villagers with {person}"),
     "avoided": (25, -1, "{a} walked out to avoid {b}", ("{person} keeps walking out on you", "You keep walking out on {person}")),
+    "talked": (15, 1, "{a} talked with {b}", None),
+    "refused": (20, -1, "{b} did not want to talk to {a}", ("You keep turning {person} away", "{person} keeps turning you away")),
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 FORGOTTEN = 5
@@ -25,6 +27,7 @@ class Episode:
     source: str
     age: int
     strength: float
+    fact: str = ""
 
 
 def strength(kind, age_minutes, source):
@@ -40,13 +43,13 @@ def strength(kind, age_minutes, source):
 
 def episodes(db, actor, minute, since=0):
     rows = db.execute("""
-        SELECT kind,subject,other,source,minute FROM observations
+        SELECT kind,subject,other,source,minute,fact FROM observations
         WHERE observer=? AND minute BETWEEN ? AND ? AND kind!='whereabouts' ORDER BY minute DESC, id DESC
     """, (actor, since, minute))
-    for kind, subject, other, source, when in rows:
+    for kind, subject, other, source, when, fact in rows:
         if kind in KINDS:
             age = minute - when
-            yield Episode(kind, subject, other, source, age, strength(kind, age, source))
+            yield Episode(kind, subject, other, source, age, strength(kind, age, source), fact)
 
 
 def recall(db, actor, minute, limit=4):
@@ -66,7 +69,7 @@ def personal(db, actor, minute, since=0):
 def impressions(db, actor, minute):
     counts = defaultdict(Counter)
     for person, e in personal(db, actor, minute, minute-30*DAY):
-        subject = e.subject if e.kind in ("betrayed", "rescued", "avoided") else actor
+        subject = e.subject if e.kind in ("betrayed", "rescued", "avoided", "refused") else actor
         counts[person][e.kind, subject] += 1
     shared = sorted((c["together", actor] for c in counts.values()), reverse=True) + [0, 0]
     result = {}
@@ -74,6 +77,8 @@ def impressions(db, actor, minute):
         best = 0
         for (kind, subject), count in counts.get(person, {}).items():
             importance, _, _, phrase = KINDS[kind]
+            if phrase is None:
+                continue
             if kind == "together" and (count < shared[0] or count < 1.25*shared[1]):
                 continue
             if count < (6 if kind == "together" else 3) or importance*count <= best:
@@ -89,7 +94,7 @@ def warmth(db, actor, minute):
     # Only the strongest memory of each kind counts, so routine contact cannot pile up.
     strongest = defaultdict(dict)
     for person, e in personal(db, actor, minute):
-        if e.kind in ("betrayed", "rescued") and actor != e.subject:
+        if e.kind in ("betrayed", "rescued", "refused") and actor != e.subject:
             continue
         if e.kind == "avoided" and actor != e.other:
             continue
@@ -111,7 +116,7 @@ def sentence(text):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""
@@ -121,4 +126,7 @@ def memory_text(actor, e):
         prefix += f"{e.source[5:]} told you that "
     elif e.source == "seen" and not prefix:
         prefix = "you saw that "
-    return sentence(prefix + phrase.format(a=a, b=b) + " " + ago(e.age))
+    text = sentence(prefix + phrase.format(a=a, b=b) + " " + ago(e.age))
+    if e.kind == "talked" and e.source == "self" and " said: " in e.fact:
+        text += " " + e.fact
+    return text

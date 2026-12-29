@@ -16,6 +16,7 @@ BETRAYER = ["Wizard", 0, "Knight", "Betrayer", "library"]
 def scripted(db, actor):
     """A stand-in mind: a fixed function of what the NPC can do and see."""
     offered = agent.options(db, actor)
+    offered = {k: v for k, v in offered.items() if v[1] != "talk"}
     minute = sim.Clock(db).minute
     key = sorted(offered)[(minute//10 + len(nearby(db, offered[min(offered)][2])) + len(actor)) % len(offered)]
     _, kind, place = offered[key]
@@ -39,6 +40,13 @@ class Agent(unittest.TestCase):
             offered = agent.options(db, "Wizard")
             self.assertIn("Knight, whom you resent", offered.get("stay", offered.get("study@library"))[0])
             self.assertEqual("stay" in offered, case[0] == "Walks in later")
+
+    def test_impossible(self):
+        self.assertEqual(agent.impossible(self.save("Knight", fatigue=20), "Knight"), [])
+        self.assertEqual(agent.impossible(self.save("Knight", fatigue=60), "Knight"),
+                         ["train: you are too tired or hurt until you rest"])
+        fresh = self.save("Knight", fatigue=0, sleepiness=0, energy=100, pain=0, health=100)
+        self.assertEqual(agent.impossible(fresh, "Knight"), ["rest: you are already fully rested"])
 
     def test_carry_out(self):
         db = self.save("Wizard")
@@ -108,6 +116,21 @@ class Agent(unittest.TestCase):
         sent = json.loads(call.call_args[0][0].data)
         self.assertEqual(set(sent["response_format"]["json_schema"]["schema"]["properties"]["choice"]["enum"]),
                          set(agent.options(db, "Wizard")))
+        answer = dict(thought=" Private. ", say=" Hello. ", choice="talk", feeling="same")
+        with patch("agent.urlopen", side_effect=[Reply(json.dumps(dict(answer, say=" "))), Reply(json.dumps(answer))]) as call:
+            reply = mind.turn(db, "Wizard", "Knight", [("Knight", "Ranger!")], ["talk", "decline"])
+        self.assertEqual((reply["say"], reply["thought"], call.call_count), ("Hello.", "Private.", 2))
+        sent = json.loads(call.call_args[0][0].data)
+        self.assertIn('Knight: "Ranger!"', sent["messages"][1]["content"])
+        self.assertIn("Decision:", sent["messages"][0]["content"])
+        self.assertEqual(sent["max_tokens"], 180)
+        db.execute("UPDATE characters SET profile=json_set(profile,'$.location','camp') WHERE name='Knight'")
+        self.assertEqual(agent.options(db, "Wizard")["talk@Knight"], ("talk with Knight, who is here", "talk", "camp"))
+        with patch("agent.urlopen", return_value=Reply(json.dumps(answer))) as call:
+            mind.turn(db, "Knight", "Wizard", [("Wizard", reply["say"])], ["talk", "decline"])
+        messages = json.loads(call.call_args[0][0].data)["messages"]
+        self.assertNotIn("Private.", str(messages))
+        self.assertIn('Wizard: "Hello."', messages[1]["content"])
         cheat = json.dumps(dict(thought="", choice="fly@moon", say=""))
         with patch("agent.urlopen", side_effect=[Reply(cheat), Reply(cheat)]) as call:
             with db:

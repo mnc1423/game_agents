@@ -16,7 +16,7 @@ NEUTRAL = dict(
     rest="sleep for 4 hours, eases tiredness and pain and heals wounds",
     study="read and learn for 2 hours, slightly tiring",
     train="hard physical practice for 2 hours, tiring and leaves you sore",
-    wait="wait {place} for half an hour",
+    wait="do nothing {place} for half an hour",
     resent="You resent {name}.",
     decide="Decide what to do next.",
 )

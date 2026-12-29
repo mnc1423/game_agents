@@ -10,6 +10,7 @@ from simulation import activities as sim
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
+from simulation.talking import partners
 
 NAMES = list(world.PROFILES)
 PLACES = {"library": "study", "training ground": "train", "camp": "rest", "inn": "rest"}
@@ -168,3 +169,42 @@ def memory(character, other, *rest, **named):
     before.close()
     db.close()
     return result
+
+
+DOING = ["Nothing", "Studying", "Training", "Resting"]
+ASKED = ["Never", "Talked an hour ago", "Turned down an hour ago"]
+
+
+def talk_saves(character, other, bond, doing, asked, decided=True):
+    if character == other:
+        raise ValueError
+    place = dict(Nothing="camp", Studying="library", Training="training ground", Resting="inn")[doing]
+    alone, db = stage(character), stage(character)
+    for save_db in (alone, db):
+        with save_db:
+            change(save_db, character, location=place)
+            save_db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?",
+                            (json.dumps(BONDS[bond]), character, other))
+            if bond in PAST:
+                record(save_db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            if asked != "Never":
+                kind = "talked" if asked == ASKED[1] else "refused"
+                save(save_db, character, Observation("lab:asked", START-60, "self", kind,
+                                                      character, other, place, ""))
+    with db:
+        if doing == "Nothing":
+            change(db, other, location=place)
+        else:
+            change(db, other, fatigue=70 if doing == "Resting" else 20)
+            sim.start(db, PLACES[place], other, place)
+    return alone, db
+
+
+def talking(character, other, bond, doing, asked):
+    alone, db = talk_saves(character, other, bond, doing, asked)
+    allowed = other in partners(db, character)
+    alone.close()
+    db.close()
+    why = "they are asleep" if doing == "Resting" else {
+        ASKED[0]: "they are here", ASKED[1]: "they talked recently", ASKED[2]: "they were turned down"}[asked]
+    return {"Can talk": allowed, "Why": why}

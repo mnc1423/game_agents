@@ -9,11 +9,13 @@ Backend only. Start with party invitations and negotiation. Then test whether ch
 The model decides, as it does for activities. Code offers what is possible, checks the choice and applies the results.
 
 1. **Talking**
-   - [ ] Offer "talk to X" for each person at the same place. The model picks whom to approach and what to say.
-   - [ ] Let the other NPC's model accept, decline or end the chat from its own private notes.
-   - [ ] Remember chats and refusals. Do not offer the same person again soon after a no.
-   - [ ] Let chats change friendship slowly in either direction. Cap lines per chat and chats per day.
-   - [ ] Let NPCs pass on what they know, so news spreads only by being told.
+   - [x] Offer "talk to X" for each person at the same place. The model picks whom to approach and what to say.
+   - [x] Let the other NPC's model accept, decline or end the chat from its own private notes.
+   - [x] Remember chats and refusals. Do not offer the same person again soon after a no.
+   - [x] Let chats change friendship slowly in either direction. Cap lines per chat and chats per day.
+   - [ ] Let NPCs pass on what they know, so news spreads only by being told. For now they remember one thing the other person said.
+   - [ ] Let a chat lead to doing something together. NPCs agree to spar or study, and nothing happens.
+   - [ ] Help chats end naturally. Most run to the 6-line limit.
 2. **Helping**
    - [ ] Show visible tiredness and injury to people at the same place only.
    - [ ] Offer "help X". The other NPC may refuse, and both remember it.

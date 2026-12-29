@@ -51,9 +51,9 @@ td:first-child{white-space:nowrap;padding-right:12px}
 <p>A local model speaks for this NPC twice, using only what the NPC knows in each case. <b>Hear both</b> asks your question after the scores have decided. <b>Let the model decide</b> gives it the possible actions and lets it choose for itself.</p>
 <form id="ask"><input id="question" maxlength="200" required aria-label="Question" value="How are you, and what are you up to?" list="ideas">
 <datalist id="ideas"><option>How are you, and what are you up to?<option>Where is Knight?<option>Has anyone hurt you lately?<option>What do you think of Knight?<option>Who do you trust?<option>Will you come on a quest with me?</datalist>
-<select id="model" aria-label="Dialogue model"></select><button id="hear">Hear both</button><button id="choose" type="button">Let the model decide</button></form>
+<select id="model" aria-label="Dialogue model"></select><button id="hear">Hear both</button><button id="choose" type="button">Let the model decide</button><button id="chat" type="button" hidden>Let them talk</button></form>
 <p id="heard" role="status"></p><div id="lines"></div></section>
-<footer><p>Checks run local rules without calling a language model. Only “Hear both” uses one. Prototype checks use independent snapshots. No game saves are changed.</p><button id="download">Export suite JSON</button></footer>
+<footer><p>Checks run local rules without calling a language model. The speech controls use the selected model. Prototype checks use independent snapshots. No game saves are changed.</p><button id="download">Export suite JSON</button></footer>
 <script>
 const $=id=>document.getElementById(id)
 const hints=[
@@ -61,6 +61,7 @@ const hints=[
 'The real NPC decides twice at the same moment, first rested and calm, then in the state you set.',
 'The real NPC decides twice, first alone, then with someone around. They should react only to what they know. “Noticed” and “Hours since” apply when the other person is already there.',
 'Choose what happened, how many times and how many days ago. Repeats happened once a day before that. If the NPC only saw it or was told, it happened to someone else. Warmth runs from -5 to 5 and nudges whose company they seek.',
+'Choose who is here, what they are doing and when they last spoke or turned someone down.',
 'Scout only reacts to fatigue he has observed. Present means Knight is on the roster. Pay is per person.',
 'Wizard avoids Ranger after a conflict. Test an apology, an honored rest period and a willing follow-up.',
 'Select available companions for the mage. The ranger objects to sharing a dungeon.',
@@ -68,8 +69,8 @@ const hints=[
 'Simulate one encounter. Cleric offers help, Wizard keeps her plans, or a recipient responds to a compliment or gift.',
 'Simulate repeated model actions. Calls are simulated, including timeouts.'
 ]
-const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know'}
-const talks=['State awareness','Situation awareness','Memory']
+const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke'}
+const talks=['State awareness','Situation awareness','Memory','Talking']
 let data,group,index=0,version=0
 const cases=()=>data[group].cases
 function node(tag,text,cls=''){
@@ -110,9 +111,9 @@ function list(){
  if(!box.childElementCount)box.append(node('p','No matching cases in this group.'))
 }
 function select(i){
- version++;quiet();$('speech').hidden=!talks.includes(group);index=i;list()
+ version++;quiet();$('chat').hidden=group!=='Talking';$('speech').hidden=!talks.includes(group);index=i;list()
  const c=cases()[i],g=Object.keys(data).indexOf(group)
- $('kind').textContent=g>3?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
+ $('kind').textContent=g>4?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
  $('name').textContent=c.name;$('hint').textContent=hints[g]
  $('fields').replaceChildren()
  Object.entries(data[group].fields).forEach(([key,spec],j)=>{
@@ -127,7 +128,7 @@ function select(i){
    else{field.type='number';field.required=true;field.min=0;field.max=spec;field.value=c.values[j]}
   }
   field.oninput=()=>{version++;show(null);quiet()}
-  const l=node('label',(group==='Situation awareness'&&key==='bond'?'Feels about them':labels[key])||key[0].toUpperCase()+key.slice(1));l.append(field);$('fields').append(l)
+  const l=node('label',(group!=='Negotiation'&&key==='bond'?'Feels about them':labels[key])||key[0].toUpperCase()+key.slice(1));l.append(field);$('fields').append(l)
  })
  show(c,c.values)
 }
@@ -205,17 +206,27 @@ fetch('/state').then(r=>r.json()).then(s=>{
 $('model').onchange=()=>{localStorage.speechModel=$('model').value}
 $('ask').onsubmit=e=>{e.preventDefault();talk(false)}
 $('choose').onclick=()=>talk(true)
-async function talk(decide){
+$('chat').onclick=()=>talk(false,true)
+async function talk(decide,chat=false){
  quiet()
- const ticket=hearing,buttons=[$('hear'),$('choose')]
+ const ticket=hearing,buttons=[$('hear'),$('choose'),$('chat')]
  for(const b of buttons)b.disabled=true
  $('heard').textContent='Thinking… The first answer takes longer while the model loads.'
  try{
-  const res=await fetch('/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({group,values:inputs(),question:$('question').value||'?',decide,model:$('model').value})})
+  const res=await fetch('/speak',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({group,values:inputs(),question:$('question').value||'?',decide,talk:chat,model:$('model').value})})
   const r=await res.json()
   if(ticket!==hearing)return
   if(!res.ok)throw Error(r.error)
   $('heard').textContent=r.model+' · '+r.seconds+' s'
+  if(chat){
+   for(const line of r.lines){
+    const card=node('article','')
+    card.append(node('strong',line.name+' · '+line.choice+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
+    $('lines').append(card)
+   }
+   $('lines').append(node('p',r.declined?'Declined': 'Friendship · '+Object.entries(r.effects).map(([n,v])=>n+' '+(v>0?'+':'')+v).join(' · ')))
+   return
+  }
   r.sides.forEach((side,i)=>{
    const card=node('article',''),facts=node('dl',''),more=node('details','')
    card.append(node('small',side.title.toUpperCase()),node('q',side.line||side.say||'…'))

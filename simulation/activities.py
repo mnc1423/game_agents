@@ -6,6 +6,7 @@ from layers import fade
 from motivation.utility import IDLE_BELOW, choose, regard, score
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, apply_once, finish
+from .talking import chat
 from .lines import line
 from .events import Event
 from .perception import move, nearby, perspective, record, together
@@ -101,9 +102,15 @@ def own_choice(db, actor, mind):
     return mind(db, actor) if mind else None
 
 
-def carry_out(db, view, pick):
+def carry_out(db, view, pick, mind=None):
     """Do what the NPC decided and keep their reason and words with it."""
     actor, minute = view.actor, view.minute
+    if pick["kind"] == "talk":
+        other = pick["choice"].split("@")[1]
+        note = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose to talk with {other} · {pick['thought']}"
+        db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
+        chat(db, actor, other, mind, pick["thought"])
+        return wait(db, view, PHYSICAL_INTERVAL)
     if pick["kind"]:
         event = start(db, pick["kind"], actor, pick["place"])
         doing = pick["kind"] + (" at camp" if pick["place"] == "camp" else " at the " + pick["place"])
@@ -116,8 +123,10 @@ def carry_out(db, view, pick):
                (actor, f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose {doing} · {pick['thought']}"))
 
 
-def wait(db, view):
-    event = Event(f"idle:{view.actor}:{view.minute}", view.minute + MOTIVATION_INTERVAL, "idle", view.actor, view.location)
+def wait(db, view, length=MOTIVATION_INTERVAL):
+    event = Event(f"idle:{view.actor}:{view.minute}", view.minute + length, "idle", view.actor, view.location)
+    db.execute("UPDATE events SET minute=?,location=? WHERE event_id=? AND done=1",
+               (event.minute, event.location, event.event_id))
     Clock(db).queue.schedule(event)
     # Re-enable a review canceled by a toggle in this same minute.
     db.execute("UPDATE events SET done=0 WHERE event_id=?", (event.event_id,))
@@ -129,7 +138,7 @@ def choose_next(db, actor, mind=None):
         return
     view = perspective(db, actor)
     if pick := own_choice(db, actor, mind):
-        return carry_out(db, view, pick)
+        return carry_out(db, view, pick, mind)
     minute = view.minute
     options = options_for(db, view)
     scores = best(options, view.location)
@@ -204,9 +213,11 @@ def react(db, event, mind=None):
             record(db, Event(f"{event.event_id}:{other}", view.minute, "avoided", view.actor, view.location, other))
 
     if pick := own_choice(db, event.actor, mind):
-        if pick["choice"] != "stay":
+        if pick["choice"].startswith("talk@"):
+            chat(db, view.actor, pick["choice"][5:], mind, pick["thought"])
+        elif pick["choice"] != "stay":
             leave()
-            carry_out(db, view, pick)
+            carry_out(db, view, pick, mind)
         return
     options = options_for(db, view)
     staying = next((s for s in options if s.kind == current.kind and s.place == view.location), None)
@@ -275,6 +286,10 @@ def overview(db) -> dict:
                 reasons[actor] = choice["reason"]
                 cause = choice.get("cause")
             current[actor] = line(actor, kind, cause, event_id)
+    for key, value in db.execute("SELECT key,value FROM meta WHERE key GLOB 'talk:*'"):
+        bubble = json.loads(value)
+        if minute-bubble["minute"] < 10:
+            current[key[5:]] = bubble["say"]
     fields = ("fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []

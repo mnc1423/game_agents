@@ -7,6 +7,7 @@ import prompts
 from motivation.utility import regard
 from simulation.clock import Clock
 from simulation.consequences import ACTIVITIES
+from simulation.talking import partners
 from simulation.memory import ago
 from simulation.perception import perspective
 from speech import DOING, VOICES, at, context, unknown
@@ -45,40 +46,93 @@ def options(db, actor):
             found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.WORDING[kind]}{company(view, action.place)}", kind, action.place)
     if not busy:
         found["wait"] = (prompts.WORDING["wait"].format(place=at(view.location)) + company(view, view.location), None, view.location)
+    for name in partners(db, actor):
+        row = db.execute("SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN ('study','train')", (name,)).fetchone()
+        doing = ", " + DOING[row[0]] if row else ""
+        found["talk@"+name] = (f"talk with {name}, who is here{doing}", "talk", view.location)
     return found
+
+
+def impossible(db, actor):
+    """What the NPC cannot do now and why, so a missing option is not a mystery."""
+    view = perspective(db, actor)
+    return [f"{kind}: you are already fully rested" if kind == "rest" else f"{kind}: you are too tired or hurt until you rest"
+            for kind, module in ACTIVITIES.items() if not module.propose(view)]
+
+
+def notes(db, actor, talking):
+    layers = context(db, actor)
+    if not talking:
+        layers.pop("Decision")
+    ambition = perspective(db, actor).attributes["ambitions"]
+    layers = {"You want": [ambition or WANTS[actor]], **layers}
+    facts = "\n".join(f"{name}: {' '.join(items) if items[0].endswith('.') else ', '.join(items)}"
+                      for name, items in layers.items() if items)
+    return layers, (f"You are {actor}, {VOICES[actor]}.\n"
+                    f"Your own notes, the only things you know:\n{facts}\n\n")
+
+
+def request(model, system, user, schema, base, token, seed, temp, limit):
+    body = dict(model=model, temperature=temp, top_p=.9, seed=seed, max_tokens=limit,
+                messages=[dict(role="system", content=system), dict(role="user", content=user)],
+                response_format=dict(type="json_schema", json_schema=dict(name="decision", strict=True, schema=schema)))
+    headers = {"Content-Type": "application/json"} | ({"Authorization": "Bearer "+token} if token else {})
+    with urlopen(Request(base+"/chat/completions", json.dumps(body).encode(), headers), timeout=60) as response:
+        return json.loads(json.load(response)["choices"][0]["message"]["content"] or "")
 
 
 def decide(model, db, actor, *, base, token=None, seed=7):
     """One model call. The reply can only name an offered action."""
-    layers = context(db, actor)
-    layers.pop("Decision")
-    ambition = perspective(db, actor).attributes["ambitions"]
-    layers = {"You want": [ambition or WANTS[actor]], **layers}
+    layers, opening = notes(db, actor, False)
     offered = options(db, actor)
     # A fixed shuffle, so the first option listed is not favored.
     order = sorted(offered, key=lambda k: hashlib.sha256(f"{seed}:{actor}:{k}".encode()).digest())
-    facts = "\n".join(f"{name}: {' '.join(items) if items[0].endswith('.') else ', '.join(items)}"
-                      for name, items in layers.items() if items)
-    system = (f"You are {actor}, {VOICES[actor]}.\n"
-              f"Your own notes, the only things you know:\n{facts}\n\n"
+    system = (opening +
               f"{prompts.WORDING['decide']}\n"
               "thought: your honest private reason in one short sentence, using only your notes.\n"
               "choice: the ID of the action that follows from your thought.\n"
               "say: what you say aloud about it, in your own voice, under 20 words.")
     user = "What you can do now:\n" + "\n".join(f"- {k}: {offered[k][0]}" for k in order)
+    if blocked := impossible(db, actor):
+        user += "\nNot possible now:\n" + "\n".join(f"- {item}" for item in blocked)
     schema = dict(type="object", additionalProperties=False, required=["thought", "choice", "say"], properties=dict(
         thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=order),
         say=dict(type="string", maxLength=160)))
-    body = dict(model=model, temperature=.6, top_p=.9, seed=seed, max_tokens=160,
-                messages=[dict(role="system", content=system), dict(role="user", content=user)],
-                response_format=dict(type="json_schema", json_schema=dict(name="decision", strict=True, schema=schema)))
-    headers = {"Content-Type": "application/json"} | ({"Authorization": "Bearer "+token} if token else {})
-    with urlopen(Request(base+"/chat/completions", json.dumps(body).encode(), headers), timeout=60) as response:
-        reply = json.loads(json.load(response)["choices"][0]["message"]["content"] or "")
+    reply = request(model, system, user, schema, base, token, seed, .6, 160)
     _, kind, place = offered[reply["choice"]]
     said = f"{reply['thought']} {reply['say']}"
     return dict(choice=reply["choice"], kind=kind, place=place, thought=reply["thought"].strip(),
                 say=reply["say"].strip(), layers=layers, unknown=[n for n in unknown(layers, said) if n != actor])
+
+
+def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None, seed=7):
+    """One line of a chat. The reason is why this NPC came over, known only to them."""
+    layers, opening = notes(db, actor, True)
+    first = lines[0][0] if lines else actor
+    second = other if first == actor else actor
+    system = (opening + f"{first} came up to {second}. Only the words spoken aloud are shared.\n"
+              + (f"Why you came over: {reason}\n" if reason else "") +
+              "thought: your honest private reason in one short sentence.\n"
+              "choice: one of the choices below.\n"
+              f"say: your exact words to {other}, in your own voice, under 25 words, using only your notes and what was said. Do not repeat a line already spoken.\n"
+              f"feeling: how this chat makes you feel about {other} (closer, same, further).")
+    words = "\n".join(f'{name}: "{say}"' for name, say in lines) or "Nothing has been said yet."
+    actions = dict(talk=f"say something and wait for {other} to answer" if lines else f"start talking with {other}",
+                   decline="turn them down, you do not talk now",
+                   end="say a last thing, then both go on with their day")
+    # Neither choice is always listed first.
+    choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
+    user = words + "\nChoices:\n" + "\n".join(f"- {k}: {actions[k]}" for k in choices)
+    feelings = ["closer", "same", "further"]
+    fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),
+                  say=dict(type="string"), feeling=dict(type="string", enum=feelings))
+    schema = dict(type="object", additionalProperties=False, required=list(fields), properties=fields)
+    reply = request(model, system, user, schema, base, token, seed, .7, 180)
+    result = {k: str.strip(reply[k]) for k in fields}
+    if not result["say"] or result["choice"] not in choices or result["feeling"] not in feelings:
+        raise ValueError("Invalid turn")
+    text = result["thought"] + " " + result["say"]
+    return dict(**result, unknown=[n for n in unknown(layers, text, words) if n != actor])
 
 
 class Mind:
@@ -90,15 +144,21 @@ class Mind:
         self.failed = False
 
     def __call__(self, db, actor):
+        return self.ask(decide, db, actor, "")
+
+    def turn(self, db, actor, other, lines, choices, reason=""):
+        return self.ask(turn, db, actor, f":{other}:{len(lines)}", other, lines, choices, reason)
+
+    def ask(self, fn, db, actor, suffix, *args):
         if self.failed:
             return None
         save, = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()
-        key = f"{save}:{actor}:{Clock(db).minute}"
+        key = f"{save}:{actor}:{Clock(db).minute}{suffix}"
         seed = int(hashlib.sha256(key.encode()).hexdigest()[:7], 16)
         for attempt in range(2):
             self.calls += 1
             try:
-                return decide(self.model, db, actor, base=self.base, token=self.token, seed=seed+attempt)
+                return fn(self.model, db, actor, *args, base=self.base, token=self.token, seed=seed+attempt)
             except (ValueError, KeyError, IndexError, TypeError):
                 continue
             except OSError:

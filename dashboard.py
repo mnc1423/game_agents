@@ -15,7 +15,9 @@ from model_catalog import ModelError, discover, runner, server_binary
 import world
 from simulation import activities
 from agent import Mind, decide as decide_action
-from scenarios import suite, evaluate, hear, choose
+from simulation.talking import chat, partners
+from awareness import talk_saves
+from scenarios import arguments, suite, evaluate, hear, choose
 from speech import speak
 from personalities import MISSIONS
 from check_model import decide
@@ -147,38 +149,65 @@ class Handler(BaseHTTPRequestHandler):
         self.send_error(404)
 
     def speak(self):
+        db = None
         try:
             size = int(self.headers.get("Content-Length", 0))
             if not 0 < size <= 2048:
                 raise ValueError
             data = json.loads(self.rfile.read(size))
-            group, values, question = data["group"], data["values"], data["question"]
-            if not isinstance(question, str) or not 1 <= len(question.strip()) <= 200:
-                raise ValueError
-            hear(group, values, lambda *_: {})
+            group, values = data["group"], data["values"]
+            chatting = data.get("talk") is True
+            if chatting:
+                if group != "Talking":
+                    return self.reply({"error": "Select a Talking case."}, 400)
+                alone, db = talk_saves(**arguments(group, values), decided=False)
+                alone.close()
+                if values[1] not in partners(db, values[0]):
+                    db.close()
+                    return self.reply({"error": "They are asleep or the waiting period has not ended."}, 400)
+            else:
+                question = data["question"]
+                if not isinstance(question, str) or not 1 <= len(question.strip()) <= 200:
+                    raise ValueError
+                hear(group, values, lambda *_: {})
             deciding = data.get("decide", False) is True
             model = discover().get(data["model"])
         except (ValueError, KeyError, TypeError):
+            if db is not None:
+                db.close()
             return self.reply({"error": "Check the inputs. The question can be up to 200 characters."}, 400)
         if not model:
+            if db is not None:
+                db.close()
             return self.reply({"error": "Model unavailable. Reload the page and select a model."}, 400)
         if not lock.acquire(False):
+            if db is not None:
+                db.close()
             return self.reply({"error": "The model is busy. Try again shortly."}, 409)
         try:
             start = monotonic()
             base = runner.endpoint(model)
-            if deciding:
+            if chatting:
+                with db:
+                    result = chat(db, *values[:2], Mind(model.name, base, runner.token))
+                    if result is None:
+                        raise ValueError
+            elif deciding:
                 sides = choose(group, values, lambda db, actor: decide_action(
                     model.name, db, actor, base=base, token=runner.token))
             else:
                 sides = hear(group, values, lambda actor, layers: speak(
                     model.name, actor, layers, question.strip(), base=base, token=runner.token))
-            result = {"model": model.label, "sides": sides, "seconds": round(monotonic()-start, 1)}
+            if not chatting:
+                result = dict(sides=sides)
+            result.update(model=model.label, seconds=round(monotonic()-start, 1))
         except ModelError as exc:
             return self.reply({"error": str(exc)}, 502)
         except (OSError, ValueError, KeyError, IndexError, TypeError):
             return self.reply({"error": "No valid reply from the selected model. Try another one."}, 502)
         finally:
+            if db is not None:
+                db.close()
             lock.release()
         self.reply(result)
 
