@@ -1,0 +1,204 @@
+"""Choose company and answer in character without a model."""
+import hashlib
+
+from actions.helping import AIDS
+from motivation.utility import Score, regard, score
+from .consequences import ACTIVITIES, prospect
+from .helping import helpable
+from .knowledge import untold
+from .talking import partners
+
+
+def tired(a):
+    return max(a["fatigue"], a["sleepiness"], 100-a["energy"], 100-a["health"])
+
+
+def scores(db, view):
+    """Chats keep their limits. Help has its own, so a recent chat never blocks it."""
+    here = partners(db, view.actor, limit_listeners=True)
+    aids = helpable(db, view.actor)
+    if not here and not aids:
+        return []
+    a = view.attributes
+    wear = tired(a)
+    penalty = round(.2*wear + 3*max(0, wear-45))
+    found = []
+    for other in dict.fromkeys([*here, *aids]):
+        bond = regard(view.relationships[other])
+        common = dict(company=round(bond*.22), tired=-penalty)
+        if other in here:
+            talk = dict(common, sociability=round(.88*a["sociability"]), lonely=round(.55*a["loneliness"]))
+            found.append(Score("talk@"+other, sum(talk.values()), talk))
+        for aid in aids.get(other, ()):
+            parts = dict(common, need=32 if aid == "tend" else 23, care=round(.75*a["compassion"]))
+            found.append(Score(aid+"@"+other, sum(parts.values()), parts))
+    return found
+
+
+def concern(other, aid):
+    return other + (" looks hurt." if aid == "tend" else " looks tired.")
+
+
+def pick(view, choice):
+    kind, other = choice.split("@")
+    if kind in AIDS:
+        why = concern(other, kind)
+    elif view.attributes["loneliness"] >= 20:
+        why = "I'm lonely."
+    elif regard(view.relationships[other]) >= 30:
+        why = f"I like spending time with {other}."
+    else:
+        why = "I'd like some company."
+    return dict(kind=kind, choice=choice, thought=why)
+
+
+def appeal(view):
+    """How much each possible plan suits me if I stop now."""
+    return {f"{action.kind}@{action.place}": score(view, action, ()).total
+            for module in ACTIVITIES.values() for action in module.propose(view)}
+
+
+def answer(view, choices, bond, roll):
+    a = view.attributes
+    no = next(c for c in choices if c.startswith("refuse:"))
+    plan = no[7:]
+    yes = "accept:"+plan
+    if bond <= -40:
+        return no, "I don't trust them."
+    if plan in AIDS:
+        need = max(100-a["health"], a["pain"]) if plan == "tend" else max(a["fatigue"], a["hunger"])
+        if yes not in choices or a["pride"] > need*.6 + bond*.3 + roll%31:
+            return no, "I'd rather manage on my own."
+        return yes, "I could use the help."
+    kind = plan.split("@")[0]
+    if kind != "rest" and tired(a) >= 65:
+        return no, "I'm too tired for that."
+    value = appeal(view).get(plan, 0)
+    if yes in choices and value >= 20 and value + bond*.3 + a["sociability"]*.1 >= 32 + roll%17:
+        return yes, f"I'd like to {kind} with them."
+    if "later:"+plan in choices and bond >= 0 and value >= 20 and roll%2:
+        return "later:"+plan, f"I'd rather {kind} another time."
+    return no, f"I don't want to {kind}."
+
+
+def decide(view, other, choices, count, roll, reason):
+    a = view.attributes
+    bond = regard(view.relationships[other])
+    if any(c.startswith("refuse:") for c in choices):
+        return answer(view, choices, bond, roll)
+    if "decline" in choices:
+        if tired(a) >= 70:
+            return "decline", "I'm worn out."
+        if bond <= -40 or a["sociability"] + a["loneliness"] + bond < roll%30:
+            return "decline", "I want to be alone."
+    invites = [c for c in choices if c.startswith("invite:")]
+    if "end" in choices and (count >= 3 or roll%3 or tired(a) >= 50 or not invites):
+        return "end", "That's enough conversation for now."
+    help_choice = next((c for c in choices if c.startswith("help:")), None)
+    if help_choice and (len(choices) == 1 or a["compassion"] + bond*.2 > 30 + tired(a)*.4):
+        return help_choice, concern(other, help_choice[5:])
+    tell = next((c for c in choices if c.startswith("tell:")), None)
+    if tell and bond >= 0 and roll%100 < a["sociability"] + 20:
+        return tell, "I want to pass this on."
+    if invites and bond >= -10 and roll%100 < 15 + a["sociability"]*.6 + bond*.4:
+        values = appeal(view)
+        best = max(invites, key=lambda c: values.get(c[7:], 0))
+        if values.get(best[7:], 0) >= 24:
+            return best, "I'd like company while I " + best[7:].split("@")[0] + "."
+    if "end" in choices:
+        return "end", "I'll let them get on with their day."
+    if "talk" in choices:
+        return "talk", reason if not count and reason else "I'd like to chat."
+    choice = choices[0]
+    verb = choice.partition(":")[0]
+    why = dict(accept="I'd like that.", later="I'd rather wait.", decline="I'd like some quiet.",
+               invite="I'd like company.", tell="I want to share this.")
+    return choice, why.get(verb, "I want to help.")
+
+
+def turn(db, speaker, listener, spoken, choices, reason=""):
+    view = prospect(db, speaker)
+    seed, = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()
+    key = f"{seed}:chat:{view.minute}:{speaker}:{listener}:{len(spoken)}"
+    roll, variant, mood = hashlib.sha256(key.encode()).digest()[:3]
+    choice, thought = decide(view, listener, choices, len(spoken), roll, reason)
+    verb, _, plan = choice.partition(":")
+    if verb == "tell":
+        item = next(e for e in untold(db, speaker, listener, view.minute) if e.id == int(plan))
+        source = item.source[5:] + " told me " if item.source.startswith("told:") else ""
+        plan = source + item.fact.rstrip(".") + "."
+    elif verb == "help":
+        verb = plan
+    elif "@" in plan:
+        kind, place = plan.split("@")
+        plan = kind + (" at camp" if place == "camp" else " at the "+place)
+    if verb == "talk" and spoken:
+        verb = "reply"
+    words = VOICE[speaker][verb][variant%2].format(plan)
+    feeling = reaction(view.relationships[listener], verb, mood)
+    return dict(choice=choice, thought=thought, say=words, feeling=feeling)
+
+
+def reaction(bond, verb, mood):
+    # A good exchange matters more early on. Familiarity leaves room for friction.
+    feeling = "same"
+    if verb in ("refuse", "decline") or regard(bond) <= -40:
+        if mood < 120 or regard(bond) <= -40:
+            feeling = "further"
+    elif mood < 100 - bond["friendship"] or verb == "accept" and mood < 130:
+        feeling = "closer"
+    elif mood >= 256 - bond["friendship"]//2 and verb != "accept":
+        feeling = "further"
+    return feeling
+
+
+VOICE = {
+    "Wizard": dict(
+        talk=("A quiet word?", "Care for a little speculation?"),
+        reply=("I'm listening.", "Go on. I'm curious."),
+        decline=("I'd prefer silence.", "Another time, perhaps."),
+        end=("I'll leave it there.", "Back to my thoughts, then."),
+        invite=("Shall we {}?", "We could {} together. Interested?"),
+        accept=("Quite. Let's do that.", "Yes, that would suit me."),
+        later=("Let's {} later.", "Perhaps later. We'll {} then."),
+        refuse=("No, thank you.", "I think I'll pass."),
+        tend=("May I see to that injury?", "Shall I dress that wound?"),
+        feed=("Shall I cook something?", "A warm meal, perhaps? My treat."),
+        tell=("Of some interest. {}", "A small report. {}")),
+    "Knight": dict(
+        talk=("Got a moment?", "Spare a word?"),
+        reply=("Speak up. I'm listening.", "Go on. You've got my ear."),
+        decline=("No time for talk.", "Can't talk now."),
+        end=("Enough talk.", "Right. Carry on."),
+        invite=("Let's {}. You in?", "Ready to {} with me?"),
+        accept=("I'm in!", "Yes. Let's get to it."),
+        later=("We'll {} later.", "Later. Then we'll {}."),
+        refuse=("No. I'll pass.", "Count me out."),
+        tend=("Let me patch you up.", "Want that wound bound?"),
+        feed=("I'll cook. Hungry?", "Hot food? I'll make it."),
+        tell=("Listen up. {}", "Word of the day. {}")),
+    "Cleric": dict(
+        talk=("Have a moment to talk?", "May I sit with you a moment?"),
+        reply=("I'm here. Take your time.", "I'm glad to listen."),
+        decline=("I need a little quiet, please.", "Forgive me, I need a moment alone."),
+        end=("Take care of yourself.", "Be well, dear."),
+        invite=("Would you like to {} with me?", "Shall we {} together?"),
+        accept=("Yes, thank you kindly.", "I'd be grateful for that."),
+        later=("Let's {} a little later.", "Give me a moment. We'll {} later."),
+        refuse=("No, but thank you.", "I'll pass, if you don't mind."),
+        tend=("May I tend to your wounds?", "Let me ease that hurt, if I may."),
+        feed=("May I make you some soup?", "Would you like me to cook for you?"),
+        tell=("I wanted you to know. {}", "Something to share. {}")),
+    "Ranger": dict(
+        talk=("Hey, got a tick?", "Quick chat before I dash?"),
+        reply=("Go on, I'm all ears!", "You've got me curious. What is it?"),
+        decline=("Can't stop, sorry!", "Gotta run!"),
+        end=("And off I go!", "Catch you around!"),
+        invite=("Quick, want to {}?", "Fancy a bit of company? Let's {}!"),
+        accept=("Count me in!", "Sure, let's go!"),
+        later=("Rain check! We'll {} later.", "Let's {} later, deal?"),
+        refuse=("Nah, I'll skip it.", "Nope, not for me!"),
+        tend=("Quick patch-up? I can do it!", "Let me wrap that up for you!"),
+        feed=("Want me to whip up a bite?", "Quick stew? I'll cook!"),
+        tell=("Psst! {}", "Guess what? {}")),
+}
