@@ -215,7 +215,7 @@ In the ProjectNF opening, Lumi asks for space (00:01), the journal shows Yayo sl
 
 ## 1. Choose and measure the local model
 
-Select a local GGUF using the [Campfire dashboard](README.md#select-a-local-model). The dashboard manages one llama.cpp process and supplies an authenticated local endpoint.
+Select a local GGUF using the [Campfire dashboard](docs/models.md#choosing-a-model). The dashboard manages one llama.cpp process and supplies an authenticated local endpoint.
 
 - [ ] Record the llama.cpp build, model filename, quantization and revision for each benchmark.
 - [ ] Test one request at a time with 2,048 tokens of context, a 96-token response limit and reasoning disabled.
