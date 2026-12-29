@@ -250,4 +250,4 @@ class Talking(unittest.TestCase):
         with self.db:
             sim.set_auto(self.db, True)
         sim.advance(self.db, START+300)
-        self.assertFalse(list(self.db.execute("SELECT * FROM observations WHERE kind='talked'")))
+        self.assertTrue(list(self.db.execute("SELECT * FROM observations WHERE kind='talked'")))
