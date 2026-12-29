@@ -9,8 +9,8 @@ from . import social
 from .clock import Clock, MOTIVATION_INTERVAL, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, SOLO, apply_once, current, feasible, finish
 from .helping import complete
-from .knowledge import keep
-from .talking import chat
+from .knowledge import drop, keep, search
+from .talking import chat, promise_actions
 from .lines import line
 from .events import Event
 from .perception import move, nearby, perspective, record, together
@@ -106,18 +106,42 @@ def own_choice(db, actor, mind):
     return mind(db, actor) if mind else None
 
 
+def social_action(db, view, pick, mind):
+    actor, minute = view.actor, view.minute
+    action, other, *places = pick["choice"].split("@")
+    verb, _, plan = action.partition(":")
+    aid = action if verb in helping.AIDS or verb == "ask" else None
+    invitation = None
+    if verb in ("look", "drop"):
+        options = promise_actions(db, view)
+        if pick["choice"] not in options:
+            raise ValueError("No such promise action")
+        place = options[pick["choice"]]
+        if verb == "drop":
+            drop(db, actor, other, plan)
+            does = f"let go of the promise to {plan} with {other}"
+        else:
+            search(db, view, other, plan, place)
+            does = f"look for {other} at " + ("camp" if place == "camp" else "the "+place)
+    elif verb == "keep":
+        invitation = f"{plan}@{places[0]}"
+        does = f"invite {other} to {plan} as promised"
+    elif verb == "ask":
+        does = f"ask {other} for help"
+    else:
+        does = f"offer {other} help" if aid else f"talk with {other}"
+    note = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose to {does} · {pick['thought']}"
+    db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
+    if verb in ("look", "drop") or not talk(db, actor, other, mind, pick["thought"], aid, invitation):
+        wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
+
+
 def carry_out(db, view, pick, mind=None):
     """Do what the NPC decided and keep their reason and words with it."""
     actor, minute = view.actor, view.minute
-    if pick["kind"] == "talk" or pick["kind"] in helping.AIDS:
-        other = pick["choice"].split("@")[1]
-        aid = pick["kind"] if pick["kind"] in helping.AIDS else None
-        does = f"offer {other} help" if aid else f"talk with {other}"
-        note = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose to {does} · {pick['thought']}"
-        db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
-        if not talk(db, actor, other, mind, pick["thought"], aid):
-            wait(db, view, PHYSICAL_INTERVAL)
-        return
+    kind = pick["kind"]
+    if kind and kind not in ACTIVITIES:
+        return social_action(db, view, pick, mind)
     if pick["kind"]:
         event = start(db, pick["kind"], actor, pick["place"])
         doing = pick["kind"] + (" at camp" if pick["place"] == "camp" else " at the " + pick["place"])
@@ -130,9 +154,9 @@ def carry_out(db, view, pick, mind=None):
                (actor, f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose {doing} · {pick['thought']}"))
 
 
-def talk(db, actor, other, mind, reason, aid=None):
+def talk(db, actor, other, mind, reason, aid=None, invitation=None):
     """Chat, then do whatever they agreed on. True if they did."""
-    result = chat(db, actor, other, mind, reason, aid)
+    result = chat(db, actor, other, mind, reason, aid, invitation)
     if not result or not result["plan"]:
         return False
     helper = result["helper"]
@@ -145,7 +169,10 @@ def talk(db, actor, other, mind, reason, aid=None):
     stamp = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d}"
     if helper:
         helped = other if helper == actor else actor
-        note = f"{stamp} · {helped} accepted {helper}'s help"
+        if result["requested"]:
+            note = f"{stamp} · {helper} agreed to help {helped}"
+        else:
+            note = f"{stamp} · {helped} accepted {helper}'s help"
     else:
         note = f"{stamp} · {actor} and {other} agreed to {kind} together at " + ("camp" if place == "camp" else "the "+place)
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
@@ -260,8 +287,8 @@ def react(db, event, mind=None):
 
     if pick := own_choice(db, event.actor, mind):
         kind, _, other = pick["choice"].partition("@")
-        if kind == "talk" or kind in helping.AIDS:
-            talk(db, view.actor, other, mind, pick["thought"], kind if kind in helping.AIDS else None)
+        if kind == "talk" or kind in helping.AIDS or kind.startswith("ask:"):
+            talk(db, view.actor, other, mind, pick["thought"], kind if kind != "talk" else None)
         elif pick["choice"] != "stay":
             leave()
             carry_out(db, view, pick, mind)
