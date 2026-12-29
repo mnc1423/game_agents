@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, watching, weather
+from actions import defending, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, watching, weather
 
 IDLE_BELOW = 15
 
@@ -129,6 +129,26 @@ def watch(a):
                 tired=-.3*max(a["sleepiness"], a["fatigue"]))
 
 
+def prepare(a):
+    return dict(danger=30, personality=.35*a["caution"] + .4*a["duty"], tired=-.3*max(a["sleepiness"], a["fatigue"]))
+
+
+def wounded(a):
+    return max(0, 70-a["health"]) + .2*a["fatigue"]
+
+
+def defend(a):
+    return dict(personality=.4*a["courage"] + .5*a["duty"] + .2*a["combat"] + .2*a["pride"], fear=-.3*a["fear"], wounds=-wounded(a))
+
+
+def hide(a):
+    return dict(danger=20, personality=.5*a["caution"], fear=.2*a["fear"], wounds=.4*wounded(a))
+
+
+def flee(a):
+    return dict(danger=15, personality=.4*a["caution"] - .2*a.get("loyalty", 50), fear=.4*a["fear"], wounds=.3*wounded(a))
+
+
 def shelter(a):
     return dict(need=.6*max(a["fatigue"], a["sleepiness"], 100-a["energy"], a["pain"]), personality=.3*a["patience"])
 
@@ -144,6 +164,7 @@ def try_home(a):
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
     market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
+    defending.PREPARE: prepare, defending.DEFEND: defend, defending.HIDE: hide, defending.FLEE: flee,
     searching.KIND: search, watching.KIND: watch, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home}
 
 
@@ -167,6 +188,9 @@ def score(view, action, recent) -> Score:
             m.place == action.place and m.kind == "whereabouts" for m in view.memories)
     if kind == "dine" and view.location == "camp" and a.get("food"):
         parts["walk"] = -money.WALK_COST
+    if a.get("raid"):
+        parts = {key: round(value) for key, value in parts.items() if round(value)}
+        return Score(kind, sum(parts.values()), parts, action.place)
     if a.get("storm") and action.place != view.location:
         parts["storm"] = -weather.STAY_IN
     if a.get("clouds") and kind in ("gather", market.FOOD):

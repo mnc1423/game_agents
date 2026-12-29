@@ -3,13 +3,13 @@ import hashlib
 
 from actions import money, sleeping
 from actions.helping import AIDS
-from motivation.utility import Score, regard, score
+from motivation.utility import Score, defend, regard, score
 from .consequences import offered, prospect
 from .events import at
 from .helping import helpable, requests
 from .knowledge import untold
 from .memory import KINDS, retold
-from . import theft
+from . import attack, theft
 from .talking import partners, promise_actions
 
 
@@ -63,6 +63,13 @@ def bonded(view, other):
 
 def scores(db, view):
     """Chats keep their limits. Help has its own, so earlier chats never block it."""
+    if view.attributes.get("raid"):
+        found = []
+        for other in attack.can_protect(db, view):
+            parts = defend(view.attributes) | dict(bond=.35*bonded(view, other), care=.4*view.attributes["compassion"]-20)
+            parts = {k: round(v) for k, v in parts.items()}
+            found.append(Score("protect@"+other, sum(parts.values()), parts))
+        return found
     here = partners(db, view.actor, limit_listeners=True, view=view)
     aids = helpable(db, view.actor)
     asks = requests(db, view.actor)
@@ -109,6 +116,8 @@ def pick(view, choice):
     verb, _, plan = kind.partition(":")
     if verb == "ask":
         why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.").get(plan, "I could use a meal.")
+    elif verb == "protect":
+        why = f"Nobody touches {other}."
     elif verb == "steal":
         why = "I need the coins more than they do."
     elif verb == "drop":

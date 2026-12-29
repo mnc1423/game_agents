@@ -4,7 +4,7 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import (dining, eating, food, gathering, helping, lost, market, medicine, money, resting, searching, shopping, sleeping,
+from actions import (defending, dining, eating, food, gathering, helping, lost, market, medicine, money, resting, searching, shopping, sleeping,
                      studying, training, watching, working)
 from . import reviews, shortage
 from .clock import Clock, MOTIVATION_INTERVAL
@@ -13,7 +13,8 @@ from .perception import nearby, perspective, save
 
 ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering,
               "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages,
-              market.MEDICINE: shopping.medicine, medicine.KIND: medicine, searching.KIND: searching, watching.KIND: watching} | lost.KINDS
+              market.MEDICINE: shopping.medicine, medicine.KIND: medicine, searching.KIND: searching, watching.KIND: watching,
+              defending.PREPARE: defending.prepare} | lost.KINDS | defending.RESPONSES
 # These end with the walk back to camp.
 ERRANDS = ("gather", *market.GOODS, searching.KIND)
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
@@ -23,8 +24,9 @@ EFFECTS = {kind: module.EFFECTS for kind, module in ACTIVITIES.items()} | helpin
 
 
 def offered(view):
-    """Someone lost in the forest has their own few choices and none of the usual ones."""
-    return {kind: module for kind, module in ACTIVITIES.items() if (kind in lost.KINDS) == lost.is_lost(view)}
+    """Someone lost in the forest, or caught in an attack, has their own few choices and none of the usual ones."""
+    special = lost.KINDS if lost.is_lost(view) else defending.RESPONSES if view.attributes.get("raid") else None
+    return special or {kind: module for kind, module in ACTIVITIES.items() if kind not in lost.KINDS | defending.RESPONSES}
 
 
 def wait(db, view, length=MOTIVATION_INTERVAL):
@@ -56,7 +58,7 @@ def apply_once(db: Connection, event: Event) -> bool:
             "work": "worked at the inn", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}",
             market.FOOD: "went to the market for food", market.BANDAGES: "went to the market for bandages",
             market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine",
-            watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", lost.SHELTER: "sheltered in the forest",
+            defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", lost.SHELTER: "sheltered in the forest",
             lost.CALL: "called out in the forest", lost.HOME: "tried to find the way home"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))

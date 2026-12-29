@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, watching
+from actions import defending, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, watching
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness",
                 sleep=f"sleep for {sleeping.MINUTES // 60} hours, eases sleepiness, fatigue and pain, restores energy and health")
@@ -18,6 +18,10 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
     medicine.KIND: f"take your own medicine and wait {medicine.MINUTES} minutes for it to work, uses one dose and speeds up recovery",
     searching.KIND: f"look there for whoever is missing for {searching.MINUTES} minutes and return to camp, tiring. Finds them if they are in that part of the forest or can be heard calling",
     watching.KIND: f"stay awake at camp for {watching.MINUTES // 60} hours and guard it, a thief who comes meanwhile is caught, slightly tiring",
+    defending.PREPARE: "put up stakes and ropes for 90 minutes, helps those who defend the camp, tiring",
+    defending.DEFEND: "fight the attackers together with anyone else who does, you will probably get hurt. The more people fight, the better the chance to drive them off",
+    defending.HIDE: "stay out of sight, probably unhurt, but the others fight without you",
+    defending.FLEE: "run away to safety, unhurt, but the others are left behind",
     lost.SHELTER: "rest under cover for 3 hours, eases tiredness and sleepiness",
     lost.CALL: "shout for help for an hour, anyone searching any part of the forest meanwhile will find you",
     lost.HOME: "walk for 2 hours looking for the way back, very tiring. It may work, or lead you to another part of the forest"}

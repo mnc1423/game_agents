@@ -7,7 +7,7 @@ from characters import prompts
 from actions import food, lost, market, money, searching, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
-from simulation import theft
+from simulation import attack, theft
 from simulation.clock import Clock
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
 from simulation.helping import helpable, needs, profile, requests
@@ -57,6 +57,11 @@ def options(db, actor):
             found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.wording(kind, able.attributes)}{looked}{company(view, action.place)}", kind, action.place)
     if not busy and not lost.is_lost(view):
         found["wait"] = (prompts.WORDING["wait"].format(place=at(view.location)) + company(view, view.location), None, view.location)
+    if view.attributes.get("raid"):
+        found.pop("wait", None)
+        for name in attack.can_protect(db, view):
+            found["protect@"+name] = (f"stand in front of {name} and fight. {name} will not be hurt, but you will be hurt more", "protect", view.location)
+        return found
     for name in partners(db, actor):
         row = db.execute(f"SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN {AWAKE}", (name,)).fetchone()
         doing = ", " + DOING[row[0]] if row else ""
@@ -113,6 +118,8 @@ def impossible(db, actor):
 
 
 def limits(db, actor, chatting=False):
+    if perspective(db, actor).attributes.get("raid"):
+        return ""
     blocked = impossible(db, actor)
     if not chatting:
         blocked += [f"help {name}, who looks {wanted(them, them['location'])[aid]}: {why}" for name, aid, why in needs(db, actor) if why

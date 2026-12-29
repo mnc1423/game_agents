@@ -5,8 +5,9 @@ Nothing here reads another NPC's links, except to hand over news that is told al
 """
 import re
 
+from actions.defending import WARNING
 from actions import market, scarcity, watching, weather
-from . import absence, shortage, theft
+from . import absence, attack, shortage, theft
 from .events import Event, Observation
 from .memory import DAY, PASSING, ago, episodes, memory_text
 from .perception import move, save, tell
@@ -16,6 +17,7 @@ NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail"
               "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|nursed|cared for|cooked for|bought|helped",
               "refused": "refuse|turned .*(down|away)|not want to talk",
               "absent": "seen|saw|missing|gone", "searched": "search|looked", "returned": "back|home|return",
+              "tracks": "track|wolves|bandit", "attacked": "attack", "protected": "protect", "deserted": "fled|flee|ran|left",
               "stolen": "stole|theft|thief|missing|took", "suspect": "suspect|stole|theft|thief|steal", "accused": "accus",
               "stranger": "stranger", "caught": "caught|thief", "confessed": "admit|confess|stole|gave back",
               "scarce": "forest|gather|harvest|berr", "plenty": "forest|gather|harvest", "dear": "price|cost|coin|expensive",
@@ -110,6 +112,7 @@ def fresh(db, actor, minute):
         limits |= dict(stolen=watching.FRESH, suspect=-1 if theft.answer(db, actor, mine[0]) else watching.FRESH)
     else:
         limits |= dict(stolen=-1, suspect=-1)
+    limits["tracks"] = WARNING if attack.expected(db, actor, minute) else -1
     return limits | dict(spoiled=DAY, clouds=minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1,
                 soldout=(minute-market.OPENS*60) % DAY)
 
@@ -123,7 +126,7 @@ def untold(db, actor, other, minute):
              if e.kind in NEWSWORTHY and not near(e, [other]) and str(e.id) not in told and e.strength >= 10
              and (e.age <= recent[e.kind] if e.kind in recent else e.kind != "absent" or missing.get(e.other, {}).get("fact") == e.fact)
              and (e.kind != "searched" or e.other in missing)]
-    return sorted(found, key=lambda e: (e.kind != "clouds", e.kind != "absent", -e.strength))
+    return sorted(found, key=lambda e: (e.kind != "tracks", e.kind != "clouds", e.kind != "absent", -e.strength))
 
 
 def news(db, actor, other, minute, limit=2):

@@ -95,7 +95,7 @@ Situations, like the storm and sickness:
 - [x] **10. Someone goes missing** — The others notice, worry and decide whether to search.
 - [x] **11. Food shortage** — Share, save or look after yourself when there is not enough.
 - [x] **12. Theft and suspicion** — Something is stolen, and NPCs can suspect the wrong person.
-- [ ] **13. Attack on the camp** — Warn, defend, protect, hide or flee.
+- [x] **13. Attack on the camp** — Warn, defend, protect, hide or flee.
 - [ ] **14. Visitors and paid jobs** — A stranger at the inn, and work that needs a partner.
 - [ ] **15. Festival and bad news** — Shared joy and private grief.
 

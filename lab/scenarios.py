@@ -2,7 +2,7 @@
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
                            WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
-                           LEARNED, stolen, theft_saves)
+                           LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
 
@@ -196,6 +196,13 @@ GROUPS = {
         ("Beside someone who betrayed them", ["Knight","Ranger","Betrayer",LEARNED[0],20], ["train · training ground","train · training ground",True]),
         ("Leaves it to others", ["Ranger","Wizard","Neutral",LEARNED[0],20], ["train · training ground","train · training ground",True]),
         ("Too tired to guard", ["Wizard","Ranger","Neutral",LEARNED[0],75], ["rest · camp","rest · camp",True])]),
+    "Attack": (attacked, dict(character=NAMES, other=NAMES, bond=["Friend", "Neutral", "Betrayer"], danger=DANGER, health=100, fear=100), [
+        ("Tracks were found", ["Knight","Cleric","Friend",DANGER[0],100,0], ["train · training ground","prepare defenses · camp",False]),
+        ("A fighter under attack", ["Knight","Cleric","Friend",DANGER[1],100,20], ["train · training ground","defend · camp",True]),
+        ("A cautious mind", ["Wizard","Knight","Neutral",DANGER[1],100,20], ["study · library","hide · camp",True]),
+        ("Badly hurt", ["Knight","Cleric","Friend",DANGER[1],25,40], ["rest · camp","hide · camp",True]),
+        ("Terrified", ["Knight","Cleric","Friend",DANGER[1],100,90], ["train · training ground","flee · inn",True]),
+        ("A calm healer", ["Cleric","Knight","Neutral",DANGER[1],100,10], ["study · library","defend · camp",True])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -252,7 +259,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Theft": (theft_saves, ("Nothing stolen", "After a theft")),
+SAVES = {"Attack": (attack_saves, ("In peace", "In danger")),
+         "Theft": (theft_saves, ("Nothing stolen", "After a theft")),
          "Food shortage": (shortage_saves, ("Plenty everywhere", "Food is short")),
          "Missing person": (missing_saves, ("Seen just now", "Not seen for hours")),
          "Sickness": (sick_saves, ("Everyone well", "Someone sick")),

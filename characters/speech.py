@@ -4,14 +4,14 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import food, helping, lost, market, medicine, money, searching, sickness, sleeping, watching
+from actions import defending, food, helping, lost, market, medicine, money, searching, sickness, sleeping, watching
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, shortage, theft
+from simulation import absence, attack, shortage, theft
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -35,7 +35,8 @@ DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training
              work="working", dine="eating a bought meal") | {
     market.FOOD: "on a trip to buy food", market.BANDAGES: "on a trip to buy bandages",
     market.MEDICINE: "on a trip to buy medicine", medicine.KIND: "taking medicine",
-    watching.KIND: "keeping watch", searching.KIND: "searching for someone missing", lost.SHELTER: "sheltering", lost.CALL: "calling for help",
+    defending.PREPARE: "preparing the camp's defenses", defending.DEFEND: "defending the camp", defending.HIDE: "hiding",
+    defending.FLEE: "running to safety", watching.KIND: "keeping watch", searching.KIND: "searching for someone missing", lost.SHELTER: "sheltering", lost.CALL: "calling for help",
     lost.HOME: "trying to find the way home"}
 
 
@@ -96,7 +97,8 @@ def today(db, actor, minute):
                  work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing") | {
         market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages",
         market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited",
-        watching.KIND: "kept watch at camp", searching.KIND: "searched the forest", lost.SHELTER: "sheltered in the forest", lost.CALL: "called for help",
+        defending.PREPARE: "prepared the camp's defenses", defending.DEFEND: "defended the camp",
+        defending.HIDE: "hid from an attack", defending.FLEE: "fled from an attack", watching.KIND: "kept watch at camp", searching.KIND: "searched the forest", lost.SHELTER: "sheltered in the forest", lost.CALL: "called for help",
         lost.HOME: "tried to find the way home"}
     parts = [(helping.DONE[kind].format(partner) if kind in helping.DONE else
               verbs[kind] + (f" with {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
@@ -139,6 +141,7 @@ def context(db, actor, partner=None):
         when = "Food at camp is" if view.location == "camp" else "When you last saw camp, food was"
         away.append(f"{when} {state} ({count} portion{'s' if count != 1 else ''}).")
     away += shortage.described(actor, a, a.get("pacts"))
+    away += attack.described(db, actor, a, minute)
     away += theft.described(db, actor, minute)
     if lost.is_lost(view):
         since = absence.missing(db).get("since", minute)

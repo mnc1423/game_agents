@@ -6,9 +6,9 @@ import sqlite3
 import tempfile
 
 import world
-from actions import market, money, searching
+from actions import defending, market, money, searching
 from actions import sleeping
-from simulation import absence, activities as sim, happenings, shortage, theft
+from simulation import absence, activities as sim, attack, happenings, shortage, theft
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -367,6 +367,43 @@ def short(character, food, hunger, coins, pact):
         decide(side, character)
     result = {"Plenty everywhere": outcome(plenty, character)[0], "Food is short": outcome(db, character)[0], "Could buy food": able}
     plenty.close()
+    db.close()
+    return result
+
+
+DANGER = ["Tracks were found", "The attack has begun"]
+
+
+def attack_saves(character, other, bond, danger, health, fear, decided=True):
+    """The same moment beside someone at camp, first in peace and then with an attack coming or under way."""
+    if character == other:
+        raise ValueError
+    saves = []
+    for peace in (True, False):
+        db = stage(character, health=health, fear=fear)
+        with db:
+            change(db, other, location="camp")
+            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
+            if bond in PAST:
+                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            if not peace:
+                begun = danger == DANGER[1]
+                attack.put(db, dict(id=START-100, phase="raid" if begun else "tracks", foe="wolves", strength=110, prepared=0, ends=START+defending.LASTS))
+                if not begun:
+                    save(db, character, Observation(f"tracks:{START-100}", START-60, "seen", "tracks", "", "", "forest", attack.tracks("wolves")))
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def attacked(character, other, bond, danger, health, fear):
+    peace, db = attack_saves(character, other, bond, danger, health, fear, decided=False)
+    able = other in attack.can_protect(db, perspective(db, character))
+    for side in (peace, db):
+        decide(side, character)
+    result = {"In peace": outcome(peace, character)[0], "In danger": outcome(db, character)[0], "Could protect them": able}
+    peace.close()
     db.close()
     return result
 

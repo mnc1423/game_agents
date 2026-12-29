@@ -3,8 +3,8 @@ import hashlib
 import json
 
 import world
-from actions import food, lost, market, scarcity, searching, sickness, watching, weather
-from . import absence, reviews, shortage, theft
+from actions import defending, food, lost, market, scarcity, searching, sickness, watching, weather
+from . import absence, attack, reviews, shortage, theft
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import current, finish, wait
 from .events import Event, Observation
@@ -19,6 +19,7 @@ ILLNESSES = 10
 LOST = 12
 SHORTAGES = 12
 THEFTS = 14
+ATTACKS = 20
 # How often a thief checks an occupied camp, how long they bother, and the chance that someone outdoors sees them run.
 PROWL = 30
 PATIENCE = 2 * 1440
@@ -38,7 +39,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl') AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -59,6 +60,8 @@ def daily(db, minute):
         queue(db, "spoil", minute + 1 + roll(db, "spoiling", minute) % (12*60))
     if not (about(db)) and roll(db, "theft", minute) % THEFTS == 0:
         queue(db, "prowl", minute + 1 + roll(db, "prowl", minute) % (16*60))
+    if not attack.now(db) and roll(db, "attack", minute) % ATTACKS == 0:
+        queue(db, "tracks", minute + 1 + roll(db, "approach", minute) % (14*60))
 
 
 def trigger(db, kind):
@@ -81,6 +84,11 @@ def trigger(db, kind):
         if shortage.now(db):
             raise ValueError("Food is already short.")
         spoil(db, Clock(db).minute)
+        return
+    if kind == "attack":
+        if attack.now(db):
+            raise ValueError("An attack is already on its way.")
+        approach(db, Clock(db).minute)
         return
     if kind == "theft":
         if about(db):
@@ -287,6 +295,22 @@ def forget(db, minute):
     db.execute("DELETE FROM meta WHERE key='theft'")
 
 
+def approach(db, minute):
+    """Something is on its way to camp. Only the forest shows it."""
+    foe = defending.FOES[roll(db, "foe", minute) % len(defending.FOES)]
+    strength = defending.WEAKEST + roll(db, "strength", minute) % (defending.STRONGEST-defending.WEAKEST+1)
+    attack.put(db, dict(id=minute, phase="tracks", foe=foe, strength=strength, prepared=0))
+    queue(db, "raid", minute + defending.WARNING)
+    journal(db, minute, f"{foe.capitalize()} are on their way to camp. Their tracks are in the forest.")
+    for name in people(db):
+        attack.notice(db, name, minute)
+
+
+def strengthen(db):
+    if (coming := attack.now(db)).get("phase") == "tracks":
+        attack.put(db, coming | dict(prepared=min(defending.READY, coming["prepared"]+1)))
+
+
 def spoil(db, minute):
     """Half the stores rot at once. Poor harvests and high prices are left for the NPCs to discover."""
     lost_food = (food.stock(db)+1)//2
@@ -397,6 +421,20 @@ def look_around(db, event):
 def happen(db, event):
     """Apply one world event. Return the NPCs it left with nothing to do."""
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if event.kind == "tracks":
+        if not (attack.now(db) or absence.missing(db) or weather.now(db)):
+            approach(db, event.minute)
+        return ()
+    if event.kind == "raid":
+        journal(db, event.minute, f"{attack.now(db)['foe'].capitalize()} attacked the camp!")
+        queue(db, "raided", event.minute + defending.LASTS)
+        return attack.begin(db, event.minute)
+    if event.kind == "raided":
+        fact, hurt, free = attack.end(db, event.minute, lambda *key: roll(db, event.minute, *key))
+        journal(db, event.minute, fact[0].upper()+fact[1:]+"." + (" Hurt: " + ", ".join(hurt) + "." if hurt else " Nobody was hurt."))
+        for name in list(dict.fromkeys(free)):
+            notice(db, name)
+        return list(dict.fromkeys(free))
     if event.kind == "prowl":
         if not (about(db)):
             prowl(db, event.minute)
