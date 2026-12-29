@@ -43,9 +43,11 @@ def search_key(actor, other, kind):
     return f"search:{actor}:{other}:{kind}"
 
 
-def can_search(db, view, other, kind, made):
-    last = db.execute("SELECT value FROM meta WHERE key=?", (search_key(view.actor, other, kind),)).fetchone()
-    return not last or int(last[0]) < made or view.minute-int(last[0]) >= SEARCH_AGAIN
+def can_search(db, view, other):
+    # Include searches saved under individual promise kinds in older saves.
+    last, = db.execute("SELECT max(CAST(value AS INTEGER)) FROM meta WHERE key GLOB ?",
+                       (search_key(view.actor, other, "*"),)).fetchone()
+    return last is None or view.minute-last >= SEARCH_AGAIN
 
 
 def search(db, view, other, kind, place):
