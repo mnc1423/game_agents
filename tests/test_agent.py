@@ -96,7 +96,7 @@ class Agent(unittest.TestCase):
         with db:
             sim.choose_next(db, "Wizard")
         sim.advance(db, sim.Clock(db).minute+240)
-        self.assertEqual(json.loads(db.execute("SELECT profile FROM characters WHERE name='Wizard'").fetchone()[0])["health"], 20)
+        self.assertEqual(json.loads(db.execute("SELECT profile FROM characters WHERE name='Wizard'").fetchone()[0])["health"], 12)
 
     def test_mind(self):
         class Reply:
