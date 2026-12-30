@@ -21,6 +21,7 @@ LAYERS = {"Feelings": ("feelings", "Feelings", STATE), "Personality": ("personal
           "Carrying": ("coins", "Coins and supplies", STATE), "Just now": ("now", "What just happened", SITUATION),
           "Memories": ("memories", "Memories", MEMORY), "Today": ("memories", "Memories", MEMORY),
           "Promises": ("promises", "Promises and debts", MEMORY), "Errands and debts": ("promises", "Promises and debts", MEMORY),
+          "Company": ("liking", "Whom they like to do things with", MEMORY),
           "Keeping away": ("apart", "Wish for distance", MEMORY),
           "People": ("people", "Thoughts about others", MEMORY), "Impressions": ("people", "Thoughts about others", MEMORY),
           "Party": ("people", "Thoughts about others", MEMORY), "Not known": ("unknown", "What they do not know", MEMORY)}

@@ -3,7 +3,7 @@ import hashlib
 
 from actions import celebrating, money, sleeping
 from actions.helping import AIDS
-from motivation.utility import Score, celebrate, defend, regard, score
+from motivation.utility import Score, celebrate, defend, liking, regard, SAME, score
 from .consequences import offered, prospect
 from .events import at, phrase
 from .helping import helpable, requests
@@ -90,6 +90,8 @@ def scores(db, view):
                 parts["tired"] = -penalty
                 found.append(Score("apologize@"+other, sum(parts.values()), parts))
             talk = dict(common, sociability=round(.88*a["sociability"]), lonely=round(.55*a["loneliness"]))
+            if liked := max(0, *(liking(view, other, kind) for kind in SAME)) // 2:
+                talk["liking"] = liked
             if a.get("absent"):
                 talk["worry"] = 20
             found.append(Score("talk@"+other, sum(talk.values()), talk))
@@ -184,7 +186,7 @@ def wish(a):
     return sum(celebrate(a).values())
 
 
-def answer(view, choices, bond, roll):
+def answer(view, other, choices, bond, roll):
     a = view.attributes
     no = next(c for c in choices if c.startswith("refuse:"))
     plan = no[7:]
@@ -209,23 +211,23 @@ def answer(view, choices, bond, roll):
     kind = plan.split("@")[0]
     if kind != "rest" and tired(a) >= 65:
         return no, "I'm too tired for that."
-    value = appeal(view).get(plan, 0)
-    if yes in choices and value >= 20 and value + bond*.3 + a["sociability"]*.1 >= 32 + roll%17:
-        return yes, f"I'd like to {phrase(kind)} with them."
+    value, liked = appeal(view).get(plan, 0), liking(view, other, kind)
+    if yes in choices and value >= 20 and value + liked + bond*.3 + a["sociability"]*.1 >= 32 + roll%17:
+        return yes, f"I like to {phrase(kind)} with them." if liked >= 2 else f"I'd like to {phrase(kind)} with them."
     if kind == celebrating.KIND and yes not in choices and celebrating.ahead(view):
         if "later:"+plan in choices and wish(a) + bond*.3 >= 30 + roll%21:
             return "later:"+plan, "I'd like to go with them."
         return no, "I don't want to go with them."
     if "later:"+plan in choices and bond >= 0 and value >= 20 and roll%2:
         return "later:"+plan, f"I'd rather {phrase(kind)} another time."
-    return no, f"I don't want to {phrase(kind)}."
+    return no, f"I don't like to {phrase(kind)} with them." if liked <= -2 else f"I don't want to {phrase(kind)}."
 
 
 def decide(view, other, choices, count, roll, reason):
     a = view.attributes
     bond = regard(view.relationships[other])
     if any(c.startswith("refuse:") for c in choices) and "refuse:pact" not in choices:
-        return answer(view, choices, bond, roll)
+        return answer(view, other, choices, bond, roll)
     if len(choices) == 1 and choices[0].startswith("invite:"):
         return choices[0], reason or "I'd like company."
     asks = [c for c in choices if c.startswith("ask:")]
@@ -282,7 +284,7 @@ def decide(view, other, choices, count, roll, reason):
     if tell and bond >= 0 and roll%100 < a["sociability"] + 20:
         return tell, "I want to pass this on."
     if invites and bond >= -10 and roll%100 < 15 + a["sociability"]*.6 + bond*.4:
-        values = appeal(view)
+        values = {plan: value + liking(view, other, plan.split("@")[0]) for plan, value in appeal(view).items()}
         best = max(invites, key=lambda c: values.get(c[7:], 0))
         if values.get(best[7:], 0) >= 24:
             return best, "I'd like company while I " + phrase(best[7:].split("@")[0]) + "."

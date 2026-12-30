@@ -14,6 +14,8 @@ ERRAND = 60
 DISTANCE, UNWANTED = 40, 25
 # The pull of doing what they had planned for this part of the day.
 PLANNED = 15
+# Shared activities they can come to like more with one person than another. A meal is a meal, at camp or at the inn.
+SAME = dict(study="study", train="train", gather="gather", work="work", eat="eat", dine="eat", rest="rest") | {watching.KIND: "keep watch"}
 # How much more an activity appeals when it serves their own goal. Buying supplies or work needs a stronger pull than a habit.
 GOAL_BONUS = dict(study=10, train=10, explore=0) | dict.fromkeys(("gather", market.FOOD, "work"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
 
@@ -28,6 +30,13 @@ class Score:
 
 def regard(bond):
     return bond["trust"] + bond["friendship"] - 100 - 2*bond["resentment"]
+
+
+def liking(view, other, kind):
+    """What doing this with them adds or takes away, from -10 to 10. No liking outweighs a wish for distance."""
+    value = view.attributes.get("liking", {}).get(SAME.get(kind), {}).get(other, 50)
+    apart = other in view.attributes.get("distance", ()) or other in view.attributes.get("unwanted", ())
+    return min(0 if apart else 10, max(-10, round((value-50)*.3)))
 
 
 def rest(a):
@@ -267,7 +276,11 @@ def score(view, action, recent) -> Score:
     company = round(max(-20, min(10, tenths/10)))
     if company:
         parts["company"] = company
-    there = {m.subject for m in view.memories if m.kind == "whereabouts" and m.place == action.place} | coming
+    around = {m.subject for m in view.memories if m.kind == "whereabouts" and m.place == action.place}
+    there = around | coming
+    # Only the best company counts, so a crowd does not win by its size.
+    if liked := max((round(liking(view, name, kind) / (1 if name in around else 2)) for name in there), default=0):
+        parts["liking"] = liked
     for key, cost in (("distance", DISTANCE), ("unwanted", UNWANTED)):
         if there & set(a.get(key, ())):
             parts[key] = -cost // (2 if kind in ("sleep", "eat", "dine", medicine.KIND) else 1)
@@ -285,7 +298,7 @@ def spread(traits):
 
 def pull(parts):
     """What the people at a place add or take away."""
-    return sum(parts.get(key, 0) for key in ("company", "distance", "unwanted"))
+    return sum(parts.get(key, 0) for key in ("company", "liking", "distance", "unwanted"))
 
 
 def choose(scores, seed, actor, minute, traits=None):

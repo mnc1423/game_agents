@@ -2,7 +2,7 @@
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
                            WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
-                           APOLOGIES, apologizing, apology_saves, HEARD, STANDING, planning, plan_saves, AFTER, apart, distance_saves, STEPS, goal, goal_saves, BETWEEN, owing, favor_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
+                           APOLOGIES, apologizing, apology_saves, WENT, TOGETHER, liking, liking_saves, HEARD, STANDING, planning, plan_saves, AFTER, apart, distance_saves, STEPS, goal, goal_saves, BETWEEN, owing, favor_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
                            GUESTS, visited, visitor_saves, TIDINGS, tidings, tidings_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
@@ -218,6 +218,10 @@ GROUPS = {
         ("Too tired to dance", ["Ranger","Knight","Friend",TIDINGS[0],20,85], ["rest · camp","rest · camp",False]),
         ("A letter from home", ["Knight","Cleric","Friend",TIDINGS[1],20,20], ["train · training ground","train · training ground",False]),
         ("A friend looks downcast", ["Cleric","Knight","Friend",TIDINGS[2],20,20], ["study · library","study · library",True])]),
+    "Favorite company": (liking, dict(character=NAMES, other=NAMES, activity=list(TOGETHER), went=list(WENT)), [
+        (label, values, expected) for label, values, expected in (
+            ("Training together went well", ["Cleric","Ranger","train","Went well"], ["10 of 17", "study · library", "17 of 17", "train · training ground"]), ("Training together went badly", ["Ranger","Cleric","train","Went badly"], ["17 of 17", "train · training ground", "11 of 17", "train · training ground"]),
+            ("Studying together went well", ["Knight","Wizard","study","Went well"], ["8 of 17", "train · training ground", "16 of 17", "train · training ground"]), ("Never did it together", ["Cleric","Ranger","train","Never done"], ["10 of 17", "study · library", "10 of 17", "study · library"]))]),
     "Others' plans": (planning, dict(character=NAMES, other=NAMES, standing=STANDING, heard=HEARD), [
         (label, ["Wizard","Ranger",standing,heard], expected) for label, standing, heard, expected in (
             ("Told by someone they keep away from", STANDING[0], HEARD[0], ["study · library", "library", "train · training ground"]), ("Heard it from someone else", STANDING[0], HEARD[1], ["study · library", "library", "train · training ground"]),
@@ -302,6 +306,7 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
 
 SAVES = {"Errands and debts": (favor_saves, ("Nothing between them", "With this between them")),
          "Personal goals": (goal_saves, ("Without a goal", "With a goal")),
+         "Favorite company": (liking_saves, ("Without a past", "After it")),
          "Others' plans": (plan_saves, ("Without knowing", "As told")),
          "Keeping away": (distance_saves, ("Without the slap", "After it")),
          "Apologies": (apology_saves, ("Without betrayal", "After betrayal")),

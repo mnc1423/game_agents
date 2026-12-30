@@ -25,6 +25,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 | [19. Errands and debts](#19-errands-and-debts) · **Built** | Asking favors, paying back | Market, promises |
 | [20. Keeping away](#20-keeping-away) · **Built** | A lasting wish for distance after a hurt | Grievances, apologies, sightings |
 | [21. Others' plans](#21-others-plans) · **Built** | Knowing where someone means to be later | Chats, news, keeping away |
+| [22. Favorite company](#22-favorite-company) · **Built** | Liking an activity more with one person than another | Doing things together, invitations |
 
 ## Rules for every step
 
@@ -260,6 +261,16 @@ The original plan follows.
 - **Without a model:** in a 30-day run, characters made 124 plans, carried out 95 and were told of others' plans 152 times. In six more 30-day runs, each result was the same after a restart. Hunger and idle time stayed in the same range as before.
 - **Left out:** plans for tomorrow, and planning something together.
 - **Still open:** whether the model makes plans, mentions them and uses what it hears.
+
+## 22. Favorite company
+
+**Built, not yet checked with a local model.** The [guide](guide.md#simulation) lists the rules.
+
+**What it adds.** Characters come to like an activity more with one person than another, from how it went. It is kept apart from friendship and trust, by character, companion and activity.
+
+- **Without a model:** in six 30-day runs, Knight and Ranger usually came to favor each other for training, and Wizard and Cleric sometimes for studying. Characters did about as much together as before, and hunger and idle time stayed in the same range. Six runs with quarrels gave the same result after a restart.
+- **Left out:** picking companions for a dangerous trip, where protection matters more than fun. That belongs to party invitations.
+- **Still open:** whether the model uses it when it invites someone or answers.
 
 ## After these
 

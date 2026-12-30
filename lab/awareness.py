@@ -9,7 +9,7 @@ import world
 from actions import defending, market, money, searching
 from actions import sleeping
 from motivation.goals import GOALS, HOUR
-from simulation import absence, activities as sim, attack, distance, favors, goals, happenings, letters, plans, shortage, theft, visitors
+from simulation import absence, activities as sim, attack, companions, distance, favors, goals, happenings, letters, plans, shortage, social, theft, visitors
 from simulation.events import Event, Observation
 from simulation.knowledge import share
 from simulation.memory import impressions, memory_text, recall, warmth
@@ -647,6 +647,42 @@ def planning(character, other, standing, heard):
     for title, db in zip(("Without knowing", "As told"), plan_saves(character, other, standing, heard, decided=False)):
         if title == "As told":
             result["Expects them at"] = perspective(db, character).attributes.get("ahead", {}).get(other, {}).get("place", "nowhere")
+        result[title] = decide(db, character)[0]
+        db.close()
+    return result
+
+
+WENT = {"Went well": 65, "Went badly": 35, "Never done": None}
+TOGETHER = {"train": "training ground", "study": "library"}
+
+
+def liking_saves(character, other, activity, went, decided=True):
+    """Someone is where the activity happens. First without a shared past, then after doing it together four times."""
+    if character == other:
+        raise ValueError
+    saves = []
+    for value in (None, WENT[went]):
+        db = stage(character)
+        with db:
+            change(db, other, location=TOGETHER[activity])
+            if value is not None:
+                db.execute("INSERT INTO meta VALUES (?,?)", ("company:"+character, json.dumps({activity: {other: [4, value, START-1440]}})))
+            record(db, Event("seen", START, "look", other, TOGETHER[activity]))
+            save(db, character, Observation("seen", START-30, "seen", "whereabouts", other, None, TOGETHER[activity], f"{other} is at the {TOGETHER[activity]}"))
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def liking(character, other, activity, went):
+    result = {}
+    plan = f"{activity}@{TOGETHER[activity]}"
+    for title, db in zip(("Without a past", "After it"), liking_saves(character, other, activity, went, decided=False)):
+        view = perspective(db, character)
+        # The same invitation with every roll that can matter.
+        yes = sum(social.answer(view, other, ["accept:"+plan, "later:"+plan, "refuse:"+plan], 0, roll)[0].startswith("accept") for roll in range(17))
+        result[title+", says yes"] = f"{yes} of 17"
         result[title] = decide(db, character)[0]
         db.close()
     return result

@@ -8,9 +8,9 @@ Backend only. Start with party invitations and negotiation. Then test whether ch
 
 Checked against the code on 2026-12-31. Details are in the sections below.
 
-- **Needs the GPU:** the three-day check, keeping away and others' plans, all with Qwen.
+- **Needs the GPU:** the three-day check, keeping away, others' plans and favorite company, all with Qwen.
 - **Player's part:** helping two characters make up through private chats.
-- **Characters:** favorite companions for each activity, and a list of needs with priorities.
+- **Characters:** a list of needs with priorities.
 - **Campfire page:** all four characters talking the way they do in the simulation.
 - **Party invitations:** the original first milestone, with pay, danger and revised offers. It exists only as Scenario Lab prototypes.
 
@@ -120,6 +120,9 @@ Other work:
    - [x] Let characters plan one thing a day for the afternoon or evening. It is private until they tell someone.
    - [x] Let others hear about it, pass it on and take it into account when they choose or are invited.
    - [x] Stop counting on a plan once its time is over or the person is seen elsewhere.
+- [x] **22. Favorite company** — Liking an activity more with one person than another.
+   - [x] Remember how each shared activity went, apart from friendship.
+   - [x] Let it weigh in when they invite, answer or choose where to go. A wish to keep away is stronger.
 
 Checks for every step, repeated each time:
 
@@ -146,6 +149,8 @@ Next:
 - [ ] **Others' plans with Qwen** — Needs the GPU:
    - [ ] Do characters plan something, give a fitting reason and carry it out?
    - [ ] Do they tell others about it, and do others use it when they choose or answer an invitation?
+- [ ] **Favorite company with Qwen** — Needs the GPU:
+   - [ ] Do characters invite the people they like doing something with, and turn down those they do not?
 
 ## Internal motivation roadmap
 
@@ -321,7 +326,7 @@ Select a local GGUF using the [Campfire dashboard](docs/models.md#choosing-a-mod
 
 ### Companion preferences across activities
 
-- [ ] Store preferences by character, companion and activity. The mage may trust the knight in combat but prefer the scholar for research. The knight decides independently. Keep personal affection separate from role benefits such as protection.
+- [x] Store preferences by character, companion and activity. The mage may trust the knight in combat but prefer the scholar for research. The knight decides independently. Keep personal affection separate from role benefits such as protection.
 - [ ] For a player invitation, evaluate the actual roster. For automatic planning, compare feasible rosters and include staying home. Check availability and firm boundaries first. A favorite companion cannot cancel an unresolved refusal to share a location.
 - [ ] Score each feasible option once from the same snapshot. Start with willingness for the task, add relevant companion and role bonuses, subtract fatigue and risk. Cap the total companion bonus so larger groups do not always win. Use a stable tie break. Avoid asking characters to repeatedly choose each other.
 - [ ] Distinguish a preference from a condition. If the mage is already willing, accept without the knight. If protection is essential, name that need and allow another qualified defender. Never change the player's roster without consent.

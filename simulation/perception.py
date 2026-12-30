@@ -139,6 +139,7 @@ def tell(db, teller, listener, observation_id):
 
 def together(db, event):
     """Remember the company. Something they agreed to do is remembered as that, once both saw it through."""
+    from . import companions
     for companion in nearby(db, event.location):
         if companion == event.actor or asleep(db, companion):
             continue
@@ -147,7 +148,8 @@ def together(db, event):
                           (companion, event.actor, event.kind, event.minute)).fetchone():
                 for name, other in ((event.actor, companion), (companion, event.actor)):
                     view = Perspective(name, event.minute, event.location, {}, {})
-                    save(db, name, perceive(replace(event, actor=name, target=other), view))
+                    if save(db, name, perceive(replace(event, actor=name, target=other), view)):
+                        companions.shared(db, name, other, event.kind, event.minute)
             continue
         shared = Event(f"{event.event_id}:{companion}", event.minute, "together",
                        event.actor, event.location, companion)
@@ -189,7 +191,9 @@ def perspective(db, actor):
         attrs["festival"] = start
     if mine := goals.senses(db, actor, attrs, minute):
         attrs["goal"] = mine
-    from . import distance, favors, plans
+    from . import companions, distance, favors, plans
+    if liking := companions.opinions(db, actor, minute):
+        attrs["liking"] = liking
     if mine := plans.current(db, actor, minute):
         attrs["plan"] = mine
     if ahead := plans.believed(db, actor, minute):

@@ -5,7 +5,7 @@ import world
 from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, pull, regard, score
-from . import absence, apologies, attack, celebrations, distance, favors, goals, happenings, plans, reviews, shortage, social, theft, visitors
+from . import absence, apologies, attack, celebrations, companions, distance, favors, goals, happenings, plans, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -608,7 +608,7 @@ def overview(db) -> dict:
                                             work=working.blocked(view), dine=dining.blocked(view),
                                             **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
-                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes), plan=(plans.current(db, name, minute) or {}).get("text"), favors=favors.described(db, name, minute),
+                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes), plan=(plans.current(db, name, minute) or {}).get("text"), favorites=companions.favorites(db, name, minute), favors=favors.described(db, name, minute),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
