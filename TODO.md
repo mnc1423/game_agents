@@ -143,6 +143,10 @@ Next:
 - [x] **Sleeping hungry** — Tell them that only eating eases hunger.
 - [x] **Movement** — Walking between places, and simple poses for sleeping, working and more.
 - [x] **Walking animations** — Moving legs and a sitting pose for each character, plus wolves, bandits and the traveler.
+- [x] **Dot art and effects** — A detailed background with the quest places, plus weather, lights and small signs for what everyone does and how they are.
+- [x] **New look for the heroes** — Wizard, Knight, Cleric and Ranger redrawn from new reference pictures.
+- [ ] **Moves for each character** — A sword swing, a spell, a bow shot and a healing prayer for the new look.
+- [ ] **Seen from an angle** — Places as small stages like the new camp, and heroes who face eight directions.
 - [ ] **Three-day check with Qwen** — Paused on day 2 to free the GPU. Run it again from the start, on four saves:
    - [ ] Do characters accept and deliver errands now that they know what a request means?
    - [ ] Do hungry characters eat or ask for food before they reach 100 hunger?

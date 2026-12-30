@@ -11,14 +11,14 @@ SIDE = 3
 # Where each leg is, as (first row, last row, first column, last column). "gap" is what shows where a leg was, down to row "hem".
 # "loose" parts swing against the step. "fold" is the rows a seated figure loses, except in the "whole" columns.
 FIGURES = {
-    "wizard": dict(size=(34, 59), legs=[[(43, 48, 11, 14), (49, 59, 9, 14)], [(43, 48, 20, 23), (49, 59, 20, 27)]],
-                   gap=(6, 52, 58), hem=48, loose=[(44, 52, 0, 5), (44, 52, 28, 34)], fold=(46, 53)),
-    "knight": dict(size=(51, 60), legs=[[(48, 55, 13, 21), (56, 60, 10, 20)], [(48, 60, 26, 37)]],
-                   gap=(20, 17, 30), hem=51, loose=[(46, 56, 0, 9)], fold=(49, 55), whole=[(0, 11), (36, 51)]),
-    "cleric": dict(size=(48, 58), legs=[[(56, 58, 13, 21)], [(56, 58, 26, 35)]],
-                   gap=(24, 16, 32), hem=0, loose=[(46, 55, 0, 41)], fold=(42, 49)),
-    "ranger": dict(size=(36, 47), legs=[[(39, 43, 9, 14), (44, 47, 8, 14)], [(39, 43, 21, 26), (44, 47, 21, 27)]],
-                   gap=(20, 18, 30), hem=40, loose=[(34, 42, 0, 7)], fold=(39, 43)),
+    "wizard": dict(size=(26, 41), legs=[[(35, 37, 9, 13), (38, 40, 7, 13)], [(35, 36, 15, 20), (37, 40, 15, 22)]],
+                   gap=(20, 14, 28), hem=36, loose=[(30, 38, 0, 6), (30, 36, 22, 25)], fold=(35, 37)),
+    "knight": dict(size=(38, 46), legs=[[(36, 39, 12, 17), (40, 45, 10, 17)], [(36, 45, 19, 25)]],
+                   gap=(20, 14, 28), hem=37, loose=[(34, 42, 0, 6)], fold=(37, 40), whole=[(0, 9), (27, 37)]),
+    "cleric": dict(size=(40, 46), legs=[[(44, 45, 13, 18)], [(44, 45, 21, 27)]],
+                   gap=(20, 14, 28), hem=0, loose=[(37, 43, 0, 35)], fold=(35, 39)),
+    "ranger": dict(size=(31, 41), legs=[[(31, 36, 9, 14), (37, 40, 8, 14)], [(31, 36, 16, 21), (37, 40, 16, 23)]],
+                   gap=(20, 14, 28), hem=33, loose=[(31, 37, 0, 6)], fold=(32, 35)),
     "bandit": dict(legs=2),
 }
 # For each picture: how far the left and the right foot are forward and lifted, and how high the body is.
