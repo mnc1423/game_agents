@@ -80,6 +80,7 @@ KINDS = {
     "space": (45, 0, "{a} asked {b} for some distance", None),
     "respected": (30, 1, "{a} left {b} alone for a day as asked", None),
     "pressed": (30, -1, "{a} came up to {b} despite being asked to keep away", (None, "{person} keeps coming up to you when you want distance")),
+    "plan": (50, 0, "{fact}", None),
     "aim": (45, 0, "{fact}", None),
     "achieved": (60, 0, "{fact}", None),
     "fellshort": (45, 0, "{fact}", None),
@@ -91,7 +92,7 @@ KINDS = {
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts, stated elsewhere while they matter.
-PASSING = ("space", "clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
+PASSING = ("plan", "space", "clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
@@ -227,7 +228,8 @@ def memory_text(actor, e):
     said = phrase.format(a=a, b=b, fact=retold(actor, e.fact))
     if e.source.startswith("told:"):
         said = retold(e.source[5:], said, "they")
-    text = sentence(prefix + said + " " + ago(e.age))
+    # What someone will do is about later, not about when it was decided.
+    text = sentence(prefix + said + ("" if e.kind == "plan" else " " + ago(e.age)))
     if e.kind == "talked" and e.source == "self" and " said: " in e.fact:
         text += " " + e.fact
     return text

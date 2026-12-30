@@ -11,7 +11,7 @@ from actions import celebrating, food, lost, market, money, searching, visiting,
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from motivation.goals import GOALS
-from simulation import apologies, attack, distance, favors, goals, theft
+from simulation import apologies, attack, distance, favors, goals, plans, theft
 from simulation.clock import Clock
 from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
@@ -42,13 +42,18 @@ def company(view, place):
             feeling = ", whom you are keeping away from" if m.subject in view.attributes.get("distance", ()) else ", whom you resent" if value <= -60 else ", a close friend" if value >= 50 else ""
             when = "is there now" if place == view.location else f"was there {ago(view.minute-m.minute)}"
             notes.append(f"{m.subject}{feeling}, {when}")
+    for name, plan in view.attributes.get("ahead", {}).items():
+        if plan["place"] == place and not any(m.subject == name and m.place == place for m in view.memories):
+            notes.append(f"{name}{', whom you are keeping away from' if name in view.attributes.get('distance', ()) else ''}, who planned to be there this {plan['part']}")
     return " (" + "; ".join(notes) + ")" if notes else " (nobody there that you know of)"
 
 
 def around(view, partner):
     """Who else was last seen at each other place, for deciding on an invitation there."""
-    return {m.place: company(replace(view, memories=[n for n in view.memories if n.subject != partner]), m.place)
-            for m in view.memories if m.subject != partner and m.place != view.location}
+    ahead = {name: plan for name, plan in view.attributes.get("ahead", {}).items() if name != partner}
+    others = replace(view, memories=[m for m in view.memories if m.subject != partner], attributes=view.attributes | dict(ahead=ahead))
+    places = {m.place for m in others.memories} | {plan["place"] for plan in ahead.values()}
+    return {place: company(others, place) for place in sorted(places - {view.location})}
 
 
 def options(db, actor):
@@ -289,6 +294,24 @@ def aim(model, db, actor, keys, *, base, token=None, seed=7):
     return dict(choice=reply["choice"], thought=reply["thought"].strip())
 
 
+def intend(model, db, actor, keys, *, base, token=None, seed=7):
+    """What to do later today, if anything."""
+    _, opening = notes(db, actor)
+    order = sorted([*keys, plans.NONE], key=lambda k: hashlib.sha256(f"{seed}:{actor}:{k}".encode()).digest())
+    system = (opening + "Decide whether to plan something for later today. You can still change your mind, and nobody knows unless you tell them.\n"
+              "choice: the ID of what you pick.\n"
+              "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.")
+    view = perspective(db, actor)
+    user = "What you could plan:\n" + "\n".join(
+        f"- {k}: " + ("nothing, see how the day goes" if k == plans.NONE else plans.words(k) + company(view, k.split("@")[1].split(":")[0]).replace(" (nobody there that you know of)", "")) for k in order)
+    schema = dict(type="object", additionalProperties=False, required=["choice", "thought"], properties=dict(
+        choice=dict(type="string", enum=order), thought=dict(type="string", maxLength=220)))
+    reply = request(model, system, user, schema, base, token, seed, .6, 120)
+    if reply["choice"] not in order:
+        raise ValueError("Invalid plan")
+    return dict(choice=reply["choice"], thought=reply["thought"].strip())
+
+
 def same_words(a, b):
     return re.findall(r"\w+", a.lower()) == re.findall(r"\w+", b.lower())
 
@@ -359,6 +382,9 @@ class Mind:
 
     def aim(self, db, actor, keys):
         return self.ask(aim, db, actor, ":goal", keys)
+
+    def intend(self, db, actor, keys):
+        return self.ask(intend, db, actor, ":plan", keys)
 
     def turn(self, db, actor, other, lines, choices, reason=""):
         return self.ask(turn, db, actor, f":{other}:{len(lines)}", other, lines, choices, reason)

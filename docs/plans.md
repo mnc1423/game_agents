@@ -24,6 +24,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 | [18. Personal goals](#18-personal-goals) · **Built** | Plans that last for days | Ambitions, activities, coins |
 | [19. Errands and debts](#19-errands-and-debts) · **Built** | Asking favors, paying back | Market, promises |
 | [20. Keeping away](#20-keeping-away) · **Built** | A lasting wish for distance after a hurt | Grievances, apologies, sightings |
+| [21. Others' plans](#21-others-plans) · **Built** | Knowing where someone means to be later | Chats, news, keeping away |
 
 ## Rules for every step
 
@@ -248,7 +249,17 @@ The original plan follows.
 - **Without a model:** in six 30-day runs with 28 slaps in all, there were 34 requests for space and 20 accepted apologies. With no hurt, results stay exactly as they were. After a hurt, two characters walk out on each other about three times as often as before, and idle and eat about as much.
 - **Changed after the first runs:** characters asked for space almost every day, up to 47 times in 30 days, and nobody got to apologize. Asking again now needs a refusal or someone coming over anyway, at most three times for one hurt.
 - **Left out:** quarrels never start on their own. They need the button, also with **Random events** on.
-- **Still open:** whether the model uses these choices, and whether it avoids places for the right reason. Nobody knows of another person's plans for later unless they were told, so only sightings count.
+- **Still open:** whether the model uses these choices, and whether it avoids places for the right reason.
+
+## 21. Others' plans
+
+**Built, not yet checked with a local model.** The [guide](guide.md#simulation) lists the rules.
+
+**What it adds.** Each character can plan one thing for later in the day. The plan is private until they tell someone, and then it travels like other news. Someone who hears that a person they keep away from will be at the library can go elsewhere, or put off an invitation there, before that person arrives.
+
+- **Without a model:** in a 30-day run, characters made 124 plans, carried out 95 and were told of others' plans 152 times. In six more 30-day runs, each result was the same after a restart. Hunger and idle time stayed in the same range as before.
+- **Left out:** plans for tomorrow, and planning something together.
+- **Still open:** whether the model makes plans, mentions them and uses what it hears.
 
 ## After these
 

@@ -9,8 +9,9 @@ import world
 from actions import defending, market, money, searching
 from actions import sleeping
 from motivation.goals import GOALS, HOUR
-from simulation import absence, activities as sim, attack, distance, favors, goals, happenings, letters, shortage, theft, visitors
+from simulation import absence, activities as sim, attack, distance, favors, goals, happenings, letters, plans, shortage, theft, visitors
 from simulation.events import Event, Observation
+from simulation.knowledge import share
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
 from simulation.helping import helpable
@@ -598,6 +599,55 @@ def apologizing(character, other, before):
     result = {}
     for title, db in zip(("Without betrayal", "After betrayal"), apology_saves(character, other, before, False)):
         result[title] = any(s.kind == "apologize@"+other for s in social.scores(db, perspective(db, character)))
+        db.close()
+    return result
+
+
+HEARD = ["Told by them", "Told by someone else", "Told, but saw them go to the inn", "Not told"]
+
+
+STANDING = ["Keeping away from them", "A friend", "Nothing special"]
+
+
+def plan_saves(character, other, standing, heard, decided=True):
+    """Noon, with someone who means to study at the library that afternoon. First without knowing it, then as told."""
+    if character == other:
+        raise ValueError
+    third = next(n for n in NAMES if n not in (character, other))
+    saves = []
+    for told in (False, True):
+        db = stage(character)
+        with db:
+            for name in (other, third):
+                change(db, name, location="camp")
+            if standing == STANDING[0]:
+                world.apply_change(db, world.load(db), dict(kind="struck", actor=character, target=other))
+                distance.act(db, character, "distance@"+other, START, "that slap still hurts")
+            elif standing == STANDING[1]:
+                db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS["Friend"]), character, other))
+            plans.make(db, perspective(db, other), "study@library:afternoon", "it suits them")
+            route = [other, character] if heard != HEARD[1] else [other, third, character]
+            for teller, listener in zip(route, route[1:]) if told and heard != HEARD[3] else ():
+                key, = db.execute("SELECT id FROM observations WHERE observer=? AND kind='plan'", (teller,)).fetchone()
+                share(db, teller, listener, key, START, "camp")
+            db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(START+180),))
+            if heard == HEARD[2]:
+                sim.start(db, "work", other)
+            else:
+                # Out of sight, so only what they were told can matter.
+                change(db, other, location="road")
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def planning(character, other, standing, heard):
+    result = {}
+    for title, db in zip(("Without knowing", "As told"), plan_saves(character, other, standing, heard, decided=False)):
+        if title == "As told":
+            result["Expects them at"] = perspective(db, character).attributes.get("ahead", {}).get(other, {}).get("place", "nowhere")
+        result[title] = decide(db, character)[0]
         db.close()
     return result
 

@@ -12,6 +12,8 @@ IDLE_BELOW = 15
 ERRAND = 60
 # Going where someone they keep away from was last seen, or where someone who asked for distance is. Sleep and food matter more.
 DISTANCE, UNWANTED = 40, 25
+# The pull of doing what they had planned for this part of the day.
+PLANNED = 15
 # How much more an activity appeals when it serves their own goal. Buying supplies or work needs a stronger pull than a habit.
 GOAL_BONUS = dict(study=10, train=10, explore=0) | dict.fromkeys(("gather", market.FOOD, "work"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
 
@@ -216,6 +218,8 @@ def score(view, action, recent) -> Score:
         parts["goal"] = parts.get("goal", 0) + GOAL_BONUS[kind]
     if kind in a.get("errands", ()):
         parts["promise"] = ERRAND
+    if (plan := a.get("plan")) and plan["kind"] == kind and plan["begins"] <= view.minute:
+        parts["planned"] = PLANNED
     if kind == "gather":
         # Someone already seen heading to the forest can cover a small shortage.
         parts["coverage"] = -food.FOREST_COVERAGE * sum(
@@ -255,10 +259,15 @@ def score(view, action, recent) -> Score:
         if memory.kind != "whereabouts" or memory.place != action.place:
             continue
         tenths += regard(view.relationships[memory.subject]) + 10 * view.warmth.get(memory.subject, 0)
+    # Those who said they would be there meanwhile. A plan can change, so it counts for less than seeing them.
+    seen = {m.subject for m in view.memories if m.kind == "whereabouts"}
+    coming = {name for name, plan in a.get("ahead", {}).items() if plan["place"] == action.place and name not in seen
+              and plan["begins"] < view.minute+action.duration_minutes and view.minute < plan["ends"]}
+    tenths += sum(regard(view.relationships[name]) / 2 for name in sorted(coming))
     company = round(max(-20, min(10, tenths/10)))
     if company:
         parts["company"] = company
-    there = {m.subject for m in view.memories if m.kind == "whereabouts" and m.place == action.place}
+    there = {m.subject for m in view.memories if m.kind == "whereabouts" and m.place == action.place} | coming
     for key, cost in (("distance", DISTANCE), ("unwanted", UNWANTED)):
         if there & set(a.get(key, ())):
             parts[key] = -cost // (2 if kind in ("sleep", "eat", "dine", medicine.KIND) else 1)

@@ -197,7 +197,8 @@ def answer(view, choices, bond, roll):
         return no, "I don't trust them."
     if "@" in plan and not plan.startswith("ask:"):
         place = plan.split("@")[1]
-        if who := next((m.subject for m in view.memories if m.kind == "whereabouts" and m.place == place and m.subject in a.get("distance", ())), None):
+        if who := (next((m.subject for m in view.memories if m.kind == "whereabouts" and m.place == place and m.subject in a.get("distance", ())), None)
+                or next((n for n, p in a.get("ahead", {}).items() if p["place"] == place and p["begins"] < view.minute+120 and n in a.get("distance", ())), None)):
             later = "later:"+plan
             return (later if later in choices and bond >= 0 else no), f"{who} may be there."
     if plan in AIDS:

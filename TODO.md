@@ -6,12 +6,12 @@ Backend only. Start with party invitations and negotiation. Then test whether ch
 
 ## What is left
 
-Checked against the code on 2026-12-30. Details are in the sections below.
+Checked against the code on 2026-12-31. Details are in the sections below.
 
-- **Needs the GPU:** the three-day check and the check of keeping away, both with Qwen.
+- **Needs the GPU:** the three-day check, keeping away and others' plans, all with Qwen.
 - **Simulation page:** comparing two runs from the same save.
 - **Player's part:** helping two characters make up through private chats.
-- **Characters:** favorite companions for each activity, a list of needs with priorities, and knowing what others plan to do later.
+- **Characters:** favorite companions for each activity, and a list of needs with priorities.
 - **Campfire page:** all four characters talking the way they do in the simulation.
 - **Party invitations:** the original first milestone, with pay, danger and revised offers. It exists only as Scenario Lab prototypes.
 
@@ -117,6 +117,10 @@ Other work:
 - [x] **18. Personal goals** — One goal at a time that lasts for days.
 - [x] **19. Errands and debts** — Ask someone to buy something, and pay them back.
 - [x] **20. Keeping away** — A lasting wish for distance after a hurt, separate from the memory and the feelings.
+- [x] **21. Others' plans** — Knowing where someone means to be later.
+   - [x] Let characters plan one thing a day for the afternoon or evening. It is private until they tell someone.
+   - [x] Let others hear about it, pass it on and take it into account when they choose or are invited.
+   - [x] Stop counting on a plan once its time is over or the person is seen elsewhere.
 
 Checks for every step, repeated each time:
 
@@ -140,6 +144,9 @@ Next:
    - [ ] After a slap, do characters keep away, ask for space or carry on, and do they give the right reason?
    - [ ] Do they turn down an invitation to a place where that person was last seen?
    - [ ] Do they ever decide that it is over?
+- [ ] **Others' plans with Qwen** — Needs the GPU:
+   - [ ] Do characters plan something, give a fitting reason and carry it out?
+   - [ ] Do they tell others about it, and do others use it when they choose or answer an invitation?
 
 ## Internal motivation roadmap
 
@@ -275,7 +282,7 @@ In the ProjectNF opening, Lumi asks for space (00:01), the journal shows Yayo sl
 - [x] Before choosing an activity or answering an invitation, check who Wizard expects at that location during that time, including people outside her party. Check active boundaries even when the incident falls outside the three memories retrieved for dialogue.
 - [x] If Ranger is expected, let Wizard keep her own plans, suggest another time or go elsewhere. If Ranger arrives unexpectedly, let Wizard ask for space or leave when she notices. She need not retell the incident every time.
 - [x] Let Wizard reconsider after an apology or later interactions. Neither an apology nor a better mood automatically clears the boundary. If she decides she is comfortable again, keep the memory.
-- [ ] Test the same invitation with Ranger present, absent and scheduled later. Only the known overlap should trigger avoidance. Repeat after a restart and after several unrelated events. Verify that Cleric can still attend with Wizard. *Tested except for “scheduled later”: characters know where someone was seen, not what they plan.*
+- [x] Test the same invitation with Ranger present, absent and scheduled later. Only the known overlap should trigger avoidance. Repeat after a restart and after several unrelated events. Verify that Cleric can still attend with Wizard. *“Scheduled later” is tested without a model.*
 
 ### Player-led reconciliation and continued progress
 

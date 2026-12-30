@@ -5,7 +5,7 @@ import world
 from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, pull, regard, score
-from . import absence, apologies, attack, celebrations, distance, favors, goals, happenings, reviews, shortage, social, theft, visitors
+from . import absence, apologies, attack, celebrations, distance, favors, goals, happenings, plans, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -57,6 +57,7 @@ def begin(db, kind, view, place, partner=None) -> Event | None:
     if kind == medicine.KIND:
         db.execute("UPDATE characters SET profile=json_set(profile,'$.medicine',json_extract(profile,'$.medicine')-1) WHERE name=?", (actor,))
     clock.queue.schedule(event)
+    plans.started(db, actor, kind, view.minute)
     return event
 
 
@@ -290,11 +291,29 @@ def set_goal(db, actor, mind):
     goals.take(db, actor, *((pick["choice"], view.minute, pick["thought"]) if pick else (keys[0], view.minute, "it suits them")))
 
 
+def set_plan(db, actor, mind):
+    """Once a day, they may decide on something for later."""
+    view = perspective(db, actor)
+    keys = plans.candidates(db, view)
+    if not keys:
+        return
+    ask = getattr(mind, "intend", None)
+    pick = ask(db, actor, keys) if ask else None
+    if not pick:
+        # Without a model, what appeals to them most, at a time that varies.
+        appeal = {(s.kind, s.place): s.total for s in options_for(db, view) if s.kind in plans.KINDS}
+        kind, place = max(appeal, key=lambda k: (appeal[k], k), default=(None, None))
+        fitting = [key for key in keys if key.startswith(f"{kind}@{place}:")]
+        pick = dict(choice=fitting[happenings.roll(db, "plan", actor, view.minute) % len(fitting)] if fitting else plans.NONE, thought="it suits them")
+    plans.make(db, view, pick["choice"], pick["thought"])
+
+
 def choose_next(db, actor, mind=None):
     if db.execute("SELECT 1 FROM events WHERE actor=? AND done=0 AND kind!='react'", (actor,)).fetchone():
         return
     if autonomous(db):
         set_goal(db, actor, mind)
+        set_plan(db, actor, mind)
     view = perspective(db, actor)
     if pick := own_choice(db, actor, mind):
         return carry_out(db, view, pick, mind)
@@ -589,7 +608,7 @@ def overview(db) -> dict:
                                             work=working.blocked(view), dine=dining.blocked(view),
                                             **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
-                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes), favors=favors.described(db, name, minute),
+                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes), plan=(plans.current(db, name, minute) or {}).get("text"), favors=favors.described(db, name, minute),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),

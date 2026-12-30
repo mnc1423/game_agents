@@ -8,7 +8,7 @@ import re
 from actions.defending import WARNING
 from actions.visiting import OPEN, STAYS
 from actions import celebrating, market, scarcity, watching, weather
-from . import absence, attack, celebrations, goals, shortage, theft, visitors
+from . import absence, attack, celebrations, goals, plans, shortage, theft, visitors
 from .events import Event, Observation, phrase
 from .memory import DAY, PASSING, ago, episodes, memory_text
 from .perception import move, save, tell
@@ -26,6 +26,7 @@ NEWSWORTHY = {"betrayed": "betray", "struck": "slap|hit|struck", "rescued": "res
               "stranger": "stranger", "caught": "caught|thief", "confessed": "admit|confess|stole|gave back",
               "scarce": "forest|gather|harvest|berr", "plenty": "forest|gather|harvest", "dear": "price|cost|coin|expensive",
               "cheap": "price|cost|coin", "spoiled": "spoil|rot",
+              "plan": r"(plan|going|will|'ll|head).*(afternoon|evening)|(afternoon|evening).*(plan|going|will|'ll|head)",
               "aim": GOAL_WORDS, "achieved": GOAL_WORDS, "fellshort": "fail", "gaveup": "g(i|a)ve(n)? up",
               "forgot": "errand|forgot|never", "lent": "lent|loan|borrow|owe", "gave": "gave|coins", "repaid": "paid", "unpaid": "paid|owe|debt", "forgave": "debt|owe",
               "clouds": "cloud|storm", "soldout": "sold out|run out|ran out|market.*(no|empty)"}
@@ -133,10 +134,12 @@ def untold(db, actor, other, minute):
         "SELECT fact FROM observations WHERE observer=? AND kind='told' AND other=?", (actor, other))}
     aim = goals.get(db, actor)
     recent, missing = fresh(db, actor, minute), absence.absent(db, actor, minute, recent=True)
+    ahead = plans.news(db, actor, minute)
     found = [e for e in episodes(db, actor, minute)
              if e.kind in NEWSWORTHY and not near(e, [other]) and not (e.kind == "attended" and other in e.fact) and str(e.id) not in told and e.strength >= 10
              and (e.age <= recent[e.kind] if e.kind in recent else e.kind != "absent" or missing.get(e.other, {}).get("fact") == e.fact)
              and (e.kind != "searched" or e.other in missing)
+             and (e.kind != "plan" or (e.subject, e.fact) in ahead)
              # Of goals, only their own present one is worth announcing.
              and (e.kind != "aim" or (e.subject == actor and minute-e.age == aim.get("since")))]
     return sorted(found, key=lambda e: (e.kind != "tracks", e.kind != "clouds", e.kind != "absent", -e.strength))

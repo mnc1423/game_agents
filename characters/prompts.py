@@ -74,6 +74,8 @@ def wording(kind, a):
         text = text.replace("{test}", GOALS[goal["key"]].test)
         if serves(goal, kind):
             text += ". Counts toward your goal"
+    if (plan := a.get("plan")) and plan["kind"] == kind:
+        text += f". You planned this for this {plan['text'].rsplit(' ', 1)[1]}"
     if kind in a.get("errands", ()):
         text += f". You told {' and '.join(a['errands'][kind])} you would bring them this"
     if kind == "gather" and a.get("scarce"):

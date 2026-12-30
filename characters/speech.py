@@ -11,7 +11,7 @@ from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, apologies, attack, celebrations, distance, favors, goals, letters, shortage, theft, visitors
+from simulation import absence, apologies, attack, celebrations, distance, favors, goals, letters, plans, shortage, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -230,6 +230,7 @@ def context(db, actor, partner=None):
     return {
         "Personality": strong + learned,
         "Goal": goals.described(a, minute),
+        "Plan": plans.described(db, actor, minute),
         "Outlook": outlook or ["steady"],
         "Feelings": feelings or ["calm"],
         "Body": body or ["rested and well"],
@@ -249,6 +250,7 @@ def context(db, actor, partner=None):
         "Party": [f"{n} is a party companion. Nothing between you comes to mind."
                   for n in PROFILES if n != actor and n not in known],
         "Decision": [decision_text(db, view)],
+        "Others' plans": plans.heard(db, actor, minute),
         "Not known": [f"You do not know where {n} is." for n in PROFILES
                       if n != actor and n not in {m.subject for m in view.memories if m.kind == "whereabouts"}],
     }

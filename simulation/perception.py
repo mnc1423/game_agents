@@ -189,7 +189,11 @@ def perspective(db, actor):
         attrs["festival"] = start
     if mine := goals.senses(db, actor, attrs, minute):
         attrs["goal"] = mine
-    from . import distance, favors
+    from . import distance, favors, plans
+    if mine := plans.current(db, actor, minute):
+        attrs["plan"] = mine
+    if ahead := plans.believed(db, actor, minute):
+        attrs["ahead"] = ahead
     if apart := distance.active(db, actor):
         attrs["distance"] = list(apart)
     if unwanted := distance.asked(db, actor, minute):

@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from lab.awareness import NAMES, START, change, stage
-from simulation import activities as sim, goals, social
+from simulation import activities as sim, goals, plans, social
 from simulation.events import Event
 from simulation.knowledge import news
 from simulation.perception import perspective, record
@@ -49,6 +49,7 @@ class Social(unittest.TestCase):
             change(db, "Wizard", health=20)
             db.execute("UPDATE meta SET value='1' WHERE key='autonomous'")
             goals.later(db, "Cleric", START)
+            plans.put(db, "Cleric", dict(day=START//1440))
             sim.choose_next(db, "Cleric")
         note, = db.execute("SELECT note FROM journal ORDER BY id LIMIT 1").fetchone()
         self.assertIn("offer Knight help", note)
@@ -113,6 +114,7 @@ class Social(unittest.TestCase):
             db = self.save(loneliness=100)
             with db, patch.object(social, "scores", side_effect=AssertionError):
                 goals.later(db, "Cleric", START)
+                plans.put(db, "Cleric", dict(day=START//1440))
                 db.execute("UPDATE meta SET value=? WHERE key='autonomous'", (str(int(auto)),))
                 sim.choose_next(db, "Cleric", model)
             if model:
