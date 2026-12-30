@@ -14,13 +14,12 @@ from models.model_catalog import ModelError, discover, runner, server_binary
 
 import mindmap
 import world
-from simulation import activities, happenings
+from simulation import activities, apologies, happenings
 from models.agent import Mind, decide as decide_action
 from simulation.helping import helpable
 from simulation.perception import asleep
 from simulation.talking import chat, partners
-from lab.awareness import help_saves, talk_saves
-from lab.scenarios import arguments, suite, evaluate, hear, choose
+from lab.scenarios import SAVES, arguments, suite, evaluate, hear, choose
 from characters.speech import context, speak
 from characters.personalities import MISSIONS
 from models.check_model import decide
@@ -194,13 +193,16 @@ class Handler(BaseHTTPRequestHandler):
             group, values = data["group"], data["values"]
             chatting = data.get("talk") is True
             if chatting:
-                if group not in ("Talking", "Helping"):
-                    return self.reply({"error": "Select a Talking or Helping case."}, 400)
-                other_side, db = (help_saves if group == "Helping" else talk_saves)(**arguments(group, values), decided=False)
+                if group not in ("Talking", "Helping", "Apologies"):
+                    return self.reply({"error": "Select a Talking, Helping or Apologies case."}, 400)
+                other_side, db = SAVES[group][0](**arguments(group, values), decided=False)
                 other_side.close()
                 aid = None
                 if group == "Helping":
                     aid = next(iter(helpable(db, values[0]).get(values[1], [])), None)
+                if group == "Apologies" and not apologies.available(db, *values[:2], activities.Clock(db).minute):
+                    db.close()
+                    return self.reply({"error": "They asked for time. A day has not passed yet."}, 400)
                 if not aid and (group == "Helping" or values[1] not in partners(db, values[0])):
                     db.close()
                     return self.reply({"error": "There is no help to offer them now." if group == "Helping" else
@@ -229,7 +231,8 @@ class Handler(BaseHTTPRequestHandler):
             base = runner.endpoint(model)
             if chatting:
                 with db:
-                    result = chat(db, *values[:2], Mind(model.name, base, runner.token), aid=aid)
+                    opening = dict(apologize=True) if group == "Apologies" else dict(aid=aid)
+                    result = chat(db, *values[:2], Mind(model.name, base, runner.token), **opening)
                     if result is None:
                         raise ValueError
             elif deciding:

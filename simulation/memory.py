@@ -7,6 +7,7 @@ KINDS = {
     "rescued": (90, 1, "{b} rescued {a}", ("You have rescued {person} again and again", "{person} has rescued you again and again")),
     "failure": (60, 0, "{a} and {b} failed a quest", "You often fail quests with {person}"),
     "success": (50, 1, "{a} and {b} completed a quest", "You often complete quests with {person}"),
+    "apology": (50, 0, "{fact}", None),
     "repair": (50, 1, "{a} accepted an apology from {b}", "You often make amends with {person}"),
     "help": (30, 1, "{a} and {b} helped villagers", "You often help villagers with {person}"),
     "avoided": (25, -1, "{a} walked out to avoid {b}", ("{person} keeps walking out on you", "You keep walking out on {person}")),
@@ -149,9 +150,11 @@ def impressions(db, actor, minute):
                 continue
             if count < (6 if kind == "together" else 3) or importance*count <= best:
                 continue
-            best = importance*count
             if isinstance(phrase, tuple):
                 phrase = phrase[subject == actor]
+                if phrase is None:
+                    continue
+            best = importance*count
             result[person] = phrase.format(person=person) + "."
     return result
 
@@ -160,10 +163,10 @@ def warmth(db, actor, minute):
     # Only the strongest memory of each kind counts, so routine contact cannot pile up.
     strongest = defaultdict(dict)
     memories = list(personal(db, actor, minute))
-    denied = {(person, e.age) for person, e in memories if e.kind == "denied"}
+    neutral_chats = {(person, e.age) for person, e in memories if e.kind in ("denied", "apology")}
     for person, e in memories:
-        # A refused request does not also count as a friendly chat.
-        if e.kind == "talked" and (person, e.age) in denied:
+        # Neither an apology nor a refused request counts as a friendly chat.
+        if e.kind == "apology" or (e.kind == "talked" and (person, e.age) in neutral_chats):
             continue
         if e.kind in ("betrayed", "rescued", "refused", "aided", "denied", "accused", "protected", "gift") and actor != e.subject:
             continue

@@ -563,3 +563,39 @@ def helping(character, other, bond, condition, before):
     why = "they look fine" if condition == "Fine" else {
         HELPED[0]: "it shows", HELPED[1]: "they were just helped", HELPED[2]: "they turned help down"}[before]
     return {"Can offer to": " or ".join(words[aid] for aid in aids) or "nothing", "Why": why}
+
+
+APOLOGIES = ["No apology yet", "Asked for time 6 hours ago", "Asked for time a day ago"]
+
+
+def apology_saves(character, other, before, decided=True):
+    """The same two people, with and without a betrayal two days ago."""
+    from simulation import social
+    from simulation.talking import chat
+    if character == other:
+        raise ValueError
+    calm, hurt = stage(character), stage(character)
+    for db in (calm, hurt):
+        with db:
+            change(db, other, location="camp", forgivingness=35)
+            if db is hurt:
+                db.execute("UPDATE meta SET value=? WHERE key='minute'", (START-2880,))
+                world.apply_change(db, world.load(db), dict(kind="betrayed", actor=other, target=character))
+                if before != APOLOGIES[0]:
+                    elapsed = 360 if before == APOLOGIES[1] else 1440
+                    db.execute("UPDATE meta SET value=? WHERE key='minute'", (START-elapsed,))
+                    chat(db, character, other, social, apologize=True)
+                db.execute("UPDATE meta SET value=? WHERE key='minute'", (START,))
+            if decided:
+                db.execute("UPDATE meta SET value='1' WHERE key='autonomous'")
+                sim.choose_next(db, character)
+    return calm, hurt
+
+
+def apologizing(character, other, before):
+    from simulation import social
+    result = {}
+    for title, db in zip(("Without betrayal", "After betrayal"), apology_saves(character, other, before, False)):
+        result[title] = any(s.kind == "apologize@"+other for s in social.scores(db, perspective(db, character)))
+        db.close()
+    return result

@@ -9,7 +9,7 @@ from .events import at, phrase
 from .helping import helpable, requests
 from .knowledge import untold
 from .memory import KINDS, retold
-from . import attack, theft
+from . import apologies, attack, theft
 from .talking import partners, promise_actions
 
 
@@ -81,6 +81,10 @@ def scores(db, view):
         bond = regard(view.relationships[other])
         common = dict(company=round(bond*.22), tired=-penalty)
         if other in here:
+            item = apologies.available(db, view.actor, other, view.minute)
+            if item and (parts := apologies.motive(view, other, item)):
+                parts["tired"] = -penalty
+                found.append(Score("apologize@"+other, sum(parts.values()), parts))
             talk = dict(common, sociability=round(.88*a["sociability"]), lonely=round(.55*a["loneliness"]))
             if a.get("absent"):
                 talk["worry"] = 20
@@ -90,6 +94,8 @@ def scores(db, view):
             found.append(Score(f"ask:{aid}@{other}", sum(parts.values()), parts))
         for aid in aids.get(other, ()):
             parts = dict(common, need=32 if aid in ("tend", "nurse") else 23, care=round(.75*a["compassion"]))
+            if apologies.incidents(db, view.actor, other, view.minute):
+                parts["amends"] = 12
             if aid in ("tend", "nurse"):
                 # Sleepiness alone need not stop someone from treating a wound or an illness.
                 parts["tired"] = -tired_penalty(max(a["fatigue"], 100-a["energy"], 100-a["health"]))
@@ -104,7 +110,7 @@ def scores(db, view):
         found.append(Score("steal@"+other, sum(parts.values()), parts))
     if sleeping.night(view.minute):
         for i, option in enumerate(found):
-            if option.kind.startswith(("talk@", "look:")):
+            if option.kind.startswith(("talk@", "apologize@", "look:")):
                 found[i] = Score(option.kind, option.total-sleeping.NIGHT_COST,
                                  dict(option.parts, night=-sleeping.NIGHT_COST), option.place)
     return found
@@ -119,6 +125,8 @@ def pick(view, choice):
     verb, _, plan = kind.partition(":")
     if verb == "ask":
         why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.", comfort="I don't want to be alone with this.").get(plan, "I could use a meal.")
+    elif verb == "apologize":
+        why = f"I owe {other} an apology."
     elif verb == "protect":
         why = f"Nobody touches {other}."
     elif verb == "gift":
@@ -266,6 +274,17 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
     seed, = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()
     key = f"{seed}:chat:{view.minute}:{speaker}:{listener}:{len(spoken)}"
     roll, variant, mood = hashlib.sha256(key.encode()).digest()[:3]
+    if "accept:apology" in choices:
+        item = apologies.available(db, listener, speaker, view.minute)
+        choice, thought = apologies.answer(view, listener, item, roll)
+        return dict(choice=choice, thought=thought, say=apologies.VOICE[speaker][choice.split(":")[0]], feeling="same")
+    if "apologize" in choices:
+        item = apologies.available(db, speaker, listener, view.minute)
+        parts = apologies.motive(view, listener, item)
+        if len(choices) == 1 or parts and sum(parts.values()) >= 45 + roll%21:
+            words = apologies.VOICE[speaker]["apologize"].format(item.description("you"))
+            return dict(choice="apologize", thought="I was wrong.", say=words, feeling="same")
+        choices = [c for c in choices if c != "apologize"]
     choice, thought = decide(view, listener, choices, len(spoken), roll, reason)
     verb, _, plan = choice.partition(":")
     words = None

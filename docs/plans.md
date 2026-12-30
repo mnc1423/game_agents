@@ -20,7 +20,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 | Step | What it adds | Builds on |
 |---|---|---|
 | [16. Better decisions and chats](#16-better-decisions-and-chats) · **Built** | Reasons that match choices, chats that end | Saved runs, chat prompts |
-| [17. Apologies and making up](#17-apologies-and-making-up) | A way back after conflict | Resentment, grievances, theft |
+| [17. Apologies and making up](#17-apologies-and-making-up) · **Built** | A way back after conflict | Resentment, grievances, theft |
 | [18. Personal goals](#18-personal-goals) | Plans that last for days | Ambitions, activities, coins |
 | [19. Errands and debts](#19-errands-and-debts) | Asking favors, paying back | Market, promises |
 
@@ -170,7 +170,7 @@ The original plan follows.
 
 ## 17. Apologies and making up
 
-Comes after theft, which gives NPCs more to apologize for.
+**Built.**
 
 **What it adds.** Someone who caused a grievance can apologize in a chat. The other can accept, ask for time or refuse. They can also make amends by returning something, helping or keeping a promise.
 

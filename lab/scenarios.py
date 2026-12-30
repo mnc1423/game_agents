@@ -2,7 +2,7 @@
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
                            WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
-                           LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
+                           APOLOGIES, apologizing, apology_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
                            GUESTS, visited, visitor_saves, TIDINGS, tidings, tidings_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
@@ -218,6 +218,10 @@ GROUPS = {
         ("Too tired to dance", ["Ranger","Knight","Friend",TIDINGS[0],20,85], ["rest · camp","rest · camp",False]),
         ("A letter from home", ["Knight","Cleric","Friend",TIDINGS[1],20,20], ["train · training ground","train · training ground",False]),
         ("A friend looks downcast", ["Cleric","Knight","Friend",TIDINGS[2],20,20], ["study · library","study · library",True])]),
+    "Apologies": (apologizing, dict(character=NAMES, other=NAMES, before=APOLOGIES), [
+        ("Can apologize", ["Wizard","Knight",APOLOGIES[0]], [False,True]),
+        ("Giving them time", ["Wizard","Knight",APOLOGIES[1]], [False,False]),
+        ("A day has passed", ["Wizard","Knight",APOLOGIES[2]], [False,True])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -274,7 +278,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Festival and bad news": (tidings_saves, ("Ordinary evening", "After the news")),
+SAVES = {"Apologies": (apology_saves, ("Without betrayal", "After betrayal")),
+         "Festival and bad news": (tidings_saves, ("Ordinary evening", "After the news")),
          "Visitors and jobs": (visitor_saves, ("Ordinary day", "Something new")),
          "Attack": (attack_saves, ("In peace", "In danger")),
          "Theft": (theft_saves, ("Nothing stolen", "After a theft")),

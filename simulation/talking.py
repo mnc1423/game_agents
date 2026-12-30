@@ -2,7 +2,7 @@
 import json
 
 from actions import celebrating, lost, money, searching, visiting, weather
-from . import absence, celebrations, shortage, theft
+from . import absence, apologies, celebrations, shortage, theft
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -90,6 +90,8 @@ def aid_moves(db, speaker, listener):
 
 def answers(db, speaker, listener, asked, possible, minute):
     choices = ["refuse:"+asked]
+    if asked == "apology":
+        return apologies.REPLIES.copy()
     if asked == "theft":
         return ["deny:theft"] + ["confess:theft"] * (theft.now(db).get("thief") == speaker)
     if asked == "account":
@@ -118,9 +120,12 @@ def plans_ahead(db, speaker, listener, view):
                 (other, kind) == (listener, celebrating.KIND) for other, kind, _ in open_promises(db, speaker, view.minute)) else [])
 
 
-def opening_move(db, view, other, aid, invitation):
+def opening_move(db, view, other, aid, invitation, apologize):
     actor = view.actor
-    if aid:
+    if apologize:
+        opening = "apologize"
+        allowed = other in partners(db, actor, limit_listeners=True, view=view) and apologies.available(db, actor, other, view.minute)
+    elif aid:
         opening = aid if aid.startswith("ask:") else "help:"+aid
         allowed = opening in aid_moves(db, actor, other)
     elif invitation:
@@ -153,11 +158,12 @@ def result_text(name, partner, helper, requested, plan, later, offer):
     return "You agreed on no plans."
 
 
-def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
+def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize=False):
     """An optional opening move still needs an answer from the other person."""
     view = perspective(db, actor)
     minute, place = view.minute, view.location
-    opening = opening_move(db, view, other, aid, invitation)
+    opening = opening_move(db, view, other, aid, invitation, apologize)
+    apology = None
     lines, spoken, last = [], [], {}
     asked = plan = offer = None
     invited = later = requested = rejected = False
@@ -177,6 +183,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
                 choices += ["accept:"+turned_down]
         else:
             choices = ["talk"] if i == 0 else ["talk", "decline"] if i == 1 else ["talk", "end"]
+            if apologies.available(db, speaker, listener, minute) and not at_limit(db, minute).intersection((speaker, listener)):
+                choices.append("apologize")
             # One invitation per chat, and never as the last line, so it always gets an answer.
             if not invited:
                 choices += ["invite:"+p for p in possible+plans_ahead(db, speaker, listener, perspective(db, speaker))]
@@ -197,6 +205,9 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
             if question and (known := [e.id for e in untold(db, speaker, listener, minute) if e.kind == "absent" and e.other == question]):
                 choices = [f"tell:{known[0]}", "talk"]
         reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
+        if reply is None and (asked == "apology" or choices == ["apologize"]):
+            from .social import turn
+            reply = turn(db, speaker, listener, spoken, choices)
         if reply is None:
             if i < 2 or asked:
                 return None
@@ -205,10 +216,18 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
             raise ValueError("Invalid choice")
         line = dict(name=speaker, say=reply["say"], thought=reply["thought"],
                     choice=reply["choice"], feeling=reply["feeling"])
+        if line["choice"] == "apologize":
+            apology = apologies.available(db, speaker, listener, minute)
         lines.append(line)
         last[speaker] = line
         spoken.append((speaker, line["say"]))
         verb, _, activity = line["choice"].partition(":")
+        if asked == "apology":
+            break
+        if verb == "apologize":
+            asked = "apology"
+            speaker, listener = listener, speaker
+            continue
         leaving = verb == "leave"
         if leaving:
             verb, line["choice"] = "refuse", "refuse:"+activity
@@ -300,6 +319,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
                        (helper, asker, f"{stamp} · {helper} turned down {asker}'s request for help"))
     elif helper and not helped:
         record(db, Event(key+":help", minute, "unaided", helper, place, other if helper == actor else actor))
+    if apology:
+        outcome = apologies.finish(db, apology, listener, speaker, verb, minute, place)
     declined = lines[-1]["choice"] == "decline"
     effects = {}
     if declined:
@@ -310,8 +331,15 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None):
                 save(db, witness, Observation(key, minute, "seen", "talked", actor, other, place,
                                               f"{actor} talked with {other}"))
     for name, partner in ((actor, other), (other, actor)):
-        bubble = json.dumps(dict(minute=minute, say=last[name]["say"]))
-        db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("talk:"+name, bubble))
+        bubble = dict(minute=minute, say=last[name]["say"])
+        if apology:
+            bubble["reason"] = outcome
+        db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("talk:"+name, json.dumps(bubble)))
+        if apology:
+            effects[name] = 0
+            save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
+                                       f'{partner} said: "{last[partner]["say"][:160]}" {outcome}'))
+            continue
         if declined:
             continue
         outcome = result_text(name, partner, helper, requested, plan, later, offer)

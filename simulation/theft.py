@@ -176,6 +176,8 @@ def confess(db, thief, listener, minute, place):
     back = min(has, theft["amount"])
     for name, delta in ((thief, -back), (theft["victim"], back)):
         db.execute("UPDATE characters SET profile=json_set(profile,'$.coins',json_extract(profile,'$.coins')+?) WHERE name=?", (delta, name))
+    from .apologies import grievance
+    grievance(db, theft["victim"], thief, 20)
     said = f"{thief} admitted to stealing from {theft['victim']}" + (" and gave everything back" if back == theft["amount"] else
                                                                   f" and gave back {money.count(back)}" if back else "")
     for name in nearby(db, place):

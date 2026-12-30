@@ -5,7 +5,7 @@ import world
 from actions import celebrating, defending, dining, eating, food, gathering, grieving, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
-from . import absence, attack, celebrations, happenings, reviews, shortage, social, theft, visitors
+from . import absence, apologies, attack, celebrations, happenings, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -148,6 +148,8 @@ def social_action(db, view, pick, mind):
     elif verb == "steal":
         theft.steal(db, view, other)
         does = f"steal from {other}"
+    elif verb == "apologize":
+        does = f"apologize to {other}"
     elif verb == "ask":
         does = f"ask {other} for help"
     else:
@@ -156,7 +158,7 @@ def social_action(db, view, pick, mind):
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
     if verb == "protect":
         return
-    if verb in ("look", "drop", "steal", "gift") or not talk(db, actor, other, mind, pick["thought"], aid, invitation):
+    if verb in ("look", "drop", "steal", "gift") or not talk(db, actor, other, mind, pick["thought"], aid, invitation, apologize=verb == "apologize"):
         wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
 
 
@@ -196,9 +198,9 @@ def meal_for_two(db, actor, other, minute):
     return False
 
 
-def talk(db, actor, other, mind, reason, aid=None, invitation=None, review=""):
+def talk(db, actor, other, mind, reason, aid=None, invitation=None, review="", apologize=False):
     """Chat, then do whatever they agreed on. True if they did."""
-    result = chat(db, actor, other, mind, reason, aid, invitation)
+    result = chat(db, actor, other, mind, reason, aid, invitation, apologize)
     if not result or not result["plan"]:
         return False
     helper = result["helper"]
@@ -336,7 +338,7 @@ def review_choice(db, view, busy, reason):
     if reason["kind"] != "resent":
         for item in social.scores(db, able):
             verb, _, person = item.kind.partition("@")
-            if (person == reason["person"] and verb in ("talk", *helping.AIDS)
+            if (person == reason["person"] and verb in ("talk", "apologize", *helping.AIDS)
                     or reason["person"] == view.actor and verb.startswith("ask:")):
                 choices.append(item)
     alternatives = [s for s in choices if s.total >= staying + margin]
@@ -361,6 +363,8 @@ def review_reason(db, event, view):
         return None
     if reason["kind"] not in ("rescued", "betrayed") and reason["person"] not in [view.actor, *here]:
         return None
+    if reason["kind"] == "resent" and regard(view.relationships[reason["person"]]) > -60:
+        return None
     return reason
 
 
@@ -383,6 +387,9 @@ def react(db, event, mind=None):
         return
     fact = reason["fact"]
     kind, _, other = pick["choice"].partition("@")
+    if kind == "apologize":
+        talk(db, view.actor, other, mind, pick["thought"], apologize=True)
+        return
     if kind == "talk" or kind in helping.AIDS or kind.startswith("ask:"):
         talk(db, view.actor, other, mind, pick["thought"], kind if kind != "talk" else None, review=fact)
         return
@@ -426,6 +433,8 @@ def advance_to_event(db, clock, until):
                 if well:
                     happenings.recover(db, name, after)
                 reviews.changed(db, name, previous, node)
+            if after % 1440 == 0:
+                apologies.heal(db)
             for name, person in absence.hourly(db, after, sleepers):
                 reviews.schedule(db, name, "absent", name, f"You have not seen {person} for hours.")
             happenings.spread(db, after)
@@ -518,6 +527,8 @@ def overview(db) -> dict:
         bubble = json.loads(value)
         if minute-bubble["minute"] < 10:
             current[key[5:]] = bubble["say"]
+            if "reason" in bubble:
+                reasons[key[5:]] = bubble["reason"]
     fields = ("coins", "trinkets", "bandages", "medicine", "illness", "grief", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []

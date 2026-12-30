@@ -8,13 +8,13 @@ from characters import prompts
 from actions import celebrating, food, lost, market, money, searching, visiting, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
-from simulation import attack, theft
+from simulation import apologies, attack, theft
 from simulation.clock import Clock
 from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
 from simulation.helping import helpable, needs, profile, requests
 from simulation.knowledge import news
-from simulation.talking import MAX_LINES, partners, promise_actions
+from simulation.talking import MAX_LINES, at_limit, partners, promise_actions
 from simulation.memory import ago
 from simulation.reviews import pending_reason
 from simulation.perception import perspective
@@ -71,6 +71,9 @@ def options(db, actor):
         row = db.execute(f"SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN {AWAKE}", (name,)).fetchone()
         doing = ", " + DOING[row[0]] if row else ""
         found["talk@"+name] = (f"talk with {name}, who is here{doing}", "talk", view.location)
+        item = apologies.available(db, actor, name, view.minute)
+        if item and name not in at_limit(db, view.minute):
+            found["apologize@"+name] = (f"apologize to {name} for {item.description(name)}", "talk", view.location)
     for name in partners(db, actor) if view.attributes.get("trinkets") and not busy else ():
         found["gift@"+name] = (f"give {name} your trinket as a present", "gift", view.location)
     for name in () if busy else theft.can_steal(db, view):
@@ -137,6 +140,10 @@ def limits(db, actor, chatting=False):
 def meaning(choice, other, opening, known, a={}):
     """One possible reply in a chat, in plain words."""
     verb, _, plan = choice.partition(":")
+    if verb == "apologize":
+        return f"apologize to {other} for " + a["incident"]
+    if plan == "apology":
+        return dict(accept="accept the apology", time="ask for time", refuse="refuse the apology")[verb]
     if verb == "tell":
         return f"tell {other} what you know: {known[int(plan)]}"
     if verb == "pact":
@@ -247,6 +254,11 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
     minute = Clock(db).minute
     known, mine = news(db, actor, other, minute), perspective(db, actor).attributes | dict(minute=minute, account=theft.knows(db, actor, minute))
+    if "apologize" in choices:
+        mine["incident"] = apologies.available(db, actor, other, minute).description(other)
+    if "accept:apology" in choices:
+        item = apologies.available(db, other, actor, minute)
+        words += f"\n{other} apologized for {item.description('you')} ({ago(minute-item.when)})."
     user = words + f"\nThis is line {len(lines)+1} of at most {MAX_LINES}.\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known, mine)}" for k in choices) + limits(db, actor, chatting=True)
     feelings = ["closer", "same", "further"]
     fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),

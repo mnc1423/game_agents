@@ -80,7 +80,12 @@ def eaten(db, actor, minute, hunger, before):
             kind, fact = "took", f"{actor} ate one of the last portions while {name} was hungry"
         else:
             continue
-        save(db, name, Observation(f"{kind}:{actor}:{minute}", minute, "self", kind, actor, name, "camp", fact))
+        key = f"{kind}:{actor}:{minute}:{name}" if kind == "broke" else f"{kind}:{actor}:{minute}"
+        incident = Observation(key, minute, "self", kind, actor, name, "camp", fact)
+        if save(db, name, incident) and kind == "broke":
+            from .apologies import grievance
+            save(db, actor, incident)
+            grievance(db, name, actor, 10)
 
 
 def brought(db, actor, minute, before, after):

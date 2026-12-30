@@ -100,6 +100,7 @@ def end(db, minute, roll):
     """Decide the fight from who stood up to it. Return what happened and everyone who is free again."""
     from .consequences import current, finish
     from .perception import nearby, save
+    from .apologies import grievance
     attack, choices = now(db), responses(db)
     graph = world.load(db).nodes
     fighters = {n: target for n, (kind, target) in choices.items() if kind == defending.DEFEND}
@@ -136,9 +137,6 @@ def end(db, minute, roll):
             if other != name:
                 remember(db, attack["id"], minute, name, "fought", name, other)
                 closer(db, name, other, 5)
-        for coward, (kind, _) in choices.items():
-            if kind == defending.FLEE:
-                remember(db, attack["id"], minute, name, "deserted", coward, name)
         if target in present:
             for observer in (name, target):
                 remember(db, attack["id"], minute, observer, "protected", target, name)
@@ -146,13 +144,15 @@ def end(db, minute, roll):
     for coward in [n for n, (kind, _) in choices.items() if kind == defending.FLEE]:
         for other in present:
             remember(db, attack["id"], minute, coward, "deserted", coward, other)
+            if remember(db, attack["id"], minute, other, "deserted", coward, other):
+                grievance(db, other, coward, 20)
     return fact, hurt, [n for n in (*choices, *present) if not current(db, n)]
 
 
 def remember(db, key, minute, observer, kind, subject, other):
     from .memory import KINDS
     from .perception import save
-    save(db, observer, Observation(f"raid:{key}:{subject}:{other}", minute, "self", kind, subject, other, "camp",
+    return save(db, observer, Observation(f"raid:{key}:{subject}:{other}", minute, "self", kind, subject, other, "camp",
                                    KINDS[kind][2].format(a=subject, b=other)))
 
 

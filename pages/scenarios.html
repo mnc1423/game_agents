@@ -72,6 +72,7 @@ const hints=[
 'The real NPC decides twice beside a companion at camp, first in peace, then knowing that wolves are coming or with the attack under way. Scores only choose between defending, hiding and fleeing here. Let the model decide to include protecting the companion.',
 'The real NPC decides twice at the inn beside a companion, first on an ordinary day, then with a traveler or a notice about a job. The job takes two, so scores alone never start it here. Let the model decide to see whether it asks the companion.',
 'The real NPC decides twice at 18:00 beside a companion at camp, first on an ordinary evening, then with a festival on in town or a letter with bad news. Scores only choose what to do alone. Let the model decide to see whether it invites, comforts or confides in the companion.',
+'Can the character apologize to the other person? Compare the same moment without a betrayal and two days after one. Asking for time puts the subject off for a day.',
 'Scout only reacts to fatigue he has observed. Present means Knight is on the roster. Pay is per person.',
 'Wizard avoids Ranger after a conflict. Test an apology, an honored rest period and a willing follow-up.',
 'Select available companions for the mage. The ranger objects to sharing a dungeon.',
@@ -80,7 +81,7 @@ const hints=[
 'Simulate repeated model actions. Calls are simulated, including timeouts.'
 ]
 const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke',condition:'Other person is',before:'Help before',weather:'Weather',place:'NPC is at',food:'Camp food',hurt:'Someone hurt',told:'What they were told',who:'Who is sick',medicine:'Doses they carry',looked:'Already looked',pact:'Agreement',learned:'What they know',danger:'Danger',guest:'What is new',tiding:'What is new'}
-const talks=['State awareness','Situation awareness','Memory','Talking','Helping','Storm','Town','Sickness','Missing person','Food shortage','Theft','Attack','Visitors and jobs','Festival and bad news']
+const talks=['State awareness','Situation awareness','Memory','Talking','Helping','Storm','Town','Sickness','Missing person','Food shortage','Theft','Attack','Visitors and jobs','Festival and bad news','Apologies']
 let data,group,index=0,version=0
 const cases=()=>data[group].cases
 function node(tag,text,cls=''){
@@ -121,9 +122,9 @@ function list(){
  if(!box.childElementCount)box.append(node('p','No matching cases in this group.'))
 }
 function select(i){
- version++;quiet();$('chat').hidden=!['Talking','Helping'].includes(group);$('chat').textContent=group==='Helping'?'Let them offer help':'Let them talk';$('speech').hidden=!talks.includes(group);index=i;list()
+ version++;quiet();$('chat').hidden=!['Talking','Helping','Apologies'].includes(group);$('chat').textContent=group==='Helping'?'Let them offer help':group==='Apologies'?'Let them apologize':'Let them talk';$('speech').hidden=!talks.includes(group);index=i;list()
  const c=cases()[i],g=Object.keys(data).indexOf(group)
- $('kind').textContent=g>14?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
+ $('kind').textContent=g>talks.length?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
  $('name').textContent=c.name;$('hint').textContent=hints[g]
  $('fields').replaceChildren()
  Object.entries(data[group].fields).forEach(([key,spec],j)=>{
@@ -138,7 +139,7 @@ function select(i){
    else{field.type='number';field.required=true;field.min=0;field.max=spec;field.value=c.values[j]}
   }
   field.oninput=()=>{version++;show(null);quiet()}
-  const l=node('label',(group!=='Negotiation'&&key==='bond'?'Feels about them':labels[key])||key[0].toUpperCase()+key.slice(1));l.append(field);$('fields').append(l)
+  const l=node('label',(group!=='Negotiation'&&key==='bond'?'Feels about them':(group==='Apologies'&&key==='before'?'Last apology':labels[key]))||key[0].toUpperCase()+key.slice(1));l.append(field);$('fields').append(l)
  })
  show(c,c.values)
 }
@@ -231,7 +232,7 @@ async function talk(decide,chat=false){
   if(chat){
    for(const line of r.lines){
     const card=node('article','')
-    card.append(node('strong',line.name+' · '+line.choice.replace(/^tell:.*/,'shares news').replace(/^(help|accept|refuse):(tend|feed|buy)$/,(_,v)=>({help:'offers help',accept:'accepts help',refuse:'turns help down'})[v]).replace(':',' to ').replace('@',' at ')+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
+    card.append(node('strong',line.name+' · '+line.choice.replace('time:apology','ask for time').replace(':apology',' the apology').replace(/^tell:.*/,'shares news').replace(/^(help|accept|refuse):(tend|feed|buy)$/,(_,v)=>({help:'offers help',accept:'accepts help',refuse:'turns help down'})[v]).replace(':',' to ').replace('@',' at ')+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
     $('lines').append(card)
    }
    if(r.helper)$('lines').append(node('p',r.helper+(r.plan==='tend'?' treats their wounds':r.plan==='nurse'?' looks after them':r.plan==='comfort'?' keeps them company':' cooks for them')))

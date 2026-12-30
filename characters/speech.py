@@ -11,7 +11,7 @@ from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, attack, celebrations, letters, shortage, theft, visitors
+from simulation import absence, apologies, attack, celebrations, letters, shortage, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -181,6 +181,8 @@ def context(db, actor, partner=None):
     around = [partner] if partner else others
     recalled = recall(db, actor, minute, 6, lambda e: near(e, around))
     memories = [memory_text(actor, e) for e in recalled]
+    for name in ([partner] if partner else view.relationships):
+        memories.extend(item.facts(name, minute) for item in apologies.incidents(db, actor, name, minute))
     patterns = impressions(db, actor, minute)
     known = {m.subject for m in view.memories} | patterns.keys() | {n for e in recalled for n in (e.subject, e.other)}
     bonds = [bond_text(n, view.relationships[n], happened) for n in PROFILES if n in known and n != actor]

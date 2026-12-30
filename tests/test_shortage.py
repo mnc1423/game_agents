@@ -135,7 +135,7 @@ class Shortage(unittest.TestCase):
         with self.db:
             shortage.agree(self.db, "Wizard", "Cleric", START, "camp", "deal")
         self.do("eat", 30)
-        self.assertEqual({n: self.kinds(n) for n in NAMES}, dict(Wizard=set(), Knight={"took"}, Cleric={"broke"}, Ranger=set()))
+        self.assertEqual({n: self.kinds(n) for n in NAMES}, dict(Wizard={"broke"}, Knight={"took"}, Cleric={"broke"}, Ranger=set()))
         warmth = perspective(self.db, "Cleric").warmth
         self.assertLess(warmth["Wizard"], 0)
         self.do("gather", 120)
