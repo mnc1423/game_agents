@@ -11,7 +11,7 @@ const FOES={wolves:'wolf',bandits:'bandit'},FOE_SPOTS=[[92,152],[122,146],[238,1
 const MOVES={}
 const extra=[...PARTY.flatMap(n=>[1,2,3,4].map(i=>n+'-walk-'+i).concat(n+'-sit',(MOVES[n]?.[0]||[]).map((_,i)=>n+'-act-'+(i+1)))),'bandit','bandit-walk-1','bandit-walk-2','bandit-walk-3','bandit-walk-4','wolf','traveler']
 // Someone without these pictures stands or hops instead.
-for(const name of extra){const image=new Image();image.onload=()=>{art[name]=image;if(still.matches&&painter)paintTown(0)};image.src='/art/'+name+'.png'}
+for(const name of extra){const image=new Image();image.onload=()=>{art[name]=image;if(still.matches&&painter)paintNow(0)};image.src='/art/'+name+'.png'}
 
 function spot(place,slot){
  // The parts of the deep forest share one place at the edge of the picture.
@@ -121,9 +121,12 @@ function paintTown(now){
  }
  paintSky(ctx,view,still.matches?0:now)
 }
+// Either the camp from close up (camp.js) or the whole neighborhood.
+let closeUp=true
+const paintNow=now=>closeUp?paintStage(now):paintTown(now)
 function frame(now){
  // About 20 pictures a second are enough for this art. The browser pauses this while the page is hidden.
- if(now-lastFrame>45){lastFrame=now;paintTown(now)}
+ if(now-lastFrame>45){lastFrame=now;paintNow(now)}
  requestAnimationFrame(frame)
 }
 // Show a new state. "finished" says where everyone has been meanwhile, so that they can walk there.
@@ -144,6 +147,7 @@ function showTown(ctx,state){
  }
  const first=!painter
  painter=ctx
- if(still.matches)paintTown(0)
+ showCamp(state,first)
+ if(still.matches)paintNow(0)
  else if(first)requestAnimationFrame(frame)
 }

@@ -158,11 +158,12 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):
         if art := re.fullmatch(r"/art/([a-z0-9-]+)\.png", self.path):
-            image = PAGE.parent.with_name("art") / "characters" / f"{art[1]}.png"
-            if not image.is_file():
+            folder = PAGE.parent.with_name("art")
+            image = next((file for kind in ("characters", "places") if (file := folder / kind / f"{art[1]}.png").is_file()), None)
+            if not image:
                 return self.send_error(404)
             return self.reply(image.read_bytes(), mime="image/png")
-        if self.path in ("/scene.js", "/backdrop.js", "/effects.js", "/town.js", "/words.js"):
+        if self.path in ("/scene.js", "/backdrop.js", "/effects.js", "/town.js", "/camp.js", "/words.js"):
             return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
         if self.path == "/simulation":
             return self.reply(PAGE.with_name("simulation.html").read_bytes())

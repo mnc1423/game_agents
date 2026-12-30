@@ -146,7 +146,9 @@ Next:
 - [x] **Dot art and effects** — A detailed background with the quest places, plus weather, lights and small signs for what everyone does and how they are.
 - [x] **New look for the heroes** — Wizard, Knight, Cleric and Ranger redrawn from new reference pictures.
 - [ ] **Moves for each character** — A sword swing, a spell, a bow shot and a healing prayer for the new look.
-- [ ] **Seen from an angle** — Places as small stages like the new camp, and heroes who face eight directions.
+- [x] **The camp from close up** — The camp as a small stage seen at an angle, by day, at night, in a storm and during an attack.
+- [ ] **More places from close up** — Inn, library, town, training ground and forest in the same style.
+- [ ] **Eight directions** — Heroes who turn to face where they walk.
 - [ ] **Three-day check with Qwen** — Paused on day 2 to free the GPU. Run it again from the start, on four saves:
    - [ ] Do characters accept and deliver errands now that they know what a request means?
    - [ ] Do hungry characters eat or ask for food before they reach 100 hunger?
