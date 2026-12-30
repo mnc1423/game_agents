@@ -130,7 +130,7 @@ def run(path, data, mind=None):
         else:
             finished = activities.advance(db, target, mind)
         result = activities.overview(db)
-        result["finished"] = [dict(actor=e.actor, kind=e.kind, minute=e.minute) for e in finished]
+        result["finished"] = [dict(actor=e.actor, kind=e.kind, minute=e.minute, place=e.location) for e in finished]
         return result
 
 
@@ -146,13 +146,13 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
     def do_GET(self):
-        if art := re.fullmatch(r"/art/([a-z-]+)\.png", self.path):
+        if art := re.fullmatch(r"/art/([a-z0-9-]+)\.png", self.path):
             image = PAGE.parent.with_name("art") / "characters" / f"{art[1]}.png"
             if not image.is_file():
                 return self.send_error(404)
             return self.reply(image.read_bytes(), mime="image/png")
-        if self.path == "/scene.js":
-            return self.reply(PAGE.with_name("scene.js").read_bytes(), mime="text/javascript")
+        if self.path in ("/scene.js", "/town.js"):
+            return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
         if self.path == "/simulation":
             return self.reply(PAGE.with_name("simulation.html").read_bytes())
         if self.path == "/sim":

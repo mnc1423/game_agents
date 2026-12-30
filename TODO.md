@@ -118,7 +118,12 @@ Next:
 - [x] **Why this choice?** — See what led to a decision, and test which facts mattered.
 - [x] **Refused requests** — Tell the one asked what a yes would mean.
 - [x] **Sleeping hungry** — Tell them that only eating eases hunger.
-- [ ] **Movement** — Walking between places, and poses for sleeping, eating and working.
+- [x] **Movement** — Walking between places, and simple poses for sleeping, working and more.
+- [x] **Walking animations** — Moving legs and a sitting pose for each character, plus wolves, bandits and the traveler.
+- [ ] **Three-day check with Qwen** — Paused on day 2 to free the GPU. Run it again from the start, on four saves:
+   - [ ] Do characters accept and deliver errands now that they know what a request means?
+   - [ ] Do hungry characters eat or ask for food before they reach 100 hunger?
+   - [ ] Are there any errors, oversized prompts or repeated lines?
 
 ## Internal motivation roadmap
 

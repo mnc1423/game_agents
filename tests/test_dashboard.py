@@ -137,17 +137,22 @@ class Simulation(unittest.TestCase):
             for pose in ("", "-rest"):
                 status, kind, image = get(f"/art/{name.lower()}{pose}.png")
                 self.assertEqual((status, kind, image[:8]), (200, "image/png", b"\x89PNG\r\n\x1a\n"))
+        poses = [f"-walk-{i}" for i in range(1, 5)]
+        made = [name.lower()+pose for name in world.PROFILES for pose in [*poses, "-sit"]]
+        for name in [*made, "bandit", *("bandit"+pose for pose in poses), "traveler", "wolf"]:
+            self.assertEqual(get(f"/art/{name}.png")[0], 200, name)
         for path in ("/art/nobody.png", "/art/../world.png", "/art/..%2fworld.png", "/art/"):
             self.assertEqual(get(path)[0], 404)
 
     def test_scene(self):
         conn = HTTPConnection(*self.server.server_address, timeout=5)
         self.addCleanup(conn.close)
-        conn.request("GET", "/scene.js")
-        response = conn.getresponse()
-        self.assertEqual(response.status, 200)
-        self.assertEqual(response.headers.get_content_type(), "text/javascript")
-        self.assertIn(b"paintCamp", response.read())
+        for name, inside in (("scene", b"paintCamp"), ("town", b"showTown")):
+            conn.request("GET", f"/{name}.js")
+            response = conn.getresponse()
+            self.assertEqual(response.status, 200)
+            self.assertEqual(response.headers.get_content_type(), "text/javascript")
+            self.assertIn(inside, response.read())
 
     def test_page_and_state(self):
         status, page = self.request("/simulation")
@@ -223,7 +228,7 @@ class Simulation(unittest.TestCase):
         status, state = self.request("/sim/advance", dict(minutes=180))
         self.assertEqual(status, 200)
         self.assertEqual(state["minute"], 180)
-        self.assertEqual(state["finished"], [dict(actor="Wizard", kind="study", minute=120)])
+        self.assertEqual(state["finished"], [dict(actor="Wizard", kind="study", minute=120, place="library")])
         self.assertIn("Wizard study", state["journal"][0])
         self.assertIsNone(state["characters"][0]["activity"])
 
