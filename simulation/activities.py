@@ -5,7 +5,7 @@ import world
 from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
-from . import absence, apologies, attack, celebrations, goals, happenings, reviews, shortage, social, theft, visitors
+from . import absence, apologies, attack, celebrations, favors, goals, happenings, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -122,6 +122,7 @@ def social_action(db, view, pick, mind):
     action, other, *places = pick["choice"].split("@")
     verb, _, plan = action.partition(":")
     aid = action if verb in helping.AIDS or verb == "ask" else None
+    favor = action if verb in favors.MOVES else None
     invitation = None
     if verb in ("look", "drop"):
         options = promise_actions(db, view)
@@ -148,6 +149,12 @@ def social_action(db, view, pick, mind):
     elif verb == "steal":
         theft.steal(db, view, other)
         does = f"steal from {other}"
+    elif verb in favors.ACTS:
+        if pick["choice"] not in favors.acts(db, actor):
+            raise ValueError("Nothing to settle")
+        does = favors.act(db, actor, other, verb, plan, minute, view.location)
+    elif favor:
+        does = dict(errand=f"ask {other} to run an errand", borrow=f"ask {other} for a loan", delay=f"ask {other} for more time to pay", remind=f"ask {other} to pay")[verb]
     elif verb == "apologize":
         does = f"apologize to {other}"
     elif verb == "ask":
@@ -158,7 +165,7 @@ def social_action(db, view, pick, mind):
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
     if verb == "protect":
         return
-    if verb in ("look", "drop", "steal", "gift") or not talk(db, actor, other, mind, pick["thought"], aid, invitation, apologize=verb == "apologize"):
+    if verb in ("look", "drop", "steal", "gift", *favors.ACTS) or not talk(db, actor, other, mind, pick["thought"], aid, invitation, apologize=verb == "apologize", favor=favor):
         wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
 
 
@@ -201,9 +208,9 @@ def meal_for_two(db, actor, other, minute):
     return False
 
 
-def talk(db, actor, other, mind, reason, aid=None, invitation=None, review="", apologize=False):
+def talk(db, actor, other, mind, reason, aid=None, invitation=None, review="", apologize=False, favor=None):
     """Chat, then do whatever they agreed on. True if they did."""
-    result = chat(db, actor, other, mind, reason, aid, invitation, apologize)
+    result = chat(db, actor, other, mind, reason, aid, invitation, apologize, favor)
     if not result or not result["plan"]:
         return False
     helper = result["helper"]
@@ -360,7 +367,7 @@ def review_choice(db, view, busy, reason):
         for item in social.scores(db, able):
             verb, _, person = item.kind.partition("@")
             if (person == reason["person"] and verb in ("talk", "apologize", *helping.AIDS)
-                    or reason["person"] == view.actor and verb.startswith("ask:")):
+                    or reason["person"] == view.actor and verb.startswith(("ask:", "errand:"))):
                 choices.append(item)
     alternatives = [s for s in choices if s.total >= staying + margin]
     kind, impulses = roll_choice(db, view, alternatives)
@@ -411,6 +418,9 @@ def react(db, event, mind=None):
     if kind == "apologize":
         talk(db, view.actor, other, mind, pick["thought"], apologize=True)
         return
+    if kind.partition(":")[0] in favors.MOVES:
+        talk(db, view.actor, other, mind, pick["thought"], favor=kind)
+        return
     if kind == "talk" or kind in helping.AIDS or kind.startswith("ask:"):
         talk(db, view.actor, other, mind, pick["thought"], kind if kind != "talk" else None, review=fact)
         return
@@ -458,6 +468,7 @@ def advance_to_event(db, clock, until):
                 apologies.heal(db)
             for name, person in absence.hourly(db, after, sleepers):
                 reviews.schedule(db, name, "absent", name, f"You have not seen {person} for hours.")
+            favors.hourly(db, after)
             happenings.spread(db, after)
             happenings.daily(db, after)
         if due or after == until:
@@ -565,7 +576,7 @@ def overview(db) -> dict:
                                             work=working.blocked(view), dine=dining.blocked(view),
                                             **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
-                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes),
+                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes), favors=favors.described(db, name, minute),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),

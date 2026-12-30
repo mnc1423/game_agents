@@ -67,6 +67,7 @@ Numbers become plain words, such as `fatigue 30` becoming “a little tired”. 
 | **Past** | Today | What they have done since waking |
 | | Memories | Up to six, with those about people nearby first |
 | | Promises | Plans made and not yet kept |
+| | Errands and debts | What they said they would buy for someone, and who owes whom how much |
 | | People | How they feel about each person, and lasting impressions |
 | **Choices** | Possible now | Each action with its place, length, effect and who is there |
 | | Not possible | Why some actions are missing, such as being too tired to train |

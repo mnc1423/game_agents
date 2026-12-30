@@ -69,6 +69,13 @@ KINDS = {
     "stoodup": (40, -1, "{a} did not come to the festival with {b} as agreed", (None, "{person} keeps letting you down")),
     "missed": (15, 0, "{a} and {b} never went to the festival they had agreed on", None),
     "letter": (70, 0, "{fact}", None),
+    "errand": (30, 1, "{b} ran an errand in town for {a}", ("You often run errands for {person}", "{person} often runs errands for you")),
+    "forgot": (35, -1, "{b} never ran the errand {a} had asked for", ("You keep forgetting errands for {person}", "{person} keeps forgetting your errands")),
+    "lent": (35, 1, "{b} lent {a} some coins", ("You keep lending {person} coins", "{person} keeps lending you coins")),
+    "gave": (45, 1, "{b} gave {a} some coins to keep", ("You keep giving {person} coins", "{person} keeps giving you coins")),
+    "repaid": (25, 1, "{b} paid {a} back", (None, "{person} always pays you back")),
+    "unpaid": (45, -1, "{a} did not pay {b} back in time", ("{person} keeps failing to pay you back", None)),
+    "forgave": (40, 1, "{b} let {a} off a debt", None),
     "aim": (45, 0, "{fact}", None),
     "achieved": (60, 0, "{fact}", None),
     "fellshort": (45, 0, "{fact}", None),
@@ -85,7 +92,8 @@ FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "deserted", "quit", "gift", "leftout", "stoodup")
+ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "deserted", "quit", "gift", "leftout", "stoodup",
+             "errand", "forgot", "lent", "gave", "repaid", "unpaid", "forgave")
 
 
 @dataclass(frozen=True)
@@ -174,9 +182,10 @@ def warmth(db, actor, minute):
         # Neither an apology nor a refused request counts as a friendly chat.
         if e.kind == "apology" or (e.kind == "talked" and (person, e.age) in neutral_chats):
             continue
-        if e.kind in ("betrayed", "rescued", "refused", "aided", "denied", "accused", "protected", "gift") and actor != e.subject:
+        if e.kind in ("betrayed", "rescued", "refused", "aided", "denied", "accused", "protected", "gift",
+                      "errand", "forgot", "lent", "gave", "repaid", "forgave") and actor != e.subject:
             continue
-        if e.kind in ("avoided", "broke", "took", "brought", "confessed", "deserted", "quit", "stoodup") and actor != e.other:
+        if e.kind in ("avoided", "broke", "took", "brought", "confessed", "deserted", "quit", "stoodup", "unpaid") and actor != e.other:
             continue
         strongest[person][e.kind] = max(e.strength, strongest[person].get(e.kind, 0))
     return {person: max(-5, min(5, round(sum(KINDS[k][1]*v for k, v in kinds.items()) / 20)))

@@ -2,7 +2,7 @@
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
                            WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
-                           APOLOGIES, apologizing, apology_saves, STEPS, goal, goal_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
+                           APOLOGIES, apologizing, apology_saves, STEPS, goal, goal_saves, BETWEEN, owing, favor_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
                            GUESTS, visited, visitor_saves, TIDINGS, tidings, tidings_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
@@ -228,6 +228,13 @@ GROUPS = {
         ("The last step", ["Wizard",STEPS[2],0,12], ["study · library","attempt · library","master a difficult spell · All 12 hours of study done"]),
         ("Too tired for the last step", ["Knight",STEPS[2],75,12], ["rest · camp","rest · camp","break the record on the training course · All 12 hours of training done"]),
         ("No food comes first", ["Ranger",STEPS[0],0,0], ["buy food · town","buy food · town","know every part of the deep forest · 0 of 3 parts explored"])]),
+    "Errands and debts": (owing, dict(character=NAMES, other=NAMES, between=BETWEEN, coins=100), [
+        ("Too ill to go to town", ["Knight","Cleric",BETWEEN[0],24], ["nothing","errand:medicine"]),
+        ("Out of coins", ["Ranger","Wizard",BETWEEN[1],24], ["nothing","borrow:coins"]),
+        ("Back from town", ["Cleric","Ranger",BETWEEN[2],24], ["nothing","deliver:medicine"]),
+        ("Can pay it back", ["Wizard","Knight",BETWEEN[3],24], ["nothing","delay:debt, repay"]),
+        ("Cannot pay it back", ["Wizard","Knight",BETWEEN[3],6], ["nothing","delay:debt"]),
+        ("They never paid", ["Knight","Ranger",BETWEEN[4],24], ["nothing","remind:debt, forgive"])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -284,7 +291,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Personal goals": (goal_saves, ("Without a goal", "With a goal")),
+SAVES = {"Errands and debts": (favor_saves, ("Nothing between them", "With this between them")),
+         "Personal goals": (goal_saves, ("Without a goal", "With a goal")),
          "Apologies": (apology_saves, ("Without betrayal", "After betrayal")),
          "Festival and bad news": (tidings_saves, ("Ordinary evening", "After the news")),
          "Visitors and jobs": (visitor_saves, ("Ordinary day", "Something new")),

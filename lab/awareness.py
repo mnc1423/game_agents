@@ -9,7 +9,7 @@ import world
 from actions import defending, market, money, searching
 from actions import sleeping
 from motivation.goals import GOALS, HOUR
-from simulation import absence, activities as sim, attack, goals, happenings, letters, shortage, theft, visitors
+from simulation import absence, activities as sim, attack, favors, goals, happenings, letters, shortage, theft, visitors
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -630,5 +630,51 @@ def goal(character, step, fatigue, food):
     result = {"Without a goal": outcome(without, character)[0], "With a goal": outcome(db, character)[0],
               "Goal": goals.summary(perspective(db, character).attributes)}
     without.close()
+    db.close()
+    return result
+
+
+BETWEEN = ["Ill, no medicine", "No coins left", "Carries what they asked for", "Owes them coins", "Is owed coins, overdue"]
+
+
+def favor_saves(character, other, between, coins, decided=True):
+    """The same moment beside someone, first with nothing between them and then with a reason to ask, pay or hand something over."""
+    if character == other:
+        raise ValueError
+    saves = []
+    for has in (False, True):
+        db = stage(character, coins=coins)
+        with db:
+            change(db, other, location="camp")
+            ill = between == BETWEEN[0]
+            if ill or between == BETWEEN[2]:
+                # Only the errand differs, not the illness or the bag.
+                change(db, character if ill else other, illness=60)
+                change(db, character, medicine=0 if ill else 1)
+                if ill and not has:
+                    change(db, other, location="road")
+            if has and between == BETWEEN[1]:
+                change(db, character, coins=0)
+            if has and between == BETWEEN[2]:
+                favors.add(db, kind="errand", buyer=character, asker=other, item="medicine", made=START-300)
+            if has and between == BETWEEN[3]:
+                favors.owe(db, character, other, favors.LOAN, START-favors.DUE+600, "a loan")
+            if has and between == BETWEEN[4]:
+                favors.owe(db, other, character, favors.LOAN, START-favors.DUE-60, "a loan")
+                favors.hourly(db, START)
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def owing(character, other, between, coins):
+    before, db = favor_saves(character, other, between, coins, decided=False)
+    def able(db):
+        minute = sim.Clock(db).minute
+        kinds = favors.moves(db, character, other, minute) if other in favors.around(db, character) else []
+        return ", ".join([*kinds, *(key.split("@")[0] for key in favors.acts(db, character))]) or "nothing"
+    result = {"Nothing between them": able(before), "With this between them": able(db)}
+    before.close()
     db.close()
     return result

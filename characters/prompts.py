@@ -74,6 +74,8 @@ def wording(kind, a):
         text = text.replace("{test}", GOALS[goal["key"]].test)
         if serves(goal, kind):
             text += ". Counts toward your goal"
+    if kind in a.get("errands", ()):
+        text += f". You told {' and '.join(a['errands'][kind])} you would bring them this"
     if kind == "gather" and a.get("scarce"):
         text = text.replace(f"{food.HARVEST} portions", f"only {scarcity.HARVEST} portion")
     if kind == market.FOOD and a.get("dear"):

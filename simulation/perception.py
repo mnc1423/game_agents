@@ -189,6 +189,9 @@ def perspective(db, actor):
         attrs["festival"] = start
     if mine := goals.senses(db, actor, attrs, minute):
         attrs["goal"] = mine
+    from . import favors
+    if waiting := favors.promised(db, actor, attrs):
+        attrs["errands"] = waiting
     attrs.update(attack.senses(db, actor, place, minute, sleeping_now))
     if mine := theft.known(db, actor, minute):
         attrs["stolen"], attrs["solved"] = mine[1], bool(theft.answer(db, actor, mine[0]))

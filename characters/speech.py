@@ -4,14 +4,14 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import attempting, celebrating, defending, exploring, food, helping, lost, market, medicine, money, searching, sickness, sleeping, visiting, watching
+from actions import attempting, celebrating, defending, exploring, food, helping, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching, working
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, apologies, attack, celebrations, goals, letters, shortage, theft, visitors
+from simulation import absence, apologies, attack, celebrations, favors, goals, letters, shortage, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -111,6 +111,32 @@ def today(db, actor, minute):
     return [f"You woke up {ago(minute-woke)}." + (" Since then you " + ", then ".join(parts) + "." if parts else "")]
 
 
+def illness_text(a):
+    """How long it lasts, what helps and what it stops them doing."""
+    ill = a["illness"]
+    text = (f"Your illness only passes while you sleep or rest, and would take about {-(-ill//sickness.ASLEEP)} more hours of sleep. "
+            f"Care from others helps a little, and a dose of medicine helps as much as {sickness.MEDICINE//sickness.ASLEEP} hours of sleep.")
+    if not a.get("medicine"):
+        text += " You have no medicine."
+    if ill >= sickness.WEAK:
+        text += " You are too weak to train, gather, work or walk to town, so you cannot earn coins or buy anything there yourself."
+    return text
+
+
+def coins_text(view):
+    """What they own, and when it is little, what that rules out and whether they can earn more now."""
+    a = view.attributes
+    text = f"You have {money.count(a['coins'])}."
+    costs = {"a portion of food in town": scarcity.PRICE if a.get("dear") else market.PRICES[market.FOOD], "a meal at the inn": money.PRICE,
+             "a roll of bandages": market.PRICES[market.BANDAGES], "a dose of medicine": market.PRICES[market.MEDICINE]}
+    short = [f"{thing} ({cost})" for thing, cost in costs.items() if a["coins"] < cost]
+    if short:
+        text += f" That is too little for {' or '.join(short)}. A shift at the inn pays {money.count(money.WAGE)}"
+        why = "sick" if sickness.weak(view) else "tired or hurt" if working.blocked(view) else None
+        text += f", but you are too {why} to work now." if why else "."
+    return [text]
+
+
 def context(db, actor, partner=None):
     """Every layer in plain words. Only this NPC's own state, senses and memories."""
     view = perspective(db, actor)
@@ -169,8 +195,7 @@ def context(db, actor, partner=None):
         away.append("Dark clouds are gathering, but no storm has broken yet and every place is still open. "
                     "If one breaks, the forest, the training ground and the road to town close until it passes.")
     if a.get("illness"):
-        away.append("Your illness passes faster with rest, sleep, care from others and medicine."
-                    + (" You are too weak to train, gather, work or walk to town." if a["illness"] >= sickness.WEAK else ""))
+        away.append(illness_text(a))
     if a.get("illness", 0) >= sickness.VISIBLE or any("nurse" in helping.signs(profile(db, n)) for n in others):
         away.append("This illness can spread to people in the same place.")
     signs = remembered(db, view)
@@ -199,7 +224,7 @@ def context(db, actor, partner=None):
         "Feelings": feelings or ["calm"],
         "Body": body or ["rested and well"],
         "Situation": [f"It is {part}, {clock:02d}:{minute%60:02d}. You are {at(view.location)}.", *here, *away],
-        "Coins": [f"You have {money.count(a['coins'])}."],
+        "Coins": coins_text(view),
         "Carrying": [f"You have {a['bandages']} roll{'s' * (a['bandages'] > 1)} of bandages. "
                      "Treating someone's wounds uses one and heals them much more."] * (a.get("bandages", 0) > 0) + [
                      f"You have {a['medicine']} dose{'s' * (a['medicine'] > 1)} of medicine. "
@@ -207,6 +232,7 @@ def context(db, actor, partner=None):
         "Today": today(db, actor, minute),
         "Memories": memories or ["nothing important"],
         "Promises": promises(db, actor, minute),
+        "Errands and debts": favors.described(db, actor, minute),
         "Impressions": list(patterns.values()),
         "People": bonds or ["nobody on your mind"],
         "Party": [f"{n} is a party companion. Nothing between you comes to mind."

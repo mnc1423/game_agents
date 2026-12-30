@@ -117,6 +117,7 @@ function card(person, minute) {
   add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
   add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : '')+(person.trinkets ? ' · a trinket' : ''))
   if (person.goal) add(panel,'p','Goal: '+person.goal)
+  if (person.favors.length) add(panel,'p',person.favors.join(' ').replaceAll('You owe','Owes').replaceAll('owes you','owes them'))
   if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join(' '))
   if (person.reason) add(panel,"p","Why: "+person.reason)
   if (activity) {

@@ -2,7 +2,7 @@
 import json
 
 from actions import celebrating, lost, money, searching, visiting, weather
-from . import absence, apologies, celebrations, shortage, theft
+from . import absence, apologies, celebrations, favors, shortage, theft
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -92,6 +92,8 @@ def answers(db, speaker, listener, asked, possible, minute):
     choices = ["refuse:"+asked]
     if asked == "apology":
         return apologies.REPLIES.copy()
+    if asked in favors.MOVES.values():
+        return favors.replies(db, speaker, listener, asked, minute)
     if asked == "theft":
         return ["deny:theft"] + ["confess:theft"] * (theft.now(db).get("thief") == speaker)
     if asked == "account":
@@ -120,9 +122,12 @@ def plans_ahead(db, speaker, listener, view):
                 (other, kind) == (listener, celebrating.KIND) for other, kind, _ in open_promises(db, speaker, view.minute)) else [])
 
 
-def opening_move(db, view, other, aid, invitation, apologize):
+def opening_move(db, view, other, aid, invitation, apologize, favor):
     actor = view.actor
-    if apologize:
+    if favor:
+        opening = favor
+        allowed = other in favors.around(db, actor) and favor in favors.moves(db, actor, other, view.minute)
+    elif apologize:
         opening = "apologize"
         allowed = other in partners(db, actor, limit_listeners=True, view=view) and apologies.available(db, actor, other, view.minute)
     elif aid:
@@ -158,12 +163,12 @@ def result_text(name, partner, helper, requested, plan, later, offer):
     return "You agreed on no plans."
 
 
-def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize=False):
+def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize=False, favor=None):
     """An optional opening move still needs an answer from the other person."""
     view = perspective(db, actor)
     minute, place = view.minute, view.location
-    opening = opening_move(db, view, other, aid, invitation, apologize)
-    apology = None
+    opening = opening_move(db, view, other, aid, invitation, apologize, favor)
+    apology = wish = None
     lines, spoken, last = [], [], {}
     asked = plan = offer = None
     invited = later = requested = rejected = False
@@ -201,6 +206,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
                 choices.append("pact:food")
             if speaker not in {name for _, name, _, _ in about_theft}:
                 choices += [c for c in theft.moves(db, speaker, listener, minute) if i < MAX_LINES-1 or not c.startswith(("accuse:", "question:"))]
+            if i < MAX_LINES-1:
+                choices += favors.moves(db, speaker, listener, minute)
             # Someone just asked when they last saw a person and they can say.
             if question and (known := [e.id for e in untold(db, speaker, listener, minute) if e.kind == "absent" and e.other == question]):
                 choices = [f"tell:{known[0]}", "talk"]
@@ -224,6 +231,13 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
         verb, _, activity = line["choice"].partition(":")
         if asked == "apology":
             break
+        if asked in favors.MOVES.values():
+            wish = wish, line["choice"], listener, speaker
+            break
+        if verb in favors.MOVES:
+            wish, asked = line["choice"], favors.MOVES[verb]
+            speaker, listener = listener, speaker
+            continue
         if verb == "apologize":
             asked = "apology"
             speaker, listener = listener, speaker
@@ -321,6 +335,10 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
         record(db, Event(key+":help", minute, "unaided", helper, place, other if helper == actor else actor))
     if apology:
         outcome = apologies.finish(db, apology, listener, speaker, verb, minute, place)
+    favored = {}
+    if wish:
+        _, _, asker, asked_one = wish
+        favored = dict(zip((asker, asked_one), favors.settle(db, *wish, minute, place, key)))
     declined = lines[-1]["choice"] == "decline"
     effects = {}
     if declined:
@@ -345,6 +363,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
         outcome = result_text(name, partner, helper, requested, plan, later, offer)
         if agreed == "yes":
             outcome = "You agreed to eat camp food only when very hungry." + (" " + outcome if plan or later else "")
+        if favored:
+            outcome = favored[name]
         words = max((w for n, w in spoken if n == partner), key=len)
         save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
                                    f'{partner} said: "{words[:160]}" {outcome}'))

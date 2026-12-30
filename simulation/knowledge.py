@@ -27,6 +27,7 @@ NEWSWORTHY = {"betrayed": "betray", "rescued": "rescue|saved", "failure": "fail"
               "scarce": "forest|gather|harvest|berr", "plenty": "forest|gather|harvest", "dear": "price|cost|coin|expensive",
               "cheap": "price|cost|coin", "spoiled": "spoil|rot",
               "aim": GOAL_WORDS, "achieved": GOAL_WORDS, "fellshort": "fail", "gaveup": "g(i|a)ve(n)? up",
+              "forgot": "errand|forgot|never", "lent": "lent|loan|borrow|owe", "gave": "gave|coins", "repaid": "paid", "unpaid": "paid|owe|debt", "forgave": "debt|owe",
               "clouds": "cloud|storm", "soldout": "sold out|run out|ran out|market.*(no|empty)"}
 PROMISE_LASTS = 2 * DAY
 SEARCH_AGAIN = 6 * 60

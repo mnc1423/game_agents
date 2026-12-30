@@ -84,10 +84,10 @@ class Money(unittest.TestCase):
         self.change("Wizard", coins=3)
         self.change("Knight", coins=77, location="camp")
         layers, notes = agent.notes(self.db, "Wizard")
-        self.assertEqual(layers["Coins"], ["You have 3 coins."])
+        self.assertEqual(layers["Coins"], ["You have 3 coins. That is too little for a meal at the inn (4) or a roll of bandages (5) or a dose of medicine (6). A shift at the inn pays 8 coins."])
         self.assertNotIn("77", notes + str(agent.options(self.db, "Wizard")) + agent.limits(self.db, "Wizard"))
         self.change("Wizard", coins=1)
-        self.assertEqual(context(self.db, "Wizard")["Coins"], ["You have 1 coin."])
+        self.assertIn("You have 1 coin. That is too little for a portion of food in town (2)", context(self.db, "Wizard")["Coins"][0])
 
     def hungry_pair(self, **knight):
         self.change("Wizard", location="inn")
@@ -203,7 +203,7 @@ class Money(unittest.TestCase):
         for hour in range(1, 241):
             sim.advance(self.db, START+hour*60)
             coins = [self.coins(name) for name in NAMES]
-            self.assertTrue(0 <= min(coins) and max(coins) < 40, coins)
+            self.assertTrue(0 <= min(coins) and max(coins) < 50, coins)  # One of their goals is to save 40.
         sim.advance(other, START+240*60)
         count = dict(self.db.execute("SELECT kind,count(*) FROM events WHERE done=1 GROUP BY kind"))
         self.assertTrue(8 <= count["work"] <= 60, count)

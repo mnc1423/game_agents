@@ -9,7 +9,7 @@ from actions import celebrating, food, lost, market, money, searching, visiting,
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from motivation.goals import GOALS
-from simulation import apologies, attack, goals, theft
+from simulation import apologies, attack, favors, goals, theft
 from simulation.clock import Clock
 from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
@@ -80,6 +80,11 @@ def options(db, actor):
             found["apologize@"+name] = (f"apologize to {name} for {item.description(name)}", "talk", view.location)
     for name in partners(db, actor) if view.attributes.get("trinkets") and not busy else ():
         found["gift@"+name] = (f"give {name} your trinket as a present", "gift", view.location)
+    for name in favors.around(db, actor):
+        for move in favors.moves(db, actor, name, view.minute):
+            found[f"{move}@{name}"] = (favors.words(db, actor, name, move, view.minute), "talk", view.location)
+    for key, text in ({} if busy else favors.acts(db, actor)).items():
+        found[key] = (text, "favor", view.location)
     for name in () if busy else theft.can_steal(db, view):
         found["steal@"+name] = (f"secretly take up to {money.count(watching.TAKES)} from {name}, who is asleep. Nobody would see it", "steal", view.location)
     for name, aids in helpable(db, actor).items():
@@ -144,6 +149,8 @@ def limits(db, actor, chatting=False):
 def meaning(choice, other, opening, known, a={}):
     """One possible reply in a chat, in plain words."""
     verb, _, plan = choice.partition(":")
+    if choice in a.get("favors", ()):
+        return a["favors"][choice]
     if verb == "apologize":
         return f"apologize to {other} for " + a["incident"]
     if plan == "apology":
@@ -276,6 +283,8 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     known, mine = news(db, actor, other, minute), perspective(db, actor).attributes | dict(minute=minute, account=theft.knows(db, actor, minute))
     if "apologize" in choices:
         mine["incident"] = apologies.available(db, actor, other, minute).description(other)
+    settling = favors.ours(choices)
+    mine["favors"] = {c: favors.words(db, actor, other, c, minute) for c in choices if settling or c.partition(":")[0] in favors.MOVES}
     if "accept:apology" in choices:
         item = apologies.available(db, other, actor, minute)
         words += f"\n{other} apologized for {item.description('you')} ({ago(minute-item.when)})."

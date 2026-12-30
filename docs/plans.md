@@ -22,7 +22,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 | [16. Better decisions and chats](#16-better-decisions-and-chats) · **Built** | Reasons that match choices, chats that end | Saved runs, chat prompts |
 | [17. Apologies and making up](#17-apologies-and-making-up) · **Built** | A way back after conflict | Resentment, grievances, theft |
 | [18. Personal goals](#18-personal-goals) · **Built** | Plans that last for days | Ambitions, activities, coins |
-| [19. Errands and debts](#19-errands-and-debts) | Asking favors, paying back | Market, promises |
+| [19. Errands and debts](#19-errands-and-debts) · **Built** | Asking favors, paying back | Market, promises |
 
 ## Rules for every step
 
@@ -214,6 +214,18 @@ The original plan follows.
 **Done when** goals survive interruptions and restarts, most finish within a week, and a crisis comes first without erasing them.
 
 ## 19. Errands and debts
+
+**Built.** The [guide](guide.md#simulation) lists the rules.
+
+- **Without a model:** in six 30-day runs, 9 errands were done and 5 loans made. Every debt was paid.
+- **With Qwen3.5 9B, 16 tries each:** someone carrying medicine they had promised handed it over 11 times. Someone owed coins past the due date asked for them 9 times. Someone in debt with enough coins paid 6 times.
+- **Answers, 8 chats each:** 1 errand, 4 loans and 4 requests for more time were accepted. Asked to pay an overdue debt, 2 paid at once, 5 promised to pay within a day and 1 refused.
+- **Added to the plan:** coins can also be given to keep. An unpaid debt can be apologized for.
+- **Facts added after that test:** in it, the model never chose to ask for medicine when ill or for a loan when broke. The notes now say how long an illness will last, what medicine does, that they have none, what they cannot pay for, and when they are too sick or tired to earn coins.
+- **Effect of the facts, same moments before and after:** sick characters asked for some kind of help, directly or in a chat, 28 times in 72 instead of 11. Broke characters did not ask more: 5 times in 48 instead of 7.
+- **Still open:** broke characters rarely ask for a loan, and the Wizard rarely asks for anything.
+
+The original plan follows.
 
 **What it adds.** An NPC can ask someone going to town to buy something for them, and lend, give or repay coins.
 

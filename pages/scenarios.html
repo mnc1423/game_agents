@@ -74,6 +74,7 @@ const hints=[
 'The real NPC decides twice at 18:00 beside a companion at camp, first on an ordinary evening, then with a festival on in town or a letter with bad news. Scores only choose what to do alone. Let the model decide to see whether it invites, comforts or confides in the companion.',
 'Can the character apologize to the other person? Compare the same moment without a betrayal and two days after one. Asking for time puts the subject off for a day.',
 'The real NPC decides twice, first without a goal of their own and then with one. The Cleric and the Ranger have goals without a last step, so for them only the goal itself counts. Lower the food at camp or make them tired to see whether the goal waits.',
+'What can the character ask, pay or hand over? Compare the same moment with nothing between the two. Let the model decide to see whether it does.',
 'Scout only reacts to fatigue he has observed. Present means Knight is on the roster. Pay is per person.',
 'Wizard avoids Ranger after a conflict. Test an apology, an honored rest period and a willing follow-up.',
 'Select available companions for the mage. The ranger objects to sharing a dungeon.',
@@ -81,8 +82,8 @@ const hints=[
 'Simulate one encounter. Cleric offers help, Wizard keeps her plans, or a recipient responds to a compliment or gift.',
 'Simulate repeated model actions. Calls are simulated, including timeouts.'
 ]
-const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke',condition:'Other person is',before:'Help before',weather:'Weather',place:'NPC is at',food:'Camp food',hurt:'Someone hurt',told:'What they were told',who:'Who is sick',medicine:'Doses they carry',looked:'Already looked',pact:'Agreement',learned:'What they know',danger:'Danger',guest:'What is new',tiding:'What is new',step:'Goal'}
-const talks=['State awareness','Situation awareness','Memory','Talking','Helping','Storm','Town','Sickness','Missing person','Food shortage','Theft','Attack','Visitors and jobs','Festival and bad news','Apologies','Personal goals']
+const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke',condition:'Other person is',before:'Help before',weather:'Weather',place:'NPC is at',food:'Camp food',hurt:'Someone hurt',told:'What they were told',who:'Who is sick',medicine:'Doses they carry',looked:'Already looked',pact:'Agreement',learned:'What they know',danger:'Danger',guest:'What is new',tiding:'What is new',step:'Goal',between:'Between them',coins:'Coins'}
+const talks=['State awareness','Situation awareness','Memory','Talking','Helping','Storm','Town','Sickness','Missing person','Food shortage','Theft','Attack','Visitors and jobs','Festival and bad news','Apologies','Personal goals','Errands and debts']
 let data,group,index=0,version=0
 const cases=()=>data[group].cases
 function node(tag,text,cls=''){

@@ -8,6 +8,8 @@ from actions import attempting, celebrating, defending, exploring, food, lost, m
 from motivation.goals import GOALS, serves
 
 IDLE_BELOW = 15
+# The pull of buying something they told someone they would bring.
+ERRAND = 60
 # How much more an activity appeals when it serves their own goal. Buying supplies or work needs a stronger pull than a habit.
 GOAL_BONUS = dict(study=10, train=10, explore=0) | dict.fromkeys(("gather", market.FOOD, "work"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
 
@@ -210,6 +212,8 @@ def score(view, action, recent) -> Score:
     parts = APPEAL[kind](a)
     if a.get("goal") and serves(a["goal"], kind) and kind in GOAL_BONUS:
         parts["goal"] = parts.get("goal", 0) + GOAL_BONUS[kind]
+    if kind in a.get("errands", ()):
+        parts["promise"] = ERRAND
     if kind == "gather":
         # Someone already seen heading to the forest can cover a small shortage.
         parts["coverage"] = -food.FOREST_COVERAGE * sum(

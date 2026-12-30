@@ -9,7 +9,7 @@ from .events import at, phrase
 from .helping import helpable, requests
 from .knowledge import untold
 from .memory import KINDS, retold
-from . import apologies, attack, theft
+from . import apologies, attack, favors, theft
 from .talking import partners, promise_actions
 
 
@@ -108,6 +108,9 @@ def scores(db, view):
     for other in theft.can_steal(db, view):
         parts = dict(need=round(.5*a["hunger"]) + 40, conscience=-a["duty"]-a["compassion"], company=-round(bonded(view, other)*.2))
         found.append(Score("steal@"+other, sum(parts.values()), parts))
+    for choice, parts in favors.scores(db, view):
+        parts = {k: round(v) for k, v in parts.items() if round(v)}
+        found.append(Score(choice, sum(parts.values()), parts))
     if sleeping.night(view.minute):
         for i, option in enumerate(found):
             if option.kind.startswith(("talk@", "apologize@", "look:")):
@@ -125,6 +128,8 @@ def pick(view, choice):
     verb, _, plan = kind.partition(":")
     if verb == "ask":
         why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.", comfort="I don't want to be alone with this.").get(plan, "I could use a meal.")
+    elif verb in (*favors.MOVES, *favors.ACTS):
+        why = favors.reason(kind, other)
     elif verb == "apologize":
         why = f"I owe {other} an apology."
     elif verb == "protect":
@@ -278,6 +283,13 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         item = apologies.available(db, listener, speaker, view.minute)
         choice, thought = apologies.answer(view, listener, item, roll)
         return dict(choice=choice, thought=thought, say=apologies.VOICE[speaker][choice.split(":")[0]], feeling="same")
+    if favors.ours(choices):
+        choice, thought = favors.answer(view, listener, choices, roll)
+        return dict(choice=choice, thought=thought, say=favors.say(speaker, choice), feeling="same")
+    if len(choices) == 1 and choices[0].partition(":")[0] in favors.MOVES:
+        return dict(choice=choices[0], thought=reason or favors.reason(choices[0], listener), say=favors.say(speaker, choices[0]), feeling="same")
+    # Whoever wants something comes over to ask for it, so it does not come up in passing.
+    choices = [c for c in choices if c.partition(":")[0] not in favors.MOVES]
     if "apologize" in choices:
         item = apologies.available(db, speaker, listener, view.minute)
         parts = apologies.motive(view, listener, item)
