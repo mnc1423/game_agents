@@ -4,6 +4,17 @@
 
 Backend only. Start with party invitations and negotiation. Then test whether characters initiate interactions during downtime. Defer combat, graphics, voice and fine-tuning.
 
+## What is left
+
+Checked against the code on 2026-12-30. Details are in the sections below.
+
+- **Needs the GPU:** the three-day check and the check of keeping away, both with Qwen.
+- **Simulation page:** play, pause and speed. Comparing two runs from the same save.
+- **Player's part:** helping two characters make up through private chats.
+- **Characters:** favorite companions for each activity, a list of needs with priorities, and knowing what others plan to do later.
+- **Campfire page:** all four characters talking the way they do in the simulation.
+- **Party invitations:** the original first milestone, with pay, danger and revised offers. It exists only as Scenario Lab prototypes.
+
 ## Next: talking and helping
 
 The model decides, as it does for activities. Code offers what is possible, checks the choice and applies the results.
@@ -17,7 +28,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Recall what is linked to the person they are with first. Keep promises to do something later until they are done or two days old.
    - [x] Show each NPC's knowledge graph on a page.
    - [x] Let a chat lead to training, studying or resting together. Either side may invite, and the other accepts or refuses.
-   - [ ] Help chats end naturally. About a third run to the 6-line limit.
+   - [x] Help chats end naturally. About a third run to the 6-line limit. About one in ten does now.
 2. **Helping**
    - [x] Show visible tiredness and injury to people at the same place only.
    - [x] Offer "help X". The other NPC may refuse, and both remember it.
@@ -29,7 +40,7 @@ The model decides, as it does for activities. Code offers what is possible, chec
    - [x] Run several days with the model. Nobody should chat nonstop, get stuck, or end up loving or hating everyone.
    - [x] Keep it working without a model, using scores.
 4. **Improve decisions**
-   - [ ] Reduce reasons that do not fit the choice, such as "I wish to study, but Cleric is here" followed by waiting.
+   - [x] Reduce reasons that do not fit the choice, such as "I wish to study, but Cleric is here" followed by waiting. Down from 10 to 3 in 200.
    - [x] Reconsider an activity when a friend arrives or something important happens, not only when a resented person does.
    - [ ] Use the new speech on the Campfire page.
 
@@ -105,13 +116,14 @@ Other work:
 - [x] **17. Apologies and making up** — A way back after a grievance.
 - [x] **18. Personal goals** — One goal at a time that lasts for days.
 - [x] **19. Errands and debts** — Ask someone to buy something, and pay them back.
+- [x] **20. Keeping away** — A lasting wish for distance after a hurt, separate from the memory and the feelings.
 
-Check every step:
+Checks for every step, repeated each time:
 
-- [ ] Existing and new tests pass, and old saves still load.
-- [ ] A 30-day run without a model gives the same result every time, including after a restart on day 15. Nobody gets stuck or starves.
-- [ ] NPCs act only on what they know.
-- [x] After the last step, run several days with the local model.
+- Existing and new tests pass, and old saves still load.
+- A 30-day run without a model gives the same result every time, including after a restart on day 15. Nobody gets stuck or starves.
+- NPCs act only on what they know.
+- After the last step, run several days with the local model.
 
 Next:
 
@@ -124,6 +136,10 @@ Next:
    - [ ] Do characters accept and deliver errands now that they know what a request means?
    - [ ] Do hungry characters eat or ask for food before they reach 100 hunger?
    - [ ] Are there any errors, oversized prompts or repeated lines?
+- [ ] **Keeping away with Qwen** — Needs the GPU:
+   - [ ] After a slap, do characters keep away, ask for space or carry on, and do they give the right reason?
+   - [ ] Do they turn down an invitation to a place where that person was last seen?
+   - [ ] Do they ever decide that it is over?
 
 ## Internal motivation roadmap
 
@@ -137,20 +153,20 @@ Working means available in the current backend for the stated purpose. Partial m
 |---|---|---|
 | Identity and personality | Give each NPC distinct priorities and a stable disposition. | Working — core and learned traits are separate, and each character has a want the player can replace. |
 | Emotions and mental state | Make outcomes affect mood, confidence and stress. | Working — events change feelings, which fade toward each character’s normal. |
-| Physical needs and self-preservation | Seek food, rest and safety before exhaustion. | Partial — tired or hurt NPCs can rest, and rest heals. Hungry NPCs eat and gather. Safety is pending. |
+| Physical needs and self-preservation | Seek food, rest and safety before exhaustion. | Working — NPCs eat, sleep, rest, treat wounds and illness, and hide or flee from danger. |
 | Relationships | Track how each character feels about each other character. | Working — directed scores persist and influence votes. |
 | Perception and beliefs | Restrict decisions to what the NPC has seen, heard or inferred. | Partial — NPCs have places and know only what they did, saw or were told. Inference is pending. |
 | Personal memory | Recall relevant encounters and their consequences. | Working — private episodes fade, important ones stay, and repeats become impressions. |
 | Values and interests | Weight competing needs according to character traits. | Partial — interests affect votes and ambitions inform dialogue. |
 | Simulation clock and scheduler | Advance time, queue events and finish activities. | Working — time and pending events persist, and each result applies once. |
-| Needs and desires | Calculate what each NPC currently lacks and wants to satisfy. | Planned |
-| Personal goals | Persist priorities, progress and interrupted plans. | Planned |
+| Needs and desires | Calculate what each NPC currently lacks and wants to satisfy. | Partial — hunger, tiredness, illness and loneliness drive choices. There is no separate list of needs. |
+| Personal goals | Persist priorities, progress and interrupted plans. | Working — one goal at a time, with progress that survives interruptions and restarts. |
 | Utility scoring and planning | Compare feasible activities and select the next action. | Working — a local model chooses among possible actions. Scores are the fallback without a model. |
-| Autonomous actions | Initiate training, rest, study, work, help and social contact. | Partial — NPCs choose rest, study, training, waiting or leaving. With a model they also talk, do things together and help each other. |
-| Consequences and self-reflection | Learn from outcomes and adjust future priorities. | Partial — event effects and caution changes exist. Goal review is pending. |
-| Loop prevention | Stop repeated interactions and rapid goal switching. | Partial — live dialogue checks repetition. Autonomous turn limits are prototypes. |
+| Autonomous actions | Initiate training, rest, study, work, help and social contact. | Working — with or without a model, NPCs choose activities, talk, help, trade favors and make up. |
+| Consequences and self-reflection | Learn from outcomes and adjust future priorities. | Partial — events change traits and goals can be given up. NPCs do not review their own behavior. |
+| Loop prevention | Stop repeated interactions and rapid goal switching. | Working — chats, requests, apologies and wishes for distance all have limits. |
 | Dialogue | Express decisions in each character’s voice. | Partial — all four speak from their own knowledge in the Scenario Lab and Simulation. The Campfire page still uses the older Wizard and Knight dialogue. |
-| Simulation inspector | Inspect needs, goals, decisions and activity history over time. | Partial — the Simulation page shows state, activities, reasons, memories and the journal. The Scenario Lab compares decisions. Goals are pending. |
+| Simulation inspector | Inspect needs, goals, decisions and activity history over time. | Working — the Simulation, Knowledge and Why? pages show state, goals, reasons, memories and what led to a decision. |
 
 ### Implementation order
 
@@ -164,23 +180,23 @@ Module outlines are available in [simulation](simulation/), [motivation](motivat
    - [ ] Derive priorities from traits, current state, relationships and relevant experiences. Avoid counting fatigue twice when deriving a need for rest.
    - [ ] Start with physical updates every 10 simulated minutes and motivation reviews every 30 minutes. Reassess after significant events. Treat these intervals as tuning values.
 3. **Goals and decisions** — `motivation/goals.py`, `utility.py`
-   - [ ] Persist each goal’s owner, reason, priority, progress, status and expiry. Support pausing, resuming, completing and abandoning goals.
-   - [ ] Filter unavailable actions before scoring expected need satisfaction, preferences, social effects and costs. Record why the chosen action won. Allow idle time.
+   - [x] Persist each goal’s owner, reason, priority, progress, status and expiry. Support pausing, resuming, completing and abandoning goals. Built as step 18, without priorities. Goals wait during other activities instead of being paused.
+   - [x] Filter unavailable actions before scoring expected need satisfaction, preferences, social effects and costs. Record why the chosen action won. Allow idle time. Preferences and costs are scored directly, without separate needs.
    - [ ] Test a training interruption. The Knight may negotiate a delay, pause for an emergency and resume afterward without losing progress.
 4. **Actions and feedback** — `actions/` and `simulation/consequences.py`
-   - [ ] Implement training, studying, gathering, eating, resting, helping and socializing. Define duration, requirements, cost and effects for each.
-   - [ ] Reduce satisfied needs, apply fatigue and update relationships only for relevant participants. Review repeated outcomes for gradual personality changes.
-   - [ ] Add cooldowns, diminishing returns, interruption thresholds and goal expiry. Enforce the [conversation safeguards](#loop-prevention-belongs-in-the-backend). Keep routine simulation independent of inference.
+   - [x] Implement training, studying, gathering, eating, resting, helping and socializing. Define duration, requirements, cost and effects for each.
+   - [x] Reduce satisfied needs, apply fatigue and update relationships only for relevant participants. Review repeated outcomes for gradual personality changes. Lasting traits change after repeated events, not after routine activities.
+   - [x] Add cooldowns, diminishing returns, interruption thresholds and goal expiry. Enforce the [conversation safeguards](#loop-prevention-belongs-in-the-backend). Keep routine simulation independent of inference.
 5. **Autonomous Simulation page** — Campfire
-   - [ ] Add play, pause, single-step, speed controls and a 30-day batch run. Show the selected NPC’s needs, active goal, progress, ranked alternatives and journal.
+   - [ ] Add play, pause, single-step, speed controls and a 30-day batch run. Show the selected NPC’s needs, active goal, progress, ranked alternatives and journal. *Everything is there except play, pause and speed.*
    - [ ] Compare runs from the same starting snapshot without overwriting the player’s save.
 
 ### Acceptance checks
 
-- [ ] Run four NPCs for 30 days without player input or model calls. Report activity counts, time spent idle, goal outcomes, relationship changes and repeated actions per NPC.
-- [ ] Verify needs stay in bounds, activities respect resource limits and no NPC gets trapped in a permanent refusal, training or conversation loop.
-- [ ] Compare an uninterrupted run with a save and restart on day 15 using the same initial state and seed. Verify identical final state and no duplicate effects.
-- [ ] Replay a shared defeat. Explain differences in the NPCs’ next choices from their scores. Change one trait and compare results to check that behavior follows the inputs.
+- [x] Run four NPCs for 30 days without player input or model calls. Report activity counts, time spent idle, goal outcomes, relationship changes and repeated actions per NPC.
+- [x] Verify needs stay in bounds, activities respect resource limits and no NPC gets trapped in a permanent refusal, training or conversation loop.
+- [x] Compare an uninterrupted run with a save and restart on day 15 using the same initial state and seed. Verify identical final state and no duplicate effects.
+- [ ] Replay a shared defeat. Explain differences in the NPCs’ next choices from their scores. Change one trait and compare results to check that behavior follows the inputs. *Comparing a changed fact works for model decisions on the Why? page, not for traits.*
 
 ## Architecture diagrams
 
@@ -255,19 +271,19 @@ sequenceDiagram
 
 In the ProjectNF opening, Lumi asks for space (00:01), the journal shows Yayo slapping her during an argument (00:09), and she asks why Yayo hit her (00:15). The intended scheduling behavior is that Lumi avoids sharing a place with Yayo while she still wants distance.
 
-- [ ] Save the incident once with participant IDs and time. Link Wizard's personal memory to it. Track her current wish for distance separately from mood, friendship and the historical record.
-- [ ] Before choosing an activity or answering an invitation, check who Wizard expects at that location during that time, including people outside her party. Check active boundaries even when the incident falls outside the three memories retrieved for dialogue.
-- [ ] If Ranger is expected, let Wizard keep her own plans, suggest another time or go elsewhere. If Ranger arrives unexpectedly, let Wizard ask for space or leave when she notices. She need not retell the incident every time.
-- [ ] Let Wizard reconsider after an apology or later interactions. Neither an apology nor a better mood automatically clears the boundary. If she decides she is comfortable again, keep the memory.
-- [ ] Test the same invitation with Ranger present, absent and scheduled later. Only the known overlap should trigger avoidance. Repeat after a restart and after several unrelated events. Verify that Cleric can still attend with Wizard.
+- [x] Save the incident once with participant IDs and time. Link Wizard's personal memory to it. Track her current wish for distance separately from mood, friendship and the historical record. Built as step 20.
+- [x] Before choosing an activity or answering an invitation, check who Wizard expects at that location during that time, including people outside her party. Check active boundaries even when the incident falls outside the three memories retrieved for dialogue.
+- [x] If Ranger is expected, let Wizard keep her own plans, suggest another time or go elsewhere. If Ranger arrives unexpectedly, let Wizard ask for space or leave when she notices. She need not retell the incident every time.
+- [x] Let Wizard reconsider after an apology or later interactions. Neither an apology nor a better mood automatically clears the boundary. If she decides she is comfortable again, keep the memory.
+- [ ] Test the same invitation with Ranger present, absent and scheduled later. Only the known overlap should trigger avoidance. Repeat after a restart and after several unrelated events. Verify that Cleric can still attend with Wizard. *Tested except for “scheduled later”: characters know where someone was seen, not what they plan.*
 
 ### Player-led reconciliation and continued progress
 
 - [ ] Keep private chat open with each character. If Wizard declines to discuss the incident, allow other topics and show a useful next step, such as asking Ranger to give her space.
 - [ ] Let the player hear both perspectives separately, encourage Ranger to acknowledge the slap and offer an apology, then ask Wizard whether she wants to hear it. No shared location is required.
 - [ ] Give Wizard a concrete request, such as one uninterrupted rest period. Track whether Ranger respects it. When it is fulfilled, offer a follow-up through the player. Show when that follow-up becomes available.
-- [ ] For this scenario, an acknowledged apology, honored request and willing follow-up unlock a guaranteed forgiveness option. The backend tracks these steps and the model voices the outcome. Repeated apologies grant no extra progress. A declined conversation can be reopened later.
-- [ ] Track forgiveness independently in each direction when both have grievances. In the slap example, Wizard owes no reciprocal apology. Keep forgiveness, restored trust and willingness to work together separate.
+- [ ] For this scenario, an acknowledged apology, honored request and willing follow-up unlock a guaranteed forgiveness option. The backend tracks these steps and the model voices the outcome. Repeated apologies grant no extra progress. A declined conversation can be reopened later. *Between characters: an apology, a day of space and amends count toward forgiveness, but it is never guaranteed.*
+- [x] Track forgiveness independently in each direction when both have grievances. In the slap example, Wizard owes no reciprocal apology. Keep forgiveness, restored trust and willingness to work together separate.
 - [ ] Keep required objectives reachable through separate assignments or staggered visits. When cooperation is essential, offer a temporary truce through private chat without requiring full forgiveness.
 - [ ] Test both routes from the same saved conflict. Complete an objective while they remain apart. Then reload, reconcile through private chats, and verify Wizard can share a location with Ranger again while remembering the slap. Repeat with the model offline and after a restart midway through repair.
 
@@ -276,8 +292,8 @@ In the ProjectNF opening, Lumi asks for space (00:01), the journal shows Yayo sl
 Select a local GGUF using the [Campfire dashboard](docs/models.md#choosing-a-model). The dashboard manages one llama.cpp process and supplies an authenticated local endpoint.
 
 - [ ] Record the llama.cpp build, model filename, quantization and revision for each benchmark.
-- [ ] Test one request at a time with 2,048 tokens of context, a 96-token response limit and reasoning disabled.
-- [ ] Verify structured replies using `response_format.json_schema`. Check the action against the backend vote and evaluate both lines separately from scripted replacements.
+- [x] Test one request at a time with 2,048 tokens of context, a 96-token response limit and reasoning disabled.
+- [x] Verify structured replies using `response_format.json_schema`. Check the action against the backend vote and evaluate both lines separately from scripted replacements.
 - [ ] Measure cold start separately. After warm-up, record peak VRAM, GPU residency, time per speaker and total time for three replies. Target p95 under 5 seconds per invitation. This is a proposed target, not a measured result.
 - [ ] If slow, shorten prompts first, then compare a smaller GGUF using identical cases. If dialogue quality is weak, try two contrasting examples per personality before changing models.
 
@@ -285,14 +301,14 @@ Select a local GGUF using the [Campfire dashboard](docs/models.md#choosing-a-mod
 
 - [ ] Give each member a stable ID, values, speech style, current goal, fatigue, and trust in the player. Store directional relationships separately. The elf can care deeply about the fighter without that feeling being mutual.
 - [ ] Start with Scout, a protective elf who speaks bluntly, Knight, a duty-driven fighter who downplays exhaustion, and Rogue, a practical scout who negotiates pay.
-- [ ] Separate actual conditions from observations. Knight knows his fatigue. Scout only knows what he witnessed or heard. Record source, time and whether an observation has been superseded.
+- [x] Separate actual conditions from observations. Knight knows his fatigue. Scout only knows what he witnessed or heard. Record source, time and whether an observation has been superseded.
 - [ ] Define the invitation with roster, danger, pay per member and departure time. Give each revision its own ID.
 
 ### Character growth over time
 
-- [ ] Track mood, confidence by activity and long-term traits separately. Mood tends toward baseline over in-game hours. Confidence changes with relevant experience. Lasting traits such as caution shift slowly after patterns across several missions.
+- [ ] Track mood, confidence by activity and long-term traits separately. Mood tends toward baseline over in-game hours. Confidence changes with relevant experience. Lasting traits such as caution shift slowly after patterns across several missions. *Built, except that confidence is one value, not one for each activity.*
 - [ ] Interpret each outcome from the character's perspective. A mage who saved the team during a failed quest can feel sad about the loss and more confident in protective magic. A knight who blames poor preparation may start requesting supplies.
-- [ ] Apply each outcome once by event ID. Persist changes and their causes. Review new evidence weekly in game time, limiting a trait change to two points per review on a 100-point scale. This is an initial tuning value. Never count the same evidence twice.
+- [ ] Apply each outcome once by event ID. Persist changes and their causes. Review new evidence weekly in game time, limiting a trait change to two points per review on a 100-point scale. This is an initial tuning value. Never count the same evidence twice. *Each event counts once. There is no weekly review.*
 - [ ] Feed current state into decisions before dialogue. Low confidence can prompt a request for a safer role, training or a trusted teammate. Always offer an achievable recovery activity outside the failed quest.
 - [ ] Test the same invitation before and after three failed dungeon runs. The discouraged mage asks for support. Helping villagers lifts mood, practicing wards rebuilds relevant confidence, and a successful rescue makes a return plausible. A sustained pattern of safer choices can leave the mage more cautious even after recovery.
 - [ ] Verify that rest alone does not erase learned caution, unrelated chores cannot maximize combat confidence, and replaying a saved outcome causes no extra change.
@@ -324,16 +340,16 @@ Select a local GGUF using the [Campfire dashboard](docs/models.md#choosing-a-mod
 ### Loop prevention belongs in the backend
 
 - [ ] Before calling the model, compute allowed actions and a stopping condition. If no action is available, end the exchange. Generated dialogue cannot schedule another model call.
-- [ ] Track speaker, recipient, topic or incident, action ID and relevant facts. Treat paraphrases of the same apology as one action. New message IDs, elapsed ticks and unrelated events do not reset this check. A fulfilled request or a changed roster can reopen the relevant decision.
+- [x] Track speaker, recipient, topic or incident, action ID and relevant facts. Treat paraphrases of the same apology as one action. New message IDs, elapsed ticks and unrelated events do not reset this check. A fulfilled request or a changed roster can reopen the relevant decision.
 - [ ] Persist the last outcome and pending next step. For repeated player requests, return the existing outcome and how to change it without calling the model or applying effects again. Keep other chat topics available.
-- [ ] Stop an autonomous exchange before repeating an action in the same state, including alternating cycles such as offer → refusal → offer. As a backstop, allow at most four NPC lines per encounter across all speakers. Resume scheduled activity or wait for player input. Do not start a new encounter on the next tick without a fresh trigger.
-- [ ] Limit each reply to one generation attempt with a timeout and output cap. On invalid, repetitive or stalled output, use a short authored line for the selected action or silence for optional chatter. Never ask the model to keep trying until it agrees.
-- [ ] Store reconciliation milestones once per incident. When a promised rest period ends, unlock the follow-up once. The model cannot invent extra conditions, undo completed steps or keep requesting more rest for the same incident.
+- [x] Stop an autonomous exchange before repeating an action in the same state, including alternating cycles such as offer → refusal → offer. As a backstop, allow at most four NPC lines per encounter across all speakers. Resume scheduled activity or wait for player input. Do not start a new encounter on the next tick without a fresh trigger. The limit is six lines.
+- [ ] Limit each reply to one generation attempt with a timeout and output cap. On invalid, repetitive or stalled output, use a short authored line for the selected action or silence for optional chatter. Never ask the model to keep trying until it agrees. *Lines are capped and time out. An invalid reply gets one more try, then scores take over.*
+- [x] Store reconciliation milestones once per incident. When a promised rest period ends, unlock the follow-up once. The model cannot invent extra conditions, undo completed steps or keep requesting more rest for the same incident.
 - [ ] Record stop reason, model call count and state changes. Test with a fake model that always apologizes, alternates two actions, times out or keeps refusing after repair. Across 100 idle ticks and a reload, expect no retrigger, duplicate effects or loss of progress. Verify a genuinely new incident and an unrelated player question still work.
 
 ## 4. Support negotiation and memory
 
-- [ ] Asking why reuses the stored decision. Repeating an unchanged invitation cannot reroll a refusal.
+- [ ] Asking why reuses the stored decision. Repeating an unchanged invitation cannot reroll a refusal. *The Why? page shows the saved decision.*
 - [ ] Advancing time for rest reduces fatigue. Give witnesses a fresh observation when Knight returns rested. Reassess a revised invitation using the new evidence.
 - [ ] Let the player replace Knight or raise pay. More money can resolve Rogue's pay objection while leaving Scout's safety concern intact.
 - [ ] Store events and decisions in SQLite. Apply trust changes once per consequential event, such as honoring a promised break. Retrieve up to three relevant memories per speaker. Verify a restart preserves decisions and trust.
@@ -349,12 +365,12 @@ The second ProjectNF clip shows these behaviors. The backend tasks below are pro
 | 03:20 | Kai compliments Yao during travel. The player can accept or decline. | Support a pending interaction with a recipient, response options and a single resolution. |
 | 07:20–08:40 | The group visits a tavern. Yao jokes with Lora and later offers her a bouquet at the lodge. | Keep identities and relationship history across locations, including people outside the original party. |
 
-- [ ] Advance a simulation clock to the next activity or encounter. Track location, availability and activity end time per character. Resolve routine time passage locally without model calls.
-- [ ] At a shared activity, select at most one plausible interaction from observed needs, past encounters and personal goals. Allow silence. Suppress repeated offers after a refusal until circumstances change.
+- [x] Advance a simulation clock to the next activity or encounter. Track location, availability and activity end time per character. Resolve routine time passage locally without model calls.
+- [x] At a shared activity, select at most one plausible interaction from observed needs, past encounters and personal goals. Allow silence. Suppress repeated offers after a refusal until circumstances change.
 - [ ] Route the response to the player for a controlled recipient or to the recipient's own decision process otherwise. Record the outcome once, including witnesses and any relationship changes.
-- [ ] Generate the activity journal from recorded events. Reuse that history for future decisions. Never treat a line of generated dialogue as proof an action succeeded.
-- [ ] Test one unattended morning. A character notices fatigue and offers help, the coworker declines, both keep their schedules, and the same offer does not repeat. Later, the protective character may still refuse a dangerous trip. Declining help does not prove recovery.
-- [ ] Repeat with the characters in different locations. No offer occurs and neither learns the other's condition without a separate report.
+- [x] Generate the activity journal from recorded events. Reuse that history for future decisions. Never treat a line of generated dialogue as proof an action succeeded.
+- [ ] Test one unattended morning. A character notices fatigue and offers help, the coworker declines, both keep their schedules, and the same offer does not repeat. Later, the protective character may still refuse a dangerous trip. Declining help does not prove recovery. *The help and refusal part is tested. The dangerous trip afterwards is not.*
+- [x] Repeat with the characters in different locations. No offer occurs and neither learns the other's condition without a separate report.
 
 ## 6. Invitation acceptance checklist
 

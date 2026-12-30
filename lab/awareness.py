@@ -9,7 +9,7 @@ import world
 from actions import defending, market, money, searching
 from actions import sleeping
 from motivation.goals import GOALS, HOUR
-from simulation import absence, activities as sim, attack, favors, goals, happenings, letters, shortage, theft, visitors
+from simulation import absence, activities as sim, attack, distance, favors, goals, happenings, letters, shortage, theft, visitors
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -599,6 +599,50 @@ def apologizing(character, other, before):
     for title, db in zip(("Without betrayal", "After betrayal"), apology_saves(character, other, before, False)):
         result[title] = any(s.kind == "apologize@"+other for s in social.scores(db, perspective(db, character)))
         db.close()
+    return result
+
+
+AFTER = ["Slapped an hour ago", "Keeps away since yesterday", "Asked them for space", "Accepted an apology", "Decided it is over"]
+
+
+def distance_saves(character, other, after, place, decided=True):
+    """The same moment with someone last seen at a place, first as usual and then after they slapped the character."""
+    if character == other:
+        raise ValueError
+    saves = []
+    for hurt in (False, True):
+        db = stage(character)
+        with db:
+            change(db, other, location="camp", fatigue=40, energy=60)
+            if hurt:
+                db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(START-(60 if after == AFTER[0] else 1500)),))
+                world.apply_change(db, world.load(db), dict(kind="struck", actor=character, target=other))
+                if after != AFTER[0]:
+                    distance.act(db, character, "distance@"+other, START-1500, "it still hurts")
+                if after == AFTER[2]:
+                    distance.told(db, character, other, "accept:space", START-600, "camp", "")
+                if after == AFTER[3]:
+                    world.apply_change(db, world.load(db), dict(kind="repair", actor=character, target=other))
+                if after == AFTER[4]:
+                    distance.act(db, character, "near@"+other, START-60, "it hurts less now")
+                db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(START),))
+            db.execute("UPDATE meta SET value='1' WHERE key='autonomous'")
+            sim.start(db, "study" if place == "library" else "rest", other, place)
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def apart(character, other, after, place):
+    calm, db = distance_saves(character, other, after, place, decided=False)
+    view = perspective(db, character)
+    free = [verb for verb in ("distance", "space", "near") if any(key.split("@")[0] == verb for key in (
+        *distance.offered(db, view), *(["space@"+other] if distance.can_ask(db, character, other, START) else [])))]
+    result = {"Can decide to": ", ".join(dict(distance="keep away", space="ask for space", near="stop keeping away")[v] for v in free) or "nothing"}
+    for title, save_ in (("Without the slap", calm), ("After it", db)):
+        result[title] = decide(save_, character)[0]
+        save_.close()
     return result
 
 

@@ -9,8 +9,12 @@ from .events import at, phrase
 from .helping import helpable, requests
 from .knowledge import untold
 from .memory import KINDS, retold
-from . import apologies, attack, favors, theft
+from . import apologies, attack, distance, favors, theft
 from .talking import partners, promise_actions
+
+
+# What holds them back from someone they keep away from, or who asked them to.
+APART = 60
 
 
 def need_for(a, aid):
@@ -111,6 +115,17 @@ def scores(db, view):
     for choice, parts in favors.scores(db, view):
         parts = {k: round(v) for k, v in parts.items() if round(v)}
         found.append(Score(choice, sum(parts.values()), parts))
+    for other in view.relationships:
+        if bonded(view, other) < 0 and distance.can_ask(db, view.actor, other, view.minute):
+            parts = distance.motive(view, other)
+            found.append(Score(f"{distance.SPACE}@{other}", sum(parts.values()), parts))
+    for i, option in enumerate(found):
+        # Making amends and settling debts can still be worth it. Someone in need is still helped by whoever was sent away.
+        verb, other, *_ = option.kind.split("@")
+        apart = other in a.get("distance", ()) and verb != distance.SPACE and not verb.startswith("drop:")
+        unwanted = other in a.get("unwanted", ()) and verb not in AIDS and verb not in favors.ACTS and not verb.startswith("drop:")
+        if apart or unwanted:
+            found[i] = Score(option.kind, option.total-APART, dict(option.parts, distance=-APART), option.place)
     if sleeping.night(view.minute):
         for i, option in enumerate(found):
             if option.kind.startswith(("talk@", "apologize@", "look:")):
@@ -130,6 +145,8 @@ def pick(view, choice):
         why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.", comfort="I don't want to be alone with this.").get(plan, "I could use a meal.")
     elif verb in (*favors.MOVES, *favors.ACTS):
         why = favors.reason(kind, other)
+    elif verb == distance.SPACE:
+        why = f"I don't want {other} near me."
     elif verb == "apologize":
         why = f"I owe {other} an apology."
     elif verb == "protect":
@@ -178,6 +195,11 @@ def answer(view, choices, bond, roll):
         return no, "I can't help right now."
     if bond <= -40:
         return no, "I don't trust them."
+    if "@" in plan and not plan.startswith("ask:"):
+        place = plan.split("@")[1]
+        if who := next((m.subject for m in view.memories if m.kind == "whereabouts" and m.place == place and m.subject in a.get("distance", ())), None):
+            later = "later:"+plan
+            return (later if later in choices and bond >= 0 else no), f"{who} may be there."
     if plan in AIDS:
         need = need_for(a, plan)
         if yes not in choices or a["pride"] > need*.6 + bond*.3 + roll%31:
@@ -283,6 +305,13 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         item = apologies.available(db, listener, speaker, view.minute)
         choice, thought = apologies.answer(view, listener, item, roll)
         return dict(choice=choice, thought=thought, say=apologies.VOICE[speaker][choice.split(":")[0]], feeling="same")
+    if "accept:space" in choices:
+        choice, thought = distance.answer(view, listener, roll)
+        return dict(choice=choice, thought=thought, say=distance.say(speaker, choice), feeling="same")
+    if distance.SPACE in choices:
+        if len(choices) == 1 or listener in view.attributes.get("distance", ()):
+            return dict(choice=distance.SPACE, thought=reason or f"I don't want {listener} near me.", say=distance.say(speaker, distance.SPACE), feeling="same")
+        choices = [c for c in choices if c != distance.SPACE]
     if favors.ours(choices):
         choice, thought = favors.answer(view, listener, choices, roll)
         return dict(choice=choice, thought=thought, say=favors.say(speaker, choice), feeling="same")

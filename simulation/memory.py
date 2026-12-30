@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 KINDS = {
     "betrayed": (90, -1, "{b} betrayed {a}", ("You keep betraying {person}", "{person} keeps betraying you")),
+    "struck": (90, -1, "{b} slapped {a}", ("You keep hitting {person}", "{person} keeps hitting you")),
     "rescued": (90, 1, "{b} rescued {a}", ("You have rescued {person} again and again", "{person} has rescued you again and again")),
     "failure": (60, 0, "{a} and {b} failed a quest", "You often fail quests with {person}"),
     "success": (50, 1, "{a} and {b} completed a quest", "You often complete quests with {person}"),
@@ -76,6 +77,9 @@ KINDS = {
     "repaid": (25, 1, "{b} paid {a} back", (None, "{person} always pays you back")),
     "unpaid": (45, -1, "{a} did not pay {b} back in time", ("{person} keeps failing to pay you back", None)),
     "forgave": (40, 1, "{b} let {a} off a debt", None),
+    "space": (45, 0, "{a} asked {b} for some distance", None),
+    "respected": (30, 1, "{a} left {b} alone for a day as asked", None),
+    "pressed": (30, -1, "{a} came up to {b} despite being asked to keep away", (None, "{person} keeps coming up to you when you want distance")),
     "aim": (45, 0, "{fact}", None),
     "achieved": (60, 0, "{fact}", None),
     "fellshort": (45, 0, "{fact}", None),
@@ -86,13 +90,13 @@ KINDS = {
     "buy medicine": (20, 1, "{a} went to market for medicine with {b}", "You often go to market with {person}"),
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
-# Passing facts about the world, stated elsewhere while they matter.
-PASSING = ("clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
+# Passing facts, stated elsewhere while they matter.
+PASSING = ("space", "clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("betrayed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "deserted", "quit", "gift", "leftout", "stoodup",
+ONE_SIDED = ("betrayed", "struck", "pressed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "deserted", "quit", "gift", "leftout", "stoodup",
              "errand", "forgot", "lent", "gave", "repaid", "unpaid", "forgave")
 
 
@@ -177,15 +181,15 @@ def warmth(db, actor, minute):
     # Only the strongest memory of each kind counts, so routine contact cannot pile up.
     strongest = defaultdict(dict)
     memories = list(personal(db, actor, minute))
-    neutral_chats = {(person, e.age) for person, e in memories if e.kind in ("denied", "apology")}
+    neutral_chats = {(person, e.age) for person, e in memories if e.kind in ("denied", "apology", "space")}
     for person, e in memories:
         # Neither an apology nor a refused request counts as a friendly chat.
         if e.kind == "apology" or (e.kind == "talked" and (person, e.age) in neutral_chats):
             continue
-        if e.kind in ("betrayed", "rescued", "refused", "aided", "denied", "accused", "protected", "gift",
+        if e.kind in ("betrayed", "struck", "rescued", "refused", "aided", "denied", "accused", "protected", "gift",
                       "errand", "forgot", "lent", "gave", "repaid", "forgave") and actor != e.subject:
             continue
-        if e.kind in ("avoided", "broke", "took", "brought", "confessed", "deserted", "quit", "stoodup", "unpaid") and actor != e.other:
+        if e.kind in ("avoided", "respected", "pressed", "broke", "took", "brought", "confessed", "deserted", "quit", "stoodup", "unpaid") and actor != e.other:
             continue
         strongest[person][e.kind] = max(e.strength, strongest[person].get(e.kind, 0))
     return {person: max(-5, min(5, round(sum(KINDS[k][1]*v for k, v in kinds.items()) / 20)))

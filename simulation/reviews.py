@@ -3,6 +3,7 @@ import json
 
 from actions import defending, food, helping, lost, sickness, sleeping
 from motivation.utility import regard
+from . import distance
 from .clock import Clock, PHYSICAL_INTERVAL
 from .events import Event
 from .memory import retold
@@ -96,7 +97,7 @@ def signs(a):
 def arrival(db, actor, person, attributes):
     value = bond(db, actor, person)
     looks = signs(attributes)
-    kind = "resent" if value <= -60 else looks[0] if looks else "friend" if value >= 50 else None
+    kind = "resent" if value <= -60 or person in distance.active(db, actor) else looks[0] if looks else "friend" if value >= 50 else None
     if kind:
         fact = f"{person} just arrived"
         if looks:
@@ -133,7 +134,7 @@ def news(db, listener, teller, observation):
         schedule(db, listener, "tracks", listener, f"{teller} told you that {observation.fact}.")
     if observation.kind == "absent":
         schedule(db, listener, "absent", listener, f"{teller} told you that {retold(teller, observation.fact, 'they')}.")
-    if observation.kind in ("rescued", "betrayed"):
+    if observation.kind in ("rescued", "betrayed", "struck"):
         for person in (observation.subject, observation.other):
             value = bond(db, listener, person)
             if value >= 50 or value <= -60:

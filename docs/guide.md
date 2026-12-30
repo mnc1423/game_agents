@@ -89,6 +89,16 @@ Without a model, courage and duty favor fighting, while caution, fear and wounds
 
 Without a model, duty, compassion and friendship favor apologizing after a few hours. Pride holds people back. Forgivingness, hurt, time and amends decide the answer.
 
+**Keeping away.** **Start a quarrel** makes two characters in the same place argue until one slaps the other. **Slapped by** in the relationship editor does the same for a chosen pair. After a slap, a betrayal, a false accusation or another serious hurt, the one who was hurt can decide to keep away from the other.
+
+- **The decision** is saved separately from the memory and the feelings. An apology or a better mood does not end it. Only another decision does, at the earliest four hours later. The memory stays either way.
+- **In private or to their face:** they can keep it to themselves, or ask the other for space. The other agrees or refuses, and both remember it. Nobody else knows.
+- **What it changes:** they are told who was last seen at each place, also when someone invites them there, and that they are keeping away from that person. If the person walks in, they can reconsider what they are doing.
+- **Giving space:** leaving them alone for a day after being asked counts as making amends. Coming over anyway is remembered, unless it leads to an accepted apology or something they do together.
+- **Asking again** is possible after a day, if the other refused or came over anyway, at most three times for one hurt.
+
+Without a model, a deep hurt starts it. It ends once the resentment is gone, which takes an accepted apology and some days.
+
 **Errands and debts.** Only the two people involved know about these, unless one of them tells someone.
 
 - **Errands:** someone who is ill, or whose goal needs supplies, can ask a companion to buy medicine or bandages. The buyer pays at the market and hands it over when they next meet. The other then owes them the price. An errand forgotten for two days costs trust, unless a storm is raging or it is no longer needed.

@@ -4,8 +4,8 @@ from dataclasses import replace
 import world
 from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
-from motivation.utility import choose, regard, score
-from . import absence, apologies, attack, celebrations, favors, goals, happenings, reviews, shortage, social, theft, visitors
+from motivation.utility import choose, pull, regard, score
+from . import absence, apologies, attack, celebrations, distance, favors, goals, happenings, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -91,18 +91,18 @@ def choice_cause(scores, kind, options=None, location="camp"):
     if options is None:
         options = scores
     winner = next(s for s in scores if s.kind == kind)
-    alone = [replace(s, total=s.total-s.parts.get("company", 0)) for s in options]
+    alone = [replace(s, total=s.total-pull(s.parts)) for s in options]
     preferred = best(alone, location)
     if any(s.kind == kind and s.place != winner.place for s in preferred):
-        return "join" if winner.parts.get("company", 0) > 0 else "avoid"
+        return "join" if pull(winner.parts) > 0 else "avoid"
     if any(s.kind != kind and s.total >= winner.total for s in scores):
         return "impulse"
     parts = winner.parts
     if kind == searching.KIND:
         return "worried"
     # Would someone else's presence elsewhere, or here, have changed the pick?
-    if any(s.total > winner.total - parts.get("company", 0) for s in preferred):
-        return "join" if parts.get("company", 0) > 0 else "avoid"
+    if any(s.total > winner.total - pull(parts) for s in preferred):
+        return "join" if pull(parts) > 0 else "avoid"
     if parts.get("feelings", 0) >= 3:
         return "feelings"
     if kind in ("rest", "sleep"):
@@ -155,6 +155,9 @@ def social_action(db, view, pick, mind):
         does = favors.act(db, actor, other, verb, plan, minute, view.location)
     elif favor:
         does = dict(errand=f"ask {other} to run an errand", borrow=f"ask {other} for a loan", delay=f"ask {other} for more time to pay", remind=f"ask {other} to pay")[verb]
+    elif verb == distance.SPACE:
+        favor = verb
+        does = f"ask {other} for some distance"
     elif verb == "apologize":
         does = f"apologize to {other}"
     elif verb == "ask":
@@ -175,6 +178,9 @@ def carry_out(db, view, pick, mind=None):
     kind = pick["kind"]
     if kind == goals.GIVE_UP:
         goals.give_up(db, actor, minute, pick["thought"])
+        return choose_next(db, actor, mind)
+    if kind in (distance.QUIET, distance.NEAR):
+        distance.act(db, actor, pick["choice"], minute, pick["thought"])
         return choose_next(db, actor, mind)
     if kind and kind not in ACTIVITIES:
         return social_action(db, view, pick, mind)
@@ -295,6 +301,10 @@ def choose_next(db, actor, mind=None):
     options = options_for(db, view)
     scores = best(options, view.location)
     if mind is None and autonomous(db):
+        distance.settle(db, view)
+        view = perspective(db, actor)
+        options = options_for(db, view)
+        scores = best(options, view.location)
         scores += social.scores(db, view)
     kind, impulses = roll_choice(db, view, scores)
     if kind and "@" in kind:
@@ -363,9 +373,11 @@ def review_choice(db, view, busy, reason):
         choices = best([s for s in options if s.place != view.location], view.location)
     elif reason["person"] == view.actor:
         choices = best([s for s in options if s.kind != busy.kind], view.location)
-    if reason["kind"] != "resent":
-        for item in social.scores(db, able):
-            verb, _, person = item.kind.partition("@")
+    for item in social.scores(db, able):
+        verb, _, person = item.kind.partition("@")
+        if verb == distance.SPACE and person == reason["person"]:
+            choices.append(item)
+        elif reason["kind"] != "resent":
             if (person == reason["person"] and verb in ("talk", "apologize", *helping.AIDS)
                     or reason["person"] == view.actor and verb.startswith(("ask:", "errand:"))):
                 choices.append(item)
@@ -389,9 +401,9 @@ def review_reason(db, event, view):
                 reviews.put(db, "review:"+view.actor, reason)
                 return reason
         return None
-    if reason["kind"] not in ("rescued", "betrayed") and reason["person"] not in [view.actor, *here]:
+    if reason["kind"] not in ("rescued", "betrayed", "struck") and reason["person"] not in [view.actor, *here]:
         return None
-    if reason["kind"] == "resent" and regard(view.relationships[reason["person"]]) > -60:
+    if reason["kind"] == "resent" and regard(view.relationships[reason["person"]]) > -60 and reason["person"] not in view.attributes.get("distance", ()):
         return None
     return reason
 
@@ -418,7 +430,7 @@ def react(db, event, mind=None):
     if kind == "apologize":
         talk(db, view.actor, other, mind, pick["thought"], apologize=True)
         return
-    if kind.partition(":")[0] in favors.MOVES:
+    if kind.partition(":")[0] in (*favors.MOVES, distance.SPACE):
         talk(db, view.actor, other, mind, pick["thought"], favor=kind)
         return
     if kind == "talk" or kind in helping.AIDS or kind.startswith("ask:"):
@@ -469,6 +481,7 @@ def advance_to_event(db, clock, until):
             for name, person in absence.hourly(db, after, sleepers):
                 reviews.schedule(db, name, "absent", name, f"You have not seen {person} for hours.")
             favors.hourly(db, after)
+            distance.hourly(db, after)
             happenings.spread(db, after)
             happenings.daily(db, after)
         if due or after == until:

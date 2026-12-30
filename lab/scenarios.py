@@ -2,7 +2,7 @@
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
                            WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
-                           APOLOGIES, apologizing, apology_saves, STEPS, goal, goal_saves, BETWEEN, owing, favor_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
+                           APOLOGIES, apologizing, apology_saves, AFTER, apart, distance_saves, STEPS, goal, goal_saves, BETWEEN, owing, favor_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
                            GUESTS, visited, visitor_saves, TIDINGS, tidings, tidings_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
@@ -218,6 +218,11 @@ GROUPS = {
         ("Too tired to dance", ["Ranger","Knight","Friend",TIDINGS[0],20,85], ["rest · camp","rest · camp",False]),
         ("A letter from home", ["Knight","Cleric","Friend",TIDINGS[1],20,20], ["train · training ground","train · training ground",False]),
         ("A friend looks downcast", ["Cleric","Knight","Friend",TIDINGS[2],20,20], ["study · library","study · library",True])]),
+    "Keeping away": (apart, dict(character=NAMES, other=NAMES, after=AFTER, place=["library","camp"]), [
+        (label, ["Wizard","Ranger",after,place], expected) for label, after, place, expected in (
+            ("Just slapped, they are here", AFTER[0], "camp", ["keep away, ask for space", "study · library", "study · library"]), ("Just slapped, they went to the library", AFTER[0], "library", ["keep away", "study · library", "train · training ground"]),
+            ("Keeps away, they are at the library", AFTER[1], "library", ["stop keeping away", "study · library", "train · training ground"]), ("Asked for space, they are here", AFTER[2], "camp", ["stop keeping away", "study · library", "study · library"]),
+            ("Accepted an apology", AFTER[3], "library", ["stop keeping away", "study · library", "train · training ground"]), ("Decided it is over", AFTER[4], "library", ["nothing", "study · library", "study · library"]))]),
     "Apologies": (apologizing, dict(character=NAMES, other=NAMES, before=APOLOGIES), [
         ("Can apologize", ["Wizard","Knight",APOLOGIES[0]], [False,True]),
         ("Giving them time", ["Wizard","Knight",APOLOGIES[1]], [False,False]),
@@ -293,6 +298,7 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
 
 SAVES = {"Errands and debts": (favor_saves, ("Nothing between them", "With this between them")),
          "Personal goals": (goal_saves, ("Without a goal", "With a goal")),
+         "Keeping away": (distance_saves, ("Without the slap", "After it")),
          "Apologies": (apology_saves, ("Without betrayal", "After betrayal")),
          "Festival and bad news": (tidings_saves, ("Ordinary evening", "After the news")),
          "Visitors and jobs": (visitor_saves, ("Ordinary day", "Something new")),

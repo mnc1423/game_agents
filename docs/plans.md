@@ -23,6 +23,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 | [17. Apologies and making up](#17-apologies-and-making-up) · **Built** | A way back after conflict | Resentment, grievances, theft |
 | [18. Personal goals](#18-personal-goals) · **Built** | Plans that last for days | Ambitions, activities, coins |
 | [19. Errands and debts](#19-errands-and-debts) · **Built** | Asking favors, paying back | Market, promises |
+| [20. Keeping away](#20-keeping-away) · **Built** | A lasting wish for distance after a hurt | Grievances, apologies, sightings |
 
 ## Rules for every step
 
@@ -237,6 +238,17 @@ The original plan follows.
 **Useful for.** A very sick NPC who cannot walk to town can send a friend for medicine.
 
 **Done when** a sick NPC can get medicine through someone else, and debts are paid, forgiven or resented, never lost.
+
+## 20. Keeping away
+
+**Built, not yet checked with a local model.** The [guide](guide.md#simulation) lists the rules.
+
+**What it adds.** Someone who was hurt can decide to keep away from the person who did it, tell them so, and later decide that it is over. The wish is saved apart from the memory and the feelings, so an apology or a good mood does not end it.
+
+- **Without a model:** in six 30-day runs with 28 slaps in all, there were 34 requests for space and 20 accepted apologies. With no hurt, results stay exactly as they were. After a hurt, two characters walk out on each other about three times as often as before, and idle and eat about as much.
+- **Changed after the first runs:** characters asked for space almost every day, up to 47 times in 30 days, and nobody got to apologize. Asking again now needs a refusal or someone coming over anyway, at most three times for one hurt.
+- **Left out:** quarrels never start on their own. They need the button, also with **Random events** on.
+- **Still open:** whether the model uses these choices, and whether it avoids places for the right reason. Nobody knows of another person's plans for later unless they were told, so only sightings count.
 
 ## After these
 

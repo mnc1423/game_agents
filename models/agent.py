@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from dataclasses import replace
 from threading import local
 from urllib.request import Request, urlopen
 
@@ -10,7 +11,7 @@ from actions import celebrating, food, lost, market, money, searching, visiting,
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from motivation.goals import GOALS
-from simulation import apologies, attack, favors, goals, theft
+from simulation import apologies, attack, distance, favors, goals, theft
 from simulation.clock import Clock
 from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
@@ -38,10 +39,16 @@ def company(view, place):
     for m in view.memories:
         if m.place == place:
             value = regard(view.relationships[m.subject])
-            feeling = ", whom you resent" if value <= -60 else ", a close friend" if value >= 50 else ""
+            feeling = ", whom you are keeping away from" if m.subject in view.attributes.get("distance", ()) else ", whom you resent" if value <= -60 else ", a close friend" if value >= 50 else ""
             when = "is there now" if place == view.location else f"was there {ago(view.minute-m.minute)}"
             notes.append(f"{m.subject}{feeling}, {when}")
     return " (" + "; ".join(notes) + ")" if notes else " (nobody there that you know of)"
+
+
+def around(view, partner):
+    """Who else was last seen at each other place, for deciding on an invitation there."""
+    return {m.place: company(replace(view, memories=[n for n in view.memories if n.subject != partner]), m.place)
+            for m in view.memories if m.subject != partner and m.place != view.location}
 
 
 def options(db, actor):
@@ -72,10 +79,19 @@ def options(db, actor):
         for name in attack.can_protect(db, view):
             found["protect@"+name] = (f"stand in front of {name} and fight. {name} will not be hurt, but you will be hurt more", "protect", view.location)
         return found
+    if not busy and not lost.is_lost(view):
+        for key, text in distance.offered(db, view).items():
+            found[key] = (text, key.split("@")[0], view.location)
+    for name in view.relationships:
+        if distance.can_ask(db, actor, name, view.minute):
+            found[f"{distance.SPACE}@{name}"] = (f"ask {name} to keep away from you for now, and keep away from them too. They answer yes or no", "talk", view.location)
+    asked_away = distance.asked(db, actor, view.minute)
     for name in partners(db, actor):
         row = db.execute(f"SELECT kind FROM events WHERE actor=? AND done=0 AND kind IN {AWAKE}", (name,)).fetchone()
         doing = ", " + DOING[row[0]] if row else ""
-        found["talk@"+name] = (f"talk with {name}, who is here{doing}", "talk", view.location)
+        apart = (", and asked you to keep away from them " + ago(view.minute-asked_away[name]["asked"]) if name in asked_away else
+                 ", and whom you are keeping away from" if name in view.attributes.get("distance", ()) else "")
+        found["talk@"+name] = (f"talk with {name}, who is here{doing}{apart}", "talk", view.location)
         item = apologies.available(db, actor, name, view.minute)
         if item and name not in at_limit(db, view.minute):
             found["apologize@"+name] = (f"apologize to {name} for {item.description(name)}", "talk", view.location)
@@ -154,6 +170,10 @@ def meaning(choice, other, opening, known, a={}):
         return a["favors"][choice]
     if verb == "apologize":
         return f"apologize to {other} for " + a["incident"]
+    if choice == distance.SPACE:
+        return f"ask {other} to keep away from you for now, and keep away from them too"
+    if plan == distance.SPACE:
+        return f"agree to keep away from {other} for now" if verb == "accept" else f"do not agree to keep away from {other}"
     if plan == "apology":
         return dict(accept="accept the apology", time="ask for time", refuse="refuse the apology")[verb]
     if verb == "tell":
@@ -188,7 +208,7 @@ def meaning(choice, other, opening, known, a={}):
                     "later": f"say you will go to the festival with {other} when it opens",
                     "refuse": f"say no to going to the festival with {other} and keep talking",
                     "leave": f"say no to going to the festival with {other} and end the talk"}[verb]
-        together = f"{phrase(kind)} together {at(place)}, {prompts.wording(kind, a)}"
+        together = f"{phrase(kind)} together {at(place)}, {prompts.wording(kind, a)}{a.get('around', {}).get(place, '')}"
         return {"invite": f"ask {other} to come and {together}",
                 "accept": f"say yes, stop what you are doing and go now to {together}",
                 "later": f"say you will {phrase(kind)} together later, but not now",
@@ -289,6 +309,7 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     choices = sorted(choices, key=lambda k: hashlib.sha256(f"{seed}:{k}".encode()).digest())
     minute = Clock(db).minute
     known, mine = news(db, actor, other, minute), perspective(db, actor).attributes | dict(minute=minute, account=theft.knows(db, actor, minute))
+    mine["around"] = around(perspective(db, actor), other)
     if "apologize" in choices:
         mine["incident"] = apologies.available(db, actor, other, minute).description(other)
     settling = favors.ours(choices)
@@ -296,6 +317,8 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     if "accept:apology" in choices:
         item = apologies.available(db, other, actor, minute)
         words += f"\n{other} apologized for {item.description('you')} ({ago(minute-item.when)})."
+    if "accept:space" in choices:
+        words += f"\n{other} asked you to keep away from them for now."
     if asked := favors.request(db, actor, other):
         words += "\n" + asked
     user = words + f"\nThis is line {len(lines)+1} of at most {MAX_LINES}.\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known, mine)}" for k in choices) + limits(db, actor, chatting=True)

@@ -2,7 +2,7 @@
 import json
 
 from actions import celebrating, lost, money, searching, visiting, weather
-from . import absence, apologies, celebrations, favors, shortage, theft
+from . import absence, apologies, celebrations, distance, favors, shortage, theft
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -92,6 +92,8 @@ def answers(db, speaker, listener, asked, possible, minute):
     choices = ["refuse:"+asked]
     if asked == "apology":
         return apologies.REPLIES.copy()
+    if asked == distance.SPACE:
+        return distance.REPLIES.copy()
     if asked in favors.MOVES.values():
         return favors.replies(db, speaker, listener, asked, minute)
     if asked == "theft":
@@ -124,7 +126,10 @@ def plans_ahead(db, speaker, listener, view):
 
 def opening_move(db, view, other, aid, invitation, apologize, favor):
     actor = view.actor
-    if favor:
+    if favor == distance.SPACE:
+        opening = favor
+        allowed = distance.can_ask(db, actor, other, view.minute)
+    elif favor:
         opening = favor
         allowed = other in favors.around(db, actor) and favor in favors.moves(db, actor, other, view.minute)
     elif apologize:
@@ -168,7 +173,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
     view = perspective(db, actor)
     minute, place = view.minute, view.location
     opening = opening_move(db, view, other, aid, invitation, apologize, favor)
-    apology = wish = None
+    apology = wish = apart = None
     lines, spoken, last = [], [], {}
     asked = plan = offer = None
     invited = later = requested = rejected = False
@@ -190,6 +195,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
             choices = ["talk"] if i == 0 else ["talk", "decline"] if i == 1 else ["talk", "end"]
             if apologies.available(db, speaker, listener, minute) and not at_limit(db, minute).intersection((speaker, listener)):
                 choices.append("apologize")
+            if i < MAX_LINES-1 and distance.can_ask(db, speaker, listener, minute):
+                choices.append(distance.SPACE)
             # One invitation per chat, and never as the last line, so it always gets an answer.
             if not invited:
                 choices += ["invite:"+p for p in possible+plans_ahead(db, speaker, listener, perspective(db, speaker))]
@@ -213,7 +220,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
                 choices = [f"tell:{known[0]}", "talk"]
         with favors.asking(db, wish if asked in favors.MOVES.values() else None):
             reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
-        if reply is None and (asked == "apology" or choices == ["apologize"]):
+        if reply is None and (asked in ("apology", distance.SPACE) or choices in (["apologize"], [distance.SPACE])):
             from .social import turn
             reply = turn(db, speaker, listener, spoken, choices)
         if reply is None:
@@ -237,6 +244,13 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
             break
         if verb in favors.MOVES:
             wish, asked = line["choice"], favors.MOVES[verb]
+            speaker, listener = listener, speaker
+            continue
+        if asked == distance.SPACE:
+            apart = listener, line["choice"]
+            break
+        if verb == distance.SPACE:
+            asked = distance.SPACE
             speaker, listener = listener, speaker
             continue
         if verb == "apologize":
@@ -340,6 +354,11 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
     if wish:
         _, _, asker, asked_one = wish
         favored = dict(zip((asker, asked_one), favors.settle(db, *wish, minute, place, key)))
+    if apart:
+        asker, reply = apart
+        favored = distance.told(db, asker, other if asker == actor else actor, reply, minute, place, key)
+    else:
+        distance.met(db, actor, other, minute, place, bool(plan) or bool(apology) and verb == "accept")
     declined = lines[-1]["choice"] == "decline"
     effects = {}
     if declined:

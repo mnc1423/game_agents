@@ -53,6 +53,7 @@ class Simulation(unittest.TestCase):
         self.assertTrue(self.request("/sim/events", {"on": True})[1]["events"])
         self.assertEqual(self.request("/sim/event", {"kind": "storm"})[1]["weather"], "clouds")
         self.assertEqual(self.request("/sim/event", {"kind": "storm"})[0], 400)
+        self.assertIn("argued", " ".join(self.request("/sim/event", {"kind": "quarrel"})[1]["journal"]))
         sick = self.request("/sim/event", {"kind": "sickness"})[1]["characters"]
         self.assertEqual(sorted(c["illness"] for c in sick), [0, 0, 0, 60])
         self.assertEqual(self.request("/sim/event", {"kind": "sickness"})[0], 400)

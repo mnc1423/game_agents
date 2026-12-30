@@ -78,6 +78,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <button id="job">Post a job</button>
 <button id="festival">Announce a festival</button>
 <button id="letter">Send bad news</button>
+<button id="quarrel" title="Two characters in the same place argue, and one slaps the other">Start a quarrel</button>
 <label class="row"><input type="checkbox" id="events">Random events</label>
 <label class="row" title="An NPC with almost no coins may take some from a sleeping companion"><input type="checkbox" id="thieves">NPCs may steal</label>
 <button id="new">New game…</button>
@@ -241,6 +242,7 @@ byId('attack').onclick = () => request('/sim/event',{kind:'attack'})
 byId('visitor').onclick = () => request('/sim/event',{kind:'visitor'})
 byId('job').onclick = () => request('/sim/event',{kind:'job'})
 byId('festival').onclick = () => request('/sim/event',{kind:'festival'})
+byId('quarrel').onclick = () => request('/sim/event',{kind:'quarrel'})
 byId('letter').onclick = () => request('/sim/event',{kind:'letter'})
 byId('thieves').onchange = () => request('/sim/thieves',{on:byId('thieves').checked})
 byId('events').onchange = () => request('/sim/events',{on:byId('events').checked})

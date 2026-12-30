@@ -9,7 +9,7 @@ from actions import defending
 from lab.awareness import START, change, stage
 from models import agent
 from motivation.utility import regard
-from simulation import activities as sim, apologies, happenings, shortage, social, theft, visitors
+from simulation import activities as sim, apologies, distance, happenings, shortage, social, theft, visitors
 from simulation.events import Event, Observation
 from simulation.knowledge import keep, promise
 from simulation.memory import DAY, warmth
@@ -355,12 +355,15 @@ class Apologies(unittest.TestCase):
             self.assertEqual(len(attempts), int(forgiving))
             self.assertEqual(bond["grievances"], int(not forgiving))
             if forgiving:
-                self.assertFalse(db.execute("SELECT 1 FROM observations WHERE kind='avoided' AND minute>?", attempts[0]).fetchone())
+                # The apology does not end their wish for distance. They decide that some days later, and only then stop avoiding them.
+                ended = distance.get(db, B, A)["ended"]
+                self.assertGreater(ended, attempts[0][0]+DAY)
+                self.assertFalse(db.execute("SELECT 1 FROM observations WHERE kind='avoided' AND minute>?", (ended,)).fetchone())
 
     def test_small_steps_and_restart(self):
         whole, steps = self.pair(True), self.pair(True)
-        sim.advance(whole, START+2*DAY)
-        for i in range(1, 49):
+        sim.advance(whole, START+4*DAY)
+        for i in range(1, 97):
             sim.advance(steps, START+i*60)
             if i in (20, 36):
                 data = steps.serialize()

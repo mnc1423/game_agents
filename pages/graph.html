@@ -166,7 +166,7 @@ function choose(a,b){
  sliders('traits',world.characters[a]);sliders('bonds',world.edges[a][b]);personal(world.characters[a]);changeGroup(selectedGroup)
  $('context').textContent='Each click saves one event from '+a+'’s perspective with '+b+'.'
  $('growth').textContent='Three net failures raise caution by 2. Three net successes lower it by 2. Current balance: '+world.characters[a].experience+' (positive = failures). Three net betrayals raise caution and lower forgivingness by 2. Three net rescues do the reverse. Current balance: '+world.characters[a].harm+' (positive = betrayals).'
- const labels={rest:'Rest at camp',rescued:'Rescued by '+b,betrayed:'Betrayed by '+b,repair:'Accept apology',failure:'Quest failure',success:'Quest success',help:'Help villagers'}
+ const labels={rest:'Rest at camp',rescued:'Rescued by '+b,betrayed:'Betrayed by '+b,struck:'Slapped by '+b,repair:'Accept apology',failure:'Quest failure',success:'Quest success',help:'Help villagers'}
  $('events').replaceChildren()
  for(const [kind,label] of Object.entries(labels)){
   const btn=document.createElement('button');btn.textContent=label;btn.id=kind;btn.onclick=()=>record(kind);$('events').append(btn)

@@ -11,7 +11,7 @@ from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, apologies, attack, celebrations, favors, goals, letters, shortage, theft, visitors
+from simulation import absence, apologies, attack, celebrations, distance, favors, goals, letters, shortage, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -57,6 +57,8 @@ def cause(happened, key):
 def bond_text(name, bond, happened=()):
     value = regard(bond)
     past = {e.kind: f"{e.kind} you {ago(e.age)}" for e in reversed(happened) if e.other == name and e.kind in ("betrayed", "rescued")}
+    if value <= -60 and (slap := next((e for e in happened if e.other == name and e.kind == "struck"), None)):
+        past.setdefault("betrayed", f"slapped you {ago(slap.age)}")
     if value <= -60 and "betrayed" in past:
         return prompts.WORDING["resent"].format(name=f"{name}, who {past['betrayed']}")
     if value >= 50 and "rescued" in past:
@@ -241,6 +243,7 @@ def context(db, actor, partner=None):
         "Memories": memories or ["nothing important"],
         "Promises": promises(db, actor, minute),
         "Errands and debts": favors.described(db, actor, minute),
+        "Keeping away": distance.described(db, actor, minute),
         "Impressions": list(patterns.values()),
         "People": bonds or ["nobody on your mind"],
         "Party": [f"{n} is a party companion. Nothing between you comes to mind."
@@ -264,6 +267,7 @@ def decision_text(db, view):
         return f"You chose {DOING[row[1]]} {at(row[2])}{partner}. Your reason: {choice['reason']}"
     liked = {m.subject: regard(view.relationships[m.subject]) + 10 * view.warmth.get(m.subject, 0)
              for m in view.memories if m.kind == "whereabouts"}
+    liked |= dict.fromkeys(view.attributes.get("distance", ()), -100)
     names = " and ".join(n for n, v in liked.items() if (v < 0 if cause == "avoid" else v > 0))
     why = {"avoid": f" to keep away from {names or 'someone'}", "join": f" to be near {names or 'a friend'}",
            "hungry": " because you are hungry", "tired": " because you need rest", "feelings": " because of how you feel",

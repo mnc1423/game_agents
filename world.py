@@ -33,6 +33,7 @@ EVENTS = {
                                     "stress": -10, "pain": -5, "health": 10}),
     "rescued": ("was rescued by", {"trust": 20, "friendship": 12, "mood": 10, "gratitude": 25, "respect": 10}),
     "betrayed": ("was betrayed by", {"trust": -30, "resentment": 30, "mood": -15, "anger": 25, "sadness": 15}),
+    "struck": ("was slapped by", {"trust": -20, "resentment": 25, "mood": -15, "anger": 25, "sadness": 10, "pain": 10}),
     "repair": ("accepted an apology from", {"trust": 5, "resentment": -15, "anger": -15}),
     "failure": ("failed a quest with", {"confidence": -12, "mood": -15, "stress": 12, "sadness": 10, "energy": -10}),
     "success": ("completed a quest with", {"confidence": 10, "mood": 12, "trust": 5, "stress": -10, "hope": 10, "sadness": -10}),
@@ -177,7 +178,7 @@ def apply(graph, data):
     verb, changes = EVENTS[kind]
     changes = changes.copy()
     changes["familiarity"] = 1
-    if kind == "betrayed":
+    if kind in ("betrayed", "struck"):
         edge["grievances"] += 1
     if kind == "repair":
         # Each grievance accepts one apology. Extra apologies change nothing.

@@ -93,6 +93,19 @@ def bad_news(db, minute):
     return True
 
 
+def quarrel(db, minute):
+    """An argument between two people in the same place ends with a slap. Whoever else is there sees it."""
+    free = [n for n in people(db) if n not in occupied(db) and profile(db, n)["location"] != lost.PLACE]
+    pairs = [(a, b) for a in free for b in free if a != b and profile(db, a)["location"] == profile(db, b)["location"]]
+    if not pairs:
+        return False
+    victim, other = pairs[roll(db, "quarrel", minute) % len(pairs)]
+    world.apply_change(db, world.load(db), dict(actor=victim, target=other, kind="struck"))
+    journal(db, minute, f"{victim} and {other} argued, and {other} slapped {victim}.")
+    reviews.schedule(db, victim, "resent", other, f"{other} just slapped you.")
+    return True
+
+
 def grieving_now(db):
     return any(profile(db, name).get("grief") for name in people(db))
 
@@ -133,6 +146,10 @@ def trigger(db, kind):
             raise ValueError("Someone is already grieving.")
         if not bad_news(db, Clock(db).minute):
             raise ValueError("Nobody is awake to get a letter.")
+        return
+    if kind == "quarrel":
+        if not quarrel(db, Clock(db).minute):
+            raise ValueError("Nobody is awake and free in the same place as someone else.")
         return
     if kind == "attack":
         if attack.now(db):

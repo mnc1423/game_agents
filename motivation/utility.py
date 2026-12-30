@@ -10,6 +10,8 @@ from motivation.goals import GOALS, serves
 IDLE_BELOW = 15
 # The pull of buying something they told someone they would bring.
 ERRAND = 60
+# Going where someone they keep away from was last seen, or where someone who asked for distance is. Sleep and food matter more.
+DISTANCE, UNWANTED = 40, 25
 # How much more an activity appeals when it serves their own goal. Buying supplies or work needs a stronger pull than a habit.
 GOAL_BONUS = dict(study=10, train=10, explore=0) | dict.fromkeys(("gather", market.FOOD, "work"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
 
@@ -256,6 +258,10 @@ def score(view, action, recent) -> Score:
     company = round(max(-20, min(10, tenths/10)))
     if company:
         parts["company"] = company
+    there = {m.subject for m in view.memories if m.kind == "whereabouts" and m.place == action.place}
+    for key, cost in (("distance", DISTANCE), ("unwanted", UNWANTED)):
+        if there & set(a.get(key, ())):
+            parts[key] = -cost // (2 if kind in ("sleep", "eat", "dine", medicine.KIND) else 1)
     return Score(kind, sum(parts.values()), parts, action.place)
 
 
@@ -266,6 +272,11 @@ SPREAD_WEIGHTS = dict(adventure=.03, courage=.03, curiosity=.03, excitement=.03,
 def spread(traits):
     width = 8 + sum(weight * traits[name] for name, weight in SPREAD_WEIGHTS.items())
     return max(3, min(12, round(width)))
+
+
+def pull(parts):
+    """What the people at a place add or take away."""
+    return sum(parts.get(key, 0) for key in ("company", "distance", "unwanted"))
 
 
 def choose(scores, seed, actor, minute, traits=None):

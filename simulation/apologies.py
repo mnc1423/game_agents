@@ -7,14 +7,14 @@ from .knowledge import PROMISE_LASTS
 from .memory import DAY, ago
 from .perception import save
 
-REASONS = dict(betrayed="betraying {}", accused="wrongly accusing {} of theft",
+REASONS = dict(betrayed="betraying {}", struck="slapping {}", accused="wrongly accusing {} of theft",
                confessed="stealing from {}", broke="eating early despite the agreement with {}",
                unpaid="not paying {} back in time", deserted="running away and leaving {} behind during the attack")
 # Resentment lost per day once every grievance is settled.
 HEALING = 2
 ANSWERS = dict(accept="accepted the apology", time="asked for time", refuse="refused the apology")
 REPLIES = [verb+":apology" for verb in ANSWERS]
-AMENDS = dict(aided="helped", repaid="paid back", errand="ran an errand for", gift="gave a present to", confessed="returned stolen coins to")
+AMENDS = dict(aided="helped", repaid="paid back", errand="ran an errand for", gift="gave a present to", confessed="returned stolen coins to", respected="gave the space they asked for to")
 
 
 def grievance(db, victim, speaker, amount):
@@ -68,8 +68,8 @@ def incidents(db, speaker, listener, minute):
     pending, promises = {}, {}
     rows = db.execute("""
         SELECT id,event_id,minute,kind,fact FROM observations WHERE observer=? AND source='self' AND minute<=?
-        AND ((subject=? AND other=? AND kind IN ('betrayed','accused','repair','gift','aided','errand','repaid'))
-          OR (subject=? AND other=? AND kind NOT IN ('betrayed','accused','repair','gift','aided','errand','repaid')))
+        AND ((subject=? AND other=? AND kind IN ('betrayed','struck','accused','repair','gift','aided','errand','repaid'))
+          OR (subject=? AND other=? AND kind NOT IN ('betrayed','struck','accused','repair','gift','aided','errand','repaid')))
         ORDER BY minute,id""", (speaker, minute, listener, speaker, speaker, listener))
     for oid, key, when, kind, fact in rows:
         if kind == "promised":
@@ -109,7 +109,7 @@ def incidents(db, speaker, listener, minute):
             stolen = key.removeprefix("answer:")
             occurred = int(stolen) if kind == "confessed" and stolen.isdigit() else when
             pending[oid] = Incident(oid, kind, occurred)
-        if kind in ("gift", "aided", "errand", "repaid") or kept or (kind == "confessed" and "gave" in fact):
+        if kind in ("gift", "aided", "errand", "repaid", "respected") or kept or (kind == "confessed" and "gave" in fact):
             for item in pending.values():
                 if item:
                     item.amends.append((when, AMENDS.get(kind, "kept a promise to")))
