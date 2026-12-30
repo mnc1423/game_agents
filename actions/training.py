@@ -1,5 +1,4 @@
 """Build competence through practice at the cost of time and energy."""
-from motivation.goals import Goal
 from motivation.needs import Need
 from simulation.events import Perspective
 from . import sickness, weather
@@ -18,7 +17,7 @@ def blocked(view):
         return "you are too tired or hurt until you rest"
 
 
-def propose(view: Perspective, goal: Goal | None = None) -> tuple[Action, ...]:
+def propose(view: Perspective, goal=None) -> tuple[Action, ...]:
     if blocked(view):
         return ()
     return (Action("train", view.actor, 120, {Need.COMPETENCE: 30, Need.ACHIEVEMENT: 10}, 20, EFFECTS, "training ground"),)

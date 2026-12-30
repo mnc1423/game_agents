@@ -89,6 +89,28 @@ Without a model, courage and duty favor fighting, while caution, fear and wounds
 
 Without a model, duty, compassion and friendship favor apologizing after a few hours. Pride holds people back. Forgivingness, hurt, time and amends decide the answer.
 
+**Personal goals.** While NPCs choose their own activities, each works toward one goal at a time. It shows on their card.
+
+| Goal | Who | Needs | Last step |
+|---|---|---|---|
+| Master a difficult spell | Wizard | 12 hours of study | Cast it for real |
+| Break the course record | Knight | 12 hours of training | Run against the record |
+| Be ready for any illness or wound | Cleric | 2 doses of medicine and 2 rolls of bandages | |
+| Know every part of the deep forest | Ranger | A trip to each of its 3 parts, one a day | |
+| Learn the book of remedies by heart | Cleric, Wizard | 8 hours of study | Recite it |
+| Lift the great stone | Knight, Ranger | 8 hours of training | Lift it |
+| Bring food to camp | Cleric, Knight, Ranger | 12 portions, gathered or bought | |
+| Save up | Everyone | 40 coins | |
+
+- **Hours:** only 4 a day count. An hour together with someone counts as one and a half, for whoever has such a goal. Time still counts if the activity is cut short.
+- **The last step** takes an hour and can fail. Being rested, confident and having tried before help. A failure costs 4 hours of progress.
+- **Interruptions:** doing something else never erases progress. A goal can be given up after a day, and then its progress is lost.
+- **A new goal** comes up half a day after the last one ended, and the same one not for two weeks.
+- **Others** learn of a goal only when told. Whoever is there sees a success or a failure.
+- **Exploring** the part of the forest where someone is lost also finds them.
+
+Without a model, each takes the first goal that suits them, leans toward activities that serve it, and gives up after 5 days without progress.
+
 **Send a visitor** brings a traveler to the inn for two days. They tell anyone who listens the same story, and sell one trinket for 12 coins. The buyer can give it to someone as a present, which both remember. Only those who go to the inn notice the traveler.
 
 **Post a job** puts a notice on the wall of the inn for three days: 40 coins for repairing the bridge at the river. It takes two people four hours, and pays each of them 20 coins if both stay to the end. A character has to find someone who agrees, and being asked is enough to know about it. Anyone who leaves early costs the other the pay, and the other remembers it. So do two people who said they would do it later and never did.
@@ -141,6 +163,6 @@ Start the same dashboard and visit [Scenario Lab](http://127.0.0.1:8765/scenario
 
 Party votes exercise the same Python decision engine as Campfire with default profiles for all 101 fatigue levels and three missions. **Open in live dialogue** transfers the inputs to the camp screen. Select **Ask both** there to generate dialogue.
 
-**State awareness**, **Situation awareness** and **Memory** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. Memory cases show what is recalled, any lasting impression and its pull on company. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings and their causes, body, situation, day so far, memories, relationships and current decision, all shown on the page. **Let the model decide** lets it choose the action on each side instead. **Talking** cases check who can be approached, and **Let them talk** plays a whole chat with each side's private thoughts shown, including any invitation to train, study, rest, eat or gather together, and any news passed on. **Storm** cases compare the same moment under a clear sky and in bad weather. **Sickness** cases compare everyone being well with someone being ill. **Missing person** cases compare having just seen someone with not having seen them for hours. **Festival and bad news** cases compare an ordinary evening with one when a festival is on or a letter has come. **Visitors and jobs** cases compare an ordinary day at the inn with one when something is new there. **Attack** cases compare peace with danger. **Apologies** cases check when a betrayal can come up again. **Let them apologize** plays the apology and the answer. **Theft** cases compare a quiet day with one after a theft. **Food shortage** cases compare plenty with scarcity. **Town** cases compare having no coins with having some. **Helping** cases check who can be offered help, and **Let them offer help** plays the offer and the answer. Speech varies by model and is not graded. Qwen3.5 9B (Q4_K_M) is the default when it is installed.
+**State awareness**, **Situation awareness** and **Memory** run the real NPC decision code in a throwaway save. Each case shows the choice without the change beside the choice with it, what the NPC knows and why they chose. Memory cases show what is recalled, any lasting impression and its pull on company. **Hear both** then lets a local model speak for the NPC on each side. It receives only that NPC's personality, outlook, feelings and their causes, body, situation, day so far, memories, relationships and current decision, all shown on the page. **Let the model decide** lets it choose the action on each side instead. **Talking** cases check who can be approached, and **Let them talk** plays a whole chat with each side's private thoughts shown, including any invitation to train, study, rest, eat or gather together, and any news passed on. **Storm** cases compare the same moment under a clear sky and in bad weather. **Sickness** cases compare everyone being well with someone being ill. **Missing person** cases compare having just seen someone with not having seen them for hours. **Festival and bad news** cases compare an ordinary evening with one when a festival is on or a letter has come. **Visitors and jobs** cases compare an ordinary day at the inn with one when something is new there. **Attack** cases compare peace with danger. **Apologies** cases check when a betrayal can come up again. **Let them apologize** plays the apology and the answer. **Personal goals** cases compare having no goal with having one. **Theft** cases compare a quiet day with one after a theft. **Food shortage** cases compare plenty with scarcity. **Town** cases compare having no coins with having some. **Helping** cases check who can be offered help, and **Let them offer help** plays the offer and the answer. Speech varies by model and is not graded. Qwen3.5 9B (Q4_K_M) is the default when it is installed.
 
 The other six groups use isolated prototype rules in lab/scenarios.py. They illustrate planned behavior and do not test saved games, actual conversations, model timeouts, or state across restarts. The suite runs without a GPU. Run the tests from a terminal with `.venv/bin/python -m unittest`.

@@ -63,6 +63,7 @@ Numbers become plain words, such as `fatigue 30` becoming “a little tired”. 
 | | Carrying | Bandages and medicine, if any. Nobody else can see these either |
 | | Not known | Whose whereabouts they do not know |
 | | Coins | How many coins they have. Nobody else can see this |
+| **Goal** | Their own goal | What they are working toward, how far they are and when they last worked on it |
 | **Past** | Today | What they have done since waking |
 | | Memories | Up to six, with those about people nearby first |
 | | Promises | Plans made and not yet kept |
@@ -109,6 +110,10 @@ The model must answer with three fields:
 | `say` | What the character says aloud |
 
 The choice comes first, so the reason has to explain it. Written the other way round, the reason more often described a different action.
+
+### Goals of their own
+
+Someone without a goal is asked, as a separate question, whether they want one. They see a few that suit them and can pick one or none. From then on the goal is part of their notes. Working on it, leaving it for something urgent, coming back to it and giving it up are ordinary choices.
 
 ### Conversations
 

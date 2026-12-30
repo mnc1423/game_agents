@@ -8,7 +8,8 @@ import tempfile
 import world
 from actions import defending, market, money, searching
 from actions import sleeping
-from simulation import absence, activities as sim, attack, happenings, letters, shortage, theft, visitors
+from motivation.goals import GOALS, HOUR
+from simulation import absence, activities as sim, attack, goals, happenings, letters, shortage, theft, visitors
 from simulation.events import Event, Observation
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective, record, save
@@ -598,4 +599,36 @@ def apologizing(character, other, before):
     for title, db in zip(("Without betrayal", "After betrayal"), apology_saves(character, other, before, False)):
         result[title] = any(s.kind == "apologize@"+other for s in social.scores(db, perspective(db, character)))
         db.close()
+    return result
+
+
+STEPS = ["Just set", "Today's hours are done", "Only the last step is left"]
+OWN = {name: next(key for key, goal in GOALS.items() if name in goal.fits) for name in NAMES}
+
+
+def goal_saves(character, step, fatigue, food, decided=True):
+    """The same moment, first without a goal of their own and then with the one that suits them best."""
+    saves = []
+    for has in (False, True):
+        db = stage(character, fatigue=fatigue, energy=100-fatigue)
+        with db:
+            db.execute("UPDATE meta SET value=? WHERE key='food'", (str(food),))
+            if has:
+                goals.take(db, character, OWN[character], START-1440, "")
+                goal = goals.get(db, character)
+                if GOALS[goal["key"]].test and step != STEPS[0]:
+                    done = 4*HOUR if step == STEPS[1] else GOALS[goal["key"]].amount
+                    goals.put(db, character, goal | dict(progress=done, last=START-60, today=[START//1440, 4*HOUR]))
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def goal(character, step, fatigue, food):
+    without, db = goal_saves(character, step, fatigue, food)
+    result = {"Without a goal": outcome(without, character)[0], "With a goal": outcome(db, character)[0],
+              "Goal": goals.summary(perspective(db, character).attributes)}
+    without.close()
+    db.close()
     return result

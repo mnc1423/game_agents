@@ -1,6 +1,7 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import celebrating, defending, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching
+from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching
+from motivation.goals import GOALS, serves
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness",
                 sleep=f"sleep for {sleeping.MINUTES // 60} hours, eases sleepiness, fatigue and pain, restores energy and health")
@@ -22,6 +23,8 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
     visiting.TRINKET: f"buy the traveler's only trinket for {money.count(visiting.PRICE)}, a gift to give to someone later",
     visiting.JOB: f"work there for {visiting.JOB_MINUTES // 60} hours, very tiring, pays each of you {money.count(visiting.SHARE)} if both stay to the end",
     celebrating.KIND: f"{celebrating.MINUTES // 60} hours of music, food and people in town and the walk back to camp, lifts the mood, free, slightly tiring",
+    exploring.KIND: f"get to know that part of the deep forest in {exploring.MINUTES // 60} hours and return to camp, tiring",
+    attempting.KIND: f"{{test}}, {attempting.MINUTES} minutes. It can fail, more easily when tired or unsure of yourself",
     defending.PREPARE: "put up stakes and ropes for 90 minutes, helps those who defend the camp but does nothing if nobody is there to fight, tiring",
     defending.DEFEND: "fight the attackers together with anyone else who does, you will probably get hurt. The more people fight, the better the chance to drive them off",
     defending.HIDE: "stay out of sight, probably unhurt, but the others fight without you",
@@ -67,6 +70,10 @@ WORDING = NEUTRAL
 def wording(kind, a):
     """What an activity brings, as far as this NPC knows."""
     text = WORDING[kind]
+    if goal := a.get("goal"):
+        text = text.replace("{test}", GOALS[goal["key"]].test)
+        if serves(goal, kind):
+            text += ". Counts toward your goal"
     if kind == "gather" and a.get("scarce"):
         text = text.replace(f"{food.HARVEST} portions", f"only {scarcity.HARVEST} portion")
     if kind == market.FOOD and a.get("dear"):

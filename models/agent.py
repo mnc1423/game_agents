@@ -8,7 +8,8 @@ from characters import prompts
 from actions import celebrating, food, lost, market, money, searching, visiting, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
-from simulation import apologies, attack, theft
+from motivation.goals import GOALS
+from simulation import apologies, attack, goals, theft
 from simulation.clock import Clock
 from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
@@ -62,6 +63,9 @@ def options(db, actor):
             found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.wording(kind, able.attributes)}{looked}{company(view, action.place)}", kind, action.place)
     if not busy and not lost.is_lost(view):
         found["wait"] = (prompts.WORDING["wait"].format(place=at(view.location)) + company(view, view.location), None, view.location)
+    goal = view.attributes.get("goal")
+    if not busy and not lost.is_lost(view) and not view.attributes.get("raid") and goals.can_give_up(goal, view.minute):
+        found[goals.GIVE_UP] = (f"give up your goal to {GOALS[goal['key']].aim}. What you have done for it no longer counts", goals.GIVE_UP, view.location)
     if view.attributes.get("raid"):
         found.pop("wait", None)
         for name in attack.can_protect(db, view):
@@ -234,6 +238,22 @@ def decide(model, db, actor, *, base, token=None, seed=7):
                 say=reply["say"].strip(), layers=layers, unknown=[n for n in unknown(layers, said) if n != actor])
 
 
+def aim(model, db, actor, keys, *, base, token=None, seed=7):
+    """What to work toward over the next days. They may also want nothing for now."""
+    _, opening = notes(db, actor)
+    order = sorted([*keys, "none"], key=lambda k: hashlib.sha256(f"{seed}:{actor}:{k}".encode()).digest())
+    system = (opening + "Decide what to work toward over the next days. You can leave a goal for something else at any time and come back to it.\n"
+              "choice: the ID of what you pick.\n"
+              "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.")
+    user = "What you could work toward:\n" + "\n".join(f"- {k}: " + (f"{GOALS[k].aim}. Takes {GOALS[k].needs}" if k != "none" else "nothing in particular for now") for k in order)
+    schema = dict(type="object", additionalProperties=False, required=["choice", "thought"], properties=dict(
+        choice=dict(type="string", enum=order), thought=dict(type="string", maxLength=220)))
+    reply = request(model, system, user, schema, base, token, seed, .6, 120)
+    if reply["choice"] not in order:
+        raise ValueError("Invalid goal")
+    return dict(choice=reply["choice"], thought=reply["thought"].strip())
+
+
 def same_words(a, b):
     return re.findall(r"\w+", a.lower()) == re.findall(r"\w+", b.lower())
 
@@ -285,6 +305,9 @@ class Mind:
 
     def __call__(self, db, actor):
         return self.ask(decide, db, actor, "")
+
+    def aim(self, db, actor, keys):
+        return self.ask(aim, db, actor, ":goal", keys)
 
     def turn(self, db, actor, other, lines, choices, reason=""):
         return self.ask(turn, db, actor, f":{other}:{len(lines)}", other, lines, choices, reason)

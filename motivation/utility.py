@@ -4,9 +4,12 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import celebrating, defending, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching, weather
+from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching, weather
+from motivation.goals import GOALS, serves
 
 IDLE_BELOW = 15
+# How much more an activity appeals when it serves their own goal. Buying supplies or work needs a stronger pull than a habit.
+GOAL_BONUS = dict(study=10, train=10, explore=0) | dict.fromkeys(("gather", market.FOOD, "work"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
 
 
 @dataclass(frozen=True)
@@ -70,8 +73,13 @@ def gather(a):
                 tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
 
 
+def target(a):
+    """The coins they want to have, more than usual when saving up is their goal."""
+    return max(money.SAVINGS, GOALS[a["goal"]["key"]].held.get("coins", 0)) if a.get("goal") else money.SAVINGS
+
+
 def work(a):
-    return dict(savings=money.NEED_WEIGHT*(money.SAVINGS-a.get("coins", 0)), duty=money.DUTY_WEIGHT*a["duty"],
+    return dict(savings=money.NEED_WEIGHT*(target(a)-a.get("coins", 0)), duty=money.DUTY_WEIGHT*a["duty"],
                 interest=money.WEALTH_WEIGHT*a["wealth"],
                 tired=-money.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
 
@@ -180,10 +188,18 @@ def try_home(a):
     return dict(personality=20 + .3*a["courage"] + .2*a["adventure"], tired=-.5*max(a["fatigue"], 100-a["energy"]))
 
 
+def explore(a):
+    return dict(goal=25, interest=.3*a["adventure"] + .2*a["curiosity"], tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
+def attempt(a):
+    return dict(goal=45, personality=.2*a["courage"] + .2*a["confidence"], tired=-.6*max(a["fatigue"], a["sleepiness"], 100-a["energy"]))
+
+
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
     market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
-    visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair, celebrating.KIND: celebrate,
+    visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair, celebrating.KIND: celebrate, exploring.KIND: explore, attempting.KIND: attempt,
     defending.PREPARE: prepare, defending.DEFEND: defend, defending.HIDE: hide, defending.FLEE: flee,
     searching.KIND: search, watching.KIND: watch, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home}
 
@@ -192,6 +208,8 @@ def score(view, action, recent) -> Score:
     a = view.attributes
     kind = action.kind
     parts = APPEAL[kind](a)
+    if a.get("goal") and serves(a["goal"], kind) and kind in GOAL_BONUS:
+        parts["goal"] = parts.get("goal", 0) + GOAL_BONUS[kind]
     if kind == "gather":
         # Someone already seen heading to the forest can cover a small shortage.
         parts["coverage"] = -food.FOREST_COVERAGE * sum(
@@ -218,7 +236,7 @@ def score(view, action, recent) -> Score:
     if sleeping.night(view.minute):
         if kind == "sleep":
             parts["night"] = sleeping.NIGHT_BONUS
-        elif kind in ("train", "study", "gather", "work", searching.KIND, visiting.MEET, visiting.TRINKET, visiting.JOB):
+        elif kind in ("train", "study", "gather", "work", searching.KIND, visiting.MEET, visiting.TRINKET, visiting.JOB, exploring.KIND, attempting.KIND):
             parts["night"] = -sleeping.NIGHT_COST
     elif kind == "sleep" and sleeping.dark(view.minute):
         parts["evening"] = sleeping.DUSK_BONUS

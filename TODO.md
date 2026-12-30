@@ -103,7 +103,7 @@ Other work:
 
 - [x] **16. Better decisions and chats** — Reasons that fit the choice, and chats that end naturally.
 - [x] **17. Apologies and making up** — A way back after a grievance.
-- [ ] **18. Personal goals** — One goal at a time that lasts for days.
+- [x] **18. Personal goals** — One goal at a time that lasts for days.
 - [ ] **19. Errands and debts** — Ask someone to buy something, and pay them back.
 
 Check every step:

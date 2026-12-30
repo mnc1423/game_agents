@@ -2,10 +2,10 @@
 import json
 from dataclasses import replace
 import world
-from actions import celebrating, defending, dining, eating, food, gathering, grieving, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
+from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, regard, score
-from . import absence, apologies, attack, celebrations, happenings, reviews, shortage, social, theft, visitors
+from . import absence, apologies, attack, celebrations, goals, happenings, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -166,6 +166,9 @@ def carry_out(db, view, pick, mind=None):
     """Do what the NPC decided and keep their reason and words with it."""
     actor, minute = view.actor, view.minute
     kind = pick["kind"]
+    if kind == goals.GIVE_UP:
+        goals.give_up(db, actor, minute, pick["thought"])
+        return choose_next(db, actor, mind)
     if kind and kind not in ACTIVITIES:
         return social_action(db, view, pick, mind)
     if pick["kind"]:
@@ -258,9 +261,27 @@ def roll_choice(db, view, scores):
     return choose(scores, seed, view.actor, view.minute, view.attributes)
 
 
+def set_goal(db, actor, mind):
+    """Someone without a goal thinks about one. They may decide to have none for now."""
+    view = perspective(db, actor)
+    if mind is None and goals.stalled(goals.get(db, actor), view.minute):
+        goals.give_up(db, actor, view.minute, "no progress for days")
+    keys = goals.choosing(db, view)
+    if not keys:
+        return
+    ask = getattr(mind, "aim", None)
+    pick = ask(db, actor, keys) if ask else None
+    if pick and pick["choice"] == "none":
+        return goals.later(db, actor, view.minute)
+    # Without a model they take the first that suits them.
+    goals.take(db, actor, *((pick["choice"], view.minute, pick["thought"]) if pick else (keys[0], view.minute, "it suits them")))
+
+
 def choose_next(db, actor, mind=None):
     if db.execute("SELECT 1 FROM events WHERE actor=? AND done=0 AND kind!='react'", (actor,)).fetchone():
         return
+    if autonomous(db):
+        set_goal(db, actor, mind)
     view = perspective(db, actor)
     if pick := own_choice(db, actor, mind):
         return carry_out(db, view, pick, mind)
@@ -474,7 +495,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                         visitors.worked(db, event)
                     if event.kind == defending.PREPARE:
                         happenings.strengthen(db)
-                    if event.kind == searching.KIND:
+                    if event.kind in (searching.KIND, exploring.KIND):
                         freed = happenings.look_around(db, event)
                     elif event.kind == lost.HOME:
                         happenings.try_home(db, event)
@@ -484,6 +505,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                         shortage.brought(db, event.actor, event.minute, stock, food.stock(db))
                 elif event.kind in helping.AIDS:
                     complete(db, event)
+                goals.finished(db, event)
                 notice(db, event.actor)
                 theft.notice(db, event.actor, event.minute)
                 attack.notice(db, event.actor, event.minute)
@@ -541,9 +563,9 @@ def overview(db) -> dict:
                                activity=busy.get(name), options=list(scores),
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
-                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND)}) if view.location != lost.PLACE else
+                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
-                               scores=scores, reason=reasons.get(name),
+                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),

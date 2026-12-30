@@ -4,14 +4,14 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import celebrating, defending, food, helping, lost, market, medicine, money, searching, sickness, sleeping, visiting, watching
+from actions import attempting, celebrating, defending, exploring, food, helping, lost, market, medicine, money, searching, sickness, sleeping, visiting, watching
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, apologies, attack, celebrations, letters, shortage, theft, visitors
+from simulation import absence, apologies, attack, celebrations, goals, letters, shortage, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -36,6 +36,7 @@ DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training
     market.FOOD: "on a trip to buy food", market.BANDAGES: "on a trip to buy bandages",
     market.MEDICINE: "on a trip to buy medicine", medicine.KIND: "taking medicine",
     visiting.MEET: "listening to the traveler", visiting.TRINKET: "buying a trinket", visiting.JOB: "repairing the bridge", celebrating.KIND: "at the festival",
+    exploring.KIND: "exploring the forest", attempting.KIND: "taking the last step of a goal",
     defending.PREPARE: "preparing the camp's defenses", defending.DEFEND: "defending the camp", defending.HIDE: "hiding",
     defending.FLEE: "running to safety", watching.KIND: "keeping watch", searching.KIND: "searching for someone missing", lost.SHELTER: "sheltering", lost.CALL: "calling for help",
     lost.HOME: "trying to find the way home"}
@@ -99,6 +100,7 @@ def today(db, actor, minute):
         market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages",
         market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited",
         visiting.MEET: "listened to the traveler", visiting.TRINKET: "bought a trinket", visiting.JOB: "repaired the bridge", celebrating.KIND: "went to the festival",
+        exploring.KIND: "explored the forest", attempting.KIND: "took the last step of your goal",
         defending.PREPARE: "prepared the camp's defenses", defending.DEFEND: "defended the camp",
         defending.HIDE: "hid from an attack", defending.FLEE: "fled from an attack", watching.KIND: "kept watch at camp", searching.KIND: "searched the forest", lost.SHELTER: "sheltered in the forest", lost.CALL: "called for help",
         lost.HOME: "tried to find the way home"}
@@ -192,6 +194,7 @@ def context(db, actor, partner=None):
             else "afternoon" if clock < sleeping.EVENING else "evening")
     return {
         "Personality": strong + learned,
+        "Goal": goals.described(a, minute),
         "Outlook": outlook or ["steady"],
         "Feelings": feelings or ["calm"],
         "Body": body or ["rested and well"],

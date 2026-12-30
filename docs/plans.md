@@ -21,7 +21,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 |---|---|---|
 | [16. Better decisions and chats](#16-better-decisions-and-chats) · **Built** | Reasons that match choices, chats that end | Saved runs, chat prompts |
 | [17. Apologies and making up](#17-apologies-and-making-up) · **Built** | A way back after conflict | Resentment, grievances, theft |
-| [18. Personal goals](#18-personal-goals) | Plans that last for days | Ambitions, activities, coins |
+| [18. Personal goals](#18-personal-goals) · **Built** | Plans that last for days | Ambitions, activities, coins |
 | [19. Errands and debts](#19-errands-and-debts) | Asking favors, paying back | Market, promises |
 
 ## Rules for every step
@@ -170,7 +170,11 @@ The original plan follows.
 
 ## 17. Apologies and making up
 
-**Built.**
+**Built.** Checked with Qwen3.5 9B, one model call per decision:
+
+- **Apologizing:** alone with someone they had wronged, characters chose to apologize 25 times in 64. The Cleric did so most (11) and the Ranger least (2). A betrayal was the hardest to bring up, 3 in 16.
+- **Answers:** in 36 apologies, 19 were accepted, 15 refused and 2 got “give me time”. Very forgiving characters refused 1 of 12, unforgiving ones 8 of 12.
+- **Still open:** some apologies for a betrayal sound proud rather than sorry. Without a model, six 30-day runs had no incident that needed an apology.
 
 **What it adds.** Someone who caused a grievance can apologize in a chat. The other can accept, ask for time or refuse. They can also make amends by returning something, helping or keeping a promise.
 
@@ -184,6 +188,15 @@ The original plan follows.
 **Done when** a resentful pair can become civil over several days, some pairs never do, and nobody apologizes in a loop.
 
 ## 18. Personal goals
+
+**Built.** The [guide](guide.md#simulation) lists all eight goals.
+
+- **Without a model:** in six 30-day runs, 132 goals were reached and 18 given up. Most take one to five days.
+- **With Qwen3.5 9B:** with only the last step left, the Wizard and the Knight took it 7 times in 8. Asked what to work toward, characters picked a goal 28 times in 32.
+- **Changed from the plan:** only 4 hours of practice and one new part of the forest count each day. Otherwise most goals were over in a day.
+- **Still open:** with no food at camp and a hungry character, the model sometimes still trains, studies or explores. It did the same without a goal.
+
+The original plan follows.
 
 **What it adds.** Each NPC has one goal at a time, taken from their ambition. It has a reason, progress and a way to finish.
 

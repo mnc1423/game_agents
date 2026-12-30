@@ -4,7 +4,7 @@ from unittest.mock import patch
 from characters.speech import context
 from lab.awareness import START, change, stage
 from models import agent
-from simulation import activities as sim, social
+from simulation import activities as sim, goals, social
 from simulation.events import Event
 from simulation.helping import helpable
 from simulation.perception import move, perspective
@@ -16,6 +16,7 @@ class Seeking(unittest.TestCase):
         self.addCleanup(self.db.close)
         with self.db:
             change(self.db, "Knight", location="camp", health=45)
+            goals.later(self.db, "Cleric", START)
 
     def travel(self, name, place):
         with self.db:

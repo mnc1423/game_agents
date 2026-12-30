@@ -2,7 +2,7 @@
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
                            WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
-                           APOLOGIES, apologizing, apology_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
+                           APOLOGIES, apologizing, apology_saves, STEPS, goal, goal_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
                            GUESTS, visited, visitor_saves, TIDINGS, tidings, tidings_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
@@ -222,6 +222,12 @@ GROUPS = {
         ("Can apologize", ["Wizard","Knight",APOLOGIES[0]], [False,True]),
         ("Giving them time", ["Wizard","Knight",APOLOGIES[1]], [False,False]),
         ("A day has passed", ["Wizard","Knight",APOLOGIES[2]], [False,True])]),
+    "Personal goals": (goal, dict(character=NAMES, step=STEPS, fatigue=100, food=20), [
+        ("Something new to do", ["Ranger",STEPS[0],0,12], ["train · training ground","explore · waterfall","know every part of the deep forest · 0 of 3 parts explored"]),
+        ("Supplies for later", ["Cleric",STEPS[0],0,12], ["study · library","buy medicine · town","be ready for any illness or wound · 0 of 2 doses of medicine and 0 of 2 rolls of bandages"]),
+        ("The last step", ["Wizard",STEPS[2],0,12], ["study · library","attempt · library","master a difficult spell · All 12 hours of study done"]),
+        ("Too tired for the last step", ["Knight",STEPS[2],75,12], ["rest · camp","rest · camp","break the record on the training course · All 12 hours of training done"]),
+        ("No food comes first", ["Ranger",STEPS[0],0,0], ["buy food · town","buy food · town","know every part of the deep forest · 0 of 3 parts explored"])]),
     "Negotiation": (negotiation, dict(fatigue=100, bond=100, observed=True,
         present=True, pay=200, danger=100), [
         ("Protect a friend", [80,90,True,True,60,20], ["object","join","join"]),
@@ -278,7 +284,8 @@ for mission, limits in {"patrol": (45,81), "rescue": (71,69), "duel": (35,89)}.i
             ["join" if fatigue <= limit else "rest" for limit in limits]))
 
 
-SAVES = {"Apologies": (apology_saves, ("Without betrayal", "After betrayal")),
+SAVES = {"Personal goals": (goal_saves, ("Without a goal", "With a goal")),
+         "Apologies": (apology_saves, ("Without betrayal", "After betrayal")),
          "Festival and bad news": (tidings_saves, ("Ordinary evening", "After the news")),
          "Visitors and jobs": (visitor_saves, ("Ordinary day", "Something new")),
          "Attack": (attack_saves, ("In peace", "In danger")),

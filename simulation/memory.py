@@ -69,6 +69,10 @@ KINDS = {
     "stoodup": (40, -1, "{a} did not come to the festival with {b} as agreed", (None, "{person} keeps letting you down")),
     "missed": (15, 0, "{a} and {b} never went to the festival they had agreed on", None),
     "letter": (70, 0, "{fact}", None),
+    "aim": (45, 0, "{fact}", None),
+    "achieved": (60, 0, "{fact}", None),
+    "fellshort": (45, 0, "{fact}", None),
+    "gaveup": (30, 0, "{fact}", None),
     "soldout": (19, 0, "{fact}", None),
     "buy food": (20, 1, "{a} went to market for food with {b}", "You often go to market with {person}"),
     "buy bandages": (20, 1, "{a} went to market for bandages with {b}", "You often go to market with {person}"),
@@ -123,7 +127,9 @@ def recall(db, actor, minute, limit=4, linked=lambda e: False):
     latest = {}
     for e in episodes(db, actor, minute):
         latest.setdefault((e.kind, e.subject, e.other), e)
-    remembered = (e for e in latest.values() if e.strength >= FORGOTTEN and e.kind not in PASSING)
+    remembered = (e for e in latest.values() if e.strength >= FORGOTTEN and e.kind not in PASSING
+                  # Their own goal is stated elsewhere, with how far they have come.
+                  and (e.kind, e.subject) != ("aim", actor))
     return sorted(remembered, key=lambda e: -e.strength * (3 if linked(e) else 1))[:limit]
 
 

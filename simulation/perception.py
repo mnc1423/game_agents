@@ -4,7 +4,7 @@ import json
 
 from actions import food, helping, market, weather
 from motivation.utility import regard
-from . import absence, attack, celebrations, letters, reviews, shortage, theft, visitors
+from . import absence, attack, celebrations, goals, letters, reviews, shortage, theft, visitors
 from .clock import Clock
 from .memory import KINDS, warmth
 from .events import Event, Observation, Perspective, perceive, whereabouts
@@ -187,6 +187,8 @@ def perspective(db, actor):
     attrs.update(visitors.senses(db, actor, minute))
     if (start := celebrations.expected(db, actor, minute)) is not None:
         attrs["festival"] = start
+    if mine := goals.senses(db, actor, attrs, minute):
+        attrs["goal"] = mine
     attrs.update(attack.senses(db, actor, place, minute, sleeping_now))
     if mine := theft.known(db, actor, minute):
         attrs["stolen"], attrs["solved"] = mine[1], bool(theft.answer(db, actor, mine[0]))
