@@ -3,8 +3,8 @@
 from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching
 from motivation.goals import GOALS, serves
 
-RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness",
-                sleep=f"sleep for {sleeping.MINUTES // 60} hours, eases sleepiness, fatigue and pain, restores energy and health")
+RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness or hunger",
+                sleep=f"sleep for {sleeping.MINUTES // 60} hours, eases sleepiness, fatigue and pain, restores energy and health, does not ease hunger")
 
 MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion and reduces hunger by {food.EAT_RELIEF}",
              gather=f"collect {food.HARVEST} portions of food in {food.GATHER_MINUTES} minutes and return to camp, tiring",

@@ -296,6 +296,8 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     if "accept:apology" in choices:
         item = apologies.available(db, other, actor, minute)
         words += f"\n{other} apologized for {item.description('you')} ({ago(minute-item.when)})."
+    if asked := favors.request(db, actor, other):
+        words += "\n" + asked
     user = words + f"\nThis is line {len(lines)+1} of at most {MAX_LINES}.\nChoices:\n" + "\n".join(f"- {k}: {meaning(k, other, not lines, known, mine)}" for k in choices) + limits(db, actor, chatting=True)
     feelings = ["closer", "same", "further"]
     fields = dict(thought=dict(type="string", maxLength=220), choice=dict(type="string", enum=choices),

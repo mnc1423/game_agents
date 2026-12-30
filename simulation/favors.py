@@ -1,4 +1,5 @@
 """Errands and debts between two people. Only those two know of them, until one of them tells someone."""
+from contextlib import contextmanager
 import json
 
 from actions import market, money, sickness, weather
@@ -25,6 +26,18 @@ GOODS = {"medicine": ("a dose of medicine", market.MEDICINE), "bandages": ("a ro
 # What someone can bring up, and the subject the other then has to answer.
 MOVES = {"errand": "errand", "borrow": "loan", "delay": "delay", "remind": "debt"}
 ACTS = ("deliver", "repay", "forgive")
+
+
+@contextmanager
+def asking(db, wish):
+    """While the other thinks about an answer, the save holds what was asked."""
+    if wish:
+        db.execute("INSERT OR REPLACE INTO meta VALUES ('asking',?)", (wish,))
+    try:
+        yield
+    finally:
+        if wish:
+            db.execute("DELETE FROM meta WHERE key='asking'")
 
 
 def every(db):
@@ -316,6 +329,20 @@ def words(db, speaker, other, choice, minute):
             "accept:delay": f"give {other} {LONGER//DAY} more days to pay back the {coins}", "forgive:delay": f"tell {other} that they need not pay back the {coins}",
             "refuse:delay": "do not give them more time", "pay:debt": f"pay {other} the {coins} now",
             "soon:debt": f"say you will pay the {coins} within a day", "refuse:debt": f"say you will not pay the {coins}"}[choice]
+
+
+def request(db, actor, other):
+    """What the other has just asked for and what it would mean, as plain facts."""
+    row = db.execute("SELECT value FROM meta WHERE key='asking'").fetchone()
+    verb, _, item = row[0].partition(":") if row else ("", "", "")
+    if verb == "errand":
+        text = (f"{other} asks you to buy them {GOODS[item][0]} on a trip to town. You need not go now, only within {ERRAND_LASTS//DAY} days. "
+                f"A trip takes {market.TRIP_MINUTES} minutes and you can buy other things on it. You pay {money.count(price(item))} and {other} then owes you the same.")
+        return text + (f" {other} is too sick to walk to town." if profile(db, other)["illness"] >= sickness.WEAK else "")
+    if verb == "borrow":
+        coins = profile(db, actor)["coins"]
+        return f"{other} asks to borrow {money.count(LOAN)} for {DUE//DAY} days." + (f" You would have {coins-LOAN} left until then." if coins >= LOAN else "")
+    return ""
 
 
 def ours(choices):

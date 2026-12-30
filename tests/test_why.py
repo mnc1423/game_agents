@@ -36,7 +36,7 @@ class Why(unittest.TestCase):
         self.assertEqual((self.saved["choice"], self.saved["actor"], self.saved["minute"]), (self.pick["choice"], A, L.START))
         self.assertIn(self.pick["choice"], self.saved["choices"])
         self.assertIn("very sick", self.part("illness")["facts"])
-        self.assertEqual(self.part("hunger")["facts"], ["very hungry"])
+        self.assertEqual(self.part("hunger")["facts"][:2], ["very hungry", "Only eating eases your hunger."])
         self.assertTrue(self.part("illness")["mentioned"] and self.part("coins")["mentioned"])
         self.assertFalse(self.part("hunger")["mentioned"])
         self.assertTrue(self.part("hunger")["urgent"])

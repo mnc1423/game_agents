@@ -116,8 +116,8 @@ Check every step:
 Next:
 
 - [x] **Why this choice?** — See what led to a decision, and test which facts mattered.
-- [ ] **Refused requests** — Almost every errand and loan is turned down.
-- [ ] **Sleeping hungry** — Some go to bed very hungry with food at camp.
+- [x] **Refused requests** — Tell the one asked what a yes would mean.
+- [x] **Sleeping hungry** — Tell them that only eating eases hunger.
 - [ ] **Movement** — Walking between places, and poses for sleeping, eating and working.
 
 ## Internal motivation roadmap

@@ -168,6 +168,34 @@ class Favors(unittest.TestCase):
         self.set(A, coins=6, illness=0)
         self.assertNotIn("too little for", agent.notes(self.db, A)[1])
 
+    def test_the_other_is_told_what_is_asked(self):
+        seen = []
+
+        class Told(Plan):
+            def turn(self, db, actor, other, lines, choices, reason=""):
+                seen.append(favors.request(db, actor, other))
+                return super().turn(db, actor, other, lines, choices, reason)
+
+        for state, move, answer, facts in (
+                (dict(illness=60, medicine=0), "errand:medicine", "refuse:errand",
+                 ("Wizard asks you to buy them a dose of medicine", "need not go now, only within 2 days", "takes 90 minutes", "You pay 6 coins", "too sick to walk to town")),
+                (dict(illness=0, coins=2), "borrow:coins", "refuse:loan", ("Wizard asks to borrow 8 coins for 3 days. You would have 12 left until then.",))):
+            self.set(A, **state)
+            seen.clear()
+            with self.db:
+                self.db.execute("DELETE FROM observations WHERE kind='denied'")
+                sim.talk(self.db, A, B, Told(move, answer), "", favor=move)
+            self.assertEqual(seen[0], "")
+            for fact in facts:
+                self.assertIn(fact, seen[1])
+            self.assertIsNone(self.db.execute("SELECT 1 FROM meta WHERE key='asking'").fetchone())
+
+    def test_facts_about_being_hungry(self):
+        for hunger, told, costs in ((30, False, False), (50, True, False), (80, True, True)):
+            self.set(A, hunger=hunger)
+            notes = agent.notes(self.db, A)[1]
+            self.assertEqual(("Only eating eases your hunger. It keeps growing, also while you rest or sleep" in notes, "costs you energy and good mood" in notes), (told, costs))
+
     def test_too_few_coins_to_lend(self):
         self.set(A, coins=2)
         self.set(B, coins=7)

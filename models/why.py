@@ -25,7 +25,7 @@ LAYERS = {"Feelings": ("feelings", "Feelings", STATE), "Personality": ("personal
 # What is spread over several lines: how it reads in the notes and among the things that are not possible.
 TOPICS = [
     ("illness", "Being sick", STATE, r"^(very |a little |slightly )?sick\b|^(Your|This) illness|^Care from others helps|^You have no medicine|^You are too weak to train|too sick to work", r"you are too sick|you have no medicine"),
-    ("hunger", "Hunger", STATE, r"^[\w ]*\bhungry$", r"hungry"),
+    ("hunger", "Hunger", STATE, r"^[\w ]*\bhungry$|^Only eating eases|^It keeps growing, also", r"hungry"),
     ("tired", "Tiredness", STATE, r"^[\w ]*\b(tired|sleepy)$|too tired or hurt to work", r": (you are )?too tired"),
     ("pain", "Pain and wounds", STATE, r"^[\w ]*\b(in pain|badly hurt)$", None),
     ("time", "Time and place", SITUATION, r"^It is (night|morning|afternoon|evening),|^You are (at|in|on) ", r"the market is closed"),

@@ -248,6 +248,20 @@ The original plan follows.
 - **Asking:** characters chose to ask for an errand or a loan 15 times, 13 of them the Cleric for supplies. One request was accepted, an errand that was then forgotten.
 - **Hunger:** in every save one character reached 100 at some point, mostly by going to sleep hungry.
 
-**Next**
-- Find out why almost every request is refused.
-- Find out why hungry characters go to sleep or keep training.
+**Refusals and hunger: improved.** Both came mostly from facts the notes left out.
+
+- **Hunger:** characters believed that resting helps against it. The notes now say that only eating does, and that hunger grows during rest and sleep.
+- **Requests:** the one asked only heard the spoken words. They are now told what is asked, by when, what a trip takes, what it costs them, and whether the other is too sick to walk.
+
+The same moments with Qwen, before and after:
+
+| Moment | Before | After |
+|---|---|---|
+| Hungry (50 or more) with a meal in reach: ate, or asked for food | 8 of 41 | 18 of 41 |
+| Asked for medicine by someone ill: agreed | 14 of 24 | 19 of 24 |
+| Asked for medicine for a goal: agreed | 11 of 24 | 18 of 24 |
+| Asked for a loan: lent or gave | 6 of 24 | 8 of 24 |
+
+**Still open**
+- Loans are mostly refused, and the Knight refused all 6 requests.
+- Whether errands get done over several days with the model has not been tested again.

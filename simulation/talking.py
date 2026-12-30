@@ -211,7 +211,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
             # Someone just asked when they last saw a person and they can say.
             if question and (known := [e.id for e in untold(db, speaker, listener, minute) if e.kind == "absent" and e.other == question]):
                 choices = [f"tell:{known[0]}", "talk"]
-        reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
+        with favors.asking(db, wish if asked in favors.MOVES.values() else None):
+            reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
         if reply is None and (asked == "apology" or choices == ["apologize"]):
             from .social import turn
             reply = turn(db, speaker, listener, spoken, choices)

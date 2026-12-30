@@ -123,6 +123,12 @@ def illness_text(a):
     return text
 
 
+def hunger_text(a):
+    """What eases it and what it does, since rest eases most other things."""
+    return ("Only eating eases your hunger. It keeps growing, also while you rest or sleep"
+            + (", and now costs you energy and good mood every hour." if a["hunger"] >= food.DRAIN_FROM else "."))
+
+
 def coins_text(view):
     """What they own, and when it is little, what that rules out and whether they can earn more now."""
     a = view.attributes
@@ -194,6 +200,8 @@ def context(db, actor, partner=None):
     elif a.get("clouds"):
         away.append("Dark clouds are gathering, but no storm has broken yet and every place is still open. "
                     "If one breaks, the forest, the training ground and the road to town close until it passes.")
+    if a["hunger"] >= 40:
+        away.append(hunger_text(a))
     if a.get("illness"):
         away.append(illness_text(a))
     if a.get("illness", 0) >= sickness.VISIBLE or any("nurse" in helping.signs(profile(db, n)) for n in others):
