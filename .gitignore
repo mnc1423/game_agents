@@ -7,3 +7,9 @@ __pycache__/
 
 *.mp4
 *:Zone.Identifier
+
+# Pictures the drawings are made from. The game only needs the finished ones.
+art/aseprite/
+art/nb3/
+art/painting/
+art/reference/

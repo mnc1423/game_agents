@@ -6,9 +6,15 @@ const ENTRY=[[108,63],[92,72],[77,77]]
 const SEATS={wizard:[[60,77],[41,77]],knight:[[77,45],[71,42]],cleric:[[77,45],[50,42]],ranger:[[77,58],[88,47]]}
 const PACK=[[97,80],[104,72],[88,92],[96,95]]
 const STAGE_ART={},campers={}
+// Heroes who turn to face where they walk. In a -turns picture every row is a direction, clockwise on the sheet from
+// the front: S SE E NE N NW W SW. The columns are eight steps, standing with closed eyes, and sitting (SE and SW only).
+const TURNING=['knight'],TURN={wide:72,tall:70,top:5,foot:60,step:85,stand:[2,3,2,1,1,1,2,3],blink:8,sit:9},turned=new Map()
 let ground=null,stageSpare=null
 for(const name of ['camp-day','camp-night','camp-depth']){
  const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintNow(0)};image.src='/art/'+name+'.png'
+}
+for(const name of TURNING){
+ const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintNow(0)};image.src='/art/'+name+'-turns.png'
 }
 const onStage=([x,y])=>[STAGE.x+STAGE.step*(x-y),STAGE.y+STAGE.step*(x+y)/2]
 // How near every dot of the picture is to the viewer. Red and green hold one number together.
@@ -19,11 +25,29 @@ function readGround(){
  ground=new Float32Array(STAGE.wide*STAGE.tall)
  for(let i=0;i<ground.length;i++){const n=data[4*i]*256+data[4*i+1];ground[i]=n?n/64-100:-1e9}
 }
+// Which row of a -turns picture faces from one place on the ground to another.
+const facing=([ax,ay],[bx,by])=>(Math.round(Math.atan2(bx-ax-by+ay,bx-ax+by-ay)/(Math.PI/4))+8)%8
+// One drawing out of a -turns picture. Someone lying down is cut out without the empty space around them.
+function turnedArt(name,row,column,lying){
+ const key=[name,row,column,lying].join()
+ if(!turned.has(key)){
+  let page=document.createElement('canvas'),left=0,top=TURN.top,wide=TURN.wide,tall=TURN.foot-TURN.top
+  const cut=()=>{page.width=wide;page.height=tall;const ctx=page.getContext('2d',{willReadFrequently:true});ctx.drawImage(STAGE_ART[name],-column*TURN.wide-left,-row*TURN.tall-top);return ctx}
+  const ctx=cut()
+  if(lying){
+   const {data}=ctx.getImageData(0,0,wide,tall),xs=[],ys=[]
+   for(let i=0;i<wide*tall;i++)if(data[4*i+3]){xs.push(i%wide);ys.push(Math.floor(i/wide))}
+   left=Math.min(...xs);wide=Math.max(...xs)-left+1;top+=Math.min(...ys);tall=Math.max(...ys)-Math.min(...ys)+1;cut()
+  }
+  turned.set(key,page)
+ }
+ return turned.get(key)
+}
 // The dots of a drawing, read once. Colors change with the light, so each dot is painted by itself.
 const dotsOf=new Map()
 function readDots(image){
  if(!dotsOf.has(image)){
-  const page=document.createElement('canvas');page.width=image.naturalWidth;page.height=image.naturalHeight
+  const page=document.createElement('canvas');page.width=image.width;page.height=image.height
   const ctx=page.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0)
   dotsOf.set(image,ctx.getImageData(0,0,page.width,page.height))
  }
@@ -69,6 +93,7 @@ function along(one,now){
  const [a,b]=[one.from,one.way[0]],[ax,ay]=onStage(a),[bx,by]=onStage(b)
  const t=still.matches?1:(now-one.left)/Math.max(1,Math.hypot(bx-ax,2*(by-ay))*22)
  if(Math.abs(bx-ax)>1)one.flip=bx<ax
+ if(bx!==ax||by!==ay)one.row=facing(a,b)
  if(t<1){one.at=[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];return true}
  one.at=b;one.way.shift();one.from=null;one.left=null
  return along(one,now)
@@ -78,9 +103,14 @@ function paintCamper(ctx,name,one,now){
  const time=still.matches?0:now+one.slot*700,walks=one.walks,doing=walks?'walk':one.kind,sits=SITTING.includes(doing),asleep=doing==='sleep'
  const strikes=!still.matches&&BUSY.includes(doing)&&Math.sin(time/260)>.3
  const pose=asleep?'-rest':walks?'-walk-'+(1+Math.floor(time/120)%4):sits?'-sit':strikes?'-walk-3':!still.matches&&time%3900<130?'-rest':''
- const image=art[name+pose]?.naturalWidth?art[name+pose]:plain
+ let image=art[name+pose]?.naturalWidth?art[name+pose]:plain
  // Between two walks they face the fire, and in an attack the way the attackers come from.
- const flip=walks?one.flip:view.foes?false:one.at[0]-one.at[1]>0
+ let flip=walks?one.flip:view.foes?false:one.at[0]-one.at[1]>0
+ if(STAGE_ART[name]){
+  const row=walks?one.row??0:sits||asleep?(flip?7:1):facing(one.at,view.foes?PACK[0]:HEARTH)
+  const column=walks?Math.floor(time/TURN.step)%8:sits?TURN.sit:asleep||pose==='-rest'?TURN.blink:strikes?0:TURN.stand[row]
+  image=turnedArt(name,row,column,asleep);flip=false
+ }
  const breath=!walks&&!asleep&&!strikes&&!still.matches&&Math.sin(time/600)>.4?1:0
  const [x,y,tall]=paintStanding(ctx,image,one.at,{flip,lying:asleep,lift:sits&&name!=='ranger'?4:0})
  if(doing&&doing!=='walk'){ctx.save();ctx.translate(x,y-tall-54-breath);paintIcon(ctx,doing,0);ctx.restore()}

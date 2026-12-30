@@ -8,11 +8,44 @@ Backend only. Start with party invitations and negotiation. Then test whether ch
 
 Checked against the code on 2026-12-31. Details are in the sections below.
 
-- **Needs the GPU:** the three-day check, keeping away, others' plans, favorite company and quests, all with Qwen.
+- **Start here:** the list under [Next session](#next-session).
+- **Needs the GPU:** keeping away, others' plans, favorite company and quests, all with Qwen.
 - **Player's part:** helping two characters make up through private chats.
 - **Characters:** a list of needs with priorities.
 - **Campfire page:** all four characters talking the way they do in the simulation.
 - **Party invitations from the player:** characters form parties for quests themselves, with pay, danger and terms. You cannot invite them or join yet.
+
+## Next session
+
+Written on 2026-12-31. The findings come from the three-day Qwen run (four saves in `.runtime/qwen-three-days`) and a look through the code.
+
+**Background and drawings**
+
+- [ ] **Try nb3-pixel-scene-craft on the background** — See how it looks next to the current camp before changing anything.
+   - [ ] Pick a way. The 3D starter scene needs Blender 5.2, which is not installed, and no image model. Painting over our camp model needs about 9 Nano Banana pictures for 640 × 360, plus repairs.
+   - [ ] Make one place, compare it with the camp at the same size, then decide.
+   - [ ] Keep what the game needs: day and night, the depth picture, and 51-dot heroes at the right scale.
+- [ ] **Bring the other heroes to the Knight's size** — They are 41 to 46 dots tall, he is 51. The eight-direction pictures will fix this.
+- [ ] **Whole town** — It still shows the Knight's old drawing.
+- [ ] **Watch the camp move** — Only still pictures were checked. Look at walking speed, sliding feet and bandits in the camp.
+- [ ] **Festival look in the camp** — Lanterns and fireworks only show in the whole-town view.
+- [ ] **Put the script for `knight-turns.png` into `art`** — It is outside the project, so the picture cannot be made again from here.
+
+**Behavior to fix**
+
+- [ ] **Medicine is not food** — Cleric borrowed coins "to buy medicine for my growing hunger". Say what medicine is for where it is offered.
+- [ ] **Lost while very hungry** — In two of four runs Knight got lost in the deep forest and was very hungry there with nothing to eat. Consider carrying a portion, or finding a little food there.
+- [ ] **Very hungry but doing something else** — With food on offer, Knight trained and Wizard went to work or bed. Look at these on the Why? page first. Pride or a promise may explain some.
+- [ ] **Errands hardly happen** — One was asked for in twelve days of play, and it was refused. Check how often an errand is offered at all.
+- [ ] **Going on a quest while ill** — Cleric and Wizard both went on patrol sick. Test whether they know what it may cost them.
+
+**Code to tidy**
+
+- [ ] **Split `chat` in `simulation/talking.py`** — One function of about 255 lines. Separate offering, answering and applying.
+- [ ] **Shorten `do_POST` in `dashboard.py`** — About 105 lines. One small function for each address, as a table.
+- [ ] **Unused imports** — Start with `characters/prompts.py`, `lab/awareness.py` and `simulation/quests.py`. Some names are imported for other files, so run the tests after each.
+- [ ] **Test the camp page** — The tests only check that `camp.js` is served. Test at least which way someone faces and that whoever leaves disappears.
+- [ ] **Shorten this list** — The older sections on player invitations repeat things that are built or were dropped.
 
 ## Next: talking and helping
 
@@ -149,21 +182,25 @@ Next:
 - [x] **The camp from close up** — The camp as a small stage seen at an angle, by day, at night, in a storm and during an attack.
 - [ ] **More places from close up** — Inn, library, town, training ground and forest in the same style.
 - [ ] **Eight directions** — Heroes who turn to face where they walk.
-- [ ] **Three-day check with Qwen** — Paused on day 2 to free the GPU. Run it again from the start, on four saves:
-   - [ ] Do characters accept and deliver errands now that they know what a request means?
-   - [ ] Do hungry characters eat or ask for food before they reach 100 hunger?
-   - [ ] Are there any errors, oversized prompts or repeated lines?
+   - [x] Knight
+   - [ ] Wizard
+   - [ ] Cleric
+   - [ ] Ranger
+- [x] **Three-day check with Qwen** — Four saves, three days each:
+   - [x] Do characters accept and deliver errands now that they know what a request means? *Not shown. The only errand asked for was refused.*
+   - [x] Do hungry characters eat or ask for food before they reach 100 hunger? *Mostly. “Hungry” usually leads to eating, but a few carried on while very hungry.*
+   - [x] Are there any errors, oversized prompts or repeated lines? *No errors, the longest prompt had 1,461 tokens, and nobody said the same line twice.*
 - [ ] **Keeping away with Qwen** — Needs the GPU:
    - [ ] After a slap, do characters keep away, ask for space or carry on, and do they give the right reason?
    - [ ] Do they turn down an invitation to a place where that person was last seen?
    - [ ] Do they ever decide that it is over?
 - [ ] **Others' plans with Qwen** — Needs the GPU:
-   - [ ] Do characters plan something, give a fitting reason and carry it out?
+   - [ ] Do characters plan something, give a fitting reason and carry it out? *On the last day 10 of 11 plans were carried out. The reasons still need reading.*
    - [ ] Do they tell others about it, and do others use it when they choose or answer an invitation?
 - [ ] **Favorite company with Qwen** — Needs the GPU:
    - [ ] Do characters invite the people they like doing something with, and turn down those they do not?
 - [ ] **Quests with Qwen** — Needs the GPU:
-   - [ ] Do characters form a party, ask for terms and give reasons that fit?
+   - [ ] Do characters form a party, ask for terms and give reasons that fit? *One party of three formed and went on patrol. Too few to judge.*
    - [ ] Do they stay behind in the morning when they are tired or someone unwelcome is coming?
 
 ## Internal motivation roadmap
