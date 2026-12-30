@@ -69,6 +69,10 @@ KINDS = {
     "leftout": (30, -1, "{b} went to the festival without asking {a}", (None, "{person} keeps leaving you out")),
     "stoodup": (40, -1, "{a} did not come to the festival with {b} as agreed", (None, "{person} keeps letting you down")),
     "missed": (15, 0, "{a} and {b} never went to the festival they had agreed on", None),
+    "quest": (60, 0, "{fact}", None),
+    "questgone": (60, 0, "{fact}", None),
+    "pulled": (35, -1, "{a} stayed behind after agreeing to go on a quest with {b}", (None, "{person} keeps backing out at the last moment")),
+    "leftbehind": (45, -1, "{a} left for a quest without {b}, who had agreed to come", (None, "{person} keeps leaving you behind")),
     "letter": (70, 0, "{fact}", None),
     "errand": (30, 1, "{b} ran an errand in town for {a}", ("You often run errands for {person}", "{person} often runs errands for you")),
     "forgot": (35, -1, "{b} never ran the errand {a} had asked for", ("You keep forgetting errands for {person}", "{person} keeps forgetting your errands")),
@@ -92,12 +96,12 @@ KINDS = {
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts, stated elsewhere while they matter.
-PASSING = ("plan", "space", "clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
+PASSING = ("quest", "questgone", "plan", "space", "clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("betrayed", "struck", "pressed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "deserted", "quit", "gift", "leftout", "stoodup",
+ONE_SIDED = ("pulled", "leftbehind", "betrayed", "struck", "pressed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "deserted", "quit", "gift", "leftout", "stoodup",
              "errand", "forgot", "lent", "gave", "repaid", "unpaid", "forgave")
 
 
@@ -190,7 +194,7 @@ def warmth(db, actor, minute):
         if e.kind in ("betrayed", "struck", "rescued", "refused", "aided", "denied", "accused", "protected", "gift",
                       "errand", "forgot", "lent", "gave", "repaid", "forgave") and actor != e.subject:
             continue
-        if e.kind in ("avoided", "respected", "pressed", "broke", "took", "brought", "confessed", "deserted", "quit", "stoodup", "unpaid") and actor != e.other:
+        if e.kind in ("pulled", "leftbehind", "avoided", "respected", "pressed", "broke", "took", "brought", "confessed", "deserted", "quit", "stoodup", "unpaid") and actor != e.other:
             continue
         strongest[person][e.kind] = max(e.strength, strongest[person].get(e.kind, 0))
     return {person: max(-5, min(5, round(sum(KINDS[k][1]*v for k, v in kinds.items()) / 20)))

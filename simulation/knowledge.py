@@ -7,8 +7,9 @@ import re
 
 from actions.defending import WARNING
 from actions.visiting import OPEN, STAYS
+from actions import questing
 from actions import celebrating, market, scarcity, watching, weather
-from . import absence, attack, celebrations, goals, plans, shortage, theft, visitors
+from . import absence, attack, celebrations, goals, plans, quests, shortage, theft, visitors
 from .events import Event, Observation, phrase
 from .memory import DAY, PASSING, ago, episodes, memory_text
 from .perception import move, save, tell
@@ -28,6 +29,7 @@ NEWSWORTHY = {"betrayed": "betray", "struck": "slap|hit|struck", "rescued": "res
               "cheap": "price|cost|coin", "spoiled": "spoil|rot",
               "plan": r"(plan|going|will|'ll|head).*(afternoon|evening)|(afternoon|evening).*(plan|going|will|'ll|head)",
               "aim": GOAL_WORDS, "achieved": GOAL_WORDS, "fellshort": "fail", "gaveup": "g(i|a)ve(n)? up",
+              "quest": "quest|notice", "questgone": "quest", "pulled": "quest", "leftbehind": "quest",
               "forgot": "errand|forgot|never", "lent": "lent|loan|borrow|owe", "gave": "gave|coins", "repaid": "paid", "unpaid": "paid|owe|debt", "forgave": "debt|owe",
               "clouds": "cloud|storm", "soldout": "sold out|run out|ran out|market.*(no|empty)"}
 PROMISE_LASTS = 2 * DAY
@@ -124,6 +126,8 @@ def fresh(db, actor, minute):
     limits["festival"] = PROMISE_LASTS + DAY if celebrations.expected(db, actor, minute) is not None else -1
     limits |= dict(traveler=STAYS if "traveler" in believed else -1, sold=-1, job=OPEN if "job" in believed else -1,
                    jobgone=DAY if "job" not in believed else -1)
+    known = quests.offer(db, actor, minute)
+    limits |= dict(quest=questing.OPEN if known else -1, questgone=-1 if known else DAY)
     return limits | dict(spoiled=DAY, clouds=minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1,
                 soldout=(minute-market.OPENS*60) % DAY)
 

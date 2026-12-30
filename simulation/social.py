@@ -1,7 +1,7 @@
 """Choose company and answer in character without a model."""
 import hashlib
 
-from actions import celebrating, money, sleeping
+from actions import celebrating, money, questing, sleeping
 from actions.helping import AIDS
 from motivation.utility import Score, celebrate, defend, liking, regard, SAME, score
 from .consequences import offered, prospect
@@ -9,7 +9,7 @@ from .events import at, phrase
 from .helping import helpable, requests
 from .knowledge import untold
 from .memory import KINDS, retold
-from . import apologies, attack, distance, favors, theft
+from . import apologies, attack, distance, favors, quests, theft
 from .talking import partners, promise_actions
 
 
@@ -114,7 +114,7 @@ def scores(db, view):
     for other in theft.can_steal(db, view):
         parts = dict(need=round(.5*a["hunger"]) + 40, conscience=-a["duty"]-a["compassion"], company=-round(bonded(view, other)*.2))
         found.append(Score("steal@"+other, sum(parts.values()), parts))
-    for choice, parts in favors.scores(db, view):
+    for choice, parts in (*favors.scores(db, view), *quests.scores(db, view)):
         parts = {k: round(v) for k, v in parts.items() if round(v)}
         found.append(Score(choice, sum(parts.values()), parts))
     for other in view.relationships:
@@ -147,6 +147,8 @@ def pick(view, choice):
         why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.", comfort="I don't want to be alone with this.").get(plan, "I could use a meal.")
     elif verb in (*favors.MOVES, *favors.ACTS):
         why = favors.reason(kind, other)
+    elif kind == questing.MOVE:
+        why = "I cannot do that quest alone."
     elif verb == distance.SPACE:
         why = f"I don't want {other} near me."
     elif verb == "apologize":
@@ -299,6 +301,13 @@ def decide(view, other, choices, count, roll, reason):
     return choice, why.get(verb, "I want to help.")
 
 
+def muster(db, actor, coming, group):
+    """Whether someone sets out with the party, without a model."""
+    seed, = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()
+    view = prospect(db, actor)
+    return quests.decide(db, view, coming, hashlib.sha256(f"{seed}:muster:{view.minute}:{actor}".encode()).digest()[0])
+
+
 def turn(db, speaker, listener, spoken, choices, reason=""):
     view = prospect(db, speaker)
     seed, = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()
@@ -315,13 +324,18 @@ def turn(db, speaker, listener, spoken, choices, reason=""):
         if len(choices) == 1 or listener in view.attributes.get("distance", ()):
             return dict(choice=distance.SPACE, thought=reason or f"I don't want {listener} near me.", say=distance.say(speaker, distance.SPACE), feeling="same")
         choices = [c for c in choices if c != distance.SPACE]
+    if quests.ours(choices):
+        choice, thought = quests.answer(db, view, listener, choices, roll)
+        return dict(choice=choice, thought=thought, say=quests.say(speaker, choice), feeling="same")
+    if choices == [questing.MOVE]:
+        return dict(choice=questing.MOVE, thought=reason or "I cannot do that quest alone.", say=quests.say(speaker, questing.MOVE), feeling="same")
     if favors.ours(choices):
         choice, thought = favors.answer(view, listener, choices, roll)
         return dict(choice=choice, thought=thought, say=favors.say(speaker, choice), feeling="same")
     if len(choices) == 1 and choices[0].partition(":")[0] in favors.MOVES:
         return dict(choice=choices[0], thought=reason or favors.reason(choices[0], listener), say=favors.say(speaker, choices[0]), feeling="same")
     # Whoever wants something comes over to ask for it, so it does not come up in passing.
-    choices = [c for c in choices if c.partition(":")[0] not in favors.MOVES]
+    choices = [c for c in choices if c.partition(":")[0] not in favors.MOVES and c != questing.MOVE]
     if "apologize" in choices:
         item = apologies.available(db, speaker, listener, view.minute)
         parts = apologies.motive(view, listener, item)

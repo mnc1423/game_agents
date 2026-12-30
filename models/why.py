@@ -18,7 +18,7 @@ EMPTY = {"Body": "rested and well", "Feelings": "calm", "Outlook": "steady", "Me
 LAYERS = {"Feelings": ("feelings", "Feelings", STATE), "Personality": ("personality", "Personality", STATE), "Outlook": ("personality", "Personality", STATE),
           "You want": ("goal", "Goal", STATE), "Goal": ("goal", "Goal", STATE), "Coins": ("coins", "Coins and supplies", STATE),
           "Plan": ("plan", "Plan for today", STATE), "Others' plans": ("plans", "Others' plans", SITUATION),
-          "Carrying": ("coins", "Coins and supplies", STATE), "Just now": ("now", "What just happened", SITUATION),
+          "Quest": ("quest", "Quest", SITUATION), "Carrying": ("coins", "Coins and supplies", STATE), "Just now": ("now", "What just happened", SITUATION),
           "Memories": ("memories", "Memories", MEMORY), "Today": ("memories", "Memories", MEMORY),
           "Promises": ("promises", "Promises and debts", MEMORY), "Errands and debts": ("promises", "Promises and debts", MEMORY),
           "Company": ("liking", "Whom they like to do things with", MEMORY),

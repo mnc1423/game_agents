@@ -1,7 +1,7 @@
 """Who can be helped here, and what help leaves behind."""
 import json
 
-from actions import food, market, money, sickness
+from actions import food, market, money, questing, sickness
 from actions.helping import AIDS, EFFECTS, signs, wanted
 from .clock import Clock
 from .events import Event
@@ -17,8 +17,8 @@ def profile(db, name):
 
 
 def occupied(db):
-    """Those asleep, or in the middle of giving or getting help."""
-    return {n for n, kind in db.execute("SELECT actor,kind FROM events WHERE done=0") if kind == "sleep" or kind in EFFECTS}
+    """Those asleep, out on a quest, or in the middle of giving or getting help."""
+    return {n for n, kind in db.execute("SELECT actor,kind FROM events WHERE done=0") if kind in ("sleep", questing.KIND) or kind in EFFECTS}
 
 
 def recent_aid(db, actor, minute):

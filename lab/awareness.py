@@ -6,10 +6,10 @@ import sqlite3
 import tempfile
 
 import world
-from actions import defending, market, money, searching
+from actions import defending, market, money, questing, searching
 from actions import sleeping
 from motivation.goals import GOALS, HOUR
-from simulation import absence, activities as sim, attack, companions, distance, favors, goals, happenings, letters, plans, shortage, social, theft, visitors
+from simulation import absence, activities as sim, attack, companions, distance, favors, goals, happenings, letters, plans, quests, shortage, social, theft, visitors
 from simulation.events import Event, Observation
 from simulation.knowledge import share
 from simulation.memory import impressions, memory_text, recall, warmth
@@ -648,6 +648,52 @@ def planning(character, other, standing, heard):
         if title == "As told":
             result["Expects them at"] = perspective(db, character).attributes.get("ahead", {}).get(other, {}).get("place", "nowhere")
         result[title] = decide(db, character)[0]
+        db.close()
+    return result
+
+
+CAUSES = {quest.aim: key for key, quest in questing.QUESTS.items()}
+MOODS = ["Fit", "Exhausted", "Resents them", "Keeps away from the third"]
+
+
+def quest_saves(character, other, quest, state, decided=True):
+    """Two people at camp. First without a quest, then with one that this character has read about at the inn."""
+    if character == other:
+        raise ValueError
+    third = next(n for n in NAMES if n not in (character, other))
+    saves = []
+    for posted in (False, True):
+        db = stage(character)
+        with db:
+            for name in (other, third):
+                change(db, name, location="camp")
+            if state == MOODS[1]:
+                change(db, other, fatigue=85, energy=20)
+            if state == MOODS[2]:
+                db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS["Betrayer"]), other, character))
+            if posted:
+                quests.post(db, START, CAUSES[quest])
+                save(db, character, Observation(quests.key_of(quests.get(db)), START, "seen", "quest", "", "", "inn", f"a notice at the inn offered coins to a party that would {quest}"))
+                if state == MOODS[3]:
+                    # The third has already agreed, and the one asked now has a reason to stay clear of them.
+                    quests.settle(db, character, third, "accept:quest", None, START, "camp")
+                    world.apply_change(db, world.load(db), dict(kind="struck", actor=other, target=third))
+                    distance.act(db, other, "distance@"+third, START, "that slap still hurts")
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def quest(character, other, quest, state):
+    result = {}
+    for title, db in zip(("Without a quest", "With one"), quest_saves(character, other, quest, state, decided=False)):
+        result[title] = decide(db, character)[0]
+        if title == "With one":
+            view = perspective(db, other)
+            choices = quests.replies(db, other, character, START)
+            counts = [quests.answer(db, view, character, choices, roll)[0] for roll in range(17)]
+            result["Asked to come, they say"] = ", ".join(f"{c.removesuffix(':quest')} {counts.count(c)} of 17" for c in dict.fromkeys(counts))
         db.close()
     return result
 

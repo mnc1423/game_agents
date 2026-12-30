@@ -52,7 +52,7 @@ ul{margin:4px 0;padding-left:20px}
 <script src="/words.js"></script>
 <script>
 const byId = id => document.getElementById(id)
-const events = {storm:'A storm comes', sickness:'Someone falls ill', missing:'Someone goes missing', shortage:'Food runs short', theft:'A thief comes', attack:'The camp is attacked', visitor:'A visitor comes', job:'A job is posted', festival:'A festival is announced', letter:'Bad news arrives', quarrel:'Two characters quarrel'}
+const events = {storm:'A storm comes', sickness:'Someone falls ill', missing:'Someone goes missing', shortage:'Food runs short', theft:'A thief comes', attack:'The camp is attacked', visitor:'A visitor comes', job:'A job is posted', quest:'A quest is posted', festival:'A festival is announced', letter:'Bad news arrives', quarrel:'Two characters quarrel'}
 const pad = n => String(n).padStart(2,'0')
 const time = m => 'Day '+(1+Math.floor(m/1440))+' '+pad(Math.floor(m/60)%24)+':'+pad(m%60)
 const words = key => key.startsWith('hours: ') ? 'hours: '+(doingWords[key.slice(7)] || key.slice(7)).toLowerCase() : key.replaceAll('_',' ')

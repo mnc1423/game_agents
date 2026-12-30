@@ -1,8 +1,8 @@
 """Conversations at one place and minute."""
 import json
 
-from actions import celebrating, lost, money, searching, visiting, weather
-from . import absence, apologies, celebrations, distance, favors, shortage, theft
+from actions import celebrating, lost, money, questing, searching, visiting, weather
+from . import absence, apologies, celebrations, distance, favors, quests, shortage, theft
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -94,6 +94,10 @@ def answers(db, speaker, listener, asked, possible, minute):
         return apologies.REPLIES.copy()
     if asked == distance.SPACE:
         return distance.REPLIES.copy()
+    if asked == "quest":
+        return quests.replies(db, speaker, listener, minute)
+    if asked == "terms":
+        return list(quests.TERMS)
     if asked in favors.MOVES.values():
         return favors.replies(db, speaker, listener, asked, minute)
     if asked == "theft":
@@ -129,6 +133,9 @@ def opening_move(db, view, other, aid, invitation, apologize, favor):
     if favor == distance.SPACE:
         opening = favor
         allowed = distance.can_ask(db, actor, other, view.minute)
+    elif favor == questing.MOVE:
+        opening = favor
+        allowed = other in favors.around(db, actor) and quests.can_ask(db, actor, other, view.minute)
     elif favor:
         opening = favor
         allowed = other in favors.around(db, actor) and favor in favors.moves(db, actor, other, view.minute)
@@ -173,7 +180,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
     view = perspective(db, actor)
     minute, place = view.minute, view.location
     opening = opening_move(db, view, other, aid, invitation, apologize, favor)
-    apology = wish = apart = None
+    apology = wish = apart = joining = condition = None
     lines, spoken, last = [], [], {}
     asked = plan = offer = None
     invited = later = requested = rejected = False
@@ -215,10 +222,13 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
                 choices += [c for c in theft.moves(db, speaker, listener, minute) if i < MAX_LINES-1 or not c.startswith(("accuse:", "question:"))]
             if i < MAX_LINES-1:
                 choices += favors.moves(db, speaker, listener, minute)
+            # Leave room for an answer and for terms.
+            if i < MAX_LINES-2 and not joining and quests.can_ask(db, speaker, listener, minute):
+                choices.append(questing.MOVE)
             # Someone just asked when they last saw a person and they can say.
             if question and (known := [e.id for e in untold(db, speaker, listener, minute) if e.kind == "absent" and e.other == question]):
                 choices = [f"tell:{known[0]}", "talk"]
-        with favors.asking(db, wish if asked in favors.MOVES.values() else None):
+        with favors.asking(db, wish if asked in favors.MOVES.values() else None), quests.terms(db, condition if asked == "terms" else None):
             reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
         if reply is None and (asked in ("apology", distance.SPACE) or choices in (["apologize"], [distance.SPACE])):
             from .social import turn
@@ -239,6 +249,23 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
         verb, _, activity = line["choice"].partition(":")
         if asked == "apology":
             break
+        if asked == "quest":
+            joining = listener, speaker, line["choice"], None
+            if verb in ("more", "without"):
+                condition, asked = dict(choice=line["choice"]), "terms"
+                speaker, listener = listener, speaker
+                continue
+            break
+        if asked == "terms":
+            joining = speaker, listener, joining[2], line["choice"]
+            break
+        if line["choice"] == questing.MOVE:
+            for e in untold(db, speaker, listener, minute):
+                if e.kind == "quest":
+                    share(db, speaker, listener, e.id, minute, place)
+            asked = "quest"
+            speaker, listener = listener, speaker
+            continue
         if asked in favors.MOVES.values():
             wish = wish, line["choice"], listener, speaker
             break
@@ -354,6 +381,8 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
     if wish:
         _, _, asker, asked_one = wish
         favored = dict(zip((asker, asked_one), favors.settle(db, *wish, minute, place, key)))
+    if joining:
+        favored = dict(zip(joining[:2], quests.settle(db, *joining, minute, place)))
     if apart:
         asker, reply = apart
         favored = distance.told(db, asker, other if asker == actor else actor, reply, minute, place, key)

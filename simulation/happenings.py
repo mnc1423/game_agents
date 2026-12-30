@@ -4,7 +4,7 @@ import json
 
 import world
 from actions import celebrating, defending, food, lost, market, scarcity, searching, sickness, visiting, watching, weather
-from . import absence, attack, celebrations, letters, reviews, shortage, theft, visitors
+from . import absence, attack, celebrations, letters, quests, reviews, shortage, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import current, finish, wait
 from .events import Event, Observation
@@ -21,6 +21,7 @@ SHORTAGES = 12
 THEFTS = 14
 ATTACKS = 20
 GUESTS = 8
+QUESTS = 9
 TIDINGS = 15
 # How often a thief checks an occupied camp, how long they bother, and the chance that someone outdoors sees them run.
 PROWL = 30
@@ -41,7 +42,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks','guest','offer','fair','post') AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks','guest','offer','fair','post','notice') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -67,6 +68,8 @@ def daily(db, minute):
     if roll(db, "guest", minute) % GUESTS == 0:
         kind = "guest" if roll(db, "which", minute) % 2 else "offer"
         queue(db, kind, minute + 1 + roll(db, "arrival", minute) % (12*60))
+    if not quests.get(db) and roll(db, "quests", minute) % QUESTS == 0:
+        queue(db, "notice", minute + 1 + roll(db, "notice", minute) % (12*60))
     if roll(db, "tidings", minute) % TIDINGS == 0:
         queue(db, "fair" if roll(db, "tiding", minute) % 2 else "post", minute + 1 + roll(db, "messenger", minute) % (12*60))
 
@@ -135,6 +138,11 @@ def trigger(db, kind):
         if visitors.get(db, "traveler" if kind == "visitor" else "job"):
             raise ValueError("A traveler is already at the inn." if kind == "visitor" else "A job is already on offer.")
         (arrive if kind == "visitor" else post)(db, Clock(db).minute)
+        return
+    if kind == "quest":
+        if quests.get(db):
+            raise ValueError("There already is a quest.")
+        quests.post(db, Clock(db).minute)
         return
     if kind == "festival":
         if visitors.get(db, "festival"):
@@ -506,6 +514,13 @@ def happen(db, event):
     if event.kind in ("guest", "offer"):
         if not visitors.get(db, "traveler" if event.kind == "guest" else "job"):
             (arrive if event.kind == "guest" else post)(db, event.minute)
+        return ()
+    if event.kind == "notice":
+        if not quests.get(db):
+            quests.post(db, event.minute)
+        return ()
+    if event.kind == "unposted":
+        quests.expire(db, event.minute)
         return ()
     if event.kind == "fair":
         if not visitors.get(db, "festival"):

@@ -2,10 +2,10 @@
 import json
 from dataclasses import replace
 import world
-from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, searching, sickness, sleeping, training, visiting, watching, weather, working
+from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, questing, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, pull, regard, score
-from . import absence, apologies, attack, celebrations, companions, distance, favors, goals, happenings, plans, reviews, shortage, social, theft, visitors
+from . import absence, apologies, attack, celebrations, companions, distance, favors, goals, happenings, plans, quests, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -123,7 +123,7 @@ def social_action(db, view, pick, mind):
     action, other, *places = pick["choice"].split("@")
     verb, _, plan = action.partition(":")
     aid = action if verb in helping.AIDS or verb == "ask" else None
-    favor = action if verb in favors.MOVES else None
+    favor = action if verb in favors.MOVES or action == questing.MOVE else None
     invitation = None
     if verb in ("look", "drop"):
         options = promise_actions(db, view)
@@ -154,6 +154,8 @@ def social_action(db, view, pick, mind):
         if pick["choice"] not in favors.acts(db, actor):
             raise ValueError("Nothing to settle")
         does = favors.act(db, actor, other, verb, plan, minute, view.location)
+    elif action == questing.MOVE:
+        does = f"ask {other} to come on a quest"
     elif favor:
         does = dict(errand=f"ask {other} to run an errand", borrow=f"ask {other} for a loan", delay=f"ask {other} for more time to pay", remind=f"ask {other} to pay")[verb]
     elif verb == distance.SPACE:
@@ -449,7 +451,7 @@ def react(db, event, mind=None):
     if kind == "apologize":
         talk(db, view.actor, other, mind, pick["thought"], apologize=True)
         return
-    if kind.partition(":")[0] in (*favors.MOVES, distance.SPACE):
+    if kind.partition(":")[0] in (*favors.MOVES, distance.SPACE) or kind == questing.MOVE:
         talk(db, view.actor, other, mind, pick["thought"], favor=kind)
         return
     if kind == "talk" or kind in helping.AIDS or kind.startswith("ask:"):
@@ -520,6 +522,9 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                 return tuple(finished)
             if due[0].kind == "react":
                 react(db, due[0], mind)
+            elif due[0].kind == "muster":
+                db.execute("UPDATE events SET done=1 WHERE event_id=?", (due[0].event_id,))
+                quests.muster(db, due[0].minute, mind)
             elif due[0].actor == happenings.WORLD:
                 for name in happenings.happen(db, due[0]):
                     if autonomous(db):
@@ -546,6 +551,9 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                         arrival = replace(event, event_id=event.event_id+":return", location="camp")
                         move(db, perspective(db, event.actor), arrival)
                         shortage.brought(db, event.actor, event.minute, stock, food.stock(db))
+                elif event.kind == questing.KIND:
+                    quests.resolve(db, event.minute)
+                    move(db, perspective(db, event.actor), replace(event, event_id=event.event_id+":return", location="camp"))
                 elif event.kind in helping.AIDS:
                     complete(db, event)
                 goals.finished(db, event)
@@ -608,11 +616,11 @@ def overview(db) -> dict:
                                             work=working.blocked(view), dine=dining.blocked(view),
                                             **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
-                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes), plan=(plans.current(db, name, minute) or {}).get("text"), favorites=companions.favorites(db, name, minute), favors=favors.described(db, name, minute),
+                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes), plan=(plans.current(db, name, minute) or {}).get("text"), favorites=companions.favorites(db, name, minute), quest=quests.card(db, name, minute), favors=favors.described(db, name, minute),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
-                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), traveler=bool(visitors.get(db, "traveler")), festival=visitors.get(db, "festival").get("start"), job=bool(visitors.get(db, "job")), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
+                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), traveler=bool(visitors.get(db, "traveler")), festival=visitors.get(db, "festival").get("start"), job=bool(visitors.get(db, "job")), quest=quests.overview(db, minute), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
                 events=happenings.random_events(db),
                 next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

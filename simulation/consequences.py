@@ -4,7 +4,7 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import (attempting, celebrating, defending, dining, eating, exploring, food, gathering, helping, lost, market, medicine, money, resting, searching, shopping, sleeping,
+from actions import (attempting, celebrating, defending, dining, eating, exploring, food, gathering, helping, lost, market, medicine, money, questing, resting, searching, shopping, sleeping,
                      studying, training, visiting, watching, working)
 from . import goals, reviews, shortage
 from .clock import Clock, MOTIVATION_INTERVAL
@@ -21,7 +21,7 @@ ERRANDS = ("gather", *market.GOODS, searching.KIND, exploring.KIND, visiting.JOB
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
 SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
 AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "sleep") + ")"
-EFFECTS = {kind: module.EFFECTS for kind, module in ACTIVITIES.items()} | helping.EFFECTS
+EFFECTS = {kind: module.EFFECTS for kind, module in ACTIVITIES.items()} | helping.EFFECTS | {questing.KIND: questing.EFFECTS}
 
 
 def offered(view):
@@ -60,7 +60,7 @@ def apply_once(db: Connection, event: Event) -> bool:
             market.FOOD: "went to the market for food", market.BANDAGES: "went to the market for bandages",
             market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine",
             visiting.MEET: "listened to the traveler", visiting.TRINKET: f"bought a trinket for {money.count(visiting.PRICE)}",
-            visiting.JOB: "worked on the bridge", celebrating.KIND: "went to the festival", defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", exploring.KIND: f"explored the {event.location}", attempting.KIND: "took the last step of a goal", lost.SHELTER: "sheltered in the forest",
+            visiting.JOB: "worked on the bridge", questing.KIND: "came back from the quest", celebrating.KIND: "went to the festival", defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", exploring.KIND: f"explored the {event.location}", attempting.KIND: "took the last step of a goal", lost.SHELTER: "sheltered in the forest",
             lost.CALL: "called out in the forest", lost.HOME: "tried to find the way home"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))

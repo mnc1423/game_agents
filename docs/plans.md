@@ -26,6 +26,7 @@ What to build next, in order. Numbers are starting points to tune. Steps marked 
 | [20. Keeping away](#20-keeping-away) · **Built** | A lasting wish for distance after a hurt | Grievances, apologies, sightings |
 | [21. Others' plans](#21-others-plans) · **Built** | Knowing where someone means to be later | Chats, news, keeping away |
 | [22. Favorite company](#22-favorite-company) · **Built** | Liking an activity more with one person than another | Doing things together, invitations |
+| [23. Quests](#23-quests) · **Built** | Forming a party, terms, danger and pay | Notices, chats, keeping away |
 
 ## Rules for every step
 
@@ -271,6 +272,17 @@ The original plan follows.
 - **Without a model:** in six 30-day runs, Knight and Ranger usually came to favor each other for training, and Wizard and Cleric sometimes for studying. Characters did about as much together as before, and hunger and idle time stayed in the same range. Six runs with quarrels gave the same result after a restart.
 - **Left out:** picking companions for a dangerous trip, where protection matters more than fun. That belongs to party invitations.
 - **Still open:** whether the model uses it when it invites someone or answers.
+
+## 23. Quests
+
+**Built, not yet checked with a local model.** The [guide](guide.md#simulation) lists the rules.
+
+**What it adds.** Characters form a party themselves: someone reads a notice, asks others, bargains, and leaves with whoever still wants to go in the morning.
+
+- **Without a model:** in six 30-day runs with a quest about every five days, 42 were posted and 34 parties went, mostly two people. 19 succeeded and 15 failed. Someone asked for more pay 4 times. Results were the same after a restart, and runs without events stayed exactly as they were.
+- **Hardly seen without a model:** backing out in the morning, and refusing to go with someone. Both are tested separately.
+- **Left out:** the player as a party member, roles such as a protector, and other choices during the quest.
+- **Still open:** whether the model invites the right people, bargains, and gives reasons that fit.
 
 ## After these
 

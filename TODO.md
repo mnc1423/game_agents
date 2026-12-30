@@ -8,11 +8,11 @@ Backend only. Start with party invitations and negotiation. Then test whether ch
 
 Checked against the code on 2026-12-31. Details are in the sections below.
 
-- **Needs the GPU:** the three-day check, keeping away, others' plans and favorite company, all with Qwen.
+- **Needs the GPU:** the three-day check, keeping away, others' plans, favorite company and quests, all with Qwen.
 - **Player's part:** helping two characters make up through private chats.
 - **Characters:** a list of needs with priorities.
 - **Campfire page:** all four characters talking the way they do in the simulation.
-- **Party invitations:** the original first milestone, with pay, danger and revised offers. It exists only as Scenario Lab prototypes.
+- **Party invitations from the player:** characters form parties for quests themselves, with pay, danger and terms. You cannot invite them or join yet.
 
 ## Next: talking and helping
 
@@ -123,6 +123,11 @@ Other work:
 - [x] **22. Favorite company** — Liking an activity more with one person than another.
    - [x] Remember how each shared activity went, apart from friendship.
    - [x] Let it weigh in when they invite, answer or choose where to go. A wish to keep away is stronger.
+- [x] **23. Quests** — Characters form a party for a quest from the inn.
+   - [x] Post quests with pay and danger. Only those who read the notice or are told know of them.
+   - [x] Let them invite, refuse and set terms: more pay, or without someone.
+   - [x] Ask everyone again in the morning, once they know who is coming.
+   - [x] Decide the outcome from the party, pay or hurt them, and let them remember it.
 
 Checks for every step, repeated each time:
 
@@ -151,6 +156,9 @@ Next:
    - [ ] Do they tell others about it, and do others use it when they choose or answer an invitation?
 - [ ] **Favorite company with Qwen** — Needs the GPU:
    - [ ] Do characters invite the people they like doing something with, and turn down those they do not?
+- [ ] **Quests with Qwen** — Needs the GPU:
+   - [ ] Do characters form a party, ask for terms and give reasons that fit?
+   - [ ] Do they stay behind in the morning when they are tired or someone unwelcome is coming?
 
 ## Internal motivation roadmap
 

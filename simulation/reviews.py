@@ -1,7 +1,7 @@
 """Schedule a review only for a change the busy character noticed."""
 import json
 
-from actions import defending, food, helping, lost, sickness, sleeping
+from actions import defending, food, helping, lost, questing, sickness, sleeping
 from motivation.utility import regard
 from . import distance
 from .clock import Clock, PHYSICAL_INTERVAL
@@ -15,7 +15,7 @@ URGENT = ("resent", "badly hurt", "very sick", "ill", "storm", "tracks", "letter
 
 
 def eligible(kind, remaining):
-    return kind not in ("sleep", "eat", "dine", "take medicine", "idle", "react", *lost.KINDS, *defending.RESPONSES) and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
+    return kind not in ("sleep", "eat", "dine", "take medicine", "idle", "react", questing.KIND, *lost.KINDS, *defending.RESPONSES) and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
 
 
 def get(db, key):

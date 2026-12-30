@@ -21,8 +21,9 @@ def working(db):
 
 def notice(db, name, minute):
     """What anyone awake at the inn sees: a guest, a notice, or that either is gone."""
-    from . import reviews
+    from . import quests, reviews
     from .perception import asleep, save
+    quests.notice(db, name, minute)
     place, = db.execute("SELECT json_extract(profile,'$.location') FROM characters WHERE name=?", (name,)).fetchone()
     if place != visiting.INN or asleep(db, name):
         return

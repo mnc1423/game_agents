@@ -78,6 +78,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <button id="attack">Attack the camp</button>
 <button id="visitor">Send a visitor</button>
 <button id="job">Post a job</button>
+<button id="quest">Post a quest</button>
 <button id="festival">Announce a festival</button>
 <button id="letter">Send bad news</button>
 <button id="quarrel" title="Two characters in the same place argue, and one slaps the other">Start a quarrel</button>
@@ -120,6 +121,7 @@ function card(person, minute) {
   add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
   add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : '')+(person.trinkets ? ' · a trinket' : ''))
   if (person.goal) add(panel,'p','Goal: '+person.goal)
+  if (person.quest) add(panel,'p',person.quest)
   if (person.plan) add(panel,'p','Plans to '+person.plan)
   const favorites = Object.entries(person.favorites)
   if (favorites.length) add(panel,'p','Favorite company: '+favorites.map(([kind,who]) => who+' for '+doingWords[kind].toLowerCase()).join(', '))
@@ -179,7 +181,7 @@ function render(state) {
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
   byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food at '+state.food_price+' coins, '+state.market.bandages+' bandages, '+state.market.medicine+' medicine'
-  byId('weather').textContent = (weathers[state.weather] || 'Clear sky.')+(state.missing ? ' '+state.missing+' is lost in the deep forest, and nobody else knows.' : '')+(state.attack === 'tracks' ? ' '+(state.foe === 'wolves' ? 'Wolves' : 'Bandits')+' are on their way to camp. Only someone in the forest can see their tracks.' : state.attack ? ' The camp is under attack!' : '')+(state.festival === null ? '' : state.minute < state.festival ? ' A festival opens in town on '+time(state.festival,' ')+'.' : ' The festival in town is on.')+state.characters.filter(c => c.grief).map(c => ' '+c.name+' is grieving over a letter from home.').join('')+(state.traveler ? ' A traveler is at the inn.' : '')+(state.job ? ' A job is on offer at the inn.' : '')+(state.shortage ? ' Food is short: the forest yields little and the market charges double.' : '')
+  byId('weather').textContent = (weathers[state.weather] || 'Clear sky.')+(state.missing ? ' '+state.missing+' is lost in the deep forest, and nobody else knows.' : '')+(state.attack === 'tracks' ? ' '+(state.foe === 'wolves' ? 'Wolves' : 'Bandits')+' are on their way to camp. Only someone in the forest can see their tracks.' : state.attack ? ' The camp is under attack!' : '')+(state.festival === null ? '' : state.minute < state.festival ? ' A festival opens in town on '+time(state.festival,' ')+'.' : ' The festival in town is on.')+state.characters.filter(c => c.grief).map(c => ' '+c.name+' is grieving over a letter from home.').join('')+(state.traveler ? ' A traveler is at the inn.' : '')+(state.job ? ' A job is on offer at the inn.' : '')+(state.quest ? ' '+state.quest.text : '')+(state.shortage ? ' Food is short: the forest yields little and the market charges double.' : '')
   byId('storm').disabled = !!state.weather
   byId('sickness').disabled = state.characters.some(c => c.illness)
   byId('missing').disabled = !!state.missing || state.weather === 'storm'
@@ -191,6 +193,7 @@ function render(state) {
   byId('festival').disabled = state.festival !== null
   byId('letter').disabled = state.characters.some(c => c.grief)
   byId('job').disabled = state.job
+  byId('quest').disabled = !!state.quest
   byId('events').checked = state.events
   byId('time').textContent = time(state.minute)
   byId('next').disabled = state.next === null
@@ -248,6 +251,7 @@ byId('theft').onclick = () => request('/sim/event',{kind:'theft'})
 byId('attack').onclick = () => request('/sim/event',{kind:'attack'})
 byId('visitor').onclick = () => request('/sim/event',{kind:'visitor'})
 byId('job').onclick = () => request('/sim/event',{kind:'job'})
+byId('quest').onclick = () => request('/sim/event',{kind:'quest'})
 byId('festival').onclick = () => request('/sim/event',{kind:'festival'})
 byId('quarrel').onclick = () => request('/sim/event',{kind:'quarrel'})
 byId('letter').onclick = () => request('/sim/event',{kind:'letter'})

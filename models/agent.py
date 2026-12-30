@@ -7,11 +7,11 @@ from threading import local
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import celebrating, food, lost, market, money, searching, visiting, watching
+from actions import celebrating, food, lost, market, money, questing, searching, visiting, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from motivation.goals import GOALS
-from simulation import apologies, attack, distance, favors, goals, plans, theft
+from simulation import apologies, attack, distance, favors, goals, plans, quests, theft
 from simulation.clock import Clock
 from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
@@ -105,6 +105,8 @@ def options(db, actor):
     for name in favors.around(db, actor):
         for move in favors.moves(db, actor, name, view.minute):
             found[f"{move}@{name}"] = (favors.words(db, actor, name, move, view.minute), "talk", view.location)
+        if quests.can_ask(db, actor, name, view.minute):
+            found[f"{questing.MOVE}@{name}"] = (quests.words(db, actor, name, questing.MOVE, view.minute), "talk", view.location)
     for key, text in ({} if busy else favors.acts(db, actor)).items():
         found[key] = (text, "favor", view.location)
     for name in () if busy else theft.can_steal(db, view):
@@ -312,6 +314,22 @@ def intend(model, db, actor, keys, *, base, token=None, seed=7):
     return dict(choice=reply["choice"], thought=reply["thought"].strip())
 
 
+def muster(model, db, actor, coming, missing, *, base, token=None, seed=7):
+    """The party is about to leave. Whether this NPC still goes, now that they know who is there."""
+    _, opening = notes(db, actor)
+    system = (opening + quests.going(db, actor, coming, missing) + "\nDecide whether you go.\n"
+              "choice: the ID of what you pick.\n"
+              "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.")
+    options = {quests.GO: "set out with them", quests.STAY: "stay behind. They know that you had agreed to come"}
+    order = sorted(options, key=lambda k: hashlib.sha256(f"{seed}:{actor}:{k}".encode()).digest())
+    schema = dict(type="object", additionalProperties=False, required=["choice", "thought"], properties=dict(
+        choice=dict(type="string", enum=order), thought=dict(type="string", maxLength=220)))
+    reply = request(model, system, "Choices:\n" + "\n".join(f"- {k}: {options[k]}" for k in order), schema, base, token, seed, .6, 120)
+    if reply["choice"] not in order:
+        raise ValueError("Invalid answer")
+    return dict(choice=reply["choice"], thought=reply["thought"].strip())
+
+
 def same_words(a, b):
     return re.findall(r"\w+", a.lower()) == re.findall(r"\w+", b.lower())
 
@@ -337,6 +355,9 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
         mine["incident"] = apologies.available(db, actor, other, minute).description(other)
     settling = favors.ours(choices)
     mine["favors"] = {c: favors.words(db, actor, other, c, minute) for c in choices if settling or c.partition(":")[0] in favors.MOVES}
+    mine["favors"] |= {c: quests.words(db, actor, other, c, minute) for c in choices if quests.ours(choices) or c == questing.MOVE}
+    if question := quests.asked(db, actor, other, choices, minute):
+        words += "\n" + question
     if "accept:apology" in choices:
         item = apologies.available(db, other, actor, minute)
         words += f"\n{other} apologized for {item.description('you')} ({ago(minute-item.when)})."
@@ -385,6 +406,9 @@ class Mind:
 
     def intend(self, db, actor, keys):
         return self.ask(intend, db, actor, ":plan", keys)
+
+    def muster(self, db, actor, coming, missing):
+        return self.ask(muster, db, actor, ":muster"+str(len(coming)), coming, missing)
 
     def turn(self, db, actor, other, lines, choices, reason=""):
         return self.ask(turn, db, actor, f":{other}:{len(lines)}", other, lines, choices, reason)
