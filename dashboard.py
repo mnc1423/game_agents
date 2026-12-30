@@ -14,7 +14,7 @@ from models.model_catalog import ModelError, discover, runner, server_binary
 
 import mindmap
 import world
-from simulation import activities, apologies, happenings
+from simulation import activities, apologies, compare, happenings
 from models import why
 from models.agent import Mind, decide as decide_action
 from simulation.helping import helpable
@@ -28,6 +28,7 @@ from models.check_model import decide
 PAGE = Path(__file__).with_name("pages") / "dashboard.html"
 lock = Lock()
 advance_lock = Lock()
+compare_lock = Lock()
 sessions = OrderedDict()
 
 
@@ -52,6 +53,16 @@ def simulate(path, data):
 
 
 def run(path, data, mind=None):
+    if path == "/sim/compare":
+        if set(data) != {"change", "days", "rolls"}:
+            raise ValueError("Expected a change, the days and whether to repeat it.")
+        if not compare_lock.acquire(False):
+            raise ValueError("Another comparison is still running. Try again shortly.")
+        try:
+            return compare.compare(world.DB, **data)
+        finally:
+            compare_lock.release()
+
     if path == "/sim/new":
         if set(data) != {"confirm"} or data["confirm"] is not True:
             raise ValueError("Confirm before starting a new game.")
@@ -151,13 +162,15 @@ class Handler(BaseHTTPRequestHandler):
             if not image.is_file():
                 return self.send_error(404)
             return self.reply(image.read_bytes(), mime="image/png")
-        if self.path in ("/scene.js", "/town.js"):
+        if self.path in ("/scene.js", "/town.js", "/words.js"):
             return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
         if self.path == "/simulation":
             return self.reply(PAGE.with_name("simulation.html").read_bytes())
         if self.path == "/sim":
             with closing(sqlite3.connect(world.DB)) as db:
                 return self.reply(activities.overview(db))
+        if self.path == "/compare":
+            return self.reply(PAGE.with_name("compare.html").read_bytes())
         if self.path == "/knowledge":
             return self.reply(PAGE.with_name("knowledge.html").read_bytes())
         if self.path == "/why":
@@ -331,7 +344,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         if self.path == "/why/test" and self.headers.get("Content-Type") == "application/json":
             return self.why()
-        if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves"):
+        if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves", "/sim/compare"):
             try:
                 size = int(self.headers.get("Content-Length", 0))
                 if self.headers.get("Content-Type") != "application/json" or not 0 < size <= 4096:

@@ -197,6 +197,18 @@ The [Why page](http://127.0.0.1:8765/why) shows the decisions a model made in yo
 
 The choices on offer stay the same, and what was said in a chat cannot be removed. A test shows whether one fact matters. Two facts that point the same way can hide each other. Nothing in your save changes.
 
+## Compare two runs
+
+The [Compare page](http://127.0.0.1:8765/compare) shows what one difference leads to. It plays two copies of your save for 1 to 14 days. In the second, an event starts right away, or one character has another trait, such as more courage. Your save does not change.
+
+- **Where they part ways:** the first thing each character does differently, with the scores behind both choices.
+- **What happened in only one of them:** quarrels, rescues, apologies and other notable moments.
+- **Differences in this pair:** hours spent, moods, hunger, coins and feelings about each other.
+
+Once two runs part ways, chance falls differently in each, so one pair cannot tell an effect from luck. **Repeat with other dice** plays 8 pairs of up to 7 days and lists only what moved the same way in all of them. Something that is not listed may still have an effect that is too small or too uneven to show.
+
+Scores decide in both runs, also when a model plays your save, so a model could react differently. **NPCs choose** is always on in the copies.
+
 ## Scenario Lab
 
 Start the same dashboard and visit [Scenario Lab](http://127.0.0.1:8765/scenarios). Choose a group, pick a preset, edit the inputs and select **Run case**. **Reset** restores the selected preset. **Run all checks** recomputes saved presets only. **Export suite JSON** downloads those results. Custom inputs without a saved expectation are ungraded.

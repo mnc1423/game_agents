@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · Compare two runs</title>
+<style>
+*{box-sizing:border-box}
+body{margin:24px auto;width:min(1140px,94%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}
+a,header span,#notice{color:#ffc586}
+h1{font-size:24px}h2{font-size:19px;margin:0 0 6px}
+small,th{color:#a6b9d3}
+section{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:16px;margin-bottom:14px;min-width:0;overflow-wrap:anywhere}
+button,select,input[type=number]{padding:8px 12px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;max-width:100%}
+button{cursor:pointer}button:hover,:focus-visible{outline:2px solid #ffbf7a}button:disabled{opacity:.5;cursor:default}
+p{margin:8px 0;color:#bdcbe0}
+#notice{min-height:1.5em}
+.sides{display:grid;grid-template-columns:120px 1fr 1fr;gap:12px;padding:10px 0;border-top:1px solid #354358}
+.sides small{display:block}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 10px 6px 0;border-top:1px solid #354358}
+td:nth-child(n+3),th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
+ul{margin:4px 0;padding-left:20px}
+[hidden]{display:none!important}
+@media(max-width:760px){.sides{grid-template-columns:1fr;gap:4px}}
+</style>
+<header>
+<h1><span>◆</span> Campfire <small>/ Compare two runs</small></h1>
+<nav><a href="/">Campfire</a><a href="/simulation">Simulation</a><a href="/graph">Relationships</a><a href="/knowledge">Knowledge</a><a href="/why">Why?</a><a href="/scenarios">Scenario Lab</a></nav>
+</header>
+<main>
+<section>
+<p>Plays two copies of your save, the second with one difference. Scores decide in both, without a model. Your save does not change.</p>
+<form class="row" id="form">
+<select id="change" aria-label="What is different"></select>
+<span class="row" id="edit" hidden>
+<select id="actor" aria-label="Character"></select>
+<select id="trait" aria-label="Trait"></select>
+<input id="value" type="number" min="0" max="100" value="90" required aria-label="New value">
+<small id="now"></small>
+</span>
+<select id="days" aria-label="How long"><option value="1">for 1 day</option><option value="3" selected>for 3 days</option><option value="7">for 7 days</option><option value="14">for 14 days</option></select>
+<label title="Plays 8 pairs, each with its own luck"><input type="checkbox" id="rolls"> Repeat with other dice</label>
+<button id="go">Compare</button>
+</form>
+<p id="notice" role="status" aria-live="polite"></p>
+</section>
+<div id="result"></div>
+</main>
+<script src="/words.js"></script>
+<script>
+const byId = id => document.getElementById(id)
+const events = {storm:'A storm comes', sickness:'Someone falls ill', missing:'Someone goes missing', shortage:'Food runs short', theft:'A thief comes', attack:'The camp is attacked', visitor:'A visitor comes', job:'A job is posted', festival:'A festival is announced', letter:'Bad news arrives', quarrel:'Two characters quarrel'}
+const pad = n => String(n).padStart(2,'0')
+const time = m => 'Day '+(1+Math.floor(m/1440))+' '+pad(Math.floor(m/60)%24)+':'+pad(m%60)
+const words = key => key.startsWith('hours: ') ? 'hours: '+(doingWords[key.slice(7)] || key.slice(7)).toLowerCase() : key.replaceAll('_',' ')
+let world = null
+function add(parent, tag, text='') {
+  const e = document.createElement(tag); e.textContent = text; parent.append(e); return e
+}
+for (const [id,name] of Object.entries(events)) byId('change').add(new Option(name,id))
+byId('change').add(new Option('A character is different…','trait'))
+function shape() {
+  byId('edit').hidden = byId('value').disabled = byId('change').value !== 'trait'
+  byId('rolls').disabled = Number(byId('days').value) > 7
+  if (byId('rolls').disabled) byId('rolls').checked = false
+  if (world) byId('now').textContent = 'now '+world.characters[byId('actor').value][byId('trait').value]
+}
+for (const id of ['change','actor','trait','days']) byId(id).onchange = shape
+fetch('/world').then(r => r.json()).then(state => {
+  world = state
+  for (const name of Object.keys(state.characters)) byId('actor').add(new Option(name))
+  for (const [group,traits] of Object.entries(state.groups)) {
+    const part = add(byId('trait'),'optgroup'); part.label = group
+    for (const key of Object.keys(traits)) part.append(new Option(key.replaceAll('_',' '),key))
+  }
+  shape()
+}).catch(() => { byId('notice').textContent = 'Could not read your save. Reload the page.' })
+function table(parent, rows) {
+  const box = add(parent,'div'); box.className = 'scroll'
+  const t = add(box,'table'), head = add(t,'tr')
+  for (const h of ['Who','What','Without','With','Difference']) add(head,'th',h)
+  for (const row of rows) {
+    const [a,b] = row.values, gap = Math.round((b-a)*10)/10, line = add(t,'tr')
+    for (const cell of [row.who,words(row.what),a,b,(gap > 0 ? '+' : '')+gap]) add(line,'td',cell)
+  }
+}
+function show(r) {
+  const out = byId('result'); out.replaceChildren()
+  if (r.pairs) {
+    const part = add(out,'section')
+    add(part,'h2','What it changes whatever the dice say')
+    if (r.pairs < 2) add(part,'p','With other dice this could not happen, so there is nothing to compare.')
+    else {
+      add(part,'p','These moved the same way in all '+r.pairs+' pairs. The numbers are averages. '+r.measured+' numbers were compared, so one or two can still be chance'+(r.pairs < 6 ? ', and more with so few pairs' : '')+'.')
+      if (r.steady.length) table(part,r.steady)
+      else add(part,'p','Nothing did. The differences below may be luck.')
+    }
+  }
+  const split = add(out,'section')
+  add(split,'h2','Where they part ways')
+  if (!r.splits.length) add(split,'p','Everyone did exactly the same in both runs.')
+  else {
+    const head = add(split,'div'); head.className = 'sides'
+    for (const h of ['','Without','With']) add(head,'small',h)
+  }
+  for (const s of r.splits) {
+    const line = add(split,'div'); line.className = 'sides'
+    const who = add(line,'div'); add(who,'strong',s.actor); add(who,'small',time(s.minute))
+    for (const side of s.sides) {
+      const cell = add(line,'div')
+      if (!side) { add(cell,'span','Nothing more in this time'); continue }
+      add(cell,'span',(doingWords[side.kind] || side.kind)+' '+side.place)
+      if (side.minute !== s.minute) add(cell,'small','at '+time(side.minute))
+      if (side.why) add(cell,'small','Chose '+side.why.chose.replace(/^talk@/,'to talk to ')+'. Scores: '+side.why.scores)
+    }
+  }
+  const only = add(out,'section')
+  add(only,'h2','What happened in only one of them')
+  for (const [i,title] of ['Without','With'].entries()) {
+    add(only,'p',title+(r.only[i].length ? '' : ': nothing notable'))
+    const list = add(only,'ul')
+    for (const e of r.only[i].slice(0,15)) add(list,'li',time(e.minute)+' · '+e.fact)
+    if (r.only[i].length > 15) add(list,'li','and '+(r.only[i].length-15)+' more')
+  }
+  const rows = r.rows.filter(row => row.values[0] !== row.values[1]).sort((a,b) => Math.abs(b.values[1]-b.values[0])-Math.abs(a.values[1]-a.values[0]))
+  const all = add(out,'section')
+  add(all,'h2','Differences in this pair')
+  add(all,'p','Once two runs part ways, chance falls differently in each, so many of these are luck.'+(r.pairs ? '' : ' Repeat with other dice to see which are not.'))
+  if (rows.length) table(all,rows.slice(0,25))
+  if (rows.length > 25) add(all,'p','The 25 largest of '+rows.length+'.')
+}
+byId('form').onsubmit = async event => {
+  event.preventDefault()
+  const kind = byId('change').value, rolls = byId('rolls').checked
+  const change = kind === 'trait' ? {actor:byId('actor').value,trait:byId('trait').value,value:Number(byId('value').value)} : {event:kind}
+  byId('go').disabled = true
+  byId('result').replaceChildren()
+  byId('notice').textContent = rolls ? 'Playing 8 pairs. This can take up to a minute.' : 'Playing both runs…'
+  try {
+    const response = await fetch('/sim/compare',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({change,days:Number(byId('days').value),rolls})})
+    const result = await response.json()
+    if (!response.ok) throw new Error(result.error)
+    show(result)
+    byId('notice').textContent = time(result.begun)+' to '+time(result.ended)+'.'+(result.was_on ? '' : ' NPCs choose is off in your save and was on in both copies.')
+  } catch (error) { byId('notice').textContent = error.message }
+  byId('go').disabled = false
+}
+shape()
+</script>
+</html>

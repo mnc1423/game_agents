@@ -40,12 +40,24 @@ class Simulation(unittest.TestCase):
                 conn.request("POST", path, json.dumps(data), {"Content-Type": "application/json"})
             response = conn.getresponse()
             body = response.read()
-            return response.status, body if path in ("/simulation", "/knowledge", "/why") else json.loads(body)
+            return response.status, body if path in ("/simulation", "/knowledge", "/why", "/compare", "/words.js") else json.loads(body)
         finally:
             conn.close()
 
     def start(self):
         return self.request("/sim/start", dict(actor="Wizard", kind="study"))
+
+    def test_compare(self):
+        self.assertIn(b"Compare two runs", self.request("/compare")[1])
+        self.assertIn(b"doingWords", self.request("/words.js")[1])
+        before = self.request("/sim")[1]
+        status, result = self.request("/sim/compare", dict(change=dict(event="storm"), days=1, rolls=False))
+        self.assertEqual((status, result["ended"]-result["begun"]), (200, 1440))
+        self.assertEqual(self.request("/sim")[1], before)
+        for data in (dict(days=1), dict(change=dict(event="flood"), days=1, rolls=False), dict(change=None, days=[], rolls=False)):
+            self.assertEqual(self.request("/sim/compare", data)[0], 400)
+        with dashboard.compare_lock:
+            self.assertIn("still running", self.request("/sim/compare", dict(change=dict(event="storm"), days=1, rolls=False))[1]["error"])
 
     def test_events(self):
         state = self.request("/sim")[1]

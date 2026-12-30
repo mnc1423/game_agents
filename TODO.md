@@ -9,7 +9,6 @@ Backend only. Start with party invitations and negotiation. Then test whether ch
 Checked against the code on 2026-12-31. Details are in the sections below.
 
 - **Needs the GPU:** the three-day check, keeping away and others' plans, all with Qwen.
-- **Simulation page:** comparing two runs from the same save.
 - **Player's part:** helping two characters make up through private chats.
 - **Characters:** favorite companions for each activity, and a list of needs with priorities.
 - **Campfire page:** all four characters talking the way they do in the simulation.
@@ -196,14 +195,14 @@ Module outlines are available in [simulation](simulation/), [motivation](motivat
    - [x] Add cooldowns, diminishing returns, interruption thresholds and goal expiry. Enforce the [conversation safeguards](#loop-prevention-belongs-in-the-backend). Keep routine simulation independent of inference.
 5. **Autonomous Simulation page** — Campfire
    - [x] Add play, pause, single-step, speed controls and a 30-day batch run. Show the selected NPC’s needs, active goal, progress, ranked alternatives and journal. Batch runs longer than a day are only in test scripts.
-   - [ ] Compare runs from the same starting snapshot without overwriting the player’s save.
+   - [x] Compare runs from the same starting snapshot without overwriting the player’s save. The Compare page does this without a model.
 
 ### Acceptance checks
 
 - [x] Run four NPCs for 30 days without player input or model calls. Report activity counts, time spent idle, goal outcomes, relationship changes and repeated actions per NPC.
 - [x] Verify needs stay in bounds, activities respect resource limits and no NPC gets trapped in a permanent refusal, training or conversation loop.
 - [x] Compare an uninterrupted run with a save and restart on day 15 using the same initial state and seed. Verify identical final state and no duplicate effects.
-- [ ] Replay a shared defeat. Explain differences in the NPCs’ next choices from their scores. Change one trait and compare results to check that behavior follows the inputs. *Comparing a changed fact works for model decisions on the Why? page, not for traits.*
+- [ ] Replay a shared defeat. Explain differences in the NPCs’ next choices from their scores. Change one trait and compare results to check that behavior follows the inputs. *Changing one trait works on the Compare page, and changing a fact for a model works on the Why? page. The shared defeat is still open.*
 
 ## Architecture diagrams
 

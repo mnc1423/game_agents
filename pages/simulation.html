@@ -45,7 +45,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 </style>
 <header>
 <h1><span>◆</span> Campfire <small> / SIMULATION</small></h1>
-<nav><a href="/">Campfire</a><a href="/graph">Relationships</a><a href="/knowledge">Knowledge</a><a href="/why">Why?</a><a href="/scenarios">Scenario Lab</a></nav>
+<nav><a href="/">Campfire</a><a href="/graph">Relationships</a><a href="/knowledge">Knowledge</a><a href="/why">Why?</a><a href="/compare">Compare</a><a href="/scenarios">Scenario Lab</a></nav>
 </header>
 <main>
 <div id="camp">
@@ -91,12 +91,11 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <div id="party"></div>
 <section><h2>Journal</h2><ul id="journal"></ul></section>
 </main>
+<script src="/words.js"></script>
 <script src="/scene.js"></script>
 <script src="/town.js"></script>
 <script>
 const byId = id => document.getElementById(id)
-const kinds = {sleep:'Sleeping', rest:'Resting', study:'Studying', train:'Training', eat:'Eating', gather:'Gathering', work:'Working', dine:'Eating a bought meal', 'buy food':'Buying food', 'buy bandages':'Buying bandages', 'buy medicine':'Buying medicine', 'take medicine':'Taking medicine'}
-const doingWords = {...kinds, tend:'Treating wounds', tended:'Having wounds treated', nurse:'Looking after someone sick', nursed:'Being looked after', feed:'Cooking for someone', search:'Searching for someone', 'keep watch':'Keeping watch', 'prepare defenses':'Preparing defenses', defend:'Defending', hide:'Hiding', flee:'Fleeing', 'meet traveler':'Listening to the traveler', 'buy trinket':'Buying a trinket', 'repair bridge':'Repairing the bridge', 'attend festival':'Celebrating', explore:'Exploring the forest', attempt:'Taking the last step of a goal', comfort:'Keeping someone company', comforted:'Being kept company', shelter:'Sheltering', 'call out':'Calling for help', 'try to get home':'Looking for the way home', fed:'Eating a shared meal', buy:'Buying someone a meal', bought:'Eating a gifted meal'}
 const buttons = {dine:'Buy meal'}
 // These only get a button while they are possible.
 const rare = ['search', 'keep watch', 'prepare defenses', 'defend', 'hide', 'flee', 'meet traveler', 'buy trinket', 'attend festival', 'explore', 'attempt', 'shelter', 'call out', 'try to get home']
