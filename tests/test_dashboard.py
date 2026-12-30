@@ -159,6 +159,7 @@ class Simulation(unittest.TestCase):
         status, page = self.request("/simulation")
         self.assertEqual(status, 200)
         self.assertIn(b"Next finish", page)
+        self.assertIn(b'id="play"', page)
         status, state = self.request("/sim")
         self.assertEqual(status, 200)
         self.assertEqual(state["minute"], 0)

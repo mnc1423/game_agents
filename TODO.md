@@ -9,7 +9,7 @@ Backend only. Start with party invitations and negotiation. Then test whether ch
 Checked against the code on 2026-12-30. Details are in the sections below.
 
 - **Needs the GPU:** the three-day check and the check of keeping away, both with Qwen.
-- **Simulation page:** play, pause and speed. Comparing two runs from the same save.
+- **Simulation page:** comparing two runs from the same save.
 - **Player's part:** helping two characters make up through private chats.
 - **Characters:** favorite companions for each activity, a list of needs with priorities, and knowing what others plan to do later.
 - **Campfire page:** all four characters talking the way they do in the simulation.
@@ -188,7 +188,7 @@ Module outlines are available in [simulation](simulation/), [motivation](motivat
    - [x] Reduce satisfied needs, apply fatigue and update relationships only for relevant participants. Review repeated outcomes for gradual personality changes. Lasting traits change after repeated events, not after routine activities.
    - [x] Add cooldowns, diminishing returns, interruption thresholds and goal expiry. Enforce the [conversation safeguards](#loop-prevention-belongs-in-the-backend). Keep routine simulation independent of inference.
 5. **Autonomous Simulation page** — Campfire
-   - [ ] Add play, pause, single-step, speed controls and a 30-day batch run. Show the selected NPC’s needs, active goal, progress, ranked alternatives and journal. *Everything is there except play, pause and speed.*
+   - [x] Add play, pause, single-step, speed controls and a 30-day batch run. Show the selected NPC’s needs, active goal, progress, ranked alternatives and journal. Batch runs longer than a day are only in test scripts.
    - [ ] Compare runs from the same starting snapshot without overwriting the player’s save.
 
 ### Acceptance checks

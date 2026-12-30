@@ -14,7 +14,7 @@ h2{font-size:19px;margin:0}
 section,article{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:16px;min-width:0}
 strong{font-size:clamp(26px,4vw,40px);font-variant-numeric:tabular-nums}
 button{padding:9px 12px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;cursor:pointer}
-#mind{padding:9px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;max-width:240px}
+#mind,#speed{padding:9px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;max-width:240px}
 button:hover,:focus-visible{outline:2px solid #ffbf7a}
 button:disabled{opacity:.5;cursor:default}
 #next{color:#ffc586}
@@ -58,6 +58,8 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <div class="row">
 <label class="row"><input type="checkbox" id="auto" disabled>NPCs choose</label>
 <select id="mind" aria-label="Who decides"><option value="">by scores (instant)</option></select>
+<button id="play" aria-pressed="false">▶ Play</button>
+<select id="speed" aria-label="Speed"><option value="5">5 min per second</option><option value="15" selected>15 min per second</option><option value="60">1 h per second</option></select>
 <button data-minutes="30">+30 min</button>
 <button data-minutes="60">+1 h</button>
 <button data-minutes="240">+4 h</button>
@@ -200,7 +202,10 @@ function render(state) {
   if (state.mind) byId('notice').textContent += (state.finished?.length ? '. ' : '')+state.decisions+' decisions by '+state.mind+(state.mind_failed ? '. The model stopped answering, so scores decided the rest.' : '')
   if (state.backup) byId('notice').textContent = 'New game started. Your old save is in '+state.backup
 }
-async function request(path,data) {
+// One request at a time, so an older answer never replaces a newer one on the page.
+let turn = Promise.resolve()
+function request(path,data) { return turn = turn.then(() => send(path,data)) }
+async function send(path,data) {
   auto.disabled = true
   if (data?.mind) byId('notice').textContent = 'The NPCs are thinking. This takes about 2 seconds per decision, and longer the first time.'
   const focus = document.activeElement
@@ -247,8 +252,59 @@ byId('letter').onclick = () => request('/sim/event',{kind:'letter'})
 byId('thieves').onchange = () => request('/sim/thieves',{on:byId('thieves').checked})
 byId('events').onchange = () => request('/sim/events',{on:byId('events').checked})
 byId('new').onclick = () => {
+  setPlaying(false)
   if (confirm('Start a new game? This resets every character, relationship, edit and journal entry. Your current save is backed up first.')) request('/sim/new',{confirm:true})
 }
+let playing = false, pressed = false
+const pause = ms => new Promise(done => setTimeout(done,ms))
+for (const [event,down] of [['pointerdown',true],['pointerup',false],['pointercancel',false]]) addEventListener(event,() => { pressed = down },true)
+function setPlaying(on) {
+  playing = on
+  byId('play').textContent = on ? '❚❚ Pause' : '▶ Play'
+  byId('play').setAttribute('aria-pressed',on)
+  byId('notice').setAttribute('aria-live',on ? 'off' : 'polite')
+}
+async function tick() {
+  if (!playing) return
+  const response = await fetch('/sim/advance',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({minutes:Number(byId('speed').value),...mind()})})
+  const state = await response.json()
+  if (!response.ok) throw new Error(state.error)
+  // Drawing the cards again in the middle of a click would lose it.
+  while (pressed) await pause(30)
+  const held = document.activeElement, home = held?.closest?.('#party article, #voices > div')
+  const inside = home && [...home.parentElement.children].indexOf(home)
+  const nth = home && [...home.querySelectorAll('button,a')].indexOf(held), list = home?.parentElement.id
+  render(state)
+  if (home) {
+    const again = byId(list).children[inside]
+    ;(nth < 0 ? again : again.querySelectorAll('button,a')[nth])?.focus({preventScroll:true})
+  }
+  if (state.mind_failed) throw new Error('The model stopped answering, so scores decided the rest. Paused.')
+  if (!auto.checked) byId('notice').textContent = 'NPCs choose is off, so they only do what you tell them.'
+}
+// Each step waits for the one before it, so a slow model only slows time down.
+async function play() {
+  while (playing) {
+    const began = performance.now()
+    try {
+      // Nobody is watching a hidden page, and a model would keep the GPU busy.
+      if (!document.hidden) await (turn = turn.then(tick))
+    } catch (error) {
+      turn = Promise.resolve()
+      setPlaying(false)
+      byId('notice').textContent = error.message
+    }
+    await pause(Math.max(50,1000-(performance.now()-began)))
+  }
+}
+let loop = null
+byId('play').onclick = async () => {
+  setPlaying(!playing)
+  // After a quick pause and play the first loop may still be waiting. It simply carries on.
+  if (playing && !loop) { loop = play(); await loop; loop = null }
+}
+byId('speed').value = localStorage.simSpeed || '15'
+byId('speed').onchange = () => { localStorage.simSpeed = byId('speed').value }
 const auto = byId("auto")
 let lastAuto = false
 auto.onchange = () => request("/sim/auto",{on:auto.checked,...(auto.checked ? mind() : {})})

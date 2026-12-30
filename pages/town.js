@@ -164,6 +164,7 @@ function showTown(ctx,state){
   const actor=actors[name],been=(state.finished||[]).filter(e=>e.actor===person.name).slice(-4)
   const stops=[...been.map(e=>{const [x,y]=spot(e.place,slot);return{x,y,kind:e.kind}}),{x,y,kind}]
   if(!actor||still.matches)actors[name]={x,y,slot,kind,stops:[],left:0}
+  else if(stops.every(s=>s.x===actor.x&&s.y===actor.y))Object.assign(actor,{kind,stops:[],left:0})
   else Object.assign(actor,{kind,stops:stops.filter((s,i)=>i===stops.length-1||s.x!==stops[i+1].x||s.y!==stops[i+1].y),left:0})
  }
  const first=!painter
