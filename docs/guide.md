@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-[Simulation](#simulation) · [Relationships](#relationships-and-persistent-state) · [Campfire](#campfire-dashboard) · [Knowledge](#knowledge) · [Scenario Lab](#scenario-lab)
+[Simulation](#simulation) · [Relationships](#relationships-and-persistent-state) · [Campfire](#campfire-dashboard) · [Knowledge](#knowledge) · [Why this choice?](#why-this-choice) · [Scenario Lab](#scenario-lab)
 
 ## Simulation
 
@@ -165,6 +165,19 @@ The selected model writes the dialogue for these votes. The dashboard checks the
 ## Knowledge
 
 The [Knowledge page](http://127.0.0.1:8765/knowledge) shows what each NPC knows: what they lived through, saw or were told, and by whom. It also shows how each piece of news has spread. It only reads your save.
+
+## Why this choice?
+
+The [Why page](http://127.0.0.1:8765/why) shows the decisions a model made in your save: actions, goals and lines in chats. For each one you see its reason, everything it was told about its state, its situation and its memories, and what else it could have done. The save keeps the latest 400 decisions, and the page lists the latest 30 of each character. Choices made by scores are not listed.
+
+**Test** asks the same model the same thing 8 times, then 8 times without that fact, and compares how often it makes the choice:
+
+- **Changed the choice:** at least 5 of 8 differ.
+- **May have mattered:** 3 or 4 differ, which also happens by chance.
+- **Too close to tell:** the model was undecided even with every fact.
+- **No clear effect:** the model chose much the same without it.
+
+The choices on offer stay the same, and what was said in a chat cannot be removed. A test shows whether one fact matters. Two facts that point the same way can hide each other. Nothing in your save changes.
 
 ## Scenario Lab
 

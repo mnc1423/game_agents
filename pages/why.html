@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · Why this choice?</title>
+<style>
+*{box-sizing:border-box}
+body{margin:24px auto;width:min(1140px,94%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:14px}
+a,header span,#notice,mark{color:#ffc586}
+mark{background:none;font-weight:600}
+h1{font-size:24px}h2{font-size:19px;margin:0 0 6px}h3{font-size:15px;margin:18px 0 4px;color:#a6b9d3}
+small{color:#a6b9d3}
+section{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:16px;margin-bottom:14px;min-width:0;overflow-wrap:anywhere}
+button,select{padding:8px 12px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;max-width:100%}
+button{cursor:pointer}button:hover,:focus-visible{outline:2px solid #ffbf7a}button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{border-color:#ffc586;color:#ffc586}
+#notice{min-height:1.5em;margin:8px 0}
+.fact{display:grid;grid-template-columns:170px 1fr 230px;gap:12px;padding:10px 0;border-top:1px solid #354358;align-items:start}
+.fact p{margin:0;color:#bdcbe0}
+.fact small{display:block}
+.clear{color:#94edd0;font-weight:600}.maybe{color:#ffe08a}.none,.close{color:#a6b9d3}.warn{color:#ff9d8a}
+ul{margin:4px 0;padding-left:20px}
+@media(max-width:760px){.fact{grid-template-columns:1fr;gap:4px}}
+</style>
+<header>
+<h1><span>◆</span> Campfire <small>/ Why this choice?</small></h1>
+<nav><a href="/">Campfire</a><a href="/simulation">Simulation</a><a href="/graph">Relationships</a><a href="/knowledge">Knowledge</a><a href="/scenarios">Scenario Lab</a></nav>
+</header>
+<main>
+<section>
+<div class="row" id="actors"></div>
+<p><select id="list" aria-label="Decision"></select></p>
+<p id="notice" role="status" aria-live="polite"></p>
+</section>
+<div id="decision"></div>
+</main>
+<script>
+const byId = id => document.getElementById(id)
+const names = ['Wizard','Knight','Cleric','Ranger']
+const kinds = {decide:'', aim:'Goal: ', turn:'In a chat: '}
+const pad = n => String(n).padStart(2,'0')
+const time = m => 'Day '+(1+Math.floor(m/1440))+' '+pad(Math.floor(m/60)%24)+':'+pad(m%60)
+let decisions = [], shown = 0
+function add(parent, tag, text='', cls='') {
+  const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls
+  parent.append(e); return e
+}
+async function post(data) {
+  const r = await fetch('/why/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+  const body = await r.json()
+  if (!r.ok) throw new Error(body.error)
+  return body
+}
+async function open(actor) {
+  for (const b of byId('actors').children) b.setAttribute('aria-pressed', b.textContent === actor)
+  history.replaceState(null,'','#'+actor)
+  try {
+    const r = await fetch('/why/'+actor)
+    if (!r.ok) throw new Error('Could not load the decisions.')
+    decisions = await r.json()
+  } catch (error) { decisions = []; byId('notice').textContent = error.message; return }
+  byId('list').replaceChildren()
+  decisions.forEach((d,i) => byId('list').add(new Option(time(d.minute)+' · '+kinds[d.kind]+d.choice, i)))
+  byId('list').hidden = !decisions.length
+  byId('notice').textContent = decisions.length ? '' : 'No decisions by a model are saved for '+actor+' yet. On the Simulation page, turn on “NPCs choose”, pick a model and advance the time.'
+  show(0)
+}
+function show(i) {
+  shown++
+  const turn = shown, d = decisions[i], root = byId('decision')
+  root.replaceChildren()
+  if (!d) return
+  const top = add(root,'section')
+  add(top,'h2',d.actor+' chose: '+(d.choices[d.choice] || d.choice))
+  add(top,'small',time(d.minute)+' · '+d.model)
+  add(top,'p','Its reason: '+(d.thought || 'none given'))
+  if (d.say) add(top,'p','Said: “'+d.say+'”')
+  if (d.odd.length) add(top,'p','Check this: it mentions '+d.odd.join(', ').toLowerCase()+', but nothing it was told does.','warn')
+  if (d.unknown?.length) add(top,'p','Check this: it mentions '+d.unknown.join(', ')+', whom it knew nothing about.','warn')
+  if (d.heard) add(top,'p','Said so far: '+d.heard)
+  const facts = add(root,'section'), head = add(facts,'div','','row')
+  add(head,'h2','What it was told')
+  const all = add(head,'button','Test every fact')
+  add(facts,'small','A test asks the model the same thing '+d.tries+' times, then '+d.tries+' times without that fact. The choices it can pick from stay the same. Orange facts are ones its reason mentions.')
+  let base = null
+  const tests = []
+  for (const group of ['State','Situation','Memory and people']) {
+    const parts = d.parts.filter(p => p.group === group)
+    if (!parts.length) continue
+    add(facts,'h3',group)
+    for (const part of parts) {
+      const row = add(facts,'div','','fact')
+      add(row, 'div').append(Object.assign(document.createElement(part.mentioned ? 'mark' : 'strong'),{textContent:part.label}))
+      add(row,'p',part.facts.join(' · '))
+      const side = add(row,'div'), button = add(side,'button','Test'), out = add(side,'div')
+      const test = async () => {
+        out.className = ''; out.textContent = 'Asking…'
+        try {
+          base ??= (await post({id:d.id})).picks
+          const r = await post({id:d.id,part:part.key,before:base})
+          out.className = r.effect
+          out.textContent = {clear:'Changed the choice', maybe:'May have mattered', close:'Too close to tell', none:part.urgent ? 'Urgent, but no clear effect' : 'No clear effect'}[r.effect]
+          if (r.effect === 'none' && part.urgent) out.className = 'warn'
+          add(out,'small',r.choice+': '+r.before+' of '+d.tries+' with it, '+r.after+' of '+d.tries+' without')
+          const other = Object.entries(r.picks).filter(([k]) => k !== r.choice).map(([k,n]) => k+' '+n)
+          if (r.effect !== 'none' && other.length) add(out,'small','Without it: '+other.join(', '))
+          if (!usual.textContent) usual.textContent = 'Asked again with everything: '+Object.entries(base).map(([k,n]) => k+' '+n).join(', ')+(!base[d.choice] || base[d.choice] < 3 ? '. The saved choice was an unusual one, so tests follow the most common choice instead.' : '')+(Math.max(...Object.values(base)) < 6 ? ' It was a close decision, so only big changes mean something.' : '')
+          return true
+        } catch (error) { out.className = 'warn'; out.textContent = error.message; return false }
+      }
+      tests.push(test)
+      button.onclick = () => run([test])
+    }
+  }
+  const usual = add(facts,'p')
+  async function run(list) {
+    const buttons = [...facts.querySelectorAll('button')]
+    for (const b of buttons) b.disabled = true
+    for (const t of list) if (shown !== turn || !await t()) break
+    for (const b of buttons) b.disabled = false
+  }
+  all.onclick = () => run(tests)
+  const could = add(root,'section')
+  add(could,'h2',d.kind === 'aim' ? 'Goals it could pick' : 'What it could do')
+  const list = add(could,'ul')
+  for (const [key,text] of Object.entries(d.choices)) add(list,'li').append(Object.assign(document.createElement(key === d.choice ? 'mark' : 'span'),{textContent:text+(key === d.choice ? ' ← chosen' : '')}))
+  if (d.blocked.length) {
+    add(could,'h3','Not possible then')
+    const no = add(could,'ul')
+    for (const line of d.blocked) add(no,'li',line)
+  }
+}
+for (const name of names) add(byId('actors'),'button',name).onclick = () => open(name)
+byId('list').onchange = () => show(byId('list').value)
+open(names.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'Wizard')
+</script>
+</html>

@@ -240,4 +240,14 @@ The original plan follows.
 
 ## After these
 
-- Run a full week with the local model and every event switched on. Look for repeated chats, stuck NPCs, and friendships that all drift the same way.
+**A week with the local model: done.** Four saves ran for seven days with Qwen3.5 9B. Two had only random events, and two also had one event started each day.
+
+- **Steady:** 2,515 model calls without an error. The largest prompt was 1,603 tokens, and the app allows 2,048.
+- **Chats:** 4 of 739 lines nearly repeated one of the speaker's last 20.
+- **Friendships:** they went different ways. Most stayed near 50, the closest pair reached 79 and the coldest fell to 45. Resentment was 0 between everyone at the end.
+- **Asking:** characters chose to ask for an errand or a loan 15 times, 13 of them the Cleric for supplies. One request was accepted, an errand that was then forgotten.
+- **Hunger:** in every save one character reached 100 at some point, mostly by going to sleep hungry.
+
+**Next**
+- Find out why almost every request is refused.
+- Find out why hungry characters go to sleep or keep training.

@@ -11,6 +11,7 @@ from unittest.mock import Mock, patch
 
 import dashboard
 import world
+from models import agent
 from simulation.events import Event
 from simulation.knowledge import share
 from simulation.perception import record
@@ -39,7 +40,7 @@ class Simulation(unittest.TestCase):
                 conn.request("POST", path, json.dumps(data), {"Content-Type": "application/json"})
             response = conn.getresponse()
             body = response.read()
-            return response.status, body if path in ("/simulation", "/knowledge") else json.loads(body)
+            return response.status, body if path in ("/simulation", "/knowledge", "/why") else json.loads(body)
         finally:
             conn.close()
 
@@ -189,6 +190,30 @@ class Simulation(unittest.TestCase):
         self.assertEqual(state["news"][0]["known"], {"Wizard": "was part of it", "Knight": "was part of it", "Cleric": "told by Wizard"})
         self.assertEqual([(l["how"], l["by"]) for l in state["minds"]["Cleric"]["links"]], [("told", "Wizard")])
         self.assertEqual(state["minds"]["Ranger"]["links"], [])
+
+    def test_why(self):
+        self.assertIn(b"Why this choice?", self.request("/why")[1])
+        self.assertEqual(self.request("/why/Wizard"), (200, []))
+        notes = "You are Wizard.\nYour own notes, the only things you know:\nBody: very hungry, tired\n\nDecide."
+        asked = dict(model="m", key="m", label="M", system=notes, user="What you can do now:\n- eat@camp: eat\n- wait: wait", temp=.6, limit=9,
+                     schema=dict(type="object", required=["choice", "say"], properties=dict(choice=dict(enum=["eat@camp", "wait"]), say={})))
+        with closing(sqlite3.connect(world.DB)) as db, db:
+            agent.record(db, 5, "Wizard", "decide", asked, dict(choice="eat@camp", thought="I am hungry.", say="Food!"))
+        saved, = self.request("/why/Wizard")[1]
+        self.assertEqual([(p["key"], p["mentioned"]) for p in saved["parts"]], [("hunger", True), ("tired", False)])
+        reply = lambda model, system, *_: dict(choice="eat@camp" if "hungry" in system else "wait")
+        with patch.object(dashboard, "discover", return_value={"m": Mock()}) as found, patch.object(dashboard, "runner"), \
+                patch.object(agent, "request", reply):
+            before = self.request("/why/test", dict(id=saved["id"]))[1]["picks"]
+            self.assertEqual(before, {"eat@camp": 8})
+            status, result = self.request("/why/test", dict(id=saved["id"], part="hunger", before=before))
+            self.assertEqual((status, result["effect"], result["before"], result["after"]), (200, "clear", 8, 0))
+            self.assertEqual(self.request("/why/test", dict(id=saved["id"], part="nonsense", before=before))[0], 502)
+            self.assertEqual(self.request("/why/test", dict(id=999))[0], 404)
+            for bad in ({}, dict(id="1"), dict(id=1, part=3), dict(id=1, part="hunger")):
+                self.assertEqual(self.request("/why/test", bad)[0], 400)
+            found.return_value.clear()
+            self.assertEqual(self.request("/why/test", dict(id=saved["id"]))[0], 400)
 
     def test_advance(self):
         status, state = self.start()

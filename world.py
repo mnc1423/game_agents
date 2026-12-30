@@ -76,6 +76,8 @@ def init(path=DB, minute=0):
         CREATE TABLE IF NOT EXISTS journal(id INTEGER PRIMARY KEY, actor TEXT, target TEXT,
             note TEXT, created TEXT DEFAULT CURRENT_TIMESTAMP);
         """)
+        db.execute("""CREATE TABLE IF NOT EXISTS decisions(id INTEGER PRIMARY KEY AUTOINCREMENT, minute INTEGER NOT NULL,
+            actor TEXT NOT NULL, kind TEXT NOT NULL, asked TEXT NOT NULL, result TEXT NOT NULL)""")
         db.execute("INSERT OR IGNORE INTO meta VALUES ('seed', ?)", (secrets.token_hex(16),))
         db.execute("INSERT OR IGNORE INTO meta VALUES ('minute', ?)", (str(minute),))
         db.execute("INSERT OR IGNORE INTO meta VALUES ('autonomous', '0')")

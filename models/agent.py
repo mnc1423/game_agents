@@ -2,6 +2,7 @@
 import hashlib
 import json
 import re
+from threading import local
 from urllib.request import Request, urlopen
 
 from characters import prompts
@@ -212,7 +213,14 @@ def notes(db, actor, partner=None):
                     f"Your own notes, the only things you know:\n{facts}\n\n")
 
 
+# How many decisions a save keeps.
+KEPT = 400
+# The last request of this thread, so that a decision can be saved with exactly what led to it.
+ASKED = local()
+
+
 def request(model, system, user, schema, base, token, seed, temp, limit):
+    ASKED.last = dict(model=model, system=system, user=user, schema=schema, temp=temp, limit=limit)
     body = dict(model=model, temperature=temp, top_p=.9, seed=seed, max_tokens=limit,
                 messages=[dict(role="system", content=system), dict(role="user", content=user)],
                 response_format=dict(type="json_schema", json_schema=dict(name="decision", strict=True, schema=schema)))
@@ -304,11 +312,20 @@ def turn(model, db, actor, other, lines, choices, reason="", *, base, token=None
     return dict(**result, unknown=[n for n in unknown(layers, text, words) if n != actor])
 
 
+def record(db, minute, actor, kind, asked, result):
+    """Keep what the model was given with what it answered, so that it can be looked at and asked again."""
+    db.execute("INSERT INTO decisions(minute,actor,kind,asked,result) VALUES (?,?,?,?,?)",
+               (minute, actor, kind, json.dumps(asked), json.dumps({k: result.get(k) for k in ("choice", "thought", "say", "unknown")})))
+    db.execute("DELETE FROM decisions WHERE id <= (SELECT max(id) FROM decisions)-?", (KEPT,))
+
+
 class Mind:
     """Decides for every NPC with one model. After a failure the scores take over for the rest of the run."""
 
-    def __init__(self, model, base, token=None):
+    def __init__(self, model, base, token=None, key=None, label=None):
         self.model, self.base, self.token = model, base, token
+        # Every model is served under the same name, so a saved decision needs these to find the right one again.
+        self.source = dict(key=key, label=label or model)
         self.calls = 0
         self.failed = False
 
@@ -329,8 +346,12 @@ class Mind:
         seed = int(hashlib.sha256(key.encode()).hexdigest()[:7], 16)
         for attempt in range(2):
             self.calls += 1
+            ASKED.last = None
             try:
-                return fn(self.model, db, actor, *args, base=self.base, token=self.token, seed=seed+attempt)
+                result = fn(self.model, db, actor, *args, base=self.base, token=self.token, seed=seed+attempt)
+                if ASKED.last:
+                    record(db, Clock(db).minute, actor, fn.__name__, ASKED.last | self.source, result)
+                return result
             except (ValueError, KeyError, IndexError, TypeError):
                 continue
             except OSError:

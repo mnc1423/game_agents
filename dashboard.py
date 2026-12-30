@@ -15,6 +15,7 @@ from models.model_catalog import ModelError, discover, runner, server_binary
 import mindmap
 import world
 from simulation import activities, apologies, happenings
+from models import why
 from models.agent import Mind, decide as decide_action
 from simulation.helping import helpable
 from simulation.perception import asleep
@@ -41,7 +42,7 @@ def simulate(path, data):
     if not lock.acquire(False):
         raise ValueError("The model is busy. Try again shortly.")
     try:
-        mind = Mind(model.name, runner.endpoint(model), runner.token)
+        mind = Mind(model.name, runner.endpoint(model), runner.token, model.key, model.label)
         result = run(path, data, mind)
         return result | {"mind": model.label, "decisions": mind.calls, "mind_failed": mind.failed}
     except ModelError as exc:
@@ -159,6 +160,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(activities.overview(db))
         if self.path == "/knowledge":
             return self.reply(PAGE.with_name("knowledge.html").read_bytes())
+        if self.path == "/why":
+            return self.reply(PAGE.with_name("why.html").read_bytes())
+        if self.path.startswith("/why/") and self.path[5:] in world.PROFILES:
+            with closing(sqlite3.connect(world.DB)) as db:
+                return self.reply(why.recent(db, self.path[5:]))
         if self.path == "/minds":
             with closing(sqlite3.connect(world.DB)) as db:
                 db.execute("BEGIN")
@@ -288,7 +294,43 @@ class Handler(BaseHTTPRequestHandler):
             lock.release()
         self.reply(result)
 
+    def why(self):
+        """Ask the model a saved question again, with or without one fact. Nothing is saved."""
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+            if not 0 < size <= 4096:
+                raise ValueError
+            data = json.loads(self.rfile.read(size))
+            number, part, before = data["id"], data.get("part"), data.get("before")
+            if type(number) is not int or not isinstance(part, str | None):
+                raise ValueError
+            if part is not None and not (isinstance(before, dict) and before and all(type(n) is int for n in before.values())):
+                raise ValueError
+        except (ValueError, KeyError, TypeError, AttributeError):
+            return self.reply({"error": "Pick a decision and one of its facts."}, 400)
+        try:
+            with closing(sqlite3.connect(world.DB)) as db:
+                asked, choice = why.load(db, number)
+        except ValueError as exc:
+            return self.reply({"error": str(exc)}, 404)
+        model = discover().get(asked["key"])
+        if not model:
+            return self.reply({"error": f"{asked['label']} made this decision and is not available now."}, 400)
+        if not lock.acquire(False):
+            return self.reply({"error": "The model is busy. Try again shortly."}, 409)
+        try:
+            picks = why.again(asked, part, runner.endpoint(model), runner.token)
+        except ModelError as exc:
+            return self.reply({"error": str(exc)}, 502)
+        except (OSError, ValueError, KeyError, IndexError, TypeError):
+            return self.reply({"error": "No valid reply from the model. Try again."}, 502)
+        finally:
+            lock.release()
+        self.reply(dict(picks=picks) | (why.verdict(choice, before, picks) if part is not None else {}))
+
     def do_POST(self):
+        if self.path == "/why/test" and self.headers.get("Content-Type") == "application/json":
+            return self.why()
         if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves"):
             try:
                 size = int(self.headers.get("Content-Length", 0))

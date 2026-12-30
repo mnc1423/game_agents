@@ -137,6 +137,7 @@ Each line is a separate decision by the character speaking. They get their own n
 | Put it into words | `context()` in [characters/speech.py](characters/speech.py) |
 | List possible actions | `options()` in [models/agent.py](models/agent.py) |
 | Ask the model | `decide()` and `turn()` in [models/agent.py](models/agent.py) |
+| Test a decision | `again()` in [models/why.py](models/why.py) |
 | Choose without a model | [motivation/utility.py](motivation/utility.py) and [simulation/social.py](simulation/social.py) |
 | Apply the result | `carry_out()` in [simulation/activities.py](simulation/activities.py) |
 
@@ -147,6 +148,7 @@ Each line is a separate decision by the character speaking. They get their own n
 | [Simulation](http://127.0.0.1:8765/simulation) | Watch the four live, or choose activities for them |
 | [Relationships](http://127.0.0.1:8765/graph) | Edit traits, feelings and bonds, and record events |
 | [Knowledge](http://127.0.0.1:8765/knowledge) | See what each character knows and how news spread |
+| [Why this choice?](http://127.0.0.1:8765/why) | See what the model was told before each decision, and test which facts mattered |
 | [Scenario Lab](http://127.0.0.1:8765/scenarios) | Compare decisions side by side when one thing changes |
 | [Campfire](http://127.0.0.1:8765/) | Invite Wizard and Knight on a mission and hear their answers |
 

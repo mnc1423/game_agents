@@ -111,7 +111,14 @@ Check every step:
 - [ ] Existing and new tests pass, and old saves still load.
 - [ ] A 30-day run without a model gives the same result every time, including after a restart on day 15. Nobody gets stuck or starves.
 - [ ] NPCs act only on what they know.
-- [ ] After the last step, run several days with the local model.
+- [x] After the last step, run several days with the local model.
+
+Next:
+
+- [x] **Why this choice?** — See what led to a decision, and test which facts mattered.
+- [ ] **Refused requests** — Almost every errand and loan is turned down.
+- [ ] **Sleeping hungry** — Some go to bed very hungry with food at camp.
+- [ ] **Movement** — Walking between places, and poses for sleeping, eating and working.
 
 ## Internal motivation roadmap
 

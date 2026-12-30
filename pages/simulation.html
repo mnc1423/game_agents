@@ -45,7 +45,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 </style>
 <header>
 <h1><span>◆</span> Campfire <small> / SIMULATION</small></h1>
-<nav><a href="/">Campfire</a><a href="/graph">Relationships</a><a href="/knowledge">Knowledge</a><a href="/scenarios">Scenario Lab</a></nav>
+<nav><a href="/">Campfire</a><a href="/graph">Relationships</a><a href="/knowledge">Knowledge</a><a href="/why">Why?</a><a href="/scenarios">Scenario Lab</a></nav>
 </header>
 <main>
 <div id="camp">
@@ -120,6 +120,7 @@ function card(person, minute) {
   if (person.favors.length) add(panel,'p',person.favors.join(' ').replaceAll('You owe','Owes').replaceAll('owes you','owes them'))
   if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join(' '))
   if (person.reason) add(panel,"p","Why: "+person.reason)
+  Object.assign(add(add(panel,'p',''),'a','What led to this choice?'),{href:'/why#'+person.name})
   if (activity) {
     const progress = add(panel,'progress','')
     progress.max = activity.ends - activity.started
