@@ -13,15 +13,19 @@ function actorOf(image,lift){
 // Move the effect of one character on to now. time runs in milliseconds, in the same rounds as the drawings.
 function playSpell(one,name,time,{flip=false,image,lift=0}={}){
  if(!name||!SPELLS.core||!SPELLS[name]){one.spell=null;return}
+ // The drawing already looks the way they face, so light on their body is never turned again.
+ const actor=name==='heal'?actorOf(image,lift):null;if(actor)flip=false
  const {round,at}=CASTS[name],turn=Math.floor((time/1000-at)/round),t=(time/1000-at)-turn*round,module=SPELLS[name],meta=module.meta
  if(one.spell?.name!==name||one.spell.turn!==turn||one.spell.flip!==flip){
   // An effect that would start in the middle waits for the next round.
   if(t>.3){if(one.spell?.name!==name||one.spell.flip!==flip)one.spell=null;return}
   const half=Math.max(meta.origin[0],meta.size[0]-meta.origin[0]),wide=half*2,tall=meta.size[1]
-  const fx=SPELLS.core.createFx(module,{x:half,y:meta.origin[1],flip,seed:turn%97+1,...name==='burst'?{palette:TEAL,light:.6}:{},...name==='heal'?{actor:actorOf(image,lift),light:.6}:{}})
-  one.spell={name,turn,flip,fx,half,foot:meta.origin[1],frame:SPELLS.core.createFrame(wide,tall),page:Object.assign(document.createElement('canvas'),{width:wide,height:tall}),t:0}
+  const fx=SPELLS.core.createFx(module,{x:half,y:meta.origin[1],flip,seed:turn%97+1,...name==='burst'?{palette:TEAL,light:.6}:{},...actor?{actor,light:.6}:{}})
+  one.spell={name,turn,flip,fx,actor,half,foot:meta.origin[1],frame:SPELLS.core.createFrame(wide,tall),page:Object.assign(document.createElement('canvas'),{width:wide,height:tall}),t:0}
  }
- const spell=one.spell;spell.fx.update(Math.min(.2,Math.max(0,t-spell.t)));spell.t=t
+ // Their pose changes while the light rises, and the light goes with it.
+ const spell=one.spell;if(actor)Object.assign(spell.actor,actor)
+ spell.fx.update(Math.min(.2,Math.max(0,t-spell.t)));spell.t=t
 }
 // Paint the part behind the character or the part in front: first the dots, then the light on top.
 function paintSpell(ctx,one,layer,x,y){

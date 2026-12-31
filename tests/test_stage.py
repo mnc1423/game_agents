@@ -101,6 +101,14 @@ const CASES={
   showState(ctx,state());walk();for(let i=0;i<5;i++){clock+=45;paintStage(clock)}
   return {seen:[...seen].sort(),after:PARTY.filter(n=>campers[n].spell)}
  },
+ glow(){
+  // Everyone drinks a potion, two of them facing left. The light always lies on the drawing they have at that moment.
+  start(Object.fromEntries(['Wizard','Knight','Cleric','Ranger'].map(n=>[n,{activity:{kind:'drink potion'}}])));walk()
+  const own=actorOf,given={};let lit=0,turned=0
+  for(let i=0;i<90;i++){clock+=45;const drawn=[];actorOf=(...a)=>{drawn.push(a[0]);return own(...a)};paintStage(clock)
+   PARTY.map(n=>campers[n]).forEach(o=>{const s=o.spell;if(!s)return;lit++;turned+=s.flip||!drawn.some(d=>{const a=own(d,0);return a.pixels.length===s.actor.pixels.length&&a.pixels.every((c,k)=>c===s.actor.pixels[k])})})}
+  actorOf=own;return {lit:lit>20,turned}
+ },
  raid(){
   // They run in from the path, spread out, and turn to whoever is nearest. Later they are gone.
   start();const calm=foes.length;showState(ctx,{...state(),attack:'raid',foe:'wolves'})
@@ -270,6 +278,9 @@ class Stage(unittest.TestCase):
 
     def test_healing_and_sword_cuts_play_and_stop(self):
         self.assertEqual(self.result("spells"), {"seen": ["knight slash", "wizard heal"], "after": []})
+
+    def test_healing_light_lies_on_the_drawing(self):
+        self.assertEqual(self.result("glow"), {"lit": True, "turned": 0})
 
     def test_attackers_run_in_and_spread_out(self):
         found = self.result("raid")
