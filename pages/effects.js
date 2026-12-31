@@ -6,6 +6,7 @@ const chance=n=>{const s=Math.sin(n*127.1+31.7)*43758.5453;return s-Math.floor(s
 const lights={}
 function glow(ctx,x,y,r,color,strength=1,flat=1){
  const key=[r,color,flat].join(),high=Math.ceil(r*flat)
+ if(!inView(x-r,y-high,2*r,2*high))return
  if(!lights[key]){
   const c=lights[key]=document.createElement('canvas');c.width=2*r;c.height=2*high
   const g=c.getContext('2d');g.fillStyle=color

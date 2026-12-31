@@ -30,6 +30,32 @@ const walk=()=>{let n=0;do{clock+=45;paintStage(clock)}while(++n<2700&&Object.va
 const start=changes=>{campers={};painter=null;changeStage('camp',state(changes));showState(ctx,state(changes))}
 const away=(a,b)=>Math.hypot(campers[a].at[0]-campers[b].at[0],campers[a].at[1]-campers[b].at[1])
 const CASES={
+ cameraView(){
+  const ctx=document.createElement('canvas').getContext('2d')
+  const saved={camp:STAGES.camp,selected,clock,painter,latest,view,campers,lens,drag,ground,floor,stageName,STAGE,HEARTH,roomOf,foes,foesOn}
+  STAGES.camp={...STAGES.camp,view:[200,160]}
+  try{
+   painter=null;changeStage('camp',state());showState(ctx,state());selected='Wizard'
+   const draw=()=>{clock+=50;paintStage(clock);return [cameraOf().left,cameraOf().top]}
+   const first=draw(),target=onStage(campers.wizard.at).map((v,i)=>Math.round(v-[100,80][i]))
+   selected='Knight'
+   const step=draw()
+   for(let i=0;i<60;i++)draw()
+   const end=draw(),steady=draw()
+   ctx.canvas.dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowLeft'}))
+   const key=draw()
+   pan(999,-100);const edge=draw()
+   ctx.canvas.dispatchEvent(new MouseEvent('dblclick'))
+   const back=draw()
+   selected='World';cameraOf().time=null
+   const group=draw(),mean=[0,1].map(i=>Math.round(Object.values(campers).reduce((n,o)=>n+onStage(o.at)[i]/4,0)-[100,80][i]))
+   campers={};cameraOf().time=null
+   return {first,target,step,end,steady,key,edge,back,group,mean,empty:draw()}
+  }finally{
+   STAGES.camp=saved.camp
+   ;({selected,clock,painter,latest,view,campers,lens,drag,ground,floor,stageName,STAGE,HEARTH,roomOf,foes,foesOn}=saved)
+  }
+ },
  facing(){
   // Clockwise from the viewer: S SE E NE N NW W SW.
   return [[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]].map(to=>facing([0,0],to))
@@ -229,6 +255,18 @@ class Stage(unittest.TestCase):
         found = self.found[name]
         self.assertNotIn("error", found, found)
         return found
+
+    def test_camera(self):
+        c = self.result("cameraView")
+        self.assertEqual(c["first"], c["target"])
+        self.assertLess(c["first"][0], c["step"][0])
+        self.assertLess(c["step"][0], c["end"][0])
+        self.assertEqual(c["end"], c["steady"])
+        self.assertEqual(c["key"][0], c["end"][0]-20)
+        self.assertEqual(c["edge"], [400, 0])
+        self.assertLess(c["back"][0], 400)
+        self.assertEqual(c["group"], c["mean"])
+        self.assertEqual(c["empty"], [200, 206])
 
     def test_faces_all_eight_directions(self):
         self.assertEqual(self.result("facing"), list(range(8)))

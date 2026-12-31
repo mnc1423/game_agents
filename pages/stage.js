@@ -128,16 +128,24 @@ function readDots(image){
 // The light on the floor around a place, taken from the pictures: how much darker the night is there than the day. So whoever walks
 // through the shadow of a table is dark, and whoever stands at the fire is warm. Asked for once for each step of the floor.
 const DARK=[.42,.44,.62],lightsOf=new Map()
+// The nine by nine floor samples fit in a small patch of either painting.
+function sampleLight(image,x,y){
+ const [a,b]=onStage([x,y]).map(Math.round),page=document.createElement('canvas')
+ page.width=37;page.height=21
+ const ctx=page.getContext('2d')
+ ctx.drawImage(image,a-18,b-10,37,21,0,0,37,21)
+ return {data:ctx.getImageData(0,0,37,21).data,index:(i,j)=>(j-b+10)*37+i-a+18}
+}
 function lightAt([x,y]){
  if(!view.night)return [1,1,1]
  const key=[stageName,Math.round(x/2),Math.round(y/2)].join()
  if(!lightsOf.has(key)&&ground&&stageArt('-day')&&stageArt('-night')){
-  const [day,night]=['-day','-night'].map(kind=>readDots(stageArt(kind))),sum=[0,0,0,0,0,0]
+  const [day,night]=['-day','-night'].map(kind=>cameraOf()?sampleLight(stageArt(kind),x,y):readDots(stageArt(kind))),sum=[0,0,0,0,0,0]
   for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
    const [px,py]=onStage([x+i,y+j]).map(Math.round),o=py*STAGE.wide+px
    // Only the floor counts, not what stands in front of it.
    if(px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||Math.abs(ground[o]-STEP*.61237*(x+i+y+j))>3)continue
-   for(let c=0;c<3;c++){sum[c]+=day.data[4*o+c];sum[c+3]+=night.data[4*o+c]}
+   for(let c=0;c<3;c++){sum[c]+=day.data[4*(day.index?day.index(px,py):o)+c];sum[c+3]+=night.data[4*(night.index?night.index(px,py):o)+c]}
   }
   // Nobody is ever as dark as the darkest corner, or they could not be seen.
   // Head and shoulders are above the shadow of a table or a log, so a flame nearby always shows on them.
@@ -163,7 +171,7 @@ function paintShadows(ctx,at,wide=1){
   for(let s=0;s<long;s+=.4)for(let w=-3.2;w<=3.2;w+=.4){
    const t=s/long;if(Math.abs(w)>shape(t))continue
    const x=at[0]+a*s-b*w*wide,y=at[1]+b*s+a*w*wide,[px,py]=onStage([x,y]).map(Math.round),o=py*STAGE.wide+px
-   if(seen.has(o)||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||Math.abs(ground[o]-STEP*.61237*(x+y))>2.5)continue
+   if(!inView(px,py,1,1)||seen.has(o)||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||Math.abs(ground[o]-STEP*.61237*(x+y))>2.5)continue
    seen.add(o)
    // Further away it grows weaker, in a woven pattern instead of a smooth run.
    if(t>.55&&(px+py)%2&&t>.55+.45*chance(px*7+py))continue
@@ -207,6 +215,7 @@ function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0,hop=0,sink=0}=
   const i=4*(y*W+(flip?W-1-x:x))
   if(!data[i+3])continue
   const px=left+x,py=top+y
+  if(!inView(px,py,1,1))continue
   if(px>=0&&px<STAGE.wide&&py>=0&&py<STAGE.tall&&ground[py*STAGE.wide+px]>foot+(H-1-y)*.41+4)continue
   const o=4*(y*W+x);for(let c=0;c<3;c++)page.data[o+c]=data[i+c]*light[c];page.data[o+3]=255
  }
@@ -428,20 +437,97 @@ function paintWater(ctx,now){
  }
  ctx.globalAlpha=1
 }
+// Keep the fraction for the next step. Only whole dots reach the canvas.
+let lens=null,selected='',drag=null
+function cameraOf(){
+ if(!STAGE.view)return lens=null
+ if(lens?.stage!==STAGE||lens.view!==STAGE.view)lens={stage:STAGE,view:STAGE.view,x:0,y:0,left:0,top:0}
+ return lens
+}
+const limit=(x,end)=>Math.max(0,Math.min(end,x))
+function framePlace(now,people){
+ const c=cameraOf()
+ if(!c)return
+ if(!c.manual){
+  const who=people.find(o=>o.person.name===selected)
+  const points=who?[onStage(who.at)]:people.length?people.map(o=>onStage(o.at)):[onStage(STAGE.look)]
+  const ease=still.matches||c.time==null?1:1-Math.exp(-Math.max(0,now-c.time)/180)
+  for(const [i,key,size] of [[0,'x',STAGE.wide],[1,'y',STAGE.tall]]){
+   const middle=points.reduce((sum,p)=>sum+p[i],0)/points.length
+   const goal=limit(Math.round(middle-STAGE.view[i]/2),size-STAGE.view[i])
+   c[key]+=ease*(goal-c[key])
+  }
+ }
+ c.time=now
+ c.left=Math.round(c.x);c.top=Math.round(c.y)
+ painter.translate(-c.left,-c.top)
+}
+function inView(x,y,w,h){
+ const camera=cameraOf()
+ return !camera||x+w>camera.left&&y+h>camera.top&&x<camera.left+STAGE.view[0]&&y<camera.top+STAGE.view[1]
+}
+function pan(x,y){
+ const camera=cameraOf()
+ if(!camera)return
+ camera.x=limit(Math.round(x),STAGE.wide-STAGE.view[0])
+ camera.y=limit(Math.round(y),STAGE.tall-STAGE.view[1])
+ camera.manual=true
+ if(still.matches)paintStage(0)
+}
+function follow(){
+ const camera=cameraOf()
+ drag=null
+ if(camera)camera.manual=false
+ if(camera&&still.matches)paintStage(0)
+}
+function cameraControls(canvas){
+ const button=document.getElementById('cameraTools')
+ if(button)document.getElementById('follow').onclick=follow
+ canvas.ondblclick=follow
+ canvas.onkeydown=e=>{
+  const camera=cameraOf()
+  const step={ArrowLeft:[-20,0],ArrowRight:[20,0],ArrowUp:[0,-20],ArrowDown:[0,20]}[e.key]
+  if(!camera||!step)return
+  e.preventDefault();pan(camera.left+step[0],camera.top+step[1])
+ }
+ canvas.onpointerdown=e=>{
+  const camera=cameraOf()
+  if(!camera||!e.isPrimary||e.button)return
+  const box=canvas.getBoundingClientRect()
+  const scale=Math.min(box.width/STAGE.view[0],box.height/STAGE.view[1])
+  drag={camera,id:e.pointerId,x:e.clientX,y:e.clientY,left:camera.left,top:camera.top,scale}
+  e.currentTarget.setPointerCapture(e.pointerId)
+ }
+ canvas.onpointermove=e=>{
+  if(!drag||drag.camera!==cameraOf()||drag.id!==e.pointerId)return
+  const dx=e.clientX-drag.x,dy=e.clientY-drag.y
+  if(Math.hypot(dx,dy)>3)pan(drag.left-dx/drag.scale,drag.top-dy/drag.scale)
+ }
+ canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(drag?.id===e.pointerId)drag=null}
+ const handle=document.getElementById('pan')
+ if(handle)for(const event of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'])handle['on'+event]=canvas['on'+event]
+}
 function paintStage(now){
  const ctx=painter,picture=stageArt(view.night?'-night':'-day'),left=(PAGE.wide-STAGE.wide)/2,top=Math.floor((PAGE.tall-STAGE.tall)/2)
- ctx.setTransform(PAGE.zoom,0,0,PAGE.zoom,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,PAGE.wide,PAGE.tall)
+ const [w,h]=STAGE.view||[PAGE.wide,PAGE.tall],canvas=ctx.canvas
+ const camera=cameraOf()
+ if(canvas.hasAttribute('data-pan')!==!!camera||canvas.width!==w*PAGE.zoom||canvas.height!==h*PAGE.zoom){
+  canvas.toggleAttribute('data-pan',!!camera)
+  canvas.width=w*PAGE.zoom;canvas.height=h*PAGE.zoom
+  canvas.style.touchAction=camera?'pan-y pinch-zoom':''
+  if(camera)canvas.tabIndex=0
+  else canvas.removeAttribute('tabindex')
+  const button=document.getElementById('cameraTools')
+  if(button)button.hidden=!camera
+ }
+ ctx.setTransform(PAGE.zoom,0,0,PAGE.zoom,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,w,h)
  if(!picture||!stageArt('-depth'))return
- ctx.translate(left,top)
+ if(!camera)ctx.translate(left,top)
  if(!ground)readGround()
  const party=view.festival&&view.weather!=='storm'
  // A chat is over: they part, even while time stands still.
  if(Object.values(campers).some(o=>o.talks&&!o.person.chatting&&now>o.until))showStage({...latest,talked:null},false)
- if(party&&view.night&&STAGE.rockets)paintRockets(ctx,now)
- ctx.drawImage(picture,0,0)
- // The flames flicker: now and then a little of the picture with low flames shows.
- if(view.night&&stageArt('-dim')&&!still.matches){ctx.globalAlpha=flicker(now);ctx.drawImage(stageArt('-dim'),0,0);ctx.globalAlpha=1}
- if((STAGE.stream||STAGE.fall)&&!still.matches)paintWater(ctx,now)
+ const people=[]
  const drawn=stageName==='camp'?[[HEARTH,()=>paintCampfire(ctx,still.matches?0:now)]]:[]
  if(view.guest&&STAGE.guest&&art.traveler?.naturalWidth)drawn.push([STAGE.guest,()=>paintStanding(ctx,art.traveler,STAGE.guest)])
  for(const name of PARTY){
@@ -457,11 +543,26 @@ function paintStage(now){
   // Behind a door upstairs.
   if(one.gone&&!one.walks)continue
   stroll(name,one,now)
+  if(camera&&!one.leaves)people.push(one)
   drawn.push([one.at,()=>paintCamper(ctx,name,one,now)])
  }
  if(view.foes&&stageName==='camp'){if(foesOn!==view.stageSince||!foes.length)comeIn(now);foes.forEach((foe,i)=>{moveFoe(foe,i,now);drawn.push([foe.at,()=>paintFoe(ctx,foe,i,now)])})}
  else foes=[]
- for(const [,paint] of drawn.sort((a,b)=>a[0][0]+a[0][1]-b[0][0]-b[0][1]))paint()
+ framePlace(now,people)
+ const background=image=>camera?ctx.drawImage(image,camera.left,camera.top,w,h,camera.left,camera.top,w,h):ctx.drawImage(image,0,0)
+ if(party&&view.night&&STAGE.rockets)paintRockets(ctx,now)
+ background(picture)
+ // The flames flicker: now and then a little of the picture with low flames shows.
+ if(view.night&&stageArt('-dim')&&!still.matches){ctx.globalAlpha=flicker(now);background(stageArt('-dim'));ctx.globalAlpha=1}
+ if((STAGE.stream||STAGE.fall)&&!still.matches)paintWater(ctx,now)
+ // Advance everyone first. Cull whole drawings, including their signs and shadows.
+ for(const [at,paint] of drawn.sort((a,b)=>a[0][0]+a[0][1]-b[0][0]-b[0][1])){
+  if(camera){
+   const [x,y]=onStage(at)
+   if(!inView(x-100,y-120,200,180)&&!(view.foes&&inView(...onStage(RAIDED[0]).map(v=>v-120),240,240)))continue
+  }
+  paint()
+ }
  // A spell among the attackers is in front of them all.
  for(const one of bursts.splice(0))paintSpell(ctx,one,'front',...onStage(RAIDED[0]).map(Math.round))
  paintBars(ctx)
@@ -594,6 +695,8 @@ function showStage(state,first){
 }
 // Look at another place, or at the room of another guest.
 function changeStage(name,state,room=null){
+ lens=null
+ drag=null
  stageName=name;STAGE=STAGES[name];HEARTH=STAGE.look;roomOf=room;ground=floor=null
  showStage(state,true)
 }
@@ -608,6 +711,7 @@ function showState(ctx,state){
  // Attackers who are already there do not come running in again.
  view={foes,stageSince:foes&&foes===view.foes?view.stageSince:undefined,night:state.dark,festival:state.festival!==null&&state.minute>=state.festival,quest:state.quest,weather:state.weather,guest:state.traveler}
  const first=!painter
+ if(first)cameraControls(ctx.canvas)
  painter=ctx
  if(stageName==='guestroom'&&!guests(state).includes(roomOf))roomOf=guests(state)[0]||null
  showStage(state,first)

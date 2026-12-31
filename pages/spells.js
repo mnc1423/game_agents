@@ -30,6 +30,7 @@ function playSpell(one,name,time,{flip=false,image,lift=0}={}){
 // Paint the part behind the character or the part in front: first the dots, then the light on top.
 function paintSpell(ctx,one,layer,x,y){
  const spell=one.spell;if(!spell||spell.fx.done())return
+ if(!inView(x-spell.half,y-spell.foot,spell.page.width,spell.page.height))return
  const {frame,page}=spell,own=page.getContext('2d'),{clearFrame,composite}=SPELLS.core
  clearFrame(frame);spell.fx.draw(frame,layer)
  const dots=own.createImageData(frame.w,frame.h);composite(frame,dots.data,null,0);own.putImageData(dots,0,0);ctx.drawImage(page,x-spell.half,y-spell.foot)

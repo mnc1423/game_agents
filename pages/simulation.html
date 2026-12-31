@@ -75,7 +75,7 @@ details .row{margin-top:10px;gap:6px}
 <script src="/nav.js"></script>
 <main>
 <div id="camp">
-<div class="row" id="look"><small id="away"></small></div>
+<div class="row" id="look"><span id="cameraTools" hidden><button id="follow">Follow</button> <span id="pan" style="display:inline-block;touch-action:none;user-select:none;padding:8px;cursor:move">✥ Drag</span></span><small id="away"></small></div>
 <canvas width="1800" height="1452" role="img" aria-label="The party in and around the camp"></canvas>
 <div id="voices"></div>
 </div>
@@ -154,6 +154,8 @@ const TABS = ['Wizard','Knight','Cleric','Ranger','World','Journal']
 let tab = TABS.includes(localStorage.simTab) ? localStorage.simTab : 'Wizard'
 function open(name) {
   localStorage.simTab = tab = name
+  selected = name
+  if (cameraOf() && still.matches) paintStage(0)
   for (const button of byId('tabs').children) button.setAttribute('aria-pressed',button.textContent === tab)
   for (const panel of byId('party').children) panel.hidden = panel.id !== 'card-'+tab
   byId('world').hidden = tab !== 'World'

@@ -1,4 +1,5 @@
 // The places seen from close up, for stage.js. The pictures come from art/iso/camp.py and art/iso/places.py.
+// Optional view: [width,height] in picture dots. Omit to show the whole place.
 // Places on the ground are [x,y] as in those files: x runs down to the right, y down to the left. A third number is the height.
 // top: dots above the back corner. look: what everyone faces. warm: lights at night as [x,y,reach in dots,height], as in art/iso. They throw the shadows of whoever stands there.
 // stream: the middle of flowing water from start to end, how far it reaches to both sides, and how many glints take how long to run along it.
