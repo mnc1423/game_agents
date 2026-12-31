@@ -19,9 +19,9 @@ function cover([x,y],foes){
 }
 const STAGE_ART={}
 let campers={}
-// Heroes who turn to face where they walk. In a -turns picture every row is a direction, clockwise on the sheet from
+// Everyone in the party turns to face where they walk. In a -turns picture every row is a direction, clockwise on the sheet from
 // the front: S SE E NE N NW W SW. The columns are eight steps, standing with closed eyes, and sitting (SE and SW only).
-const TURNING=['knight','cleric'],TURN={wide:72,tall:70,top:4,foot:60,step:85,stand:[2,3,2,1,1,1,2,3],blink:8,sit:9},turned=new Map()
+const TURNING=PARTY,TURN={wide:72,tall:70,top:4,foot:60,step:85,stand:[2,3,2,1,1,1,2,3],blink:8,sit:9},turned=new Map()
 let ground=null,floor=null,stageSpare=null
 for(const name of Object.keys(STAGES).flatMap(n=>[n+'-day',n+'-night',n+'-depth'])){
  const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'
@@ -141,7 +141,7 @@ function along(one,now){
 function bubbleFor(one,x,y,tall){
  const others=Object.values(campers).filter(o=>o!==one&&!o.gone).map(o=>onStage(o.at))
  const free=([i,j])=>others.every(([a,b])=>x+i+9<a-16||x+i>a+16||y-tall+j+7<b-58||y-tall+j>b)
- const places=[[7,-7],[-16,-7],[17,4],[-26,4],[7,-16],[-16,-16]]
+ const places=[[7,-7],[-16,-7],[17,4],[-26,4],[19,16],[-28,16],[7,-16],[-16,-16]]
  return places.find(free)||places[0]
 }
 function paintCamper(ctx,name,one,now){

@@ -3,12 +3,11 @@
 Checked against the code on 2026-12-31. How everything works is in the [guide](docs/guide.md). Finished work is in the git history.
 
 - **Needs the GPU:** the checks [with Qwen](#checks-with-qwen).
-- **Needs Nano Banana:** the Mage and the Ranger in eight directions, and other movements.
+- **Needs Nano Banana or GPT:** other movements and the pictures of places. GPT drew Ranger and one view of the Mage in eight directions with the same references and prompts.
 - **Needs nothing special:** the feelings below, and the player's part.
 
 ## Pictures
 
-- [ ] **Mage and Ranger in eight directions** — Missing: Mage E, NE, N and Ranger S, SE, E, NE, N. Prompts and references are in `art/nb3/wizard` and `art/nb3/ranger`, which are not in the repository. Gemini’s free limit is about 12 pictures at a time. Then fill in `HEROES` in `art/turns.py`, measure the eyes and add both to `TURNING` in `pages/stage.js`. This also brings them to the Knight's size.
 - [ ] **Other movements** — Sitting seen from behind, fighting, casting, shooting, praying and lying down, for all four.
 - [ ] **Awkward pictures that need drawings** — Lying down, eating with food in hand, and a sitting Cleric with the finer lines of her standing pictures. The rest of what GPT found is fixed in code.
 - [ ] **Paint the other places** — Tavern (`inn`, 11 tiles), guest room (6), market (10), library, training ground and forest (11 each). Start with the tavern, to see how a room turns out.

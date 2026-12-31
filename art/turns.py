@@ -1,4 +1,4 @@
-"""Turns five walking pictures from Nano Banana into one sheet with eight directions.
+"""Turns five walking pictures from Nano Banana or GPT into one sheet with eight directions.
 
     python art/turns.py cleric
 
@@ -24,6 +24,8 @@ LOW = (0, 1, 4, 5)  # steps with the legs apart, when head and body come down by
 # plain: rows at the back of the hood without the crease that looked like a smile.
 # stand: the step used for standing, as in TURN.stand of pages/stage.js. eyes: for each open eye in that step its first
 # row, its columns and a dot of skin.
+# again: a step drawn with the wrong foot in front, and the one that takes its place.
+GPT = 1448 / 160  # GPT's pictures have no star and are 160 dots wide
 HEROES = {
     "cleric": {
         "S": dict(dot=864 / 123, stand=2, steady=(2, 40), bob=34, eyes=((18, 31, 35, (21, 36)), (18, 38, 41, (21, 36)))),
@@ -32,10 +34,19 @@ HEROES = {
         "NE": dict(dot=864 / 126, stand=1),
         "N": dict(dot=9, grow=1.25, stand=1, steady=(2, 24), bob=34, plain=(11, 15)),
     },
-    # Three directions are still missing.
     "wizard": {
-        "S": dict(dot=9, grow=1.25, stand=2, steady=(2, 34), bob=34),
-        "SE": dict(dot=9, grow=1.25, stand=3, steady=(3, 28), bob=34),
+        "S": dict(dot=9, grow=1.25, stand=2, steady=(2, 34), bob=34, eyes=((19, 32, 34, (23, 36)), (19, 40, 41, (23, 36)))),
+        "SE": dict(dot=9, grow=1.25, stand=3, steady=(3, 28), bob=34, eyes=((21, 35, 37, (25, 38)), (21, 41, 42, (25, 38)))),
+        "E": dict(dot=7.2, stand=2, steady=(2, 17), bob=34, eyes=((20, 39, 42, (24, 41)),)),
+        "NE": dict(dot=864 / 126, stand=1),
+        "N": dict(dot=GPT, stand=1, bob=34, again={4: 3}),
+    },
+    "ranger": {
+        "S": dict(dot=GPT, stand=2, steady=(2, 15), bob=34, eyes=((19, 32, 34, (24, 36)), (19, 39, 42, (24, 36)))),
+        "SE": dict(dot=GPT, stand=3, steady=(3, 14), bob=34, eyes=((20, 36, 38, (24, 38)), (20, 41, 42, (24, 38)))),
+        "E": dict(dot=GPT, stand=2, steady=(2, 14), bob=34, again={4: 3}, eyes=((21, 39, 40, (25, 41)),)),
+        "NE": dict(dot=GPT, stand=1),
+        "N": dict(dot=GPT, stand=1, bob=34),
     },
 }
 
@@ -89,7 +100,9 @@ def scale(a, grow):
 
 def steps(path, dot, inner=None):
     """Eight drawings with one pixel per dot, without the magenta. inner: which part of a dot counts, from its two ends."""
-    a = unstar(np.array(Image.open(path).convert("RGB")).astype(float))
+    a = np.array(Image.open(path).convert("RGB")).astype(float)
+    if a.shape[1] == 1152:
+        a = unstar(a)
     high, wide = a.shape[0] // 2, a.shape[1] // 4
     first, last = inner or (dot * .22 + .5, 1 - dot * .22)
     for n in range(8):
@@ -174,6 +187,8 @@ def build(name):
     rows = {}
     for way, look in HEROES[name].items():
         drawings = list(steps(ROOT / "nb3" / name / "raw" / f"walk_{way}.png", look["dot"]))
+        for wrong, right in look.get("again", {}).items():
+            drawings[wrong] = drawings[right].copy()
         if "grow" in look:
             drawings = [scale(d, look["grow"]) for d in drawings]
         cells = list(place(drawings, look))
