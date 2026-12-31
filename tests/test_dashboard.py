@@ -368,7 +368,7 @@ class Auto(unittest.TestCase):
             for data in ({}, {"on": 1}, {"on": "true"}, {"on": True, "extra": False}):
                 with self.assertRaises(ValueError):
                     dashboard.simulate("/sim/auto", data)
-            with dashboard.sqlite3.connect(world.DB) as db:
+            with closing(dashboard.sqlite3.connect(world.DB)) as db, db:
                 db.execute("UPDATE characters SET profile=json_set(profile, '$.fatigue', 80) WHERE name='Wizard'")
             dashboard.simulate("/sim/start", dict(actor="Wizard", kind="rest"))
             with patch("simulation.activities.choose", return_value=(None, {})):

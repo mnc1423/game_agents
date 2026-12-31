@@ -1,3 +1,4 @@
+from contextlib import closing
 """Run the real decision code in a throwaway save, with and without one change."""
 from functools import lru_cache
 import json
@@ -126,15 +127,17 @@ def situation_saves(character, fatigue, other, bond, place, timing, noticed, hou
 
 def state(character, **attrs):
     before, after = state_saves(character, **attrs)
-    now, why = outcome(after, character)
-    return {"Rested and calm": outcome(before, character)[0], "In this state": now, "Why": why}
+    with closing(before), closing(after):
+        now, why = outcome(after, character)
+        return {"Rested and calm": outcome(before, character)[0], "In this state": now, "Why": why}
 
 
 def situation(character, fatigue, other, *rest, **named):
     alone, db, knows = situation_saves(character, fatigue, other, *rest, **named)
-    decision, why = outcome(db, character)
-    return {"Alone": outcome(alone, character)[0], "With them": decision,
-            "Knows": knows, "Why": why}
+    with closing(alone), closing(db):
+        decision, why = outcome(db, character)
+        return {"Alone": outcome(alone, character)[0], "With them": decision,
+                "Knows": knows, "Why": why}
 
 
 # How the other person looks from the NPC's side: kind, and whether the NPC is its subject.

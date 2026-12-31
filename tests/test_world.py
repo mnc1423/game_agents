@@ -1,3 +1,4 @@
+from contextlib import closing
 import tempfile
 from pathlib import Path
 import unittest
@@ -101,7 +102,7 @@ class WorldTest(unittest.TestCase):
     def test_preserve_old_save(self):
         import sqlite3
         self.event("edit",values={"pride":73,"friendship":74})
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("DROP TABLE meta")
             db.execute("UPDATE characters SET profile=json_remove(profile, '$.energy', '$.likes')")
             db.execute("UPDATE relations SET bond=json_remove(bond, '$.rivalry')")
@@ -137,7 +138,7 @@ class WorldTest(unittest.TestCase):
     def test_legacy_roster_migration(self):
         import sqlite3
         state = self.event("betrayed")
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE characters SET name='Lumi' WHERE name='Wizard'")
             db.execute("UPDATE relations SET source='Lumi' WHERE source='Wizard'")
             db.execute("UPDATE relations SET target='Lumi' WHERE target='Wizard'")
@@ -165,7 +166,7 @@ class WorldTest(unittest.TestCase):
     def test_old_resentment_accepts_one_apology(self):
         import sqlite3
         self.event("betrayed")
-        with sqlite3.connect(self.path) as db:
+        with closing(sqlite3.connect(self.path)) as db, db:
             db.execute("UPDATE relations SET bond=json_remove(bond, '$.grievances')")
         world.init(self.path)
         edges = world.snapshot(self.path)["edges"]

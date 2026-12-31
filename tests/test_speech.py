@@ -34,7 +34,8 @@ class Speech(unittest.TestCase):
         self.assertIn("to keep away from Knight", layers["Decision"][0])
 
     def test_unseen_is_unknown(self):
-        _, db, _ = situation_saves(*BETRAYER[:3], "Neutral", "training ground", "Already there", False, 0)
+        alone, db, _ = situation_saves(*BETRAYER[:3], "Neutral", "training ground", "Already there", False, 0)
+        self.addCleanup(alone.close)
         self.addCleanup(db.close)
         layers = speech.context(db, "Wizard")
         self.assertIn("You do not know where Knight is.", layers.pop("Not known"))
@@ -42,7 +43,8 @@ class Speech(unittest.TestCase):
         self.assertNotIn("Knight", json.dumps(layers))
 
     def test_private_memory(self):
-        _, db, _ = situation_saves(*BETRAYER, True, 0)
+        alone, db, _ = situation_saves(*BETRAYER, True, 0)
+        self.addCleanup(alone.close)
         self.addCleanup(db.close)
         self.assertEqual(speech.context(db, "Knight")["Memories"], ["You betrayed Wizard 2 days ago."])
         self.assertNotIn("betrayed", json.dumps(speech.context(db, "Cleric")))
