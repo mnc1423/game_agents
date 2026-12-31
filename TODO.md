@@ -3,13 +3,12 @@
 Checked against the code on 2026-12-31. How everything works is in the [guide](docs/guide.md). Finished work is in the git history.
 
 - **Needs the GPU:** the checks [with Qwen](#checks-with-qwen).
-- **Needs Nano Banana or GPT:** other movements and the pictures of places. GPT drew Ranger and one view of the Mage in eight directions with the same references and prompts.
+- **Needs Nano Banana or GPT:** other movements. GPT drew Ranger and one view of the Mage in eight directions with the same references and prompts.
 - **Needs nothing special:** the feelings below, and the player's part.
 
 ## Pictures
 
 - [ ] **Other movements** — Falling when badly hurt, cheering, drinking a potion, and real steps for eating, gathering and bandaging, which only breathe so far.
-- [ ] **Paint the other places** — Training ground and forest. The tavern, guest room, market and library showed how: `art/iso/paint.py card NAME FOLDER` writes the picture to paint, Nano Banana (first choice) or GPT paints the whole place in one go, `whole` takes it over. Furniture that people walk behind goes into `THINGS` in `places.py` first and is painted by itself.
 - [ ] **More effects from pixelfx** — Healing, a sword cut and a spell are in `pages/pixelfx`. [The others](https://github.com/patch-gg/pixelfx/blob/main/docs/CATALOG.md) worth a try: arrows and hits in an attack, poison, smoke, rain, falling leaves. They are drawn from the side for a figure 38 dots tall, ours are about 50 and seen at an angle, so large ones and rings on the ground need a look.
 - [ ] **Close-up views still missing** — Deep forest, river, waterfall, old quarry, old mine, ruins and old road.
 

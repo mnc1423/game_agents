@@ -505,7 +505,10 @@ def things(name, path, sheet=1):
         inside = np.s_[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
         own, colour = mine[inside], page[box][inside].copy()
         # A dot with a pink shine at the rim takes the dark of the outline.
-        colour[own & rim[box][inside] & (pink[box][inside] > 18)] = (46, 26, 24)
+        # So does a darker spot of the card in a narrow gap: as much red as blue, and hardly any green.
+        red, green, blue = np.moveaxis(colour, -1, 0)
+        gap = (pink[box][inside] > 60) & (np.abs(red - blue) < 30) & (green < red * .45)
+        colour[own & (gap | rim[box][inside] & (pink[box][inside] > 18))] = (46, 26, 24)
         keep(np.dstack([colour.astype(np.uint8), own * np.uint8(255)]), f'things/{kind}.png')
         print(kind, own.shape, 'instead of', cut.shape[:2])
 

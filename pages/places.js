@@ -27,7 +27,7 @@ const STAGES={
  training:{label:'Training ground',place:'training ground',wide:560,tall:445,top:130,look:[66,66],warm:[[112,84,170,24]],outside:true,logs:true,entry:[[128,72]],
   spots:{any:[[56,116],[68,116],[80,112],[92,104]],rest:[[57,112,4],[110,55,4],[67,112,4],[90,110]],train:[[82,40],[56,42],[84,74],[62,76]]},looks:{train:[[72,28],[48,32],[66,66],[24,74]]}},
  forest:{label:'Forest',place:'forest',wide:552,tall:483,top:172,look:[70,60],warm:[],outside:true,logs:true,fireflies:true,entry:[[126,61]],
-  spots:{any:[[58,56],[84,60],[104,66],[38,56]],rest:[[50,81,4],[100,70],[62,85,4],[38,56]],gather:[[73,40],[117,42],[34,72],[80,80]]},looks:{gather:[[64,34],[108,34],[26,66],[94,70]]}},
+  spots:{any:[[58,56],[84,60],[104,66],[38,56]],rest:[[48,77,4],[106,77,4],[62,85,4],[117,77,4]],gather:[[73,40],[117,42],[34,72],[80,80]]},looks:{gather:[[64,34],[108,34],[26,66],[94,70]]}},
 }
 // Activities that share a spot.
 const SPOT_OF={'meet traveler':'meet','buy food':'food',buy:'food',feed:'food','buy medicine':'cures','buy bandages':'cures','buy potion':'cures'}

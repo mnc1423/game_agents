@@ -449,32 +449,6 @@ def training(s, side):
         return np.where((ring < 42) | way, np.where(line, 'canvas', 'path'), 'grass'), np.where(line, -.25, (noise(x, y, 11) - .5) * .3)
     land(s, side, top)
     fence(s, (16, 13), (122, 13), 20); fence(s, (13, 16), (13, 122), 22)
-    def dummy(x, y, part):
-        s.post((x, y, 0), 1.1, 11, 'wood', part)
-        s.ball((x, y, 13), (4, 4, 5.4), 'hay', part + 1, look=lambda q, w, n: (np.where(np.abs(q[..., 2] - .1) < .14, 'red', 'hay'), (noise(w[..., 0] * 2, w[..., 2], 1.3) - .5) * .5))
-        s.ball((x, y, 21), 2.9, 'canvas', part + 2)
-        s.limb((x - 6, y + 6, 15), (x + 6, y - 6, 15), .9, .9, 'wood', part + 3)
-        s.post((x, y, 0), 4, 1, 'bark', part)
-    dummy(48, 32, 30); dummy(72, 28, 30)
-    def target(x, y, part):
-        for i in (-4, 4):
-            s.limb((x - 2, y + i, 0), (x + 1, y + i * .3, 19), .7, .7, 'wood', part)
-        s.add('post', (x + 2, y, 13), (7, 7, 1.2), 'hay', part + 1, axes=np.stack([[0, 1, 0], [-.2, 0, .98], [.98, 0, .2]], 1),
-              look=lambda q, w, n: ((lambda r: np.where(r < .2, 'gold', np.where(r < .48, 'red', np.where(r < .76, 'canvas', 'blue'))))(np.hypot(q[..., 0], q[..., 1])), 0))
-        s.limb((x + 3, y + 1, 14), (x + 8, y + 1.6, 15), .25, .25, 'wood', part + 2)
-    target(24, 48, 36); target(24, 74, 36); target(24, 100, 36)
-    # a rack with swords, spears and a shield
-    s.box((90, 21, 0), (92, 23, 14), 'wood', 40); s.box((112, 21, 0), (114, 23, 14), 'wood', 40); s.box((89, 21, 11), (115, 23, 13), 'wood', 41)
-    for i in range(5):
-        x = 94 + i * 4
-        s.limb((x, 25, 1), (x, 22.6, 17 + (i % 2) * 5), .5, .4, 'iron' if i % 2 == 0 else 'wood', 42)
-        s.box((x - 1.4, 23.6, 4.4), (x + 1.4, 25, 5.2), 'gold', 43) if i % 2 == 0 else s.ball((x, 22.4, 23), (.8, .8, 2), 'stone', 43)
-    for x, y in ((112, 50), (121, 55), (116, 52)):
-        z = 0 if (x, y) != (116, 52) else 7
-        s.box((x - 5, y - 3.5, z), (x + 5, y + 3.5, z + 7), 'hay', 46 + (z > 0), look=lambda q, w, n: (np.where(np.abs(np.abs(q[..., 0]) - .5) < .07, 'red', 'hay'), (noise(w[..., 0] * 1.5, w[..., 2] + w[..., 1], 1.2) - .5) * .5))
-    log(s, (52, 108, 3), (76, 108, 3), 3.4, 50)
-    barrel(s, 46, 121, 51); s.post((46, 121, 12.4), 4.2, .4, 'water', 52)
-    lamppost(s, 112, 84, 54)
     n = 100
     for kind, x, y, tall in (('pine', 6, 5, 56), ('oak', 24, 5, 40), ('pine', 48, 5, 46), ('pine', 66, 4, 52), ('oak', 88, 5, 38), ('pine', 110, 5, 46), ('pine', 5, 26, 48), ('oak', 6, 60, 38), ('pine', 5, 86, 48), ('pine', 5, 112, 42)):
         (pine if kind == 'pine' else oak)(s, x, y, tall * .86, n); n += 10
@@ -482,6 +456,43 @@ def training(s, side):
         bush(s, x, y, r, n); n += 1
     s.ball((92, 118, 1), (4.4, 3.6, 3.4), 'stone', n)
     return [((112, 84, 24), 90, 2.0)]
+
+def dummy(s, x, y, n, part=30):
+    s.post((x, y, 0), 1.1, 11, 'wood', part)
+    s.ball((x, y, 13), (4, 4, 5.4), 'hay', part + 1, look=lambda q, w, n: (np.where(np.abs(q[..., 2] - .1) < .14, 'red', 'hay'), (noise(w[..., 0] * 2, w[..., 2], 1.3) - .5) * .5))
+    s.ball((x, y, 21), 2.9, 'canvas', part + 2)
+    s.limb((x - 6, y + 6, 15), (x + 6, y - 6, 15), .9, .9, 'wood', part + 3)
+    s.post((x, y, 0), 4, 1, 'bark', part)
+
+
+def target(s, x, y, n, part=36):
+    for i in (-4, 4):
+        s.limb((x - 2, y + i, 0), (x + 1, y + i * .3, 19), .7, .7, 'wood', part)
+    s.add('post', (x + 2, y, 13), (7, 7, 1.2), 'hay', part + 1, axes=np.stack([[0, 1, 0], [-.2, 0, .98], [.98, 0, .2]], 1),
+          look=lambda q, w, n: ((lambda r: np.where(r < .2, 'gold', np.where(r < .48, 'red', np.where(r < .76, 'canvas', 'blue'))))(np.hypot(q[..., 0], q[..., 1])), 0))
+    s.limb((x + 3, y + 1, 14), (x + 8, y + 1.6, 15), .25, .25, 'wood', part + 2)
+
+
+def rack(s, x, y, n):
+    """With swords and spears"""
+    s.box((x, y, 0), (x + 2, y + 2, 14), 'wood', 40); s.box((x + 22, y, 0), (x + 24, y + 2, 14), 'wood', 40); s.box((x - 1, y, 11), (x + 25, y + 2, 13), 'wood', 41)
+    for i in range(5):
+        a = x + 4 + i * 4
+        s.limb((a, y + 4, 1), (a, y + 1.6, 17 + (i % 2) * 5), .5, .4, 'iron' if i % 2 == 0 else 'wood', 42)
+        s.box((a - 1.4, y + 2.6, 4.4), (a + 1.4, y + 4, 5.2), 'gold', 43) if i % 2 == 0 else s.ball((a, y + 1.4, 23), (.8, .8, 2), 'stone', 43)
+
+
+def hay(s, x, y, n):
+    for i, j, z in ((0, 0, 0), (9, 5, 0), (4, 2, 7)):
+        s.box((x + i - 5, y + j - 3.5, z), (x + i + 5, y + j + 3.5, z + 7), 'hay', 46 + (z > 0), look=lambda q, w, n: (np.where(np.abs(np.abs(q[..., 0]) - .5) < .07, 'red', 'hay'), (noise(w[..., 0] * 1.5, w[..., 2] + w[..., 1], 1.2) - .5) * .5))
+
+
+def water_barrel(s, x, y, n):
+    barrel(s, x, y, 51); s.post((x, y, 12.4), 4.2, .4, 'water', 52)
+
+
+TRAINING = [*[('dummy', dummy, x, y) for x, y in ((48, 32), (72, 28))], *[('target', target, 24, y) for y in (48, 74, 100)], ('rack', rack, 90, 21), ('hay', hay, 112, 50), ('water-barrel', water_barrel, 46, 121),
+            ('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 50), 52, 108), ('lamppost', lambda s, x, y, n: lamppost(s, x, y, 70), 112, 84)]
 
 
 def stream(x):
@@ -506,21 +517,11 @@ def forest(s, side):
     for kind, x, y, tall in (('pine', 9, 8, 74), ('pine', 24, 6, 62), ('oak', 40, 9, 54), ('pine', 56, 5, 66), ('pine', 72, 9, 72), ('oak', 90, 8, 50), ('pine', 106, 6, 62), ('pine', 121, 10, 54),
                              ('pine', 7, 25, 64), ('oak', 9, 44, 52), ('pine', 6, 76, 60), ('pine', 14, 118, 46), ('oak', 40, 36, 44), ('pine', 86, 30, 50)):
         (pine if kind == 'pine' else oak)(s, x, y, tall * .86, n); n += 10
-    # berries, mushrooms, a hollow log: what there is to gather
-    for x, y, r in ((64, 34, 6), (26, 66, 6), (108, 34, 6), (72, 76, 5)):
-        bush(s, x, y, r, n)
-        for i in range(9):
-            a = i * 2.4
-            s.ball((x + math.cos(a) * r * .9, y + math.sin(a) * r * .9 + 1.5, r * (.5 + .1 * (i % 6))), .8, 'red', n + 1, shadow=False)
-        n += 2
-    log(s, (46, 74, 3.6), (64, 80, 3.6), 4.2, n); n += 1
+    n = 300
     for x, y, h in ((44, 80, 2.6), (47.5, 82, 1.8), (41, 78, 1.6), (96, 48, 2.4), (99, 50, 1.6), (30, 84, 2)):
         s.post((x, y, 0), .7, h, 'canvas', n)
         s.ball((x, y, h), (2, 2, 1.3), 'red', n + 1, look=lambda q, w, m: (np.where(q[..., 2] < -.1, None, np.where(noise(q[..., 0] * 3 + 9, q[..., 1] * 3 + 5, 1.) > .72, 'canvas', 'red')), .1))
     n += 2
-    s.post((94, 70, 0), 4.6, 5, 'bark', n, look=lambda q, w, m: (np.where(m[..., 2] > .9, 'wood', 'bark'), np.where((m[..., 2] > .9) & (np.abs(np.hypot(q[..., 0], q[..., 1]) - .5) < .15), -.2, 0)))
-    s.post((94, 70, 5), 3, 2.6, 'hay', n + 1); s.ball((94, 70, 8), (2.6, 2.6, 1.3), 'red', n + 2)            # a full basket
-    n += 3
     for i in range(4):
         x = 82 + (i % 2) * 1.5
         s.ball((x, stream(np.array(float(x))) - 6 + i * 4, .2), (2.2, 1.5, 1.2), 'stone', n)
@@ -533,8 +534,24 @@ def forest(s, side):
     return []
 
 
+def berries(s, x, y, n):
+    bush(s, x, y, 6, 80)
+    for i in range(9):
+        a = i * 2.4
+        s.ball((x + math.cos(a) * 5.4, y + math.sin(a) * 5.4 + 1.5, 6 * (.5 + .1 * (i % 6))), .8, 'red', 81, shadow=False)
+
+
+def basket(s, x, y, n):
+    """Full, on a tree stump"""
+    s.post((x, y, 0), 4.6, 5, 'bark', 83, look=lambda q, w, m: (np.where(m[..., 2] > .9, 'wood', 'bark'), np.where((m[..., 2] > .9) & (np.abs(np.hypot(q[..., 0], q[..., 1]) - .5) < .15), -.2, 0)))
+    s.post((x, y, 5), 3, 2.6, 'hay', 84); s.ball((x, y, 8), (2.6, 2.6, 1.3), 'red', 85)
+
+
+FOREST = [*[('berries', berries, x, y) for x, y in ((64, 34), (26, 66), (108, 34), (72, 76))], ('hollow-log', lambda s, x, y, n: log(s, (x, y, 3.6), (x + 18, y + 6, 3.6), 4.2, 82), 46, 74), ('basket', basket, 94, 70), ('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 86), 100, 77)]
+
+
 PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172))
-THINGS = dict(inn=INN, guestroom=GUESTROOM, market=MARKET, library=LIBRARY)
+THINGS = dict(inn=INN, guestroom=GUESTROOM, market=MARKET, library=LIBRARY, training=TRAINING, forest=FOREST)
 INDOORS = ('inn', 'guestroom', 'library')
 
 
