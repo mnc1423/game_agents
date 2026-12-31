@@ -108,6 +108,12 @@ const CASES={
   for(let i=0;i<700;i++){clock+=45;paintStage(clock);foes.forEach((f,k)=>{if(f.runs)rows.add(f.row);if(i>150){if(!floor.free(...f.at))off++;foes.slice(k+1).forEach(g=>near=Math.min(near,apart(f.at,g.at)))}})}
   const there=foes.length;showState(ctx,state());clock+=45;paintStage(clock);return {calm,first:Math.min(...first),near,off,ways:rows.size,there,after:foes.length}
  },
+ light(){
+  // At the fire it is brighter and warmer than at the edge of the camp, and shadows point away from the flames.
+  start();const day=lightAt([70,90]);showState(ctx,{...state(),dark:true})
+  const [fire,edge]=[lightAt([74,92]),lightAt([20,136])],[{to}]=shadowsOf([74,92])
+  return {day,fire,edge,to}
+ },
  bubbles(){
   const idle={activity:null},talk=n=>({...idle,chatting:n}),all={Wizard:talk('Knight'),Knight:talk('Wizard'),Cleric:talk('Ranger'),Ranger:talk('Cleric')}
   start({Wizard:idle,Knight:idle,Cleric:idle,Ranger:idle});showState(ctx,state(all));walk()
@@ -240,6 +246,13 @@ class Stage(unittest.TestCase):
         self.assertGreater(found["first"], 125)
         self.assertGreater(found["near"], 6)
         self.assertGreater(found["ways"], 2)
+
+    def test_firelight_and_shadows_at_night(self):
+        found = self.result("light")
+        self.assertEqual(found["day"], [1, 1, 1])
+        self.assertGreater(found["fire"][0], found["edge"][0] + .2)
+        self.assertGreater(found["fire"][0], found["fire"][2])
+        self.assertGreater(found["to"][1], .95)
 
     def test_no_bubble_covers_someone_else(self):
         self.assertEqual(self.result("bubbles"), [])

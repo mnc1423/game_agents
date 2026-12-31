@@ -40,11 +40,8 @@ STAGES = dict(
         ((9, 42, 14), 'the wide wooden stairs with a handrail and a red runner: worn steps'), ((72, 10, 27), 'the plank floor of the gallery on the upper storey'), ((72, 17, 34), 'the wooden railing of the gallery'),
         ((37, 1, 38), 'the plank door of a guest room'), ((69, 1, 38), 'the plank door of a guest room'), ((101, 1, 38), 'the plank door of a guest room'), ((53, 2, 42), 'a small wall lamp'), ((85, 2, 42), 'a small wall lamp'), ((116, 2, 42), 'a small wall lamp'),
         ((8, 86, 9), 'the stone fireplace: single stones with soot, a log with small yellow flames'), ((9, 86, 21), 'the wooden mantel with three bottles'), ((3, 86, 40), 'the stone chimney'),
-        ((91, 22, 13), 'the shelf behind the bar, full of bottles and jars of coloured glass with small glints'), ((90, 40, 7), 'the wooden bar with mugs of ale and a plate with a loaf of bread'),
-        ((58, 26, 6), 'a large wooden ale barrel with iron bands'), ((37, 19, 13), 'the wooden board with pinned paper notices, only thin lines on them, no readable writing'), ((9, 112, 6), 'a wooden barrel with iron bands'),
-        ((46, 62, 8), 'a round table with mugs, a plate and a candle, and its stools'), ((92, 74, 8), 'a round table with mugs, a plate and a candle, and its stools'), ((56, 102, 8), 'a round table with mugs, a plate and a candle, and its stools'), ((100, 108, 8), 'a round table with mugs, a plate and a candle, and its stools'),
-        ((88, 50, 5), 'wooden stools at the bar'), ((20, 86, 0), 'the woven red and gold rug with a pattern'),
-        ((1, 49, 39), 'a window with small panes'), ((1, 111, 35), 'a window with small panes'), ((66, 84, 34), 'a hanging iron lamp')]),
+        ((91, 22, 13), 'the shelf below the gallery, full of bottles and jars of coloured glass with small glints'), ((37, 19, 13), 'the wooden board with pinned paper notices, only thin lines on them, no readable writing'),
+        ((20, 86, 0), 'the woven red and gold rug with a pattern'), ((1, 49, 39), 'a window with small panes'), ((1, 111, 35), 'a window with small panes')]),
     guestroom=(106, 'Floor: worn wooden planks with grain and nail heads. Walls: rough plaster between dark beams, wooden panels below.', [
         ((19, 23, 8), 'the bed with a blue patchwork quilt and a cream pillow'), ((7, 42, 8), 'a bedside chest with a candle in a holder'), ((45, 23, 6), 'a wooden travel chest with iron bands'),
         ((67, 6, 16), 'the wooden wardrobe with two doors and small brass knobs'), ((8, 66, 9), 'a small writing table with a sheet of paper and a blue vase of red flowers'), ((21, 66, 4), 'a wooden stool'),
@@ -216,7 +213,7 @@ class Painting:
             lines.append(f'- The richly detailed part at the {" and ".join(sides)} is already finished. Keep it as it is, and paint the plainer rest so that lines, colours and textures run on across the border without a visible seam.')
         lines += ['', 'MAKE RICHER, everything in its place:'] + named + [f'- {ground}', '', 'STYLE:',
                   "- Crisp outlines one art pixel wide, in a dark tone of the object's own colour, never pure black.",
-                  '- Three to four flat tones for each material. Calm daylight from the upper left.',
+                  '- Three to four flat tones for each material. Calm, even daylight from the upper left, no shadows on the ground: the game adds light and shadows itself.',
                   '- No blur, no glow, no smooth gradients, no people, no animals, no text, no border.', '- Output in 16:9.', '']
         return '\n'.join(lines)
 
@@ -319,34 +316,45 @@ def even(painted, day, part, ground):
     return np.clip(out, 0, 255).astype(np.uint8)
 
 
-def by_night(painted, day, night, part):
-    """The painting in the light that the stage has at night, thing by thing, so that no light runs over an edge"""
-    out = painted.astype(float)
-    on = day[..., 3] > 0
-    # The rim round the whole stage belongs to no thing. It takes the light of whatever is next to it.
-    rim = on & (part == 0)
-    light = spread(night[..., :3], on & ~rim, 2) / np.maximum(spread(day[..., :3], on & ~rim, 2), 1)
-    out[..., :3][rim] *= np.clip(light, 0, 1.6)[rim]
-    for p in np.unique(part[on & ~rim]):
-        where = part == p
-        rows, cols = np.nonzero(where)
-        cut = np.s_[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
-        mask = where[cut]
-        light = spread(night[cut][..., :3], mask, 2) / np.maximum(spread(day[cut][..., :3], mask, 2), 1)
-        out[cut][..., :3][mask] *= np.clip(light, 0, 1.6)[mask]
-    return np.clip(out, 0, 255).astype(np.uint8)
-
-
-def dress(name, day, night, part, ground):
-    """Day and night of a stage from its painting if there is one, else as they are"""
+def painted_as(name, day):
+    """The painting of a stage, or None"""
     path = os.path.join(HERE, '..', 'painted', f'{name}.png')
     if not os.path.exists(path):
-        return day, night
+        return None
     painted = np.asarray(Image.open(path).convert('RGBA'))
     if painted.shape != day.shape or (painted[..., 3] != day[..., 3]).any():
         sys.exit(f'{name} no longer has the shape of its painting. Paint it again, or remove art/painted/{name}.png.')
-    painted = even(painted, day, part, ground)
-    return painted, by_night(painted, day, night, part)
+    return painted
+
+
+def dress(name, day, part, ground):
+    """A stage in even daylight from its painting if there is one, else as it is"""
+    painted = painted_as(name, day)
+    return day if painted is None else even(painted, day, part, ground)
+
+
+def furnish(name, room, near, part, pieces, ground):
+    """Puts the drawings of the furniture into the room. Gives the picture and how near every dot is.
+
+    pieces: for each the name of its drawing, and picture, nearness and part of its shape by itself. The drawing lies on the shape,
+    middle on middle and foot on foot, and every dot is as near as the closest dot of the shape."""
+    picture, near = dress(name, room, part, ground).copy(), near.copy()
+    for drawing, shape, close, own in pieces:
+        path = os.path.join(HERE, '..', 'painted', 'things', f'{drawing}.png')
+        rows, cols = np.nonzero(own)
+        if os.path.exists(path):
+            sprite = np.asarray(Image.open(path).convert('RGBA'))
+            shape = np.zeros_like(shape)
+            top, left = rows.max() + 1 - sprite.shape[0], round((cols.min() + cols.max() + 1 - sprite.shape[1]) / 2)
+            shape[top:top + sprite.shape[0], left:left + sprite.shape[1]] = sprite
+        dots = np.argwhere(shape[..., 3] > 0)
+        known = np.stack([rows, cols], 1)
+        for y, x in dots:
+            n = np.abs(known - (y, x)).sum(1).argmin()
+            depth = close[tuple(known[n])]
+            if depth > near[y, x]:
+                near[y, x], picture[y, x] = depth, shape[y, x]
+    return picture, near
 
 
 def finish(home, name):
@@ -360,6 +368,7 @@ def finish(home, name):
 
 
 def setup(home):
+    from places import scene                     # places.py needs this file too
     for name in STAGES:
         if os.path.exists(os.path.join(HERE, '..', 'painted', f'{name}.png')):
             continue
@@ -368,7 +377,7 @@ def setup(home):
         if os.path.exists(os.path.join(folder, 'state.json')):
             print(f'{name} is being painted, so its stage stays as it is')
             continue
-        shutil.copyfile(os.path.join(HERE, '..', 'places', f'{name}-day.png'), os.path.join(folder, 'layout.png'))
+        Image.fromarray(scene(name, 'room')[0]).save(os.path.join(folder, 'layout.png'))
         print(name, len(Painting(home, name).plan), 'tiles')
     os.makedirs(os.path.join(home, 'jobs'), exist_ok=True)
     Image.open(os.path.join(HERE, '..', 'painted', 'style.png')).resize(BIG, Image.NEAREST).save(os.path.join(home, 'work', 'style.png'))

@@ -40,7 +40,7 @@ def project(p, middle):
 
 class Stage:
     def __init__(self, wide, tall, middle):
-        self.size, self.middle, self.shapes = (tall, wide), middle, []
+        self.size, self.middle, self.shapes, self.windows = (tall, wide), middle, [], []
         sx, sy = np.meshgrid(np.arange(wide) + .5 - middle[0], np.arange(tall) + .5 - middle[1])
         self.start = (sx[..., None] * RIGHT - sy[..., None] * UP) / ZOOM
 
@@ -144,6 +144,7 @@ class Stage:
             power = strength * np.clip(1 - far / reach, 0, 1) * (.35 + .65 * np.maximum(0, (normal * way).sum(-1))) * seen
             tone += power
             warm += np.floor(power[..., None] * 5 + .5) / 5 * np.array(c)
+        self.seen = near, normal, part, on, spot, glow
         level = 1 + np.digitize(tone, steps)
         level[glow] = 4
         if tidy:
@@ -168,6 +169,27 @@ class Stage:
         picture[..., :3], picture[..., 3] = np.clip(o, 0, 255), alpha * 255
         picture[~alpha] = 0
         return picture, near, part
+
+    def light(self, lights, around, moon=(0, 0, 0)):
+        """The light on every dot of the last picture, as red, green and blue: what is everywhere, the moon, and lamps and fires.
+
+        lights: (place, reach, strength, colour). Whatever stands between a lamp and a dot throws a shadow. A flame is not a
+        point, so it is asked for at a few places next to each other, which makes the rim of the shadow soft."""
+        near, normal, part, on, spot, glow = self.seen
+        out = np.zeros((*on.shape, 3)) + around
+        out += np.maximum(0, normal @ SUN)[..., None] * (1 - self.dark(spot + normal * .4, SUN, on))[..., None] * moon
+        for place, reach, strength, colour in lights:
+            for shift in ((-1, 0, 0), (1, 0, 1.2), (0, -1, 1.2), (0, 1, 0)):
+                to = np.array(place, float) + 1.6 * np.array(shift) - spot
+                far = np.linalg.norm(to, axis=-1)
+                way = to / far[..., None]
+                close = np.clip(1 - far / reach, 0, 1) ** 1.6
+                seen = np.zeros(on.shape)
+                lit = on & (close > .01)
+                seen[lit] = 1 - self.dark(spot + normal * .6, way, lit, far - 2)[lit]
+                out += (strength / 4 * close * (.3 + .7 * np.maximum(0, (normal * way).sum(-1))) * seen)[..., None] * colour
+        out[glow] = 1.25
+        return out
 
     @staticmethod
     def reach(s):

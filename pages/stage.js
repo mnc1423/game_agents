@@ -23,7 +23,7 @@ let campers={}
 // the front: S SE E NE N NW W SW. The columns are eight steps, standing with closed eyes, and sitting (SE and SW only).
 const TURNING=PARTY,TURN={wide:72,tall:70,top:4,foot:60,step:85,stand:[2,3,2,1,1,1,2,3],blink:8,sit:9},turned=new Map()
 let ground=null,floor=null,stageSpare=null
-for(const name of Object.keys(STAGES).flatMap(n=>[n+'-day',n+'-night',n+'-depth'])){
+for(const name of Object.keys(STAGES).flatMap(n=>[n+'-day',n+'-night',n+'-dim',n+'-depth'])){
  const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'
 }
 // The drawings of a -poses picture as [row,column]. They face the right and are mirrored for the left. Those with "away" are seen from behind.
@@ -86,10 +86,52 @@ function readDots(image){
  }
  return dotsOf.get(image)
 }
-// How bright it is at a place at night, near the fire or a lamp and away from them.
+// The light on the floor around a place, taken from the pictures: how much darker the night is there than the day. So whoever walks
+// through the shadow of a table is dark, and whoever stands at the fire is warm. Asked for once for each step of the floor.
+const DARK=[.42,.44,.62],lightsOf=new Map()
 function lightAt([x,y]){
- const warm=Math.max(0,...STAGE.warm.map(([a,b,reach])=>1-STEP*Math.hypot(x-a,y-b)/reach))
- return view.night?[.55,.55,.8].map((c,i)=>c*(1-.5*warm)+[.9,.78,.68][i]*warm):[1,1,1]
+ if(!view.night)return [1,1,1]
+ const key=[stageName,Math.round(x/2),Math.round(y/2)].join()
+ if(!lightsOf.has(key)&&ground&&stageArt('-day')&&stageArt('-night')){
+  const [day,night]=['-day','-night'].map(kind=>readDots(stageArt(kind))),sum=[0,0,0,0,0,0]
+  for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
+   const [px,py]=onStage([x+i,y+j]).map(Math.round),o=py*STAGE.wide+px
+   // Only the floor counts, not what stands in front of it.
+   if(px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||Math.abs(ground[o]-STEP*.61237*(x+i+y+j))>3)continue
+   for(let c=0;c<3;c++){sum[c]+=day.data[4*o+c];sum[c+3]+=night.data[4*o+c]}
+  }
+  // Nobody is ever as dark as the darkest corner, or they could not be seen.
+  // Head and shoulders are above the shadow of a table or a log, so a flame nearby always shows on them.
+  const flame=Math.max(0,...STAGE.warm.map(([a,b,reach])=>1-STEP*Math.hypot(x-a,y-b)/reach))
+  const floor=sum[0]>200?DARK.map((c,i)=>.12+sum[i+3]/sum[i]):DARK
+  lightsOf.set(key,DARK.map((c,i)=>Math.min([1.12,1.02,.86][i],Math.max(c,floor[i],c+[.85,.6,.2][i]*flame))))
+ }
+ return lightsOf.get(key)||DARK
+}
+// Shadows on the floor. By day the sun throws them outside, at night every flame nearby does, and they turn as someone walks past it.
+function shadowsOf([x,y]){
+ if(!view.night)return STAGE.outside?[{to:[-.32,-.95],long:11,dark:.3}]:[]
+ return STAGE.warm.map(([a,b,reach,high=14])=>{
+  const far=Math.hypot(x-a,y-b),near=1-STEP*far/reach
+  return {to:[(x-a)/far,(y-b)/far],long:Math.min(26,Math.max(5,20*far/Math.max(6,high))),dark:.62*Math.sqrt(Math.max(0,near)),far}
+ }).filter(s=>s.far>4&&s.dark>.12).sort((p,q)=>q.dark-p.dark).slice(0,2)
+}
+// Half the width of a shadow from the feet to the top of the head: legs, body, head.
+const shape=t=>t<.3?2.1:t<.68?2.9:t<.95?3.1*Math.sqrt(1-((t-.8)/.17)**2*.8):1.4
+function paintShadows(ctx,at,wide=1){
+ for(const {to:[a,b],long,dark} of shadowsOf(at)){
+  const seen=new Set()
+  for(let s=0;s<long;s+=.4)for(let w=-3.2;w<=3.2;w+=.4){
+   const t=s/long;if(Math.abs(w)>shape(t))continue
+   const x=at[0]+a*s-b*w*wide,y=at[1]+b*s+a*w*wide,[px,py]=onStage([x,y]).map(Math.round),o=py*STAGE.wide+px
+   if(seen.has(o)||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||Math.abs(ground[o]-STEP*.61237*(x+y))>2.5)continue
+   seen.add(o)
+   // Further away it grows weaker, in a woven pattern instead of a smooth run.
+   if(t>.55&&(px+py)%2&&t>.55+.45*chance(px*7+py))continue
+   ctx.globalAlpha=dark*(1-.45*t);ctx.fillStyle='#0b0e17';ctx.fillRect(px,py,1,1)
+  }
+ }
+ ctx.globalAlpha=1
 }
 // Someone in bed, lying along it with the head on the pillow. The blanket covers everything below the neck.
 const NECK=20
@@ -120,13 +162,14 @@ function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0}={}){
  }
  spare.putImageData(page,0,0)
  // The shadow lies on the floor, so whatever stands in front of the floor covers it. A bed on the ground has none.
- const wide=flat?0:Math.round(Math.min(13,W*.36)),high=4
+ const wide=flat?0:Math.round(Math.min(11,W*.36)),high=3
  ctx.fillStyle='#0b0e1755'
  if(!flat)for(let j=-high;j<=high;j++)for(let i=-wide;i<=wide;i++){
   const px=X+i,py=Y+j
   if((i/wide)**2+(j/high)**2>1||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||ground[py*STAGE.wide+px]>foot+.61237*2*j/STEP+2.5)continue
   ctx.fillRect(px,py,1,1)
  }
+ if(!flat&&!lift)paintShadows(ctx,at,wide/11)
  ctx.drawImage(stageSpare,left,top)
  return [X,Y-lift,H]
 }
@@ -298,6 +341,8 @@ function paintRockets(ctx,now){
   ctx.globalAlpha=1
  }
 }
+// From 0 to about a half, never the same for long.
+const flicker=now=>Math.max(0,Math.min(.55,.2+.13*Math.sin(now/137)+.1*Math.sin(now/59+1)+.12*Math.sin(now/410)))
 function paintStage(now){
  const ctx=painter,picture=stageArt(view.night?'-night':'-day'),left=(PAGE.wide-STAGE.wide)/2,top=Math.floor((PAGE.tall-STAGE.tall)/2)
  ctx.setTransform(PAGE.zoom,0,0,PAGE.zoom,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,PAGE.wide,PAGE.tall)
@@ -309,6 +354,8 @@ function paintStage(now){
  if(Object.values(campers).some(o=>o.talks&&!o.person.chatting&&now>o.until))showStage({...latest,talked:null},false)
  if(party&&view.night&&STAGE.rockets)paintRockets(ctx,now)
  ctx.drawImage(picture,0,0)
+ // The flames flicker: now and then a little of the picture with low flames shows.
+ if(view.night&&stageArt('-dim')&&!still.matches){ctx.globalAlpha=flicker(now);ctx.drawImage(stageArt('-dim'),0,0);ctx.globalAlpha=1}
  const drawn=stageName==='camp'?[[HEARTH,()=>paintCampfire(ctx,still.matches?0:now)]]:[]
  if(view.guest&&STAGE.guest&&art.traveler?.naturalWidth)drawn.push([STAGE.guest,()=>paintStanding(ctx,art.traveler,STAGE.guest)])
  for(const name of PARTY){

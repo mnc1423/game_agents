@@ -6,9 +6,10 @@ import math, os, sys
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
-from camp import COLOURS, DAY, GROUND, EARTH, K, NIGHT, barrel, bush, chance, crate, details, log, noise, oak, pine, save_depth
+from camp import COLOURS, DAY, GROUND, EARTH, K, barrel, bush, chance, crate, details, log, noise, oak, pine, save_depth
 from dots import Stage, ramp
-from paint import dress
+from light import FLAME, MOODS, lit, shine
+from paint import dress, furnish
 
 COLOURS = COLOURS | {k: ramp(v) for k, v in dict(
     plaster='#5a4038 #9a7a60 #c8a884 #e4ccA4 #f6e6c4', beam='#24161a #42282a #5c3a30 #7a5040 #98694c', floor='#3a2226 #6a4030 #8a563a #a86e48 #c68c5c',
@@ -67,6 +68,7 @@ def room(s, side, tall, colour='plaster', base='beam'):
 
 def window(s, axis, at, z, wide, tall, part):
     """In a back wall. axis 0: in the wall along x."""
+    s.windows.append((1 - axis, at, z, wide, tall))
     def look(q, w, n):
         a, b = q[..., axis], q[..., 2]
         frame = (np.abs(a) > .8) | (np.abs(b) > .84) | (np.abs(a) < .1) | (np.abs(b) < .1)
@@ -174,7 +176,7 @@ def inn(s, side):
     """The common room, and above the bar a gallery with the doors of the guest rooms"""
     up, deep, tall = 26, 18, 56
     room(s, side, tall)
-    lights = [((8, 86, 9), 150, 1.2, .15), ((66, 84, 32), 95, .7, 0), ((54, 6, 44), 60, .6, 0), ((86, 6, 44), 60, .6, 0)]
+    lights = [((12, 86, 8), 125, 2.1), ((66, 84, 29), 105, 1.9), ((88, 39.5, 15), 45, 1.3), *[((x, 6, 42), 42, .9) for x in (53, 85, 116)], *[((x - .5, y - .5, 13.5), 38, 1.3) for x, y in TABLES]]
     # the lower back wall with the gallery on top
     def lower(q, w, n):
         x, z = w[..., 0], w[..., 2]
@@ -216,32 +218,40 @@ def inn(s, side):
         s.ball((5, y, 3 + h), (1.6, h * .7, h * 1.4), 'ember', 25, glow=True, shadow=False)
     for y, c in ((76, 'gold'), (82, 'red'), (96, 'blue')):
         bottle(s, 8, y, 21, c, 26, 1.1)
-    # the bar below the gallery
+    # behind the bar below the gallery
     shelf(s, 0, 70, 42, 21, 4, 30, books=False, seed=3, off=deep)
-    bar = lambda q, w, n: (np.where(n[..., 2] > .5, 'wood', 'beam'), np.where(n[..., 2] > .5, .1, np.where(np.abs(w[..., 0] / 6 % 1 - .5) > .42, -.25, .12)))
-    s.box((66, 37, 0), (114, 44, 10), 'wood', 31, look=bar)
-    for x, y in ((74, 40), (80, 41.5), (107, 40)):
-        mug(s, x, y, 10, 32)
-    s.post((96, 40, 10), 3, .8, 'stone', 33); s.ball((96, 40, 11.5), (2, 2, 1.2), 'hay', 34)
-    barrel(s, 58, 26, 35)
-    for x in (74, 88, 102):
-        stool(s, x, 50, 36, 6)
     # the board with notices beside the stairs
     s.box((26, deep, 5), (48, deep + 1.4, 21), 'wood', 40)
     for i, (x, z, a, b) in enumerate(((28.5, 12, 6, 7), (36, 13.5, 5, 5.5), (42, 11, 4.4, 8), (36, 7, 5, 5), (29, 6.6, 5, 4))):
         s.box((x, deep + 1.4, z), (x + a, deep + 1.9, z + b), 'canvas', 41 + i % 2, look=lambda q, w, n: ('canvas', np.where(np.abs(w[..., 2] / 1.5 % 1 - .5) > .36, -.3, .1)))
-    # tables
-    for i, (x, y) in enumerate(((46, 62), (92, 74), (56, 102), (100, 108))):
-        table(s, x, y, 8.5, 50 + i)
-        for j, a in enumerate((.6, 2.4, 4.4)):
-            stool(s, x + math.cos(a + i) * 13.5, y + math.sin(a + i) * 13.5, 55 + j)
-        mug(s, x + 3, y - 3, 8.2, 58); mug(s, x - 3, y + 2, 8.2, 58)
-        s.post((x + 2, y + 4, 8.2), 2, .5, 'stone', 59)
-        s.post((x - .5, y - .5, 8.2), .5, 2, 'canvas', 60); s.ball((x - .5, y - .5, 11), (.5, .5, .9), 'gold', 61, glow=True, shadow=False)
     rug(s, 14, 74, 26, 98, 'red', 62)
-    barrel(s, 9, 112, 63); lamp(s, 66, 84, 34, 64, 10)
     window(s, 1, 40, 32, 18, 15, 66); window(s, 1, 103, 28, 16, 15, 66)
     return lights
+
+def bar(s, x, y, n):
+    look = lambda q, w, n: (np.where(n[..., 2] > .5, 'wood', 'beam'), np.where(n[..., 2] > .5, .1, np.where(np.abs(w[..., 0] / 6 % 1 - .5) > .42, -.25, .12)))
+    s.box((x, y, 0), (x + 48, y + 7, 10), 'wood', 31, look=look)
+    for i, j in ((8, 3), (14, 4.5), (41, 3)):
+        mug(s, x + i, y + j, 10, 32)
+    s.post((x + 30, y + 3, 10), 3, .8, 'stone', 33); s.ball((x + 30, y + 3, 11.5), (2, 2, 1.2), 'hay', 34)
+    s.post((x + 22, y + 2.5, 10), .6, 2.4, 'canvas', 60); s.ball((x + 22, y + 2.5, 13.3), (.6, .6, 1), 'gold', 61, glow=True, shadow=False)
+
+
+def laid_table(s, x, y, n):
+    """A round table with mugs, a plate and a candle"""
+    table(s, x, y, 8.5, 50 + n)
+    mug(s, x + 3, y - 3, 8.2, 58); mug(s, x - 3, y + 2, 8.2, 58)
+    s.post((x + 2, y + 4, 8.2), 2, .5, 'stone', 59)
+    s.post((x - .5, y - .5, 8.2), .5, 2, 'canvas', 60); s.ball((x - .5, y - .5, 11), (.5, .5, .9), 'gold', 61, glow=True, shadow=False)
+
+
+# What stands in the common room: its drawing in art/painted/things, how it is built, where it stands.
+TABLES = (46, 62), (92, 74), (56, 102), (100, 108)
+INN = [('bar', bar, 66, 37), ('barrel', lambda s, x, y, n: barrel(s, x, y, 35), 58, 26), ('barrel', lambda s, x, y, n: barrel(s, x, y, 63), 9, 112),
+       *[('stool', lambda s, x, y, n: stool(s, x, y, 36, 6), x, 50) for x in (74, 88, 102)],
+       *[(('table', 'table-bread')[i % 2], laid_table, x, y) for i, (x, y) in enumerate(TABLES)],
+       *[('stool', lambda s, x, y, n: stool(s, x, y, 55 + n % 3), x + math.cos(a + i) * 13.5, y + math.sin(a + i) * 13.5) for i, (x, y) in enumerate(TABLES) for a in (.6, 2.4, 4.4)],
+       ('lamp', lambda s, x, y, n: lamp(s, x, y, 34, 64, 10), 66, 84)]
 
 
 def guestroom(s, side):
@@ -263,7 +273,7 @@ def guestroom(s, side):
     stool(s, 21, 66, 36)
     rug(s, 40, 38, 68, 62, 'red', 37)
     window(s, 0, 24, 15, 18, 15, 38); window(s, 1, 57, 15, 18, 15, 38)
-    return [((7, 42, 14), 110, 1.1, .1)]
+    return [((7, 42, 14), 95, 2.0)]
 
 
 def market(s, side):
@@ -334,7 +344,7 @@ def market(s, side):
         oak(s, x, y, tall * .86, n); n += 10
     for x, y, r in ((84, 6, 5), (120, 8, 4), (6, 58, 4), (118, 118, 4), (60, 118, 4)):
         bush(s, x, y, r, n); n += 1
-    return [((58, 60, 27), 95, .8, 0), ((112, 58, 27), 95, .8, 0), ((48, 44, 16), 60, .6, 0)]
+    return [((58, 60, 24), 75, 1.8), ((112, 58, 24), 75, 1.8), ((48, 44, 16), 45, .9)]
 
 
 def library(s, side):
@@ -380,7 +390,7 @@ def library(s, side):
         for i in range(3 + k % 3):
             book(x + chance(i, k), y + chance(k, i), i * 1.5, ('leaf', 'red', 'blue', 'gold', 'purple')[(i + k) % 5], 50 + i)
     lamp(s, 65, 62, 34, 58, 8); lamp(s, 27, 100, 30, 58, 12)
-    return [((70, 57, 16), 130, 1.0, .1), ((27, 100, 28), 90, .7, .1)]
+    return [((70, 57, 17), 85, 1.8), ((27, 100, 27), 65, 1.3)]
 
 
 def training(s, side):
@@ -423,7 +433,7 @@ def training(s, side):
     for x, y, r in ((118, 118, 5), (108, 124, 4), (20, 124, 4), (124, 34, 4)):
         bush(s, x, y, r, n); n += 1
     s.ball((92, 118, 1), (4.4, 3.6, 3.4), 'stone', n)
-    return [((112, 84, 27), 110, .9, 0)]
+    return [((112, 84, 24), 90, 2.0)]
 
 
 def stream(x):
@@ -472,10 +482,11 @@ def forest(s, side):
         for k in range(8):
             a = k * .8 + i
             s.limb((x, y, 0), (x + math.cos(a) * 4.4, y + math.sin(a) * 4.4, 4 + chance(i, k) * 2), .5, .25, 'leaf', n + 2 + k % 2, shadow=False)
-    return [((66, 62, 30), 150, .25, 0)]
+    return []
 
 
 PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172))
+THINGS = dict(inn=INN)
 INDOORS = ('inn', 'guestroom', 'library')
 
 
@@ -494,37 +505,51 @@ def floor(s, side, water=None):
     return taken | water(x, y) if water else taken
 
 
-def scene(name, mood):
-    """side: how far the ground reaches. head: dots kept free above its back corner."""
+def scene(name, what):
+    """what: 'all', 'room' for the place without its furniture, or the number of one piece of it by itself.
+
+    Gives the picture by day, how near every dot is and its part. All: also the floor plan and the light by day and by night.
+    side: how far the ground reaches. head: dots kept free above its back corner."""
     build, side, head = PLACES[name]
     wide = 2 * int(math.ceil(side * K) + 13)
     tall = int(head + side * K + 13 * 2.51 + 16)
     s = Stage(wide, tall, (wide // 2, head))
-    lights = build(s, side)
+    lights = [] if type(what) is int else build(s, side)
+    for n, (_, thing, x, y) in enumerate(THINGS.get(name, ())):
+        if what in ('all', n):
+            thing(s, x, y, n)
     plan = floor(s, side, brook if name == 'forest' else None)
     for shape in s.shapes:
         shape['at'], shape['size'] = shape['at'] * K, shape['size'] * K
         if shape['look']:
             shape['look'] = lambda q, w, n, look=shape['look']: look(q, w / K, n)
-    night = mood == 'night'
-    glow = [(tuple(v * K for v in at), reach * K / 1.4, power if night else day, (1.0, .62, .18)) for at, reach, power, day in lights]
-    colours = {k: v for k, v in COLOURS.items()}
-    picture, near, part = s.draw(colours, glow, steps=(.20, .50, .90), **(NIGHT if night else DAY))
-    if name not in INDOORS:
+    # The light is calculated by itself, so the picture that it falls on has no shadows on the ground yet.
+    picture, near, part = s.draw(COLOURS, steps=(.20, .50, .90), floor_shadow=False, ring=what in ('all', 'room'), **DAY)
+    if name not in INDOORS and type(what) is str:
         details(picture, part, seed=len(name))
-    return picture, near, plan, part
+    if what != 'all':
+        return picture, near, part
+    return picture, near, part, plan, *lit(s, [(tuple(v * K for v in at), reach * K, power, FLAME) for at, reach, power in lights], name in INDOORS,
+                                           [(axis, *(v * K for v in place)) for axis, *place in s.windows])
 
 
 def main(names):
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'places')
-    with ProcessPoolExecutor(5) as pool:
-        drawn = pool.map(scene, [n for n in names for _ in range(2)], ['day', 'night'] * len(names))
-        for name in names:
-            (day, near, plan, part), (night, *_) = next(drawn), next(drawn)
-            for mood, picture in zip(('day', 'night'), dress(name, day, night, part, (3,) if name in INDOORS else (GROUND, EARTH))):
-                Image.fromarray(picture).save(os.path.join(out, f'{name}-{mood}.png'), optimize=True)
-            save_depth(near, os.path.join(out, f'{name}-depth.png'), plan)
-            print(name, day.shape)
+    jobs = [(name, what) for name in names for what in ['all', *(['room', *range(len(THINGS[name]))] if name in THINGS else [])]]
+    with ProcessPoolExecutor(min(12, os.cpu_count())) as pool:
+        drawn = dict(zip(jobs, pool.map(scene, *zip(*jobs))))
+    for name in names:
+        picture, near, part, plan, *light = drawn[name, 'all']
+        ground = (3,) if name in INDOORS else (GROUND, EARTH)
+        if name in THINGS:
+            pieces = [(drawing, *drawn[name, n]) for n, (drawing, *_) in enumerate(THINGS[name])]
+            picture, near = furnish(name, *drawn[name, 'room'], pieces, ground)
+        else:
+            picture = dress(name, picture, part, ground)
+        for mood, shown in zip(MOODS, shine(picture, near, part, light)):
+            Image.fromarray(shown).save(os.path.join(out, f'{name}-{mood}.png'), optimize=True)
+        save_depth(near, os.path.join(out, f'{name}-depth.png'), plan)
+        print(name, picture.shape)
 
 
 if __name__ == '__main__':

@@ -1,6 +1,6 @@
 // The places seen from close up, for stage.js. The pictures come from art/iso/camp.py and art/iso/places.py.
 // Places on the ground are [x,y] as in those files: x runs down to the right, y down to the left. A third number is the height.
-// top: dots above the back corner. look: what everyone faces. warm: lights at night, with their reach.
+// top: dots above the back corner. look: what everyone faces. warm: lights at night as [x,y,reach in dots,height], as in art/iso. They throw the shadows of whoever stands there.
 // strings: where the lanterns of a festival hang, from one point to another, and how far they sag.
 // spots: by activity, or else 'any', one for each of wizard, knight, cleric and ranger. Whoever sits takes one of 'rest' if there
 // is none for what they do. A third number is how many dots they sit above the ground.
@@ -8,23 +8,23 @@ const upstairs=door=>({up:[[9.5,67,0],[9.5,18,26],[9.5,10,26],[door,10,26],[door
 const RAIDED=[[118,98],[131,84],[106,112],[126,114]]
 const STAGES={
  // The painted camp has no floor plan in its picture. What stands there is listed here instead, as [x,y,x,y] from corner to corner.
- camp:{label:'Camp',place:'camp',wide:600,tall:462,top:134,look:[74,74],warm:[[74,74,190]],outside:true,fireflies:true,rockets:true,entry:[[136,82]],
+ camp:{label:'Camp',place:'camp',wide:600,tall:462,top:134,look:[74,74],warm:[[74,74,190,11],[127,47,80,19]],outside:true,fireflies:true,rockets:true,entry:[[136,82]],
   strings:[[[22,58,32.3],[13.5,96.5,31.4],52],[[48,52.1,27.3],[100,10,21.8],62]],
   spots:{any:[[53,92],[84,54],[80,113],[110,76]],rest:[[48.5,96,5],[80,48.5,5],[82,109.5,5],[108.5,78,5]],sleep:[[44,73],[92,56],[83,113],[96,92]]},
   strolls:[[84,38,86,25],[97,48,97,42],[27,96,18,96],[82,120,72,125],[54,105,39,118],[118,68,127,57],[122,104,140,104],[96,92,74,74],[56,68,74,74]],
   blocked:[[0,0,140,14],[0,0,14,140],[14,14,30,30],[12,28,48,72],[40,8,54,24],[60,18,76,34],[80,19,93,32],[96,22,108,34],[106,14,140,30],[93,38,101,46],[4,72,20,122],
    [60,60,88,88],[40,83,48,101],[63,40,85,48],[100,63,108,85],[63,100,85,108],[29,109,48,126],[53,109,59,123],[66,119,81,131],[124,50,131,65],[12,104,26,140],[38,126,64,140],[124,120,140,140],[113,127,125,140],[96,118,107,127],[131,103,136,108]]},
- inn:{label:'Tavern',place:'inn',wide:536,tall:454,top:152,look:[74,84],warm:[[8,86,190],[66,84,130],[90,40,120]],entry:[[122,82]],guest:[31,40],board:[37,19,24],
+ inn:{label:'Tavern',place:'inn',wide:536,tall:454,top:152,look:[74,84],warm:[[12,86,230,9],[66,84,170,29],[88,39.5,80,15]],entry:[[122,82]],guest:[31,40],board:[37,19,24],
   spots:{any:[[58,71],[70,105],[45,111],[36,73]],rest:[[24,82],[31,91],[25,102],[37,84]],dine:[[52.5,90.5],[80,72],[42.5,50.5],[88.5,103]],meet:[[42.5,50.5],[37,72.5],[58,71],[57,50]],work:[[76,31],[92,31],[108,31],[62,48]],sleep:[37,69,101,37].map(upstairs)},
   looks:{rest:[8,86],work:[90,60],meet:[31,40],dine:[[56,102],[92,74],[46,62],[100,108]]}},
- guestroom:{label:'Guest room',wide:372,tall:326,top:106,look:[50,50],warm:[[7,42,150]],entry:[[82,72]],bed:[5,23,9.5],bedside:[24,38]},
- market:{label:'Market',place:'town',wide:536,tall:450,top:148,look:[78,78],warm:[[58,60,130],[112,58,130]],outside:true,entry:[[122,92]],
+ guestroom:{label:'Guest room',wide:372,tall:326,top:106,look:[50,50],warm:[[7,42,170,14]],entry:[[82,72]],bed:[5,23,9.5],bedside:[24,38]},
+ market:{label:'Market',place:'town',wide:536,tall:450,top:148,look:[78,78],warm:[[58,60,140,24],[112,58,140,24]],outside:true,entry:[[122,92]],
   strings:[[[58,60,30],[112,58,30],52],[[58,60,30],[26,82,24],52],[[112,58,30],[78,88,23],52]],
   spots:{any:[[62,92],[92,96],[96,74],[76,96]],food:[[97,34],[121,33],[80,40],[111,35]],cures:[[37,82],[48,84],[50,74],[45,92]]},
   looks:{food:[103,20],cures:[26,68]}},
- library:{label:'Library',place:'library',wide:486,tall:400,top:122,look:[65,62],warm:[[70,57,170],[27,100,130]],entry:[[110,78]],
+ library:{label:'Library',place:'library',wide:486,tall:400,top:122,look:[65,62],warm:[[70,57,165,17],[27,100,125,27]],entry:[[110,78]],
   spots:{any:[[60,98],[84,98],[96,78],[44,102]],study:[[56,48],[70,48],[21,64,3],[38,92]],rest:[[56,48],[70,48],[21,64,3],[38,92]]}},
- training:{label:'Training ground',place:'training ground',wide:560,tall:445,top:130,look:[66,66],warm:[[112,84,150]],outside:true,entry:[[128,72]],
+ training:{label:'Training ground',place:'training ground',wide:560,tall:445,top:130,look:[66,66],warm:[[112,84,170,24]],outside:true,entry:[[128,72]],
   spots:{any:[[56,116],[68,116],[80,112],[92,104]],rest:[[57,112,4],[110,55,4],[67,112,4],[90,110]],train:[[82,40],[56,42],[84,74],[62,76]]},looks:{train:[[72,28],[48,32],[66,66],[24,74]]}},
  forest:{label:'Forest',place:'forest',wide:552,tall:483,top:172,look:[70,60],warm:[],outside:true,fireflies:true,entry:[[126,61]],
   spots:{any:[[58,56],[84,60],[104,66],[38,56]],rest:[[50,81,4],[100,70],[62,85,4],[38,56]],gather:[[73,40],[117,42],[34,72],[80,80]]},looks:{gather:[[64,34],[108,34],[26,66],[94,70]]}},
