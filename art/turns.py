@@ -217,7 +217,20 @@ def poses(name):
             cell[FOOT - 9 - down % TALL:] = 0
         for y, x in np.argwhere(cell[..., 3]):
             sheet[y + down, x + right] = cell[y, x]
+    drape(sheet, list(POSES).index(name))
     return finish(sheet)
+
+
+def drape(sheet, n):
+    """Clothes that hang over the seat, for whoever sits with their back to us. drape.png shows all four like that, two in a row."""
+    whole = next(steps(ROOT / "nb3" / "drape.png", 1152 / 168, grid=(1, 1)))
+    cell = clean(np.pad(whole, ((8, 8), (0, 0), (0, 0)))[n // 2 * 63:n // 2 * 63 + TALL, n % 2 * 84 + 6:n % 2 * 84 + 6 + WIDE])
+    # The picture above the seat stays as it is.
+    seat = FOOT - 11
+    # Nothing hangs below the ground: what is too long loses rows right under the seat, not its hem.
+    long = max(0, np.argwhere(cell[..., 3])[:, 0].max() - FOOT)
+    sheet[TALL + seat:TALL * 2 - long, :WIDE] = cell[seat + long:]
+    sheet[TALL * 2 - long:, :WIDE] = 0
 
 
 def bed(name):

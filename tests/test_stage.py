@@ -56,6 +56,10 @@ const CASES={
    ;({selected,clock,painter,latest,view,campers,lens,drag,ground,floor,stageName,STAGE,HEARTH,roomOf,foes,foesOn}=saved)
   }
  },
+ without(){
+  const stands=name=>PARTY.map(who=>{stageName=name;STAGE=STAGES[name];return placeFor(who,person(who,{activity:{kind:'rest'}})).stands})
+  try{return {river:stands('river'),library:stands('library')}}finally{stageName='camp';STAGE=STAGES.camp}
+ },
  facing(){
   // Clockwise from the viewer: S SE E NE N NW W SW.
   return [[1,1],[1,0],[1,-1],[0,-1],[-1,-1],[-1,0],[-1,1],[0,1]].map(to=>facing([0,0],to))
@@ -364,6 +368,9 @@ class Stage(unittest.TestCase):
         self.assertEqual(len({tuple(seat[:2]) for seat in found["seats"]}), 4)
         self.assertTrue(all(seat[2] > 0 for seat in found["seats"]))
         self.assertEqual(found["standing"], [0, 0, 0, 0])
+
+    def test_whoever_has_no_seat_stands(self):
+        self.assertEqual(self.result("without"), {"river": [False, False, False, True], "library": [False] * 4})
 
     def test_nobody_shares_a_place(self):
         for group, dots in self.result("apart").items():

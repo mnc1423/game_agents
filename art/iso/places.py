@@ -248,9 +248,10 @@ def laid_table(s, x, y, n):
 # What stands in the common room: its drawing in art/painted/things, how it is built, where it stands.
 TABLES = (46, 62), (92, 74), (56, 102), (100, 108)
 INN = [('bar', bar, 66, 37), ('barrel', lambda s, x, y, n: barrel(s, x, y, 35), 58, 26), ('barrel', lambda s, x, y, n: barrel(s, x, y, 63), 9, 112),
-       *[('stool', lambda s, x, y, n: stool(s, x, y, 36, 6), x, 50) for x in (74, 88, 102)],
+       *[('stool', lambda s, x, y, n: stool(s, x, y, 36, 6), x, 50) for x in (76, 99)],
        *[(('table', 'table-bread')[i % 2], laid_table, x, y) for i, (x, y) in enumerate(TABLES)],
-       *[('stool', lambda s, x, y, n: stool(s, x, y, 55 + n % 3), x + math.cos(a + i) * 13.5, y + math.sin(a + i) * 13.5) for i, (x, y) in enumerate(TABLES) for a in (.6, 2.4, 4.4)],
+       # One at each table, where pages/places.js lets someone dine.
+       *[('stool', lambda s, x, y, n: stool(s, x, y, 55 + n % 3, 6), x, y) for x, y in ((42.5, 50.5), (80, 72), (52.5, 90.5), (88.5, 103))],
        *[('stool', lambda s, x, y, n: stool(s, x, y, 68, 6), x, y) for x, y in ((24, 82), (31, 91), (25, 102), (37, 84))],
        ('lamp', lambda s, x, y, n: lamp(s, x, y, 34, 64, 10), 66, 84)]
 
