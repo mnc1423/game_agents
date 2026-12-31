@@ -137,6 +137,25 @@ function along(one,now){
  one.at=b;one.way.shift();one.from=null;one.left=null
  return along(one,now)
 }
+// Nobody walks through anybody. ROOM: how near two may pass, in the measure of the ground. Whoever gives way stops a little earlier.
+const ROOM=6.5,apart=([a,b],[c,d])=>Math.hypot(a-c,b-d)
+// Everyone else who is on the floor. Whoever stands right at the goal, such as a friend to hide behind, is not in the way.
+const others=(one,goal,now)=>Object.values(campers).filter(o=>o!==one&&!(o.wait>now)&&!(o.gone&&!o.walks)&&!(o.at[2]>0)&&apart(o.at,goal)>=ROOM)
+// Take the next step, or wait for someone who crosses, or find a way around someone who stands there. Returns whether they are still on their way.
+function step(one,now){
+ const since=now-(one.seen??now),before={...one,way:[...one.way]},stairs=one.way.findIndex(p=>p.length>2),goal=one.way[stairs<0?one.way.length-1:stairs]
+ one.seen=now;one.halts=false
+ const walks=along(one,now)
+ if(still.matches||!goal||before.at[2]>0||one.at[2]>0||one.squeezes>now)return walks
+ const meets=others(one,goal,now).find(o=>{const far=apart(one.at,o.at),yields=o.walks&&!o.halts&&o.slot<one.slot;return far<ROOM+(yields?3:0)&&far<apart(before.at,o.at)-1e-6})
+ if(!meets){one.stuck=null;return walks}
+ Object.assign(one,{at:before.at,way:before.way,from:before.from,left:before.left===null?null:before.left+since,flip:before.flip,row:before.row,halts:true})
+ one.stuck??=now
+ // Better to brush past each other than to stand there forever.
+ if(now-one.stuck>2500){one.stuck=null;one.squeezes=now+1500}
+ else if((!meets.walks||meets.halts)&&!(one.turned>now-400))Object.assign(one,{turned:now,way:[...route(one.at,goal,one),...stairs<0?[]:one.way.slice(stairs+1)],from:null,left:null})
+ return true
+}
 // Where a speech bubble touches nobody else: right or left above the head, or else further out.
 function bubbleFor(one,x,y,tall){
  const others=Object.values(campers).filter(o=>o!==one&&!o.gone).map(o=>onStage(o.at))
@@ -146,12 +165,12 @@ function bubbleFor(one,x,y,tall){
 }
 function paintCamper(ctx,name,one,now){
  const plain=art[name];if(!plain?.naturalWidth)return
- const raid=stageName==='camp'&&view.foes,time=still.matches?0:now+one.slot*700,walks=one.walks,doing=walks?'walk':one.kind,sits=SITTING.includes(doing)||HIDING.includes(doing)&&!!one.person.activity?.target,asleep=doing==='sleep'
+ const raid=stageName==='camp'&&view.foes,time=still.matches?0:now+one.slot*700,walks=one.walks&&!one.halts,doing=walks?'walk':one.kind,sits=SITTING.includes(doing)||HIDING.includes(doing)&&!!one.person.activity?.target,asleep=doing==='sleep'
  const strikes=!still.matches&&BUSY.includes(doing)&&Math.sin(time/260)>.3
  const pose=asleep?'-rest':walks?'-walk-'+(1+Math.floor(time/120)%4):sits?'-sit':strikes?'-walk-3':!still.matches&&time%3900<130?'-rest':''
  let image=art[name+pose]?.naturalWidth?art[name+pose]:plain
  // Between two walks they face the fire or what they work on, and in an attack the way the attackers come from.
- const mate=!walks&&campers[one.mate],look=raid?RAIDED[0]:mate&&!mate.gone?mate.at:one.look||HEARTH
+ const mate=!walks&&campers[one.mate],look=one.halts&&one.way[0]?one.way[0]:raid?RAIDED[0]:mate&&!mate.gone?mate.at:one.look||HEARTH
  let flip=walks?one.flip:raid?false:look[0]-look[1]<one.at[0]-one.at[1]
  if(STAGE_ART[name]){
   const row=walks?one.row??0:sits||asleep?(flip?7:1):facing(one.at,look)
@@ -169,19 +188,21 @@ function paintCamper(ctx,name,one,now){
  // Steps of an hour or more pass over a chat, and it takes a moment to get there. It shows once they stand together.
  paintSigns(ctx,{...one.person,bubble:bubbleFor(one,x,y,tall),chatting:mate?one.talks&&!mate.walks:one.person.chatting&&!one.mate},doing,x,y,tall,time)
 }
-// The way over the floor from one place to another, around everything that stands there.
-function route(from,to){
+// The way over the floor from one place to another, around everything that stands there. For whom: around the others too, if there is room.
+function route(from,to,one=null){
  if(!floor)return [to]
  const n=160,cell=([x,y])=>[Math.floor(x),Math.floor(y)]
  // Nobody brushes along the furniture, so what is next to it is taken as well.
  const open=new Uint8Array(n*n)
  for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++)open[y*n+x]=[[0,0],[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]].every(([i,j])=>floor.free(x+i,y+j))
+ if(one)for(const {at:[a,b]} of others(one,to,performance.now()).filter(o=>!o.way.length||o.halts))for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++)if(Math.hypot(x+.5-a,y+.5-b)<ROOM+1)open[y*n+x]=0
  const nearest=([x,y])=>{let best=-1,far=1e9;for(let i=0;i<n*n;i++)if(open[i]){const d=Math.hypot(i%n-x,Math.floor(i/n)-y);if(d<far){far=d;best=i}}return best}
  const start=nearest(cell(from)),end=nearest(cell(to)),before=new Int32Array(n*n).fill(-1),queue=[end]
- if(start<0)return [to]
+ const direct=()=>one?route(from,to):[to]
+ if(start<0)return direct()
  before[end]=end
  for(let k=0;k<queue.length&&before[start]<0;k++)for(const step of [1,-1,n,-n,n+1,n-1,-n+1,-n-1]){const next=queue[k]+step;if(open[next]&&before[next]<0){before[next]=queue[k];queue.push(next)}}
- if(before[start]<0)return [to]
+ if(before[start]<0)return direct()
  const cells=[start];while(cells.at(-1)!==end)cells.push(before[cells.at(-1)])
  // Straight on wherever nothing is in between.
  const clear=(a,b)=>{const ax=a%n,ay=Math.floor(a/n),bx=b%n,by=Math.floor(b/n),m=2*Math.max(Math.abs(bx-ax),Math.abs(by-ay),1);for(let i=0;i<=m;i++)if(!open[Math.round(ay+(by-ay)*i/m)*n+Math.round(ax+(bx-ax)*i/m)])return false;return true}
@@ -234,7 +255,7 @@ function paintStage(now){
   const one=campers[name];if(!one)continue
   // Several who come together walk in one after the other.
   if(one.wait>now)continue
-  one.walks=along(one,now)
+  one.walks=step(one,now)
   // Whoever has left disappears at the end of the path.
   if(one.leaves&&!one.walks){delete campers[name];continue}
   // Behind a door upstairs.
@@ -327,8 +348,8 @@ function stroll(name,one,now){
  const home=placeFor(name,person),taken=Object.values(campers).filter(o=>o!==one).map(o=>o.way.at(-1)||o.at)
  const goals=STAGE.strolls||Object.entries(STAGE.spots).filter(([key])=>key!=='work').flatMap(([key,spots])=>spots.filter(Array.isArray).map((at,i)=>{const look=STAGE.looks?.[key];return [...at,...(Array.isArray(look?.[0])?look[i]:look||HEARTH)]}))
  const open=goals.filter(([x,y])=>[...taken,one.at].every(([a,b])=>Math.hypot(x-a,y-b)>14)),goal=open[Math.floor(Math.random()*open.length)]
- if(one.away||!goal){one.away=false;one.look=home.look;if(taken.every(([a,b])=>Math.hypot(home.at[0]-a,home.at[1]-b)>10))one.way=route(one.at,home.at)}
- else{one.away=true;one.look=goal.slice(2);one.way=route(one.at,goal.slice(0,2))}
+ if(one.away||!goal){one.away=false;one.look=home.look;if(taken.every(([a,b])=>Math.hypot(home.at[0]-a,home.at[1]-b)>10))one.way=route(one.at,home.at,one)}
+ else{one.away=true;one.look=goal.slice(2);one.way=route(one.at,goal.slice(0,2),one)}
  one.from=one.left=null
 }
 // Down from upstairs if they are there, over the floor, and up again if the spot is there.
@@ -339,8 +360,8 @@ function wayTo(one,spot){
   const near=one.up.reduce((best,p,i)=>Math.hypot(...p.map((c,k)=>c-from[k]))<Math.hypot(...one.up[best].map((c,k)=>c-from[k]))?i:best,0)
   way.push(...one.up.slice(0,near+1).reverse());from=way.at(-1)
  }
- if(spot.up)return [...way,...route(from,spot.up[0]),...spot.up.slice(1)]
- return [...way,...route(from,spot.at)]
+ if(spot.up)return [...way,...route(from,spot.up[0],one),...spot.up.slice(1)]
+ return [...way,...route(from,spot.at,one)]
 }
 // Bring everyone who is here in, and let the others walk out. At first sight everyone is already in place.
 let latest=null

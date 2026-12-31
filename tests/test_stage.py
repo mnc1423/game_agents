@@ -69,6 +69,24 @@ const CASES={
   do{clock+=45;paintStage(clock);const out=Object.values(campers).filter(o=>o.walks&&o.wait<=clock).map(o=>onStage(o.at));out.forEach((p,i)=>out.slice(i+1).forEach(q=>near=Math.min(near,Math.hypot(p[0]-q[0],p[1]-q[1]))))}while(++n<2700&&Object.values(campers).some(o=>o.way.length))
   return {near,there:Object.values(campers).every(o=>!o.way.length)}
  },
+ passing(){
+  // Two swap places head on, two cross, and one has to get past someone who stands in the middle.
+  const run=ways=>{
+   start(Object.fromEntries(['Wizard','Knight','Cleric','Ranger'].map(n=>[n,{activity:{kind:'train'},...n.toLowerCase() in ways?{}:{location:'forest'}}])))
+   for(const [n,[a,b]] of Object.entries(ways))Object.assign(campers[n],{at:a,way:b?route(a,b):[],from:null,left:null})
+   let near=1e9,n=0;const all=Object.values(campers)
+   do{clock+=45;paintStage(clock);all.forEach((p,i)=>all.slice(i+1).forEach(q=>near=Math.min(near,apart(p.at,q.at))))}while(++n<900&&all.some(o=>o.way.length))
+   return {near,seconds:n*.045,there:Object.entries(ways).every(([n,[a,b]])=>apart(campers[n].at,b||a)<.1)}
+  }
+  return {swap:run({knight:[[112,86],[112,116]],cleric:[[112,116],[112,86]]}),cross:run({wizard:[[112,90],[112,116]],ranger:[[100,104],[126,100]]}),
+   around:run({knight:[[112,86],[112,116]],cleric:[[112,101]]}),three:run({knight:[[112,86],[112,116]],cleric:[[112,116],[112,86]],ranger:[[112,101]]})}
+ },
+ solid(){
+  // Every way between two places where people stroll, dot by dot.
+  start();const hit=[],[spots,blocked]=[STAGE.strolls.map(p=>p.slice(0,2)),STAGE.blocked]
+  for(const a of spots)for(const b of spots){let from=a;for(const to of route(a,b)){for(let t=0;t<=1;t+=.02){const x=from[0]+(to[0]-from[0])*t,y=from[1]+(to[1]-from[1])*t;if(blocked.some(([i,j,k,l])=>x>i&&x<k&&y>j&&y<l))hit.push([Math.round(x),Math.round(y)].join())}from=to}}
+  return [...new Set(hit)]
+ },
  bubbles(){
   const idle={activity:null},talk=n=>({...idle,chatting:n}),all={Wizard:talk('Knight'),Knight:talk('Wizard'),Cleric:talk('Ranger'),Ranger:talk('Cleric')}
   start({Wizard:idle,Knight:idle,Cleric:idle,Ranger:idle});showState(ctx,state(all));walk()
@@ -175,6 +193,16 @@ class Stage(unittest.TestCase):
         found = self.result("arriving")
         self.assertTrue(found["there"])
         self.assertGreater(found["near"], 25)
+
+    def test_walk_around_each_other(self):
+        for name, found in self.result("passing").items():
+            with self.subTest(name):
+                self.assertTrue(found["there"], found)
+                self.assertGreater(found["near"], 6, found)
+                self.assertLess(found["seconds"], 12, found)
+
+    def test_walk_around_what_stands_there(self):
+        self.assertEqual(self.result("solid"), [])
 
     def test_no_bubble_covers_someone_else(self):
         self.assertEqual(self.result("bubbles"), [])
