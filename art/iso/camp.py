@@ -7,10 +7,10 @@ import numpy as np
 from PIL import Image
 from dots import Stage, ramp, turn
 
-WIDE, TALL, MIDDLE = 480, 404, (240, 134)
+WIDE, TALL, MIDDLE = 600, 462, (300, 134)
 K = 2.05                                     # the plan below is drawn smaller than it stands beside the heroes
-SIDE = 112                                   # the ground reaches from 0 to here in x and y
-FIRE = (60, 60)
+SIDE = 140                                   # the ground reaches from 0 to here in x and y
+FIRE = (74, 74)
 GROUND, EARTH = 1, 2
 COLOURS = {k: ramp(v) for k, v in dict(
     grass='#1e3a34 #2f5a3a #437a42 #5f9a4a #8cc061', path='#4a3030 #6e4a3c #8f6248 #b07d56 #d09c6a', earth='#2a1a24 #40282c #5a3830 #74493a #8a5a44',
@@ -37,8 +37,8 @@ def noise(x, y, size):
 def ground(q, w, n):
     x, y = w[..., 0], w[..., 1]
     far = np.hypot(x - FIRE[0], y - FIRE[1]) + (noise(x, y, 7) - .5) * 9
-    way = np.abs(y - 62 - 6 * np.sin(x / 16)) + (noise(x + 50, y, 5) - .5) * 5      # the way out to the right
-    bare = (far < 27) | ((way < 7) & (x > 60))
+    way = np.abs(y - 78 - 6 * np.sin(x / 16)) + (noise(x + 50, y, 5) - .5) * 5      # the way out to the right
+    bare = (far < 33) | ((way < 7) & (x > 74))
     top = n[..., 2] > .5
     layer = w[..., 2] + 2 * noise(x + y, x - y, 6)
     colour = np.where(top, np.where(bare, 'path', 'grass'), np.where(layer > -2.2, 'grass', 'earth'))
@@ -141,27 +141,27 @@ def build():
     s.box((3, 3, -18), (SIDE - 9, SIDE - 9, -13), 'earth', EARTH)
     # wood behind the camp, along the two far edges
     n = 100
-    for kind, x, y, tall in (('pine', 9, 8, 62), ('pine', 20, 4, 47), ('pine', 5, 18, 50), ('pine', 31, 7, 53), ('oak', 48, 8, 46), ('pine', 58, 4, 40), ('pine', 75, 5, 47), ('pine', 92, 5, 38), ('pine', 4, 40, 42), ('pine', 66, 7, 56), ('pine', 83, 10, 44), ('oak', 101, 9, 40),
-                             ('pine', 7, 28, 54), ('pine', 8, 95, 50), ('oak', 9, 79, 34), ('pine', 24, 104, 36)):
+    for kind, x, y, tall in (('pine', 11, 9, 64), ('pine', 24, 5, 49), ('pine', 6, 21, 52), ('pine', 38, 8, 55), ('oak', 57, 9, 47), ('pine', 71, 5, 42), ('pine', 82, 8, 57), ('pine', 95, 5, 48), ('pine', 106, 11, 45),
+                             ('pine', 118, 5, 40), ('oak', 128, 12, 42), ('pine', 9, 35, 55), ('pine', 5, 49, 44), ('pine', 6, 72, 46), ('oak', 10, 94, 36), ('pine', 8, 114, 52), ('pine', 20, 129, 38), ('pine', 6, 130, 44)):
         (pine if kind == 'pine' else oak)(s, x, y, tall * .86, n)
         n += 10
-    for x, y, r in ((18, 18, 6), (38, 13, 5), (57, 15, 5), (75, 17, 5), (92, 20, 5), (104, 21, 4), (17, 91, 5), (105, 100, 5), (96, 106, 4), (36, 106, 4)):
+    for x, y, r in ((22, 22, 6), (47, 16, 5), (71, 16, 5), (92, 17, 5), (114, 22, 5), (131, 27, 4), (13, 76, 4), (20, 110, 5), (131, 126, 5), (119, 133, 4), (44, 133, 4)):
         bush(s, x, y, r, n)
         n += 1
-    tent(s, 12, 44, 48, 15.5, 27, 300)
+    tent(s, 14, 46, 50, 15.5, 27, 300)
     # stores beside the tent
-    crate(s, 44, 21, 0, 12, 10, 320)
-    crate(s, 45.5, 22, 10, 9, 8, 321)
-    crate(s, 58, 20, 0, 9, 8, 322)
-    barrel(s, 78, 27, 323)
-    s.ball((63, 24.5, 9.4), (3.4, 3.4, 1.8), 'red', 324)                 # apples
-    s.ball((61, 25, 10), 1.6, 'red', 325); s.ball((65, 23, 10.2), 1.6, 'red', 325); s.ball((64, 27, 10), 1.6, 'leaf', 326)
+    crate(s, 62, 20, 0, 12, 10, 320)
+    crate(s, 63.5, 21, 10, 9, 8, 321)
+    crate(s, 82, 21, 0, 9, 8, 322)
+    barrel(s, 102, 28, 323)
+    s.ball((87, 25.5, 9.4), (3.4, 3.4, 1.8), 'red', 324)                 # apples
+    s.ball((85, 26, 10), 1.6, 'red', 325); s.ball((89, 24, 10.2), 1.6, 'red', 325); s.ball((88, 28, 10), 1.6, 'leaf', 326)
     # sword rack: two posts, a bar, a shield leaning on it
-    for y in (76, 88):
+    for y in (89, 101):
         s.box((14, y, 0), (16, y + 2, 15), 'wood', 330)
-    s.box((14, 74, 12), (16, 92, 14), 'wood', 330)
+    s.box((14, 87, 12), (16, 105, 14), 'wood', 330)
     turned = turn(100)
-    s.add('post', (18.5, 83, 7.5), (6, 6, .8), 'blue', 331, axes=np.stack([[0, 1, 0], [-.25, 0, .97], [.97, 0, .25]], 1),
+    s.add('post', (18.5, 96, 7.5), (6, 6, .8), 'blue', 331, axes=np.stack([[0, 1, 0], [-.25, 0, .97], [.97, 0, .25]], 1),
           look=lambda q, w, n: (np.where(np.hypot(q[..., 0], q[..., 1]) > .78, 'gold', np.where(np.hypot(q[..., 0], q[..., 1]) < .25, 'gold', 'blue')), 0))
     # the fire: ring of stones, crossed logs, a pot on three legs
     for i in range(11):
@@ -173,22 +173,22 @@ def build():
         s.limb((FIRE[0] + math.cos(a) * 7, FIRE[1] + math.sin(a) * 7, 1.2), (FIRE[0], FIRE[1], 5), 1.5, 1.2, 'bark', 346 + i, shadow=False)
     # four logs to sit on
     f = FIRE
-    log(s, (36, 70.5, 3), (36, 83, 3), 3.4, 350)
-    log(s, (f[0] - 9, f[1] - 25, 3), (f[0] + 9, f[1] - 25, 3), 3.4, 351)
-    log(s, (f[0] + 25, f[1] - 9, 3), (f[0] + 25, f[1] + 9, 3), 3.4, 352)
-    log(s, (f[0] - 9, f[1] + 25, 3), (f[0] + 9, f[1] + 25, 3), 3.4, 353)
+    log(s, (44, 86, 3), (44, 98.5, 3), 3.4, 350)
+    log(s, (f[0] - 9, f[1] - 30, 3), (f[0] + 9, f[1] - 30, 3), 3.4, 351)
+    log(s, (f[0] + 30, f[1] - 9, 3), (f[0] + 30, f[1] + 9, 3), 3.4, 352)
+    log(s, (f[0] - 9, f[1] + 30, 3), (f[0] + 9, f[1] + 30, 3), 3.4, 353)
     # firewood and an axe in a stump at the front left
     for i, (y, z) in enumerate(((0, 2.4), (4.8, 2.4), (9.6, 2.4), (2.4, 6.4), (7.2, 6.4), (4.8, 10.4))):
-        log(s, (30, 88 + y, z), (44, 88 + y, z), 2.4, 360 + i)
-    s.post((58, 101, 0), 4.6, 6, 'bark', 370, look=lambda q, w, n: (np.where(n[..., 2] > .9, 'wood', 'bark'), np.where((n[..., 2] > .9) & (np.abs(np.hypot(q[..., 0], q[..., 1]) - .5) < .15), -.2, 0)))
-    s.limb((58, 101, 7), (65, 98, 15), .7, .7, 'wood', 371)
-    s.box((56.5, 99.6, 5.5), (59.5, 102.4, 9.5), 'iron', 372)
+        log(s, (32, 113 + y, z), (46, 113 + y, z), 2.4, 360 + i)
+    s.post((72, 125, 0), 4.6, 6, 'bark', 370, look=lambda q, w, n: (np.where(n[..., 2] > .9, 'wood', 'bark'), np.where((n[..., 2] > .9) & (np.abs(np.hypot(q[..., 0], q[..., 1]) - .5) < .15), -.2, 0)))
+    s.limb((72, 125, 7), (79, 122, 15), .7, .7, 'wood', 371)
+    s.box((70.5, 123.6, 5.5), (73.5, 126.4, 9.5), 'iron', 372)
     # signpost at the way out, with a lantern
-    s.box((100, 46, 0), (102, 48, 24), 'wood', 380)
-    s.box((101, 40, 16), (102.6, 55, 21), 'wood', 381)
-    s.limb((101, 47, 23.5), (103, 41, 24.5), .7, .7, 'iron', 382)
-    s.box((102.4, 38.8, 18), (105.2, 41.6, 22.5), 'gold', 383, glow=True, shadow=False)
-    s.box((102, 38.4, 22.5), (105.6, 42, 23.5), 'iron', 384, shadow=False)
+    s.box((126, 56, 0), (128, 58, 24), 'wood', 380)
+    s.box((127, 50, 16), (128.6, 65, 21), 'wood', 381)
+    s.limb((127, 57, 23.5), (129, 51, 24.5), .7, .7, 'iron', 382)
+    s.box((128.4, 48.8, 18), (131.2, 51.6, 22.5), 'gold', 383, glow=True, shadow=False)
+    s.box((128, 48.4, 22.5), (131.6, 52, 23.5), 'iron', 384, shadow=False)
     # a pot over the fire on three legs
     top = (f[0], f[1], 25)
     for a in (.4, 2.5, 4.6):
@@ -197,12 +197,12 @@ def build():
     s.ball((f[0], f[1], 16.4), (4.2, 4.2, 3.6), 'iron', 402, look=lambda q, w, n: (np.where(q[..., 2] > .62, None, 'iron'), np.where(q[..., 2] > .42, .3, 0)), shadow=False)
     s.post((f[0], f[1], 17.6), 3.3, .5, 'gold', 403, shadow=False)
     # ropes and pegs of the tent
-    for y0, y1 in ((32.5, 26), (63.5, 70)):
-        for x in (16, 40):
-            s.limb((x, y0 + (4 if y0 < 48 else -4), 8), (x, y1, .3), .22, .22, 'canvas', 404)
-            s.limb((x, y1, 0), (x, y1 + (.6 if y1 > 48 else -.6), 2), .45, .45, 'wood', 405)
+    for y0, y1 in ((34.5, 28), (65.5, 72)):
+        for x in (18, 42):
+            s.limb((x, y0 + (4 if y0 < 50 else -4), 8), (x, y1, .3), .22, .22, 'canvas', 404)
+            s.limb((x, y1, 0), (x, y1 + (.6 if y1 > 50 else -.6), 2), .45, .45, 'wood', 405)
     # a string of small lamps from the tent to the trees
-    a, b = np.array([44., 48, 29]), np.array([82., 13, 30])
+    a, b = np.array([46., 50, 29]), np.array([105., 14, 30])
     for i in range(41):
         u = i / 40
         q = a + (b - a) * u - np.array([0, 0, 22 * u * (1 - u)])
@@ -212,24 +212,24 @@ def build():
         if i % 5 == 3:
             s.ball(q - [0, 0, 1.3], .75, 'gold', 407, glow=True, shadow=False)
     # a rolled blanket, a bucket, a book left on a log
-    log(s, (45, 92, 1.8), (45, 100, 1.8), 1.8, 408)
-    s.post((74, 38, 0), 2.8, 4.4, 'iron', 409, look=lambda q, w, n: (np.where(n[..., 2] > .9, np.where(np.hypot(q[..., 0], q[..., 1]) < .75, 'blue', 'iron'), 'iron'), .1))
-    s.box((f[0] - 6, f[1] + 23.6, 6.1), (f[0] - 3, f[1] + 26.2, 7), 'red', 410)
+    log(s, (56, 112, 1.8), (56, 120, 1.8), 1.8, 408)
+    s.post((97, 42, 0), 2.8, 4.4, 'iron', 409, look=lambda q, w, n: (np.where(n[..., 2] > .9, np.where(np.hypot(q[..., 0], q[..., 1]) < .75, 'blue', 'iron'), 'iron'), .1))
+    s.box((f[0] - 6, f[1] + 28.6, 6.1), (f[0] - 3, f[1] + 31.2, 7), 'red', 410)
     # stepping stones on the way out
     for i in range(7):
-        x = 84 + i * 4.2
-        y = 62 + 6 * math.sin(x / 16) + (1.8 if i % 2 else -1.8)
+        x = 110 + i * 4.2
+        y = 78 + 6 * math.sin(x / 16) + (1.8 if i % 2 else -1.8)
         s.ball((x, y, -.1), (1.8 + .5 * chance(i, 3), 1.6, .55), 'stone', 411)
     # ferns and toadstools
-    for i, (x, y) in enumerate(((12, 72), (28, 72), (70, 92), (100, 72), (88, 34), (50, 104), (106, 34), (74, 106))):
+    for i, (x, y) in enumerate(((14, 82), (32, 80), (90, 118), (126, 94), (113, 40), (58, 131), (133, 40), (90, 134), (56, 26), (28, 104))):
         for k in range(7):
             a = k * .9 + i
             s.limb((x, y, 0), (x + math.cos(a) * 3.6, y + math.sin(a) * 3.6, 3.4 + chance(i, k) * 1.6), .5, .25, 'leaf', 412 + k % 2, shadow=False)
-    for x, y, h in ((20, 77, 2.2), (22, 79, 1.5), (95, 98, 2.4), (97.5, 97, 1.6), (66, 100, 1.8)):
+    for x, y, h in ((24, 84, 2.2), (26, 86, 1.5), (117, 122, 2.4), (119.5, 121, 1.6), (82, 129, 1.8)):
         s.post((x, y, 0), .55, h, 'canvas', 414)
         s.ball((x, y, h), (1.7, 1.7, 1.1), 'red', 415, look=lambda q, w, n: (np.where(q[..., 2] < -.1, None, np.where(noise(q[..., 0] * 3 + 9, q[..., 1] * 3 + 5, 1.) > .72, 'canvas', 'red')), .1))
     # stones
-    for x, y, r in ((90, 88, 4), (95, 85, 2.6), (24, 72, 2.4), (84, 100, 2.6), (72, 35, 1.8)):
+    for x, y, r in ((102, 126, 4), (107, 123, 2.6), (30, 76, 2.4), (134, 106, 2.6), (76, 38, 1.8)):
         s.ball((x, y, r * .3), (r * 1.2, r, r * .9), 'stone', 390 + int(r * 10))
     for shape in s.shapes:
         shape['at'], shape['size'] = shape['at'] * K, shape['size'] * K
@@ -246,7 +246,7 @@ def details(picture, part, seed=3):
     """grass blades, flowers and mushrooms, dot by dot, in the light that lies there"""
     rng = np.random.default_rng(seed)
     grass = lambda x, y: part[y, x] == GROUND and picture[y, x, 1] > picture[y, x, 0] * 1.02
-    for _ in range(6500):
+    for _ in range(10000):
         x, y = int(rng.integers(3, WIDE - 3)), int(rng.integers(4, TALL - 4))
         if not all(grass(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
             continue
@@ -267,7 +267,7 @@ def details(picture, part, seed=3):
 def scene(mood='night', power=1.):
     s = build()
     look = NIGHT if mood == 'night' else DAY
-    lights = [((FIRE[0] * K, FIRE[1] * K, 28), 190, 1.35 * power * (1 if mood == 'night' else .25), (1.05, .50, .08)), ((107 * K, 40 * K, 20 * K), 72, .8 if mood == 'night' else 0, (.9, .5, .1))]
+    lights = [((FIRE[0] * K, FIRE[1] * K, 28), 235, 1.35 * power * (1 if mood == 'night' else .25), (1.05, .50, .08)), ((133 * K, 50 * K, 20 * K), 72, .8 if mood == 'night' else 0, (.9, .5, .1))]
     picture, near, part = s.draw(COLOURS, lights, steps=(.20, .50, .90), **look)
     details(picture, part)
     return picture, near, part

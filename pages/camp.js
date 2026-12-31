@@ -1,16 +1,16 @@
 // The camp as a small stage seen at an angle. The pictures come from art/iso/camp.py. Uses town.js and effects.js.
-// Places on the ground are [x,y] as in camp.py: x runs down to the right, y down to the left. The fire is at 60,60.
-const STAGE={wide:480,tall:404,x:240,y:134,step:2.05,zoom:3},HEARTH=[60,60]
+// Places on the ground are [x,y] as in camp.py: x runs down to the right, y down to the left. The fire is at 74,74.
+const STAGE={wide:600,tall:462,x:300,y:134,step:2.05,zoom:3},HEARTH=[74,74]
 // Where each of the four stays, and the way there from the path at the lower right, around the logs and the fire.
-const ENTRY=[[108,63],[92,72],[77,77]]
-const SEATS={wizard:[[60,77],[41,77]],knight:[[77,45],[71,42]],cleric:[[77,45],[50,42]],ranger:[[77,58],[88,47]]}
+const ENTRY=[[136,82],[114,91],[93,93]]
+const SEATS={wizard:[[74,94],[50,92]],knight:[[94,56],[87,51]],cleric:[[94,56],[62,51]],ranger:[[94,60],[109,60],[110,76]]}
 // Who hides behind someone crouches on their far side, away from the fire or from the attackers.
 const HIDING=['hide','hide behind'],APART=9
 function cover(other,foes){
  const [x,y]=SEATS[other].at(-1),[a,b]=foes?PACK[0]:HEARTH,far=Math.hypot(x-a,y-b)
  return [x+(x-a)/far*APART,y+(y-b)/far*APART]
 }
-const PACK=[[97,80],[104,72],[88,92],[96,95]]
+const PACK=[[119,102],[128,93],[108,114],[120,116]]
 const STAGE_ART={},campers={}
 // Heroes who turn to face where they walk. In a -turns picture every row is a direction, clockwise on the sheet from
 // the front: S SE E NE N NW W SW. The columns are eight steps, standing with closed eyes, and sitting (SE and SW only).
@@ -65,7 +65,7 @@ function paintStanding(ctx,image,at,{flip=false,lying=false,lift=0}={}){
  const [X,Y]=onStage(at).map(Math.round),foot=.61237*STAGE.step*(at[0]+at[1])
  stageSpare||=document.createElement('canvas');stageSpare.width=W;stageSpare.height=H
  const spare=stageSpare.getContext('2d'),page=spare.createImageData(W,H)
- const far=STAGE.step*Math.hypot(at[0]-HEARTH[0],at[1]-HEARTH[1]),warm=Math.max(0,1-far/155)
+ const far=STAGE.step*Math.hypot(at[0]-HEARTH[0],at[1]-HEARTH[1]),warm=Math.max(0,1-far/190)
  const light=view.night?[.55,.55,.8].map((c,i)=>c*(1-.5*warm)+[.9,.78,.68][i]*warm):[1,1,1]
  const left=X-Math.floor(W/2),top=Y-H+1-lift
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
@@ -153,7 +153,7 @@ function paintStage(now){
   for(let i=0;i<420;i++){const y=(i*37+fall*.17)%STAGE.tall,x=(i*73+900-y*.35)%STAGE.wide;ctx.fillStyle=i%4?'#a9c3e688':'#d5e4f5bb';ctx.fillRect(Math.round(x),Math.round(y),1,i%4?6:9)}
   ctx.globalCompositeOperation='source-over'
  }
- if(view.night&&!view.weather)for(let i=0;i<16;i++){ctx.globalAlpha=still.matches?.6:Math.max(0,Math.sin(now/800+i*1.7));ctx.fillStyle='#d9f28a';ctx.fillRect(Math.round(60+chance(i)*350+Math.sin(now/1700+i)*8),Math.round(200+chance(i+9)*120+Math.cos(now/1300+i)*5),1,1)}
+ if(view.night&&!view.weather)for(let i=0;i<16;i++){ctx.globalAlpha=still.matches?.6:Math.max(0,Math.sin(now/800+i*1.7));ctx.fillStyle='#d9f28a';ctx.fillRect(Math.round(75+chance(i)*440+Math.sin(now/1700+i)*8),Math.round(225+chance(i+9)*150+Math.cos(now/1300+i)*5),1,1)}
  ctx.globalAlpha=1
 }
 // Bring everyone who is at the camp in, and let the others walk out.

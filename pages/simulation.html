@@ -52,7 +52,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <main>
 <div id="camp">
 <div class="row" id="look"><button data-look="camp" aria-pressed="true">Camp</button><button data-look="town" aria-pressed="false">Whole town</button><small id="away"></small></div>
-<canvas width="1440" height="1212" role="img" aria-label="The party in and around the camp"></canvas>
+<canvas width="1800" height="1386" role="img" aria-label="The party in and around the camp"></canvas>
 <div id="voices"></div>
 </div>
 <section>
@@ -254,7 +254,8 @@ for (const button of document.querySelectorAll('[data-look]')) button.onclick = 
   closeUp = button.dataset.look === 'camp'
   for (const other of document.querySelectorAll('[data-look]')) other.setAttribute('aria-pressed',other === button)
   const canvas = document.querySelector('canvas')
-  canvas.height = closeUp ? 1212 : 800
+  canvas.width = closeUp ? 1800 : 1440
+  canvas.height = closeUp ? 1386 : 800
   if (still.matches) paintNow(0)
 }
 byId('next').onclick = () => request('/sim/advance',{to:'next',...mind()})
