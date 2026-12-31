@@ -24,7 +24,7 @@ class Goal:
     done: str                   # "Wizard ..."
     fits: tuple[str, ...]
     needs: str                  # How it is reached, for someone choosing a goal.
-    measure: str                # study, train, food, explore, or what they must hold.
+    measure: str                # study, train, fish, make music, food, explore, or what they must hold.
     amount: int = 0
     held: dict = field(default_factory=dict)
     test: str = ""              # What is left to do after the hours.
@@ -49,8 +49,14 @@ GOALS = {
     "stone": Goal("lift the great stone", "lifted the great stone", ("Knight", "Ranger"),
                   "8 hours of training, then trying to lift it, which can fail", "train", 8*HOUR,
                   test="lift the great stone", place="training ground"),
+    "pike": Goal("catch the old pike of the river", "caught the old pike of the river", ("Ranger", "Wizard", "Knight"),
+                 "6 hours of fishing to learn its habits, then trying to land it, which can fail", "fish", 6*HOUR,
+                 test="land the old pike", place="river"),
+    "song": Goal("write a song about the party", "wrote a song about the party", ("Cleric", "Ranger", "Wizard"),
+                 "5 hours of making music, then performing it at the campfire, which can fail", "make music", 5*HOUR,
+                 test="perform the song about the party", place="camp"),
     "stores": Goal("bring 12 portions of food to camp", "brought 12 portions of food to camp", ("Cleric", "Knight", "Ranger"),
-                   "food gathered in the forest or bought at the market", "food", 12),
+                   "food gathered in the forest, caught in the river or bought at the market", "food", 12),
     "savings": Goal("save up 40 coins", "saved up 40 coins", ("Wizard", "Knight", "Cleric", "Ranger"),
                     "coins earned with work and not spent", "held", held=dict(coins=40)),
 }
@@ -63,7 +69,7 @@ def serves(goal, kind):
         return False
     wanted = GOALS[goal["key"]]
     if wanted.measure == "food":
-        return kind in ("gather", market.FOOD)
+        return kind in ("gather", "fish", market.FOOD)
     if wanted.measure == "held":
         return any(goal["held"][item] < amount and kind in (("work", "repair bridge") if item == "coins" else (SUPPLIES[item],))
                    for item, amount in wanted.held.items())

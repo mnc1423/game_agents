@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import attempting, celebrating, defending, driven, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sleeping, grieving, strain, visiting, watching
+from actions import attempting, boredom, celebrating, defending, driven, exploring, food, leisure, lost, market, medicine, money, potion, scarcity, searching, sleeping, grieving, strain, visiting, watching
 from motivation.goals import GOALS, serves
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness or hunger",
@@ -28,6 +28,10 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
     celebrating.KIND: f"{celebrating.MINUTES // 60} hours of music, food and people in town and the walk back to camp, lifts the mood, free, slightly tiring",
     exploring.KIND: f"get to know that part of the deep forest in {exploring.MINUTES // 60} hours and return to camp, tiring",
     attempting.KIND: f"{{test}}, {attempting.MINUTES} minutes. It can fail, more easily when tired or unsure of yourself",
+    leisure.FISH: f"sit at the river with a rod for 2 hours and return to camp, calming, brings home {leisure.CATCH} portion of food",
+    leisure.SWIM: "swim in the pool below the waterfall for an hour and return to camp, lifts the mood, slightly tiring",
+    leisure.DICE: "play for fun with the guests there for an hour, good company, lifts the mood, free",
+    leisure.MUSIC: "sing and play by the campfire for an hour, lifts the mood and eases sadness and stress",
     defending.PREPARE: "put up stakes and ropes for 90 minutes, helps those who defend the camp but does nothing if nobody is there to fight, tiring",
     defending.DEFEND: "fight the attackers together with anyone else who does, you will probably get hurt. The more people fight, the better the chance to drive them off",
     defending.HIDE: f"stay out of sight for {defending.SLOT} minutes and then decide again, probably unhurt, but the others fight without you",
@@ -77,8 +81,8 @@ def wording(kind, a):
     if goal := a.get("goal"):
         text = text.replace("{test}", GOALS[goal["key"]].test)
         if serves(goal, kind):
-            text += ". Counts toward your goal" + (", but only half as much while you are very hungry" if kind in ("study", "train") and a["hunger"] >= food.DRAIN_FROM else "")
-    text += driven.fact(a, kind)
+            text += ". Counts toward your goal" + (", but only half as much while you are very hungry" if kind in ("study", "train", "fish", "make music") and a["hunger"] >= food.DRAIN_FROM else "")
+    text += driven.fact(a, kind) + boredom.fact(a, kind)
     if kind == "sleep" and grieving.heavy(a) and a["sleepiness"] < sleeping.NIGHT_FROM:
         text += ". You are hardly sleepy"
     text += strain.fact(a, kind, GOALS[a["goal"]["key"]].place if a.get("goal") else None)

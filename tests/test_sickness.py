@@ -72,7 +72,7 @@ class Sickness(unittest.TestCase):
         self.change("Wizard", illness=60, sleepiness=0)
         offered = agent.options(self.db, "Wizard")
         self.assertEqual({k for k in offered if "@" in k},
-                         {"rest@camp", "rest@inn", "sleep@camp", "sleep@inn", "study@library"})
+                         {"rest@camp", "rest@inn", "sleep@camp", "sleep@inn", "study@library", "play dice@inn", "make music@camp"})
         missing = agent.impossible(self.db, "Wizard")
         self.assertIn("train: you are too sick until you recover a little", missing)
         self.assertIn("buy medicine: you are too sick until you recover a little", missing)

@@ -1,13 +1,13 @@
 """What someone means to do later today. Only they know, until they tell someone, and they may still change their mind."""
 import json
 
-from actions import lost, market, sleeping
+from actions import leisure, lost, market, sleeping
 from .events import Observation, at, phrase
 from .memory import ago
 
 # When each part of the day begins and ends, in hours.
 PARTS = {"afternoon": (sleeping.NOON, sleeping.EVENING), "evening": (sleeping.EVENING, sleeping.NIGHT)}
-KINDS = ("study", "train", "gather", "work", market.FOOD)
+KINDS = ("study", "train", "gather", "work", market.FOOD, *leisure.KINDS)
 # They think about it once a day, on the first occasion before this hour.
 UNTIL = 15
 NONE = "none"

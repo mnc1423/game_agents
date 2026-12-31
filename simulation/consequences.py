@@ -4,9 +4,9 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import (attempting, celebrating, defending, dining, driven, eating, exploring, food, gathering, helping, lost, market, medicine, money, potion, questing, resting, searching, shopping, sleeping, strain,
+from actions import (attempting, boredom, celebrating, defending, dining, driven, eating, exploring, food, gathering, helping, leisure, lost, market, medicine, money, potion, questing, resting, searching, shopping, sleeping, strain,
                      studying, training, visiting, watching, working)
-from . import goals, reviews, shortage
+from . import goals, reviews, routine, shortage
 from .clock import Clock, MOTIVATION_INTERVAL
 from .events import Event, Observation
 from .perception import nearby, perspective, save
@@ -15,9 +15,9 @@ ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": tr
               "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages,
               market.MEDICINE: shopping.medicine, medicine.KIND: medicine, market.POTION: shopping.potion, potion.KIND: potion, searching.KIND: searching, watching.KIND: watching,
               defending.PREPARE: defending.prepare, celebrating.KIND: celebrating,
-              exploring.KIND: exploring, attempting.KIND: attempting} | visiting.KINDS | lost.KINDS | defending.RESPONSES
+              exploring.KIND: exploring, attempting.KIND: attempting} | visiting.KINDS | leisure.KINDS | lost.KINDS | defending.RESPONSES
 # These end with the walk back to camp.
-ERRANDS = ("gather", *market.GOODS, searching.KIND, exploring.KIND, visiting.JOB, celebrating.KIND)
+ERRANDS = ("gather", *market.GOODS, searching.KIND, exploring.KIND, visiting.JOB, celebrating.KIND, leisure.FISH, leisure.SWIM)
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
 SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
 AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "sleep") + ")"
@@ -65,7 +65,7 @@ def apply_once(db: Connection, event: Event) -> bool:
             market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine",
             market.POTION: "went to the market for a healing potion", potion.KIND: "drank a healing potion",
             visiting.MEET: "listened to the traveler", visiting.TRINKET: f"bought a trinket for {money.count(visiting.PRICE)}",
-            visiting.JOB: "worked on the bridge", questing.KIND: "came back from the quest", celebrating.KIND: "went to the festival", defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", exploring.KIND: f"explored the {event.location}", attempting.KIND: "took the last step of a goal", lost.SHELTER: "sheltered in the forest",
+            visiting.JOB: "worked on the bridge", questing.KIND: "came back from the quest", celebrating.KIND: "went to the festival", defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", exploring.KIND: f"explored the {event.location}", leisure.FISH: "went fishing at the river", leisure.SWIM: "swam at the waterfall", leisure.DICE: "played dice at the inn", leisure.MUSIC: "made music at camp", attempting.KIND: "took the last step of a goal", lost.SHELTER: "sheltered in the forest",
             lost.CALL: "called out in the forest", lost.HOME: "tried to find the way home", lost.FORAGE: "found berries and roots in the forest"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
@@ -87,7 +87,7 @@ def prospect(db, actor):
     if not event:
         return view
     attributes = dict(view.attributes)
-    wear(attributes, event, view.minute)
+    wear(attributes, event, view.minute, routine.bored(db, actor, began(event)))
     return replace(view, attributes=attributes)
 
 
@@ -104,12 +104,14 @@ def finish(db, event, end, description):
         raise ValueError("unknown actor")
     profile = json.loads(saved[0])
     before, stock = profile.copy(), food.stock(db)
-    changes = wear(profile, event, end)
-    elapsed = end - int(event.event_id.rsplit(":", 1)[1])
+    changes = wear(profile, event, end, routine.bored(db, event.actor, began(event)))
+    elapsed = end - began(event)
     if event.kind == "gather":
         changes.append(f"camp food +{food.deposit(db, elapsed)}")
         if end >= event.minute:
             shortage.learn(db, event.actor, end, "scarce", event.location)
+    if event.kind == leisure.FISH and end >= event.minute:
+        changes.append(f"camp food +{food.store(db, leisure.CATCH)}")
     if event.kind == "work":
         wage = money.earned(elapsed)
         profile["coins"] += wage
@@ -144,16 +146,20 @@ def shop(db, profile, event, end):
     return [f"{market.GOODS[kind]} +{amount}", f"coins -{amount*cost}"]
 
 
-def wear(profile, event, end):
-    """Apply an activity's effects, in proportion when it ends early."""
-    started = int(event.event_id.rsplit(":", 1)[1])
+def began(event):
+    return int(event.event_id.rsplit(":", 1)[1])
+
+
+def wear(profile, event, end, bored):
+    """Apply an activity's effects, in proportion when it ends early. bored: what they were bored of when they began."""
+    started = began(event)
     changes = []
     effects = EFFECTS[event.kind]
     if event.kind == "rest" and event.minute-started > sleeping.BREAK_MINUTES:
         effects = resting.LEGACY_EFFECTS
     # Those who are badly hurt pay for hard work with their health.
     extra = strain.effects(profile, event.kind, event.location)
-    for more in (extra, driven.eases(profile, event.kind)):
+    for more in (extra, driven.eases(profile, event.kind), boredom.effects({"bored": bored}, event.kind)):
         effects = effects | {key: effects.get(key, 0) + delta for key, delta in more.items()}
     for key, delta in effects.items():
         old = profile[key]

@@ -205,7 +205,7 @@ class Goals(unittest.TestCase):
             sim.set_auto(db, False)
             db.execute("UPDATE meta SET value='1' WHERE key='autonomous'")
             sim.choose_next(db, "Wizard", mind)
-        self.assertEqual(mind.asked, [["spell", "herbs", "savings"]])
+        self.assertEqual(mind.asked, [["spell", "herbs", "pike", "song", "savings"]])
         self.assertEqual(goals.get(db, "Wizard")["key"], "herbs")
         self.assertEqual(sim.current(db, "Wizard").kind, "study")
 

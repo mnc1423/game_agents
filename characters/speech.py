@@ -4,7 +4,7 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import attempting, celebrating, defending, exploring, food, grieving, helping, lost, market, medicine, money, potion, questing, scarcity, searching, sickness, sleeping, visiting, watching, working
+from actions import attempting, celebrating, defending, exploring, food, grieving, helping, leisure, lost, market, medicine, money, potion, questing, scarcity, searching, sickness, sleeping, visiting, watching, working
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
@@ -42,7 +42,8 @@ DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training
     exploring.KIND: "exploring the forest", attempting.KIND: "taking the last step of a goal",
     defending.PREPARE: "preparing the camp's defenses", defending.DEFEND: "defending the camp", defending.HIDE: "hiding",
     defending.FLEE: "running to safety", watching.KIND: "keeping watch", searching.KIND: "searching for someone missing", lost.SHELTER: "sheltering", lost.CALL: "calling for help",
-    lost.HOME: "trying to find the way home", lost.FORAGE: "looking for something to eat"}
+    lost.HOME: "trying to find the way home", lost.FORAGE: "looking for something to eat",
+    leisure.FISH: "fishing", leisure.SWIM: "swimming", leisure.DICE: "playing dice", leisure.MUSIC: "making music"}
 
 
 def degree(value, word):
@@ -122,7 +123,8 @@ def today(db, actor, minute):
         exploring.KIND: "explored the forest", attempting.KIND: "took the last step of your goal",
         defending.PREPARE: "prepared the camp's defenses", defending.DEFEND: "defended the camp",
         defending.HIDE: "hid from an attack", defending.FLEE: "fled from an attack", watching.KIND: "kept watch at camp", searching.KIND: "searched the forest", lost.SHELTER: "sheltered in the forest", lost.CALL: "called for help",
-        lost.HOME: "tried to find the way home", lost.FORAGE: "looked for berries and roots"}
+        lost.HOME: "tried to find the way home", lost.FORAGE: "looked for berries and roots",
+        leisure.FISH: "went fishing", leisure.SWIM: "went swimming", leisure.DICE: "played dice", leisure.MUSIC: "made music"}
     parts = [f"drank {potion.count(length)}" if kind == potion.KIND else
              (helping.DONE[kind].format(partner) if kind in helping.DONE else
               verbs[kind] + (f" {'behind' if kind == defending.HIDE else 'with'} {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
@@ -187,6 +189,8 @@ def context(db, actor, partner=None):
         feelings.append("in a good mood" if a["mood"] > 65 else "in a bad mood")
     if a.get("grief", 0) >= 20:
         feelings.append("grieving")
+    feelings += [f"{degree(dull['level'], 'bored')} of {DOING[kind]} after {span(dull['minutes'])} of it in the last day"
+                 for kind, dull in sorted(a.get("bored", {}).items(), key=lambda item: -item[1]["level"])]
     body = [degree(a[k], word) + (" but without appetite" if k == "hunger" and not grieving.appetite(a) else "") for k, word in BODY.items() if a.get(k, 0) >= 20]
     if a["health"] < 50:
         body.append("badly hurt")

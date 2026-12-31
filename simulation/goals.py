@@ -7,7 +7,7 @@ from .events import Observation
 from .memory import ago
 
 GIVE_UP = "give up goal"
-PRACTICE = dict(study="study", train="training")
+PRACTICE = {"study": "study", "train": "training", "fish": "fishing", "make music": "practice"}
 
 
 def get(db, actor, key="goal"):
@@ -111,7 +111,7 @@ def worked(db, event, end, food):
         return
     wanted = GOALS[goal["key"]]
     gained = 0
-    if event.kind == wanted.measure in ("study", "train"):
+    if event.kind == wanted.measure in PRACTICE:
         gained = end - max(goal["since"], int(event.event_id.rsplit(":", 1)[1]))
         day, done = end//1440, practiced(goal, end)
         gained = min(DAILY-done, int(gained*TOGETHER) if event.target else gained)

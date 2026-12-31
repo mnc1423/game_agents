@@ -184,6 +184,17 @@ Without a model, characters plan what appeals to them most, and lean towards doi
 
 Without a model, illness, hunger and trust favor asking, and pride holds people back. Compassion, duty and friendship decide the answer.
 
+**Pastimes and boredom.** Nobody needs a pastime, but each one lifts the mood:
+
+- **Fish** at the river: two hours, calming, brings one portion of food to camp.
+- **Swim** at the waterfall: an hour, slightly tiring.
+- **Play dice** at the inn: an hour, eases loneliness.
+- **Make music** at camp: an hour, eases sadness and stress.
+
+The river and the waterfall are out of reach at night, in a storm, or for someone too sick, tired or hurt. Characters can invite each other and come to like a pastime more with one person than another.
+
+Studying, training, gathering, working and pastimes get dull. Three hours of one thing within the last day are fine. Every further hour adds 20 boredom, up to 100. An hour of any other pastime makes up for an hour. A bored character can go on, but it costs good mood and motivation. Their notes say so as part of their state, for example “bored of training after 6 hours of it in the last day”. What to do about it is up to them. The rules are in `actions/boredom.py` and `actions/leisure.py`.
+
 **Personal goals.** While NPCs choose their own activities, each works toward one goal at a time. It shows on their card.
 
 | Goal | Who | Needs | Last step |
@@ -194,7 +205,9 @@ Without a model, illness, hunger and trust favor asking, and pride holds people 
 | Know every part of the deep forest | Ranger | A trip to each of its 3 parts, one a day | |
 | Learn the book of remedies by heart | Cleric, Wizard | 8 hours of study | Recite it |
 | Lift the great stone | Knight, Ranger | 8 hours of training | Lift it |
-| Bring food to camp | Cleric, Knight, Ranger | 12 portions, gathered or bought | |
+| Catch the old pike of the river | Ranger, Wizard, Knight | 6 hours of fishing | Land it |
+| Write a song about the party | Cleric, Ranger, Wizard | 5 hours of making music | Perform it at the campfire |
+| Bring food to camp | Cleric, Knight, Ranger | 12 portions, gathered, caught or bought | |
 | Save up | Everyone | 40 coins | |
 
 - **Hours:** only 4 a day count. An hour together with someone counts as one and a half, for whoever has such a goal. Time still counts if the activity is cut short. It counts half for someone who starts it very hungry (70 or more).
@@ -214,7 +227,7 @@ Without a model, each takes the first goal that suits them, leans toward activit
 
 **Send bad news** brings a letter from home to one character. Only they know what it says, and they grieve for about five days. Others can see that they look downcast, but not why. They can offer to sit with them, which helps, and so does telling someone.
 
-**Random events** brings a storm about one day in seven, an illness about one day in ten, a disappearance or a food shortage about one day in twelve each, a thief about one day in fourteen, an attack about one day in twenty, a visitor or a job about one day in eight, and a festival or bad news about one day in fifteen. A disappearance never starts during a storm or an illness. It is off by default. The same save always gets the same events.
+**Random events** brings a storm about one day in seven, an illness about one day in ten, a disappearance or a food shortage about one day in twelve each, a thief about one day in fourteen, an attack about one day in twenty, a visitor or a job about one day in eight, and a festival or bad news about one day in fifteen. A disappearance never starts during a storm or an illness. It is on in a new game and can be turned off under **World**. Older saves keep their setting. The same save always gets the same events.
 
 **New game** resets the characters, relationships, clock and journal. It begins at 06:00 with everyone rested. It first copies your save to `backups/`. To go back, stop the dashboard and copy a backup over `campfire.sqlite3`.
 

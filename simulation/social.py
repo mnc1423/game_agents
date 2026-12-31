@@ -177,7 +177,7 @@ def pick(view, choice):
         why = "I need the coins more than they do."
     elif verb == "drop":
         why = f"I don't feel like {(plan.replace("buy", "buying") if plan.startswith("buy ") else {"train": "training", "dine": "dining", "repair bridge": "repairing the bridge",
-               "prepare defenses": "preparing defenses", "meet traveler": "meeting the traveler", "attend festival": "going to the festival", "explore": "exploring"}.get(plan, plan + "ing"))} with {other} any more."
+               "prepare defenses": "preparing defenses", "meet traveler": "meeting the traveler", "attend festival": "going to the festival", "explore": "exploring", "swim": "swimming", "play dice": "playing dice", "make music": "making music"}.get(plan, plan + "ing"))} with {other} any more."
     elif verb == "look" and plan in AIDS:
         why = f"I want to see if {other} still needs help."
     elif verb in ("keep", "look"):

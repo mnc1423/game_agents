@@ -115,6 +115,9 @@ def run(path, data, mind=None):
             except (OSError, sqlite3.Error) as exc:
                 raise ValueError(f"New game not started. Your save is unchanged. {exc}") from exc
             with closing(sqlite3.connect(world.DB)) as db:
+                # Days in which something can happen are the usual ones. The World tab turns it off.
+                with db:
+                    happenings.set_random(db, True)
                 return overview(db) | {"backup": f"backups/{backup.name}"}
 
     if path == "/sim/auto":

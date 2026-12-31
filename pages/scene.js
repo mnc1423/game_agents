@@ -25,7 +25,10 @@ function paintIcon(ctx,kind,center){
   'take medicine':['   kkkkk   ','   kbbbk   ','    kwk    ','   kwwwk   ','  kwwwwwk  ','  kwwwwwk  ','  kwwwwwk  ','  klllllk  ','   kkkkk   '],
   'drink potion':['    kkk    ','    kbk    ','    kwk    ','   kwwwk   ','  kwwwwwk  ','  krrwrrk  ','  krrrrrk  ','  krrrrrk  ','   kkkkk   '],
   'buy bandages':['  kkkkkkk  ',' kwwwwwwwk ','kwwwrrrwwwk','kwwwrrrwwwk','kwrrrrrrrwk','kwwwrrrwwwk','kwwwrrrwwwk',' kwwwwwwwk ','  kkkkkkk  '],
- }[{nurse:'tend',explore:'search','buy potion':'drink potion'}[kind]||kind]
+  fish:['           ','   kkkkk  k','  kssssskkk','ksswssssssk','kskwssssssk',' kssssskksk','  kkkkk  k ','           ','           '],
+  swim:['           ','  ww   ww  ',' wsswkwssw ','ws  sws  sw','           ','  ww   ww  ',' wsswkwssw ','ws  sws  sw','           '],
+  'play dice':['  kkkkkkk  ',' kwwwwwwwk ',' kwkwwwkwk ',' kwwwwwwwk ',' kwwwkwwwk ',' kwwwwwwwk ',' kwkwwwkwk ',' kwwwwwwwk ','  kkkkkkk  '],
+ }[{nurse:'tend','make music':'attend festival',explore:'search','buy potion':'drink potion'}[kind]||kind]
  if(!rows)return
  const colors={k:'#19192e',w:'#fff5cf',b:'#8a5a3c',r:'#9c3f3b',s:'#dce6f5',g:'#ffbe54',l:'#94cf67'}
  rows.forEach((row,j)=>[...row].forEach((n,i)=>{

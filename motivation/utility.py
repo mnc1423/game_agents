@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import attempting, celebrating, defending, dread, driven, grieving, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sickness, sleeping, strain, visiting, watching, weather
+from actions import attempting, boredom, celebrating, defending, dread, driven, grieving, exploring, food, leisure, lost, market, medicine, money, potion, scarcity, searching, sickness, sleeping, strain, visiting, watching, weather
 from motivation.goals import GOALS, serves
 
 IDLE_BELOW = 15
@@ -12,10 +12,12 @@ IDLE_BELOW = 15
 ERRAND = 60
 # Going where someone they keep away from was last seen, or where someone who asked for distance is. Sleep and food matter more.
 DISTANCE, UNWANTED = 40, 25
+# How much being bored of something holds them back from it.
+BORED_WEIGHT = .5
 # The pull of doing what they had planned for this part of the day.
 PLANNED = 15
 # Shared activities they can come to like more with one person than another. A meal is a meal, at camp or at the inn.
-SAME = dict(study="study", train="train", gather="gather", work="work", eat="eat", dine="eat", rest="rest") | {watching.KIND: "keep watch"}
+SAME = dict(study="study", train="train", gather="gather", work="work", eat="eat", dine="eat", rest="rest") | {watching.KIND: "keep watch"} | {kind: kind for kind in leisure.KINDS}
 # How much more an activity appeals when it serves their own goal. Buying supplies or work needs a stronger pull than a habit.
 GOAL_BONUS = dict(study=10, train=10, explore=0) | dict.fromkeys(("gather", market.FOOD, "work"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
 
@@ -232,12 +234,35 @@ def attempt(a):
     return dict(goal=45, personality=.2*a["courage"] + .2*a["confidence"], tired=-.6*max(a["fatigue"], a["sleepiness"], 100-a["energy"]))
 
 
+def fun(a):
+    """How much they need a change, from what they are bored of and how stressed they are."""
+    return dict(change=.4*max((dull["level"] for dull in a.get("bored", {}).values()), default=0) + .15*a["stress"], grief=-.3*a.get("grief", 0),
+                tired=-.3*max(a["fatigue"], a["sleepiness"], a["pain"], 100-a["energy"]), illness=-sickness.STUDY_WEIGHT*a.get("illness", 0))
+
+
+def fish(a):
+    return fun(a) | dict(personality=.25*a["patience"], interest=.15*a["adventure"], supplies=5 if a.get("food") is not None and a["food"] <= food.SHORT else 0)
+
+
+def swim(a):
+    return fun(a) | dict(personality=.1*a["courage"], interest=.3*a["adventure"])
+
+
+def dice(a):
+    return fun(a) | dict(personality=.35*a["sociability"], lonely=.15*a["loneliness"])
+
+
+def music(a):
+    return fun(a) | dict(personality=.2*a["sociability"] + .2*a["compassion"], feelings=.15*a["sadness"])
+
+
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
     market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
     market.POTION: buy_potion, potion.KIND: drink_potion,
     visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair, celebrating.KIND: celebrate, exploring.KIND: explore, attempting.KIND: attempt,
     defending.PREPARE: prepare, defending.DEFEND: defend, defending.HIDE: hide, defending.FLEE: flee,
+    leisure.FISH: fish, leisure.SWIM: swim, leisure.DICE: dice, leisure.MUSIC: music,
     searching.KIND: search, watching.KIND: watch, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home, lost.FORAGE: forage}
 
 
@@ -251,6 +276,8 @@ def score(view, action, recent) -> Score:
         parts["promise"] = ERRAND
     if (plan := a.get("plan")) and plan["kind"] == kind and plan["begins"] <= view.minute:
         parts["planned"] = PLANNED
+    if dull := a.get("bored", {}).get(kind):
+        parts["bored"] = -BORED_WEIGHT*dull["level"]
     if kind == "gather":
         # Someone already seen heading to the forest can cover a small shortage.
         parts["coverage"] = -food.FOREST_COVERAGE * sum(

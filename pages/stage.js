@@ -6,7 +6,7 @@ const extra=[...PARTY.flatMap(n=>[1,2,3,4].map(i=>n+'-walk-'+i).concat(n+'-sit')
 // Someone without these pictures stands or hops instead.
 for(const name of extra){const image=new Image();image.onload=()=>{art[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'}
 const BUSY=['train','attempt','defend','prepare defenses','repair bridge','work','quest']
-const SITTING=['rest','eat','dine','study','fed','bought','tended','nursed','comforted','take medicine','meet traveler','hide behind','shelter']
+const SITTING=['rest','eat','dine','study','fed','bought','tended','nursed','comforted','take medicine','meet traveler','hide behind','shelter','play dice','make music']
 // Every stage is shown at the same size in the middle of a picture of 600 x 484 dots, three canvas pixels each.
 const PAGE={wide:600,tall:484,zoom:3},STEP=2.05
 let stageName='camp',STAGE=STAGES.camp,HEARTH=STAGE.look,roomOf=null
@@ -195,14 +195,15 @@ function paintTucked(ctx,image,name){
  return [X+4,Y+8,18]
 }
 // Someone or something standing at a place, hidden where a thing of the camp is nearer, and lit by the fire at night.
-function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0,hop=0}={}){
+function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0,hop=0,sink=0}={}){
  const {width:W,height:H,data}=readDots(image)
  const [X,Y]=onStage(at).map(Math.round),foot=STEP*(.61237*(at[0]+at[1])+.5*(at[2]||0))
  stageSpare||=document.createElement('canvas');stageSpare.width=W;stageSpare.height=H
  const spare=stageSpare.getContext('2d'),page=spare.createImageData(W,H)
  const light=lightAt(at)
- const left=X-Math.floor(W/2),top=Y-H+1-lift-hop
- for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ const left=X-Math.floor(W/2),top=Y-H+1-lift-hop+sink
+ // Whoever swims is under water from the waist down.
+ for(let y=0;y<H-sink;y++)for(let x=0;x<W;x++){
   const i=4*(y*W+(flip?W-1-x:x))
   if(!data[i+3])continue
   const px=left+x,py=top+y
@@ -212,8 +213,9 @@ function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0,hop=0}={}){
  spare.putImageData(page,0,0)
  // The shadow lies on the floor, so whatever stands in front of the floor covers it. A bed on the ground has none.
  const wide=flat?0:Math.round(Math.min(11,W*.36)),high=3
+ if(sink){ctx.fillStyle='#e4f8fc99';for(let i=-9;i<=9;i++)if((i+99)%4)ctx.fillRect(X+i,Y+(Math.abs(i)<7?1:0),1,1)}
  ctx.fillStyle='#0b0e1755'
- if(!flat)for(let j=-high;j<=high;j++)for(let i=-wide;i<=wide;i++){
+ if(!flat&&!sink)for(let j=-high;j<=high;j++)for(let i=-wide;i<=wide;i++){
   const px=X+i,py=Y+j
   if((i/wide)**2+(j/high)**2>1||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||ground[py*STAGE.wide+px]>foot+.61237*2*j/STEP+2.5)continue
   ctx.fillRect(px,py,1,1)
@@ -312,7 +314,7 @@ function paintCamper(ctx,name,one,now){
  playSpell(one,still.matches?null:spell,time,{flip:left,image,lift})
  const feet=onStage([one.at[0]-over,one.at[1]-over]).map(Math.round)
  paintSpell(ctx,one,'back',...spell==='burst'?onStage(RAIDED[0]).map(Math.round):feet)
- const [x,y,high]=asleep&&stageName==='guestroom'?paintTucked(ctx,image,name):paintStanding(ctx,image,tucked?[one.at[0]+5,one.at[1]+5]:[one.at[0]+shake-over,one.at[1]-shake-over],{flip,flat:tucked,lift,hop})
+ const [x,y,high]=asleep&&stageName==='guestroom'?paintTucked(ctx,image,name):paintStanding(ctx,image,tucked?[one.at[0]+5,one.at[1]+5]:[one.at[0]+shake-over,one.at[1]-shake-over],{flip,flat:tucked,lift,hop,sink:doing==='swim'?19+Math.round(Math.sin(time/500)):0})
  if(spell==='burst')bursts.push(one)
  else paintSpell(ctx,one,'front',...feet)
  // Someone lying on the ground is not as high as their picture.

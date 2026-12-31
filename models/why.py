@@ -35,6 +35,7 @@ TOPICS = [
     ("hunger", "Hunger", STATE, r"^[\w ]*\bhungry$|^Only eating eases|^It keeps growing, also", r"hungry"),
     ("tired", "Tiredness", STATE, r"^[\w ]*\b(tired|sleepy)$|too tired or hurt to work", r": (you are )?too tired"),
     ("pain", "Pain and wounds", STATE, r"^[\w ]*\b(in pain|badly hurt)$", None),
+    ("bored", "Boredom", STATE, r"\bbored of ", None),
     ("time", "Time and place", SITUATION, r"^It is (night|morning|afternoon|evening),|^You are (at|in|on) ", r"the market is closed"),
     ("food", "Food at camp", SITUATION, r"^Food at camp|^When you last saw camp, food", r"camp stores|no food"),
     ("weather", "Weather", SITUATION, r"\bstorm|^Dark clouds|^Camp, the library and the inn|^If one breaks", r"\bstorm"),
@@ -52,7 +53,7 @@ TOPICS = [
 ]
 # A sentence that only makes sense together with the one before it.
 GOES_ON = r"^(It|They|Their|That|This|Anyone|Everyone|Nobody|Raiders|Two hours|You learned|You have told|You have heard|You do not know who|You are (not )?very hungry)\b"
-MENTIONS = {"illness": r"\b(sick|sickness|ill|illness|fever|medicine)\b", "hunger": r"\b(hungry|hunger|starv\w+)\b", "tired": r"\b(tired|sleepy|exhaust\w+|fatigue\w*)\b",
+MENTIONS = {"bored": r"\b(bor(ed|ing|edom)|dull|monoton\w+|tedious|change of pace|repetiti\w+)\b", "illness": r"\b(sick|sickness|ill|illness|fever|medicine)\b", "hunger": r"\b(hungry|hunger|starv\w+)\b", "tired": r"\b(tired|sleepy|exhaust\w+|fatigue\w*)\b",
             "pain": r"\b(pain|badly hurt)\b", "coins": r"\b(coins?|money|afford|broke)\b", "food": r"\b(food|portions?)\b", "weather": r"\b(storm|clouds?)\b",
             "goal": r"\bgoal\b", "feelings": r"\b(afraid|fear\w*|scared|terrified|shaken|panic\w*)\b", "promises": r"\b(promised?|owes?|debt|loan)\b"}
 URGENT = r"\bvery (hungry|sick|tired|sleepy|sad|angry|afraid|anxious|stressed)\b|badly hurt|too weak|is gone|storm is raging|under attack|due (today|now)|overdue"
@@ -66,7 +67,7 @@ def split(name, text):
 
 
 def owner(name, fact, number):
-    if name in ("Body", "Situation", "Coins"):
+    if name in ("Body", "Feelings", "Situation", "Coins"):
         for key, label, group, pattern, _ in TOPICS:
             if re.search(pattern, fact):
                 return key, label, group

@@ -4,7 +4,8 @@ from hashlib import sha256
 # Idle, rest, study, train, eat, gather, sleep, work, dine, buy food, buy bandages, buy medicine, take medicine, buy potion, drink potion,
 # search, shelter, call out, try to get home, keep watch,
 # prepare defenses, defend, hide, flee,
-# meet traveler, buy trinket, repair bridge, attend festival, explore, attempt, forage
+# meet traveler, buy trinket, repair bridge, attend festival, explore, attempt, forage,
+# fish, swim, play dice, make music
 ACTIONS = {
     "Wizard": (("Silence, at last.", "No spells pending."),
                ("A pause between spells.", "Still thinking."),
@@ -26,7 +27,7 @@ ACTIONS = {
                ("A ward here, a stake there.", "Preparation beats panic."), ("Stay behind the fire!", "That is quite enough of you."),
                ("Not a sound.", "Invisible would be ideal."), ("Retreat is also a strategy.", "To the inn. Quickly."),
                ("Go on. What did it look like?", "Implausible. Continue."), ("Charming. I shall take it.", "For someone in particular."),
-               ("Beams, angles, mud.", "Applied geometry."), ("Loud. Bright. Tolerable.", "The lanterns are rather clever."), ("Uncharted. Officially.", "A note for the map."), ("Now. For real.", "Theory ends here."), ("Roots. Regrettably.", "Edible, by most accounts.")),
+               ("Beams, angles, mud.", "Applied geometry."), ("Loud. Bright. Tolerable.", "The lanterns are rather clever."), ("Uncharted. Officially.", "A note for the map."), ("Now. For real.", "Theory ends here."), ("Roots. Regrettably.", "Edible, by most accounts."), ("The fish are winning.", "Patience, with a hook."), ("Cold. Bracingly so.", "Undignified, yet pleasant."), ("Probability favors me. Usually.", "Dice. Pure mathematics."), ("One tune. A short one.", "Slightly flat. Like the lute.")),
     "Knight": (("Who challenges me next?", "My record stands."),
                ("Even champions take breaks.", "Armor off for a spell."),
                ("I'll master this tactic.", "A chapter ahead!"),
@@ -47,7 +48,7 @@ ACTIONS = {
                ("Stakes up! Move!", "Let them come!"), ("Behind me!", "You picked the wrong camp!"),
                ("I hate this.", "Not my proudest hour."), ("Fall back!", "I'll be back for you!"),
                ("And then? Who won?", "I could have beaten that!"), ("I'll take it!", "Someone will like this."),
-               ("Heave!", "I'll carry that beam alone!"), ("Who wants to arm-wrestle?", "Now this is a feast!"), ("New ground! Mine!", "What's over that ridge?"), ("This is it!", "Watch closely. Once!"), ("Berries! Victory!", "A champion eats anything!")),
+               ("Heave!", "I'll carry that beam alone!"), ("Who wants to arm-wrestle?", "Now this is a feast!"), ("New ground! Mine!", "What's over that ridge?"), ("This is it!", "Watch closely. Once!"), ("Berries! Victory!", "A champion eats anything!"), ("The biggest one is mine!", "Bite already!"), ("Race you to the rocks!", "Ha! Freezing!"), ("Double six! Again!", "Best of nine!"), ("Everyone sing!", "Louder! Louder!")),
     "Cleric": (("Come sit with me.", "There's room by the fire."),
                ("A quiet moment, dear.", "I'll breathe slowly here."),
                ("Let's learn this remedy.", "A page on healing herbs."),
@@ -68,7 +69,7 @@ ACTIONS = {
                ("Let's make camp safe.", "One more rope here."), ("Leave my friends alone!", "Stay back!"),
                ("Please let it pass.", "Breathe. Just breathe."), ("Run, please run!", "To the inn, quickly!"),
                ("What a lovely story.", "You must be tired from the road."), ("I know who would love this.", "How pretty."),
-               ("Careful with that plank.", "People will be glad of this bridge."), ("Listen to that music.", "So many happy faces."), ("What grows here, I wonder?", "So quiet out here."), ("Deep breath. Now.", "I think I'm ready."), ("These are safe, I believe.", "Thank you, little bush.")),
+               ("Careful with that plank.", "People will be glad of this bridge."), ("Listen to that music.", "So many happy faces."), ("What grows here, I wonder?", "So quiet out here."), ("Deep breath. Now.", "I think I'm ready."), ("These are safe, I believe.", "Thank you, little bush."), ("How still the water is.", "No hurry at all."), ("The water is lovely.", "I feel lighter already."), ("Oh, I won? Sorry!", "Just one more round."), ("An old song from home.", "Sing along, if you like.")),
     "Ranger": (("Which trail next?", "Anything moving out there?"),
                ("Boots off for now.", "A quick stop here."),
                ("Where does this lead?", "Another map to conquer!"),
@@ -89,7 +90,7 @@ ACTIONS = {
                ("Trip wires! My favorite!", "Nobody walks in on us!"), ("Come and get it!", "Arrow number one!"),
                ("Shh! Not here!", "Up the tree I go!"), ("Nope! Nope! Nope!", "Catch me if you can!"),
                ("No way! Tell me more!", "I want to go there!"), ("Ooh, shiny! Mine!", "Got it before anyone else!"),
-               ("Race you across!", "Hammer time!"), ("Dance! Come on, dance!", "Best night ever!"), ("Never been here before!", "Oh, what's that?"), ("Here goes!", "No more practice!"), ("Snack time!", "Ooh, blackberries!")),
+               ("Race you across!", "Hammer time!"), ("Dance! Come on, dance!", "Best night ever!"), ("Never been here before!", "Oh, what's that?"), ("Here goes!", "No more practice!"), ("Snack time!", "Ooh, blackberries!"), ("Shh! A big one!", "Come on, bite!"), ("Cannonball!", "Under the falls we go!"), ("Come on, sixes!", "All in! For fun!"), ("This one has a chorus!", "Clap along!")),
 }
 
 REASONS = {
@@ -126,7 +127,7 @@ def line(name, kind, cause, key) -> str:
     action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep", "work", "dine", "buy food", "buy bandages", "buy medicine", "take medicine", "buy potion", "drink potion",
                                                        "search", "shelter", "call out", "try to get home", "keep watch",
                                                        "prepare defenses", "defend", "hide", "flee",
-                                                       "meet traveler", "buy trinket", "repair bridge", "attend festival", "explore", "attempt", "forage").index(kind)][index]
+                                                       "meet traveler", "buy trinket", "repair bridge", "attend festival", "explore", "attempt", "forage", "fish", "swim", "play dice", "make music").index(kind)][index]
     reasons = REASONS.get(name, {}) | dict(feelings=FEELINGS.get(name, {}).get(kind),
                                           hungry=("I'm hungry.", "Time to eat."),
                                           worried=("I'm worried.", "Someone is missing."),

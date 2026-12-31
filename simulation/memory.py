@@ -25,6 +25,10 @@ KINDS = {
     "train": (20, 1, "{a} trained with {b}", "You often train with {person}"),
     "study": (20, 1, "{a} studied with {b}", "You often study with {person}"),
     "rest": (20, 1, "{a} rested with {b}", "You often rest where {person} does"),
+    "fish": (20, 1, "{a} went fishing with {b}", "You often go fishing with {person}"),
+    "swim": (20, 1, "{a} went swimming with {b}", "You often go swimming with {person}"),
+    "play dice": (20, 1, "{a} played dice with {b}", "You often play dice with {person}"),
+    "make music": (20, 1, "{a} made music with {b}", "You often make music with {person}"),
     "clouds": (19, 0, "dark clouds were gathering", None),
     "absent": (60, 0, "{fact}", None),
     "searched": (60, 0, "{fact}", None),
@@ -225,7 +229,7 @@ def retold(actor, fact, me="you"):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "buy potion", "search", "pact", "keep watch", "fought", "prepare defenses", "meet traveler", "repair bridge", "letdown", "attend festival", "missed"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "buy potion", "search", "pact", "keep watch", "fought", "prepare defenses", "meet traveler", "repair bridge", "letdown", "attend festival", "missed", "fish", "swim", "play dice", "make music"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""

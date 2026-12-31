@@ -36,10 +36,10 @@ const STAGES={
   spots:{any:[[60,64],[74,60],[72,72],[88,74]],rest:[[64,82,4],[76,82,4],[50,52,2],[88,74]],shelter:Array(4).fill([50,52,2]),gather:[[83,46],[84,66],[92,94],[42,84]]},looks:{gather:[[74,40],[92,60],[100,86],[32,88]]}},
  waterfall:{label:'Waterfall',place:'waterfall',wide:536,tall:486,top:184,look:[46,56],warm:[],outside:true,logs:true,fireflies:true,entry:[[120,66]],
   fall:{x:23.3,from:46,to:66,high:43},stream:{way:t=>[50+7*Math.sin((2+62*t)/15),62+62*t],wide:6,glints:12,takes:9000},
-  spots:{any:[[86,56],[92,40],[80,96],[110,70]],rest:[[84,78,4],[94,78,4],[104,78,4],[110,70]]}},
+  spots:{any:[[86,56],[92,40],[80,96],[110,70]],rest:[[84,78,4],[94,78,4],[104,78,4],[110,70]],swim:[[72,62],[58,72],[66,52],[60,60]]},looks:{swim:[100,70]}},
  river:{label:'River',place:'river',wide:552,tall:475,top:164,look:[70,58],warm:[],outside:true,logs:true,fireflies:true,entry:[[124,102]],
   stream:{way:t=>[128*t,58+9*Math.sin(128*t/23)+2*Math.sin(128*t/7)],wide:15,glints:34,takes:16000},
-  spots:{any:[[80,86],[92,94],[60,90],[106,88]],rest:[[54,104,4],[64,104,4],[74,104,4],[92,94]]}},
+  spots:{any:[[80,86],[92,94],[60,90],[106,88]],rest:[[54,104,4],[64,104,4],[74,104,4],[92,94]],fish:[[72,81],[88,77],[58,86],[102,74]]},looks:{fish:[[72,58],[88,54],[58,62],[102,50]]}},
 }
 // Activities that share a spot.
 const SPOT_OF={forage:'gather','meet traveler':'meet','buy food':'food',buy:'food',feed:'food','buy medicine':'cures','buy bandages':'cures','buy potion':'cures'}

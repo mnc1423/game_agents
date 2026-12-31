@@ -60,7 +60,12 @@ const DOING={
  hide:(c,t,x,y,h)=>{if(t%2400<1600)sign(c,'mark',x,y-h-9)},
  quest:(c,t,x,y,h,hit)=>{if(hit??Math.sin(t/260)>.3)sign(c,'spark',x+7,y-h*.5);drift(c,t,'dust',x,y-1,{n:2,life:900,rise:3,wide:10})},
 }
-Object.assign(DOING,{forage:DOING.gather,dine:DOING.eat,fed:DOING.eat,bought:DOING.eat,nursed:DOING.tended,'take medicine':DOING.tended,'drink potion':DOING.tended,nurse:DOING.tend,comfort:DOING.comforted,flee:DOING.walk,'hide behind':DOING.hide,
+Object.assign(DOING,{'make music':DOING['attend festival'],fish:(c,t,x,y,h)=>{
+  // The rod, the line and a float that dips now and then.
+  const dip=t%5200<500?2:Math.round(Math.sin(t/700)),line=(ink,...at)=>{c.strokeStyle=ink;c.beginPath();c.moveTo(at[0]+.5,at[1]+.5);for(let i=2;i<at.length;i+=2)c.lineTo(at[i]+.5,at[i+1]+.5);c.stroke()}
+  line('#8a5a3c',x+5,y-h*.4,x+22,y-h*.75);line('#fff5cf88',x+22,y-h*.75,x+28,y-15+dip)
+  c.fillStyle='#fff5cf';c.fillRect(Math.round(x)+27,Math.round(y)-15+dip,3,1);c.fillStyle='#e8505b';c.fillRect(Math.round(x)+27,Math.round(y)-17+dip,3,2)
+ },swim:(c,t,x,y,h)=>drift(c,t,'drop',x-1,y-6,{n:5,life:1100,rise:12,wide:30,inks:{r:'#bfe6ff'}}),forage:DOING.gather,dine:DOING.eat,fed:DOING.eat,bought:DOING.eat,nursed:DOING.tended,'take medicine':DOING.tended,'drink potion':DOING.tended,nurse:DOING.tend,comfort:DOING.comforted,flee:DOING.walk,'hide behind':DOING.hide,
  'buy medicine':DOING['buy food'],'buy potion':DOING['buy food'],'buy bandages':DOING['buy food'],'buy trinket':DOING['buy food'],buy:DOING['buy food'],feed:DOING.eat,'prepare defenses':DOING.train,'repair bridge':DOING.train,attempt:DOING.train})
 // Health above the head, only while it matters: when hurt, in an attack, or drinking a potion.
 // The bars wait until everyone is painted, so nobody stands in front of one.

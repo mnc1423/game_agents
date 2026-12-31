@@ -31,9 +31,10 @@ class Agent(unittest.TestCase):
 
     def test_options(self):
         self.assertEqual(set(agent.options(self.save("Wizard"), "Wizard")), {"study@library", "train@training ground", "gather@forest", "work@inn", "wait",
-                                                                                "buy food@town", "buy bandages@town", "buy medicine@town", "buy potion@town"})
+                                                                                "buy food@town", "buy bandages@town", "buy medicine@town", "buy potion@town",
+                                                                                "play dice@inn", "make music@camp", "fish@river", "swim@waterfall"})
         hurt = agent.options(self.save("Wizard", health=10), "Wizard")
-        self.assertEqual(set(hurt), {"study@library", "rest@camp", "rest@inn", "wait"})
+        self.assertEqual(set(hurt), {"study@library", "rest@camp", "rest@inn", "wait", "play dice@inn", "make music@camp"})
         for case in (["Already there", True, 0], ["Walks in later", True, 0]):
             alone, db, _ = situation_saves(*BETRAYER, *case, decided=False)
             self.addCleanup(alone.close)

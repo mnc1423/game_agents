@@ -2,7 +2,7 @@
 import json
 from dataclasses import replace
 import world
-from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, potion, questing, searching, sickness, sleeping, training, visiting, watching, weather, working
+from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, leisure, lost, market, medicine, money, potion, questing, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, pull, regard, score
 from . import absence, apologies, attack, celebrations, companions, distance, favors, fear, goals, happenings, plans, quests, reviews, shortage, shouting, social, theft, visitors
@@ -563,7 +563,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                         freed = happenings.look_around(db, event)
                     elif event.kind == lost.HOME:
                         happenings.try_home(db, event)
-                    if event.kind in ERRANDS:
+                    if event.kind in ERRANDS or event.kind == attempting.KIND and event.location in weather.PARTS:
                         arrival = replace(event, event_id=event.event_id+":return", location="camp")
                         move(db, perspective(db, event.actor), arrival)
                         shortage.brought(db, event.actor, event.minute, stock, food.stock(db))
@@ -635,7 +635,7 @@ def overview(db) -> dict:
                                activity=busy.get(name), chatting=chatting.get(name), options=options,
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
-                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, potion.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else
+                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, potion.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND, *leisure.KINDS)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
                                reason=reasons.get(name), plan=(plans.current(db, name, minute) or {}).get("text"), favorites=companions.favorites(db, name, minute), quest=quests.card(db, name, minute),
                                **{key: attrs[key] for key in fields}))

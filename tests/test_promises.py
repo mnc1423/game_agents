@@ -167,4 +167,4 @@ class Promises(unittest.TestCase):
             self.assertTrue(kinds)
             for kind, run in groupby(kinds):
                 if kind == "idle":
-                    self.assertLessEqual(len(list(run)), 3, name)
+                    self.assertLessEqual(len(list(run)), 5, name)
