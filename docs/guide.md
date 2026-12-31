@@ -299,6 +299,21 @@ With Qwen3.5-9B, 33 of 82 decisions were steady enough to test:
 - **Reasons rarely tell.** Naming was checked for 24 facts that clearly changed a choice. The reason named 7 of them.
 - **Memory** hardly mattered in these everyday choices. In the invoice case below it decided everything, so this depends on the decision.
 
+### What remembering a refusal does
+
+`lab/invitations.py` asks whether a character who has refused someone before refuses again. Four pairs decide 24 times each with a different note about the past. With Qwen3.5-9B:
+
+| The note says | Yes, of 96 |
+|---|---|
+| Nothing | 31, and 27 when asked again |
+| How often they refused | 27 |
+| That, and that it was 1 hour ago | 7 |
+| That, and that it was 5 days ago | 12 |
+| That, 1 hour ago, and why | 7 |
+| That, 5 days ago, and why | 14 |
+
+The count alone changed little in total, though Knight said yes 9 times instead of 20. Naming the time made everyone refuse more, and a long time hardly softened it.
+
 ### How varied the days are
 
 `lab/days.py` plays some days on a copy of your save, or on a new game with `--fresh`, and reports the hours each character spent on every activity, the longest run of the same one, and the share of study and training. Only finished activities count. With a model ID that model decides, otherwise the scores do:
