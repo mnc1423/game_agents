@@ -99,9 +99,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 </main>
 <script src="/words.js"></script>
 <script src="/scene.js"></script>
-<script src="/backdrop.js"></script>
 <script src="/effects.js"></script>
-<script src="/town.js"></script>
 <script src="/places.js"></script>
 <script src="/stage.js"></script>
 <script>
@@ -169,7 +167,7 @@ function scene(state) {
   const characters = state.characters
   const canvas = document.querySelector('canvas')
   const places = ['Wizard','Knight','Cleric','Ranger']
-  showTown(canvas.getContext('2d'),state)
+  showState(canvas.getContext('2d'),state)
   shown = state
   showLooks()
   const voices = byId('voices')
@@ -256,7 +254,7 @@ async function send(path,data) {
 for (const button of document.querySelectorAll('[data-minutes]')) {
   button.onclick = () => request('/sim/advance',{minutes:Number(button.dataset.minutes),...mind()})
 }
-// The buttons above the picture: every place with how many are there, and the whole town.
+// The buttons above the picture: every place with how many are there.
 let shown = null
 for (const [name,label] of Object.entries(STAGES).map(([name,stage]) => [name,stage.label])) {
   const button = document.createElement('button')
@@ -283,7 +281,7 @@ function look(name, who) {
   const beds = guests(shown), again = stageName === 'guestroom' && name === 'guestroom'
   changeStage(name,shown,name === 'guestroom' ? who || beds[again ? (beds.indexOf(roomOf)+1)%beds.length : 0] || null : null)
   showLooks()
-  if (still.matches) paintNow(0)
+  if (still.matches) paintStage(0)
 }
 byId('next').onclick = () => request('/sim/advance',{to:'next',...mind()})
 byId('storm').onclick = () => request('/sim/event',{kind:'storm'})

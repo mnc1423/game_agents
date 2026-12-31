@@ -160,7 +160,7 @@ class Simulation(unittest.TestCase):
     def test_scene(self):
         conn = HTTPConnection(*self.server.server_address, timeout=5)
         self.addCleanup(conn.close)
-        for name, inside in (("scene", b"paintCamp"), ("backdrop", b"paintBackdrop"), ("effects", b"paintSigns"), ("town", b"showTown"), ("places", b"STAGES"), ("stage", b"paintStage")):
+        for name, inside in (("scene", b"paintCamp"), ("effects", b"paintSigns"), ("places", b"STAGES"), ("stage", b"showState")):
             conn.request("GET", f"/{name}.js")
             response = conn.getresponse()
             self.assertEqual(response.status, 200)

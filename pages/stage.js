@@ -1,4 +1,12 @@
-// One place as a small stage seen at an angle, with everyone who is there. Uses places.js, town.js and effects.js.
+// One place as a small stage seen at an angle, with everyone who is there. Uses scene.js, places.js and effects.js.
+const PARTY=['wizard','knight','cleric','ranger'],still=matchMedia('(prefers-reduced-motion: reduce)')
+let view={},painter=null,lastFrame=0
+const FOES={wolves:'wolf',bandits:'bandit'}
+const extra=[...PARTY.flatMap(n=>[1,2,3,4].map(i=>n+'-walk-'+i).concat(n+'-sit')),'bandit','bandit-walk-1','bandit-walk-2','bandit-walk-3','bandit-walk-4','wolf','traveler']
+// Someone without these pictures stands or hops instead.
+for(const name of extra){const image=new Image();image.onload=()=>{art[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'}
+const BUSY=['train','attempt','defend','prepare defenses','repair bridge','work','quest']
+const SITTING=['rest','eat','dine','study','fed','bought','tended','nursed','comforted','take medicine','drink potion','meet traveler','hide behind']
 // Every stage is shown at the same size in the middle of a picture of 600 x 484 dots, three canvas pixels each.
 const PAGE={wide:600,tall:484,zoom:3},STEP=2.05
 let stageName='camp',STAGE=STAGES.camp,HEARTH=STAGE.look,roomOf=null
@@ -15,10 +23,10 @@ let campers={}
 const TURNING=['knight','cleric'],TURN={wide:72,tall:70,top:4,foot:60,step:85,stand:[2,3,2,1,1,1,2,3],blink:8,sit:9},turned=new Map()
 let ground=null,floor=null,stageSpare=null
 for(const name of Object.keys(STAGES).flatMap(n=>[n+'-day',n+'-night',n+'-depth'])){
- const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintNow(0)};image.src='/art/'+name+'.png'
+ const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'
 }
 for(const name of TURNING){
- const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintNow(0)};image.src='/art/'+name+'-turns.png'
+ const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'-turns.png'
 }
 const stageArt=part=>STAGE_ART[stageName+part]
 const onStage=([x,y,z=0])=>[STAGE.wide/2+STEP*(x-y),STAGE.top+STEP*(x+y)/2-2.51*z]
@@ -90,7 +98,14 @@ function paintStanding(ctx,image,at,{flip=false,lying=false,lift=0}={}){
   const o=4*(y*W+x);for(let c=0;c<3;c++)page.data[o+c]=data[i+c]*light[c];page.data[o+3]=255
  }
  spare.putImageData(page,0,0)
- ctx.fillStyle='#0b0e1755';ctx.beginPath();ctx.ellipse(X,Y,lying?W*.42:Math.min(13,W*.36),lying?5:4,0,0,7);ctx.fill()
+ // The shadow lies on the floor, so whatever stands in front of the floor covers it.
+ const wide=Math.round(lying?W*.42:Math.min(13,W*.36)),high=lying?5:4
+ ctx.fillStyle='#0b0e1755'
+ for(let j=-high;j<=high;j++)for(let i=-wide;i<=wide;i++){
+  const px=X+i,py=Y+j
+  if((i/wide)**2+(j/high)**2>1||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||ground[py*STAGE.wide+px]>foot+.61237*2*j/STEP+2.5)continue
+  ctx.fillRect(px,py,1,1)
+ }
  ctx.drawImage(stageSpare,left,top)
  return [X,Y-lift,H]
 }
@@ -347,4 +362,21 @@ function showStage(state,first){
 function changeStage(name,state,room=null){
  stageName=name;STAGE=STAGES[name];HEARTH=STAGE.look;roomOf=room;ground=floor=null
  showStage(state,true)
+}
+function frame(now){
+ // About 20 pictures a second are enough for this art. The browser pauses this while the page is hidden.
+ if(now-lastFrame>45){lastFrame=now;paintStage(now)}
+ requestAnimationFrame(frame)
+}
+// Show a new state of the simulation.
+function showState(ctx,state){
+ const foes=state.attack&&state.attack!=='tracks'?FOES[state.foe]:null
+ // Attackers who are already there do not come running in again.
+ view={foes,stageSince:foes&&foes===view.foes?view.stageSince:undefined,night:state.dark,festival:state.festival!==null&&state.minute>=state.festival,quest:state.quest,weather:state.weather,guest:state.traveler}
+ const first=!painter
+ painter=ctx
+ if(stageName==='guestroom'&&!guests(state).includes(roomOf))roomOf=guests(state)[0]||null
+ showStage(state,first)
+ if(still.matches)paintStage(0)
+ else if(first)requestAnimationFrame(frame)
 }
