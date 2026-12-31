@@ -42,7 +42,7 @@ DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training
     exploring.KIND: "exploring the forest", attempting.KIND: "taking the last step of a goal",
     defending.PREPARE: "preparing the camp's defenses", defending.DEFEND: "defending the camp", defending.HIDE: "hiding",
     defending.FLEE: "running to safety", watching.KIND: "keeping watch", searching.KIND: "searching for someone missing", lost.SHELTER: "sheltering", lost.CALL: "calling for help",
-    lost.HOME: "trying to find the way home"}
+    lost.HOME: "trying to find the way home", lost.FORAGE: "looking for something to eat"}
 
 
 def degree(value, word):
@@ -120,7 +120,7 @@ def today(db, actor, minute):
         exploring.KIND: "explored the forest", attempting.KIND: "took the last step of your goal",
         defending.PREPARE: "prepared the camp's defenses", defending.DEFEND: "defended the camp",
         defending.HIDE: "hid from an attack", defending.FLEE: "fled from an attack", watching.KIND: "kept watch at camp", searching.KIND: "searched the forest", lost.SHELTER: "sheltered in the forest", lost.CALL: "called for help",
-        lost.HOME: "tried to find the way home"}
+        lost.HOME: "tried to find the way home", lost.FORAGE: "looked for berries and roots"}
     parts = [f"drank {potion.count(length)}" if kind == potion.KIND else
              (helping.DONE[kind].format(partner) if kind in helping.DONE else
               verbs[kind] + (f" {'behind' if kind == defending.HIDE else 'with'} {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]

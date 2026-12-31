@@ -56,7 +56,7 @@ class Missing(unittest.TestCase):
 
     def test_what_the_lost_can_do(self):
         self.lose()
-        self.assertEqual(set(agent.options(self.db, "Knight")), {f"{k}@{lost.PLACE}" for k in lost.KINDS})
+        self.assertEqual(set(agent.options(self.db, "Knight")), {f"{k}@{lost.PLACE}" for k in lost.KINDS if k != lost.FORAGE})
         self.change("Knight", potions=1)
         self.assertIn(f"drink potion@{lost.PLACE}", agent.options(self.db, "Knight"))
         with self.assertRaises(ValueError), self.db:
@@ -65,6 +65,16 @@ class Missing(unittest.TestCase):
             sim.start(self.db, lost.SHELTER, "Wizard")
         self.change("Knight", energy=5)
         self.assertNotIn(f"{lost.HOME}@{lost.PLACE}", agent.options(self.db, "Knight"))
+
+    def test_finding_something_to_eat(self):
+        self.lose()
+        self.change("Knight", hunger=80, energy=60)
+        with self.db:
+            sim.start(self.db, lost.FORAGE, "Knight")
+        sim.advance(self.db, START+lost.FORAGING)
+        self.assertEqual(self.attrs("Knight")["hunger"], 80+5-lost.FOUND)
+        self.assertIn("looked for berries and roots for 1 hour", " ".join(context(self.db, "Knight")["Today"]))
+        self.assertNotIn(f"{lost.FORAGE}@camp", agent.options(self.db, "Wizard"))
 
     def test_noticing_takes_waking_hours(self):
         self.change("Knight", location="camp")

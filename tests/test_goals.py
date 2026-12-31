@@ -77,6 +77,16 @@ class Goals(unittest.TestCase):
         self.do(db, "train")
         self.assertEqual(self.progress(db), 50)
 
+    def test_hunger_halves_it(self):
+        for hunger, hours in ((60, 2), (70, 1)):
+            db = self.save(hunger=hunger)
+            told = "until you eat, an hour counts only half" in self.notes(db)
+            self.assertEqual(told, hours == 1)
+            self.assertEqual("only half as much" in agent.options(db, "Wizard")["study@library"][0], told)
+            # Someone who gets very hungry on the way was told nothing, so it counts in full.
+            self.do(db, "study")
+            self.assertEqual(self.progress(db), hours*HOUR)
+
     def test_time_before_the_goal_does_not_count(self):
         db = self.save(key=None)
         with db:

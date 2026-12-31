@@ -1,7 +1,7 @@
 """Each NPC's own goal: chosen, worked on, set aside, reached or given up. Saved in meta, so it survives restarts."""
 import json
 
-from actions import attempting, exploring, lost, weather
+from actions import attempting, exploring, food as food_rules, lost, weather
 from motivation.goals import AGAIN, DAILY, GOALS, HOUR, PAUSE, SETBACK, STALLED, TOGETHER, chance, serves
 from .events import Observation
 from .memory import ago
@@ -115,6 +115,9 @@ def worked(db, event, end, food):
         gained = end - max(goal["since"], int(event.event_id.rsplit(":", 1)[1]))
         day, done = end//1440, practiced(goal, end)
         gained = min(DAILY-done, int(gained*TOGETHER) if event.target else gained)
+        # What counts is how hungry they were when they began, which is what they were told.
+        if profile(db, event.actor)["hunger"] - food_rules.AWAKE_RATE*(end-int(event.event_id.rsplit(":", 1)[1]))//HOUR >= food_rules.DRAIN_FROM:
+            gained //= 2
         goal["today"] = [day, done+max(0, gained)]
     elif wanted.measure == "food" and serves(senses(db, event.actor, profile(db, event.actor), end), event.kind):
         gained = food
@@ -191,7 +194,8 @@ def described(a, minute):
         text.append(f"What is left is to {wanted.test}.")
     elif wanted.test:
         text.append(f"After that you still have to {wanted.test}. An hour of {PRACTICE[wanted.measure]} together with someone counts as one and a half. "
-                    f"More than {DAILY//HOUR} hours a day do not help" + (", and today's are done." if goal["full"] else "."))
+                    f"More than {DAILY//HOUR} hours a day do not help" + (", and today's are done." if goal["full"] else ".")
+                    + (" You are too hungry to do it well: until you eat, an hour counts only half." if a["hunger"] >= food_rules.DRAIN_FROM and not goal["full"] else ""))
     text.append(f"You set this goal {ago(minute-goal['since'])}" + (
         "." if wanted.held else " and have not worked on it yet." if goal["last"] is None else f" and last worked on it {ago(minute-goal['last'])}."))
     return text

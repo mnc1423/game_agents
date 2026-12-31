@@ -45,7 +45,7 @@ def blocked(a):
 
 def strength(a, quest):
     """What one person adds: how fit and sure of themselves they are, and how much the cause means to them."""
-    return max(5, 30 + .4*a[quest.value] + .2*(a["confidence"]-50) + .1*(a["courage"]-50) - .3*a["fatigue"] - .3*(100-a["health"]))
+    return max(5, 30 + .4*a[quest.value] + .2*(a["confidence"]-50) + .1*(a["courage"]-50) - .3*a["fatigue"] - .3*(100-a["health"]) - .3*a.get("illness", 0))
 
 
 def odds(party, quest):

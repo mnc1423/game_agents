@@ -89,6 +89,21 @@ class Favors(unittest.TestCase):
         self.assertEqual((self.own(A), self.own(B)), ("", ""))
         self.assertIn("You paid Knight back", self.memories(A))
 
+    def test_a_potion_for_the_wounded(self):
+        self.assertNotIn("errand:potions@Knight", self.options(A))
+        self.set(A, health=15)
+        text = self.options(A)["errand:potions@Knight"][0]
+        self.assertIn("ask Knight to buy you a healing potion on a trip to town. You would owe them 8 coins. It heals up to 30 health. You cannot go to town for it yourself now", text)
+        self.ask("errand:potions", "accept:errand")
+        self.set(B, potions=1)
+        self.do("deliver:potions@Wizard", B)
+        self.assertEqual((self.value(A, "potions"), self.value(B, "potions")), (1, 0))
+
+    def test_what_a_loan_buys(self):
+        self.set(A, coins=2)
+        text = self.options(A)["borrow:coins@Knight"][0]
+        self.assertIn("A meal at the inn costs 4 and eases hunger. A dose of medicine costs 6 and only helps against illness", text)
+
     def test_refusing_an_errand(self):
         self.set(A, illness=60)
         self.ask("errand:medicine", "refuse:errand")

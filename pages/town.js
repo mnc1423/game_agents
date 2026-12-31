@@ -41,7 +41,7 @@ function follow(actor,now){
 }
 const BUSY=['train','attempt','defend','prepare defenses','repair bridge','work','quest']
 const SITTING=['rest','eat','dine','study','fed','bought','tended','nursed','comforted','take medicine','drink potion','meet traveler','hide behind']
-const ROAMING=['gather','explore','search','keep watch','try to get home']
+const ROAMING=['gather','explore','search','keep watch','try to get home','forage']
 const FIGHTING=['train','defend','quest','attempt'],HEALING=['tend','nurse'],PAUSE=900
 function moving(name,doing,time){
  if(!FIGHTING.includes(doing)&&!(name==='cleric'&&HEALING.includes(doing))||!MOVES[name]||!art[name+'-act-'+MOVES[name][0].length]?.naturalWidth)return null

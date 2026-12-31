@@ -66,7 +66,7 @@ def apply_once(db: Connection, event: Event) -> bool:
             market.POTION: "went to the market for a healing potion", potion.KIND: "drank a healing potion",
             visiting.MEET: "listened to the traveler", visiting.TRINKET: f"bought a trinket for {money.count(visiting.PRICE)}",
             visiting.JOB: "worked on the bridge", questing.KIND: "came back from the quest", celebrating.KIND: "went to the festival", defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", exploring.KIND: f"explored the {event.location}", attempting.KIND: "took the last step of a goal", lost.SHELTER: "sheltered in the forest",
-            lost.CALL: "called out in the forest", lost.HOME: "tried to find the way home"}.get(event.kind, event.kind)
+            lost.CALL: "called out in the forest", lost.HOME: "tried to find the way home", lost.FORAGE: "found berries and roots in the forest"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
     return True

@@ -2,19 +2,21 @@
 from contextlib import contextmanager
 import json
 
-from actions import market, money, sickness, weather
+from actions import market, money, potion, sickness, weather
 from motivation.goals import GOALS
 from motivation.utility import regard
 from .apologies import grievance
 from .events import Event, Observation
 from .helping import occupied, refusals
 from .memory import DAY, ago
-from .perception import nearby, record, save
+from .perception import nearby, perspective, record, save
 
 LOAN = 8
 # Someone with this many coins has enough for a meal or a dose of medicine.
 POOR = market.PRICES[market.MEDICINE]
 MOST_DEBTS = 2
+# Below this health they have a reason to want a healing potion.
+HURT = 50
 ERRAND_LASTS = 2 * DAY
 DUE = 3 * DAY
 LONGER = 2 * DAY
@@ -22,7 +24,7 @@ SOON = DAY
 # A debt can come up again after this long.
 AGAIN = 12 * 60
 UNPAID = 10
-GOODS = {"medicine": ("a dose of medicine", market.MEDICINE), "bandages": ("a roll of bandages", market.BANDAGES)}
+GOODS = {"medicine": ("a dose of medicine", market.MEDICINE), "bandages": ("a roll of bandages", market.BANDAGES), "potions": ("a healing potion", market.POTION)}
 # What someone can bring up, and the subject the other then has to answer.
 MOVES = {"errand": "errand", "borrow": "loan", "delay": "delay", "remind": "debt"}
 ACTS = ("deliver", "repay", "forgive")
@@ -103,15 +105,17 @@ def owe(db, debtor, creditor, amount, minute, why):
 
 
 def wants(db, actor):
-    """What someone has a reason to ask for: medicine when ill, and supplies for a goal."""
+    """What someone has a reason to ask for: medicine when ill, a potion when badly hurt or afraid, and supplies for a goal."""
     a = profile(db, actor)
     needed = {"medicine": 1} if a["illness"] >= sickness.VISIBLE else {}
+    if a["health"] < HURT or a["fear"] >= potion.FEAR_FROM:
+        needed["potions"] = 1
     row = db.execute("SELECT value FROM meta WHERE key=?", ("goal:"+actor,)).fetchone()
     goal = json.loads(row[0]).get("key") if row else None
     for item, amount in (GOALS[goal].held.items() if goal else ()):
         if item in GOODS:
             needed[item] = max(amount, needed.get(item, 0))
-    return [item for item, amount in needed.items() if a[item] < amount and not any(e["item"] == item for e in errands(db, asker=actor))]
+    return [item for item, amount in needed.items() if a.get(item, 0) < amount and not any(e["item"] == item for e in errands(db, asker=actor))]
 
 
 def around(db, actor):
@@ -314,9 +318,12 @@ def words(db, speaker, other, choice, minute):
     verb, _, item = choice.partition(":")
     if verb == "errand":
         return f"ask {other} to buy you {GOODS[item][0]} on a trip to town. You would owe them {money.count(price(item))}" + (
-            f". It helps you recover as much as {sickness.MEDICINE//sickness.ASLEEP} hours of sleep" if item == "medicine" and profile(db, speaker)["illness"] else "")
+            f". It helps you recover as much as {sickness.MEDICINE//sickness.ASLEEP} hours of sleep" if item == "medicine" and profile(db, speaker)["illness"] else
+            f". It heals up to {potion.HEALS} health" if item == "potions" else "") + (
+            ". You cannot go to town for it yourself now" if market.blocked(perspective(db, speaker), GOODS[item][1]) else "")
     if verb == "borrow":
-        return f"ask {other} to lend you {money.count(LOAN)}, enough for a dose of medicine or two meals at the inn, to pay back within {DUE//DAY} days"
+        return (f"ask {other} to lend you {money.count(LOAN)}, to pay back within {DUE//DAY} days. A meal at the inn costs {money.PRICE} and eases hunger. "
+                f"A dose of medicine costs {price('medicine')} and only helps against illness")
     if item == "errand":
         errand = {"accept": "say yes. You pay at the market, they owe you the price, and you give it to them when you next meet", "refuse": "say no"}
         return errand[verb]
@@ -371,8 +378,9 @@ def scores(db, view):
             verb, _, item = move.partition(":")
             if verb == "errand":
                 ill = item == "medicine" and a["illness"] >= sickness.VISIBLE
+                hurt = 20 + .5*(100-a["health"]) + .3*a["fear"]
                 able = not market.blocked(view, GOODS[item][1])
-                yield f"{move}@{other}", dict(need=20 + .7*a["illness"] if ill else 15, trust=.4*bond["trust"], pride=-.4*a["pride"], able=-40 if able else 0)
+                yield f"{move}@{other}", dict(need=20 + .7*a["illness"] if ill else hurt if item == "potions" else 15, trust=.4*bond["trust"], pride=-.4*a["pride"], able=-40 if able else 0)
             elif verb == "borrow":
                 need = 25 + .5*a["hunger"] + .3*a["illness"]
                 yield f"{move}@{other}", dict(need=need, trust=.4*bond["trust"], pride=-.5*a["pride"], alternative=-20)

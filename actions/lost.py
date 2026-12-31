@@ -3,7 +3,10 @@ from motivation.needs import Need
 from .base import Action
 
 PLACE = "deep forest"
-SHELTER, CALL, HOME = "shelter", "call out", "try to get home"
+SHELTER, CALL, HOME, FORAGE = "shelter", "call out", "try to get home", "forage"
+FORAGING, FOUND = 60, 25
+# Below this they have no reason to look for food.
+PECKISH = 25
 # They always struggle home in the end.
 LONGEST = 2 * 1440
 # One attempt to get home in this many succeeds.
@@ -36,7 +39,13 @@ class Choice:
 shelter = Choice(SHELTER, 180, dict(fatigue=-20, energy=15, sleepiness=-35, pain=-3), Need.REST)
 call = Choice(CALL, 60, dict(fatigue=4, energy=-3), Need.SAFETY)
 home = Choice(HOME, 120, dict(fatigue=15, energy=-15, pain=3), Need.SAFETY, 15)
-KINDS = {SHELTER: shelter, CALL: call, HOME: home}
+class Forage(Choice):
+    def propose(self, view, goal=None):
+        return super().propose(view, goal) if view.attributes["hunger"] >= PECKISH else ()
+
+
+forage = Forage(FORAGE, FORAGING, dict(hunger=-FOUND, fatigue=4, energy=-3), Need.SURVIVAL)
+KINDS = {SHELTER: shelter, CALL: call, HOME: home, FORAGE: forage}
 
 
 def hourly(node, storm):

@@ -214,6 +214,10 @@ def call_out(a):
     return dict(fear=.4*a["fear"], personality=25 + .2*a["sociability"])
 
 
+def forage(a):
+    return dict(hunger=1.2*a["hunger"] - food.EAT_FROM)
+
+
 def try_home(a):
     return dict(personality=20 + .3*a["courage"] + .2*a["adventure"], tired=-.5*max(a["fatigue"], 100-a["energy"]))
 
@@ -232,7 +236,7 @@ APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=
     market.POTION: buy_potion, potion.KIND: drink_potion,
     visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair, celebrating.KIND: celebrate, exploring.KIND: explore, attempting.KIND: attempt,
     defending.PREPARE: prepare, defending.DEFEND: defend, defending.HIDE: hide, defending.FLEE: flee,
-    searching.KIND: search, watching.KIND: watch, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home}
+    searching.KIND: search, watching.KIND: watch, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home, lost.FORAGE: forage}
 
 
 def score(view, action, recent) -> Score:

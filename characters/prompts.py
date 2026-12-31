@@ -15,7 +15,7 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
     market.BANDAGES: f"walk to the market and back in {market.TRIP_MINUTES} minutes with a roll of bandages you keep, costs "
                      f"{money.count(market.PRICES[market.BANDAGES])}, makes treating someone's wounds work much better",
     market.MEDICINE: f"walk to the market and back in {market.TRIP_MINUTES} minutes with a dose of medicine you keep, costs "
-                     f"{money.count(market.PRICES[market.MEDICINE])}, speeds up recovery from illness for you or someone you look after",
+                     f"{money.count(market.PRICES[market.MEDICINE])}, only helps against illness, your own or that of someone you look after",
     market.POTION: f"walk to the market and back in {market.TRIP_MINUTES} minutes with a healing potion you keep, costs "
                    f"{money.count(market.PRICES[market.POTION])}, heals up to {potion.HEALS} health when you drink it",
     potion.KIND: f"uses up one and heals up to {potion.HEALS} health in {potion.MINUTES} minutes",
@@ -33,6 +33,7 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
     defending.HIDE: f"stay out of sight for {defending.SLOT} minutes and then decide again, probably unhurt, but the others fight without you",
     defending.FLEE: "run away to safety, unhurt, but the others are left behind",
     lost.SHELTER: "rest under cover for 3 hours, eases tiredness and sleepiness",
+    lost.FORAGE: f"look for berries and roots for {lost.FORAGING} minutes, reduces hunger by {lost.FOUND}, slightly tiring",
     lost.CALL: "shout for help for an hour, anyone searching any part of the forest meanwhile will find you",
     lost.HOME: "walk for 2 hours looking for the way back, very tiring. It may work, or lead you to another part of the forest"}
 
@@ -76,7 +77,7 @@ def wording(kind, a):
     if goal := a.get("goal"):
         text = text.replace("{test}", GOALS[goal["key"]].test)
         if serves(goal, kind):
-            text += ". Counts toward your goal"
+            text += ". Counts toward your goal" + (", but only half as much while you are very hungry" if kind in ("study", "train") and a["hunger"] >= food.DRAIN_FROM else "")
     if (plan := a.get("plan")) and plan["kind"] == kind:
         text += f". You planned this for this {plan['text'].rsplit(' ', 1)[1]}"
     if kind in a.get("errands", ()):
@@ -88,6 +89,8 @@ def wording(kind, a):
         text = text.replace(f"{food.HARVEST} portions", f"only {scarcity.HARVEST} portion")
     if kind == market.FOOD and a.get("dear"):
         text = text.replace(money.count(market.PRICES[kind]), money.count(scarcity.PRICE))
+    if kind in ("eat", "dine") and a["hunger"] >= food.DRAIN_FROM:
+        text += ", which stops it from costing you energy and good mood"
     if kind == "eat" and a.get("pacts") and a["hunger"] < scarcity.PACT_HUNGER:
         text += f". You agreed with {' and '.join(a['pacts'])} not to do this until you are very hungry"
     return text

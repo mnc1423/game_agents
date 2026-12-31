@@ -301,6 +301,17 @@ def facts(quest):
             "The more people come and the fitter they are, the better it goes. If it fails, there is no pay and people get hurt.")
 
 
+def condition(db, actor):
+    """What setting out in their present state means, as far as it matters."""
+    from .helping import profile
+    a, text = profile(db, actor), ""
+    if a.get("illness", 0) >= 20:
+        text += " You are sick. That makes you weaker and success less likely, and illness only passes while you sleep or rest, not on the way."
+    if a["hunger"] >= food.VISIBLE:
+        text += f" You are hungry, and nobody eats on the way. It would be {MINUTES//60} hours until you can."
+    return text
+
+
 def leaving(group, minute):
     return ("today" if group["leaves"]//DAY == minute//DAY else "tomorrow") + f" at {LEAVES//60:02d}:00"
 
@@ -330,7 +341,7 @@ def words(db, speaker, other, choice, minute):
     if choice == MOVE:
         others = [n for n in group["members"] if n != speaker]
         coins = share(group | dict(members=group["members"] | {other: 0}), other)
-        return f"ask {other} to come with you{' and '+names(others) if others else ''} to {quest.aim}, {leaving(group, minute)}, for {money.count(coins)} each with that many people. Danger: {DANGER[quest.danger]}"
+        return f"ask {other} to come with you{' and '+names(others) if others else ''} to {quest.aim}, {leaving(group, minute)}, for {money.count(coins)} each with that many people. Danger: {DANGER[quest.danger]}" + (f".{condition(db, speaker)}".rstrip("."))
     if plan == "terms":
         wish = get(db, "terms")
         if verb == "refuse":
@@ -351,7 +362,7 @@ def asked(db, speaker, other, choices, minute):
         also = names((n for n in group["members"] if n != other), active(db, speaker))
         coins = share(group | dict(members=group["members"] | {speaker: 0}), speaker, members)
         return (f"{other} asked you to come along to {quest.aim}, {leaving(group, minute)}." + (f" {also} already agreed to come." if also else "")
-                + f" With {len(members)} people your share would be {money.count(coins)}. {facts(quest)}")
+                + f" With {len(members)} people your share would be {money.count(coins)}. {facts(quest)}{condition(db, speaker)}")
     if "accept:terms" in choices:
         wish = get(db, "terms")["choice"]
         return f"{other} will only come for {money.count(EXTRA)} more than an equal share." if wish == "more:quest" else f"{other} will only come if {wish[8:]} stays home."
@@ -365,7 +376,7 @@ def going(db, actor, coming, missing):
     quest = QUESTS[group["kind"]]
     return (f"The party is about to leave to {quest.aim}. Coming: you and {names((n for n in coming if n != actor), active(db, actor))}. "
             + "".join(f"{n}{' was' if why != 'changed their mind' else ''} {why} and stays behind. " for n, why in missing.items())
-            + f"With {len(coming)} people your share would be {money.count(share(group, actor, coming))}. {facts(quest)}")
+            + f"With {len(coming)} people your share would be {money.count(share(group, actor, coming))}. {facts(quest)}{condition(db, actor)}")
 
 
 def senses(db, actor, minute):

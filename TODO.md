@@ -21,7 +21,7 @@ Details are under [Next session](#next-session).
 
 1. [x] **Paint the camp** — Done with Nano Banana over our own 3D layout, without Blender. See [Continue on another computer](#continue-on-another-computer).
 2. [ ] **Eight directions for the Cleric** — Prepare her kit, then clean the five pictures and put her in the camp. Mage and Ranger follow.
-3. [ ] **Fix what went wrong in the Qwen run** — Medicine for hunger, lost while very hungry, very hungry but busy, hardly any errands, and going on patrol sick.
+3. [x] **Fix what went wrong in the Qwen run** — Medicine for hunger, lost while very hungry, very hungry but busy, and going on patrol sick. Errands need a longer run.
 4. [ ] **Finish the camp** — Festival look, live motion, and the new Knight in the whole-town view.
 5. [ ] **Tidy the code** — Split `chat`, test the camp page, shorten this list.
 
@@ -87,11 +87,11 @@ Written on 2026-12-31. The findings come from the three-day Qwen run (four saves
 
 **Behavior to fix**
 
-- [ ] **Medicine is not food** — Cleric borrowed coins "to buy medicine for my growing hunger". Say what medicine is for where it is offered.
-- [ ] **Lost while very hungry** — In two of four runs Knight got lost in the deep forest and was very hungry there with nothing to eat. Consider carrying a portion, or finding a little food there.
-- [ ] **Very hungry but doing something else** — With food on offer, Knight trained and Wizard went to work or bed. Look at these on the Why? page first. Pride or a promise may explain some.
-- [ ] **Errands hardly happen** — One was asked for in twelve days of play, and it was refused. Check how often an errand is offered at all.
-- [ ] **Going on a quest while ill** — Cleric and Wizard both went on patrol sick. Test whether they know what it may cost them.
+- [x] **Medicine is not food** — The options now say that medicine only helps against illness, and a loan names the price of a meal. Qwen named medicine for hunger in 3 of 12 tries before and in none of 12 after.
+- [x] **Lost while very hungry** — Someone lost can look for berries and roots. A hungry Knight did so in 9 of 12 tries.
+- [x] **Very hungry but doing something else** — Hunger had no effect on training, so ignoring it was reasonable. Practice now counts half while very hungry, and the notes say so. A very hungry Knight trained in 11 of 12 tries before and ate in 12 of 12 after.
+- [ ] **Errands hardly happen** — They could be asked for in 32 of 713 decisions and were chosen in none. They now also cover healing potions, and the option says when someone cannot go to town. Check in the next long Qwen run whether that is enough.
+- [x] **Going on a quest while ill** — Illness now lowers the chance of success, and they are told. With and without the change, a sick Cleric stayed home in 12 of 12 tries once the moment to leave came, so this does not explain the two sick patrols. Look at them again in the next long Qwen run.
 
 **Code to tidy**
 

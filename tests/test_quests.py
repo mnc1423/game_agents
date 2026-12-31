@@ -171,6 +171,17 @@ class Quests(unittest.TestCase):
             self.assertLessEqual(odds([fit, fit], quest), odds([fit]*3, quest))
         self.assertLess(odds([fit, fit], QUESTS["mine"]), odds([fit, fit], QUESTS["road"]))
 
+    def test_going_while_ill(self):
+        well = self.view(D)
+        self.assertLess(odds([well, well | dict(illness=60)], QUESTS["mine"]), odds([well, well], QUESTS["mine"]))
+        self.ask(B, "accept:quest")
+        self.assertNotIn("You are sick", quests.going(self.db, A, [A, B], {}))
+        with self.db:
+            change(self.db, A, illness=30, hunger=70)
+        text = quests.going(self.db, A, [A, B], {})
+        self.assertIn("illness only passes while you sleep or rest, not on the way", text)
+        self.assertIn("nobody eats on the way", text)
+
     def view(self, name):
         return dict(perspective(self.db, name).attributes)
 

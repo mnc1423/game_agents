@@ -21,7 +21,7 @@ They can stay, talk, offer or ask for help, or leave. Without a model, only a re
 
 Each waking hour adds 4 sleepiness. From 85, sleepiness drains energy and mood. At camp or the inn, a one-hour rest is an awake break that restores a little energy. People can take breaks together. Eight hours of sleep restores energy and health and relieves sleepiness, fatigue, stress and pain. Sleep is available from 30 sleepiness between 22:00 and 06:00, from 75 otherwise, or whenever fatigue reaches 80 or energy falls to 20. Night favors sleep, but hunger, injuries and personal priorities still matter. Sleepers miss events around them and cannot be interrupted by others.
 
-Hunger rises by 5 each waking hour and half as fast during sleep. From 70 it drains energy and mood. At 25 hunger an NPC can eat at camp for half an hour, using one portion and reducing hunger by 50. Two hours gathering in the forest brings back three portions. Camp starts with six and holds twenty. Away from camp, characters rely on the count they last saw.
+Hunger rises by 5 each waking hour and half as fast during sleep. From 70 it drains energy and mood, and practice for a personal goal counts half. At 25 hunger an NPC can eat at camp for half an hour, using one portion and reducing hunger by 50. Two hours gathering in the forest brings back three portions. Camp starts with six and holds twenty. Away from camp, characters rely on the count they last saw.
 
 Each NPC has their own coins and starts with 10. A two-hour shift at the inn pays 8 and is tiring. Leaving early pays for the time worked. A meal at the inn costs 4 coins, reduces hunger by 50 and uses no camp food. An NPC at the inn can pay for someone there who looks hungry, or ask someone to pay when they cannot afford a meal. The other may refuse, and both remember it. Nobody can see how many coins another NPC has. Without a model, characters work more when they have few coins and prefer camp food while it is in front of them.
 
@@ -47,7 +47,7 @@ Without a model, NPCs who know about the clouds are keener to gather food, and p
 
 **Someone goes missing** sends one character for a walk that ends badly. They fall and lose their way deep in the forest.
 
-- **The lost character** can shelter, call out or try to find the way home, which works one time in four. They get weaker each hour, but nobody dies. After two days they struggle home alone.
+- **The lost character** can shelter, call out, look for berries and roots (an hour, 25 less hunger) or try to find the way home, which works one time in four. They get weaker each hour, but nobody dies. After two days they struggle home alone.
 - **The others** only saw them leave. After 8 waking hours without a sighting they count someone as missing. They can ask each other when they last saw that person.
 - **A search** takes 90 minutes and covers one of three parts of the forest. It succeeds in the right part, or anywhere if the lost character is calling out. Searchers bring them back, and the rescue is remembered. An empty search is remembered too, and can be told.
 - **In a storm** nobody can search.
@@ -137,13 +137,13 @@ Without a model, characters plan what appeals to them most, and lean towards doi
 
 - **Forming a party:** a quest takes two to four people. Someone who knows of it asks others one at a time and becomes the leader. The one asked hears who else is coming, what they would earn and how dangerous it is.
 - **Answers:** yes, no, only for 6 coins more than an equal share, or only without someone they are keeping away from. The leader agrees to the condition or not. A no counts for a day.
-- **Setting out:** at 08:00 the next morning everyone hears who is there and decides once more. If someone stays behind, the others are asked again. Anyone asleep, too tired, sick or badly hurt cannot come. A storm or an attack delays it by a day, and nobody goes alone.
-- **The outcome** comes six hours later. More and fitter people do better, and so do those who care about the cause and are sure of themselves. Success pays and gives confidence. Failure pays nothing, hurts everyone and costs confidence. Nobody dies.
+- **Setting out:** at 08:00 the next morning everyone hears who is there and decides once more. If someone stays behind, the others are asked again. Anyone asleep, too tired, sick or badly hurt cannot come. Whoever is a little ill or hungry is told what that means on the way: they are weaker, illness only passes in bed, and nobody eats before they are back. A storm or an attack delays it by a day, and nobody goes alone.
+- **The outcome** comes six hours later. More and fitter people do better, illness makes them weaker, and so do those who care about the cause and are sure of themselves. Success pays and gives confidence. Failure pays nothing, hurts everyone and costs confidence. Nobody dies.
 - **Afterwards** they remember who came along and how it went, who backed out at the last moment, and who left without them.
 
 **Errands and debts.** Only the two people involved know about these, unless one of them tells someone.
 
-- **Errands:** someone who is ill, or whose goal needs supplies, can ask a companion to buy medicine or bandages. The buyer pays at the market and hands it over when they next meet. The other then owes them the price. An errand forgotten for two days costs trust, unless a storm is raging or it is no longer needed.
+- **Errands:** someone who is ill, badly hurt or very afraid, or whose goal needs supplies, can ask a companion to buy medicine, bandages or healing potions. The buyer pays at the market and hands it over when they next meet. The other then owes them the price. An errand forgotten for two days costs trust, unless a storm is raging or it is no longer needed.
 - **Loans:** someone with fewer than 6 coins can ask for 8. The other can lend them, give them to keep, or refuse.
 - **Paying back:** a debt is due after three days. Within a day of that, the debtor can ask for more time, at most twice.
 - **Unpaid debts** cost trust and cause resentment, and the debtor can apologize. The debt stays until it is paid or the other lets it go. Whoever is owed can ask for it once every 12 hours.
@@ -163,7 +163,7 @@ Without a model, illness, hunger and trust favor asking, and pride holds people 
 | Bring food to camp | Cleric, Knight, Ranger | 12 portions, gathered or bought | |
 | Save up | Everyone | 40 coins | |
 
-- **Hours:** only 4 a day count. An hour together with someone counts as one and a half, for whoever has such a goal. Time still counts if the activity is cut short.
+- **Hours:** only 4 a day count. An hour together with someone counts as one and a half, for whoever has such a goal. Time still counts if the activity is cut short. It counts half for someone who starts it very hungry (70 or more).
 - **The last step** takes an hour and can fail. Being rested, confident and having tried before help. A failure costs 4 hours of progress.
 - **Interruptions:** doing something else never erases progress. A goal can be given up after a day, and then its progress is lost.
 - **A new goal** comes up half a day after the last one ended, and the same one not for two weeks.
