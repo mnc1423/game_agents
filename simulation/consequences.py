@@ -4,7 +4,7 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import (attempting, celebrating, defending, dining, eating, exploring, food, gathering, helping, lost, market, medicine, money, potion, questing, resting, searching, shopping, sleeping,
+from actions import (attempting, celebrating, defending, dining, eating, exploring, food, gathering, helping, lost, market, medicine, money, potion, questing, resting, searching, shopping, sleeping, strain,
                      studying, training, visiting, watching, working)
 from . import goals, reviews, shortage
 from .clock import Clock, MOTIVATION_INTERVAL
@@ -151,6 +151,9 @@ def wear(profile, event, end):
     effects = EFFECTS[event.kind]
     if event.kind == "rest" and event.minute-started > sleeping.BREAK_MINUTES:
         effects = resting.LEGACY_EFFECTS
+    # Those who are badly hurt pay for hard work with their health.
+    extra = strain.effects(profile, event.kind)
+    effects = effects | {key: effects.get(key, 0) + delta for key, delta in extra.items()}
     for key, delta in effects.items():
         old = profile[key]
         if delta > 0 and key in MEDIUM:

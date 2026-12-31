@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sickness, sleeping, visiting, watching, weather
+from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sickness, sleeping, strain, visiting, watching, weather
 from motivation.goals import GOALS, serves
 
 IDLE_BELOW = 15
@@ -268,6 +268,8 @@ def score(view, action, recent) -> Score:
     if a.get("raid"):
         parts = {key: round(value) for key, value in parts.items() if round(value)}
         return Score(kind, sum(parts.values()), parts, action.place)
+    if harm := strain.effects(a, kind):
+        parts["strain"] = harm["health"] - harm["pain"]
     if a.get("storm") and action.place != view.location:
         parts["storm"] = -weather.STAY_IN
     if a.get("clouds") and kind in ("gather", market.FOOD):

@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sickness, sleeping, visiting, watching
+from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sleeping, strain, visiting, watching
 from motivation.goals import GOALS, serves
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness or hunger",
@@ -78,6 +78,7 @@ def wording(kind, a):
         text = text.replace("{test}", GOALS[goal["key"]].test)
         if serves(goal, kind):
             text += ". Counts toward your goal" + (", but only half as much while you are very hungry" if kind in ("study", "train") and a["hunger"] >= food.DRAIN_FROM else "")
+    text += strain.fact(a, kind)
     if (plan := a.get("plan")) and plan["kind"] == kind:
         text += f". You planned this for this {plan['text'].rsplit(' ', 1)[1]}"
     if kind in a.get("errands", ()):
