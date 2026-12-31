@@ -6,7 +6,7 @@ const extra=[...PARTY.flatMap(n=>[1,2,3,4].map(i=>n+'-walk-'+i).concat(n+'-sit')
 // Someone without these pictures stands or hops instead.
 for(const name of extra){const image=new Image();image.onload=()=>{art[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'}
 const BUSY=['train','attempt','defend','prepare defenses','repair bridge','work','quest']
-const SITTING=['rest','eat','dine','study','fed','bought','tended','nursed','comforted','take medicine','meet traveler','hide behind']
+const SITTING=['rest','eat','dine','study','fed','bought','tended','nursed','comforted','take medicine','meet traveler','hide behind','shelter']
 // Every stage is shown at the same size in the middle of a picture of 600 x 484 dots, three canvas pixels each.
 const PAGE={wide:600,tall:484,zoom:3},STEP=2.05
 let stageName='camp',STAGE=STAGES.camp,HEARTH=STAGE.look,roomOf=null
@@ -28,7 +28,7 @@ for(const name of Object.keys(STAGES).flatMap(n=>[n+'-day',n+'-night',n+'-dim',n
 }
 // The drawings of a -poses picture as [row,column]. They face the right and are mirrored for the left. Those with "away" are seen from behind.
 const POSE={sleep:[0,0],sit:[0,1],eat:[0,2],read:[0,3],'sit away':[1,0],care:[1,3],gather:[1,4],work:[1,5]}
-const POSED={sleep:'sleep',study:'read',tend:'care',nurse:'care',gather:'gather',work:'work',feed:'work',defend:'fight',train:'fight',attempt:'fight',quest:'fight'}
+const POSED={sleep:'sleep',study:'read',tend:'care',nurse:'care',gather:'gather',forage:'gather',work:'work',feed:'work',defend:'fight',train:'fight',attempt:'fight',quest:'fight'}
 const EATING=['eat','dine','fed','bought','take medicine','tended','nursed']
 // The eight steps of a fight in a -fight picture (row 0 from the front, row 1 from behind), a tenth of a second each. On guard they wait a little.
 const FIGHT=[0,0,0,0,0,1,2,2,3,4,5,5,6,7]

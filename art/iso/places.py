@@ -550,8 +550,77 @@ def basket(s, x, y, n):
 FOREST = [*[('berries', berries, x, y) for x, y in ((64, 34), (26, 66), (108, 34), (72, 76))], ('hollow-log', lambda s, x, y, n: log(s, (x, y, 3.6), (x + 18, y + 6, 3.6), 4.2, 82), 46, 74), ('basket', basket, 94, 70), ('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 86), 100, 77)]
 
 
-PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172))
-THINGS = dict(inn=INN, guestroom=GUESTROOM, market=MARKET, library=LIBRARY, training=TRAINING, forest=FOREST)
+def deepforest(s, side):
+    """No path anywhere: old trees close together, and one so old that it is hollow"""
+    def top(x, y):
+        bare = noise(x + 20, y + 70, 13) + (noise(x, y, 4) - .5) * .3 > .66
+        den = np.hypot(x - 46, y - 46) + (noise(x, y, 6) - .5) * 6 < 13
+        return np.where(den | bare, 'path', 'grass'), np.where(den | bare, -.12, -.16) + (noise(x, y, 8) - .5) * .4
+    land(s, side, top)
+    n = 100
+    for x, y, tall in ((8, 7, 78), (28, 5, 88), (50, 6, 74), (68, 8, 84), (88, 5, 72), (107, 8, 78), (5, 28, 84), (7, 50, 72), (6, 70, 82), (8, 91, 68), (78, 24, 60), (112, 27, 54), (24, 74, 52)):
+        pine(s, x, y, tall * .86, n); n += 10
+    # the hollow tree: a thick trunk that runs out into roots, with a dark opening towards the clearing
+    x, y = 34, 34
+    def bark(q, w, m, x=x, y=y):
+        a = np.arctan2(w[..., 1] - y, w[..., 0] - x)
+        hole = (np.abs(a - math.pi / 4) < .52 - .0010 * w[..., 2] ** 2) & (w[..., 2] < 20)
+        rim = (np.abs(a - math.pi / 4) < .68 - .0010 * w[..., 2] ** 2) & (w[..., 2] < 23)
+        moss = noise(a * 9 + 40, w[..., 2], 5) > .66
+        return np.where(hole, 'dark', np.where(moss & ~rim, 'leaf', 'bark')), np.where(hole, -.3, np.where(rim, .22, (np.sin(a * 17 + np.sin(w[..., 2] / 6)) > .5) * -.24))
+    s.post((x, y, 0), 11, 24, 'bark', n, look=bark)
+    s.limb((x, y, 22), (x + 1, y - 1, 50), 10.6, 7, 'bark', n, look=bark)
+    for a, far in ((-.5, 21), (.1, 19), (1.5, 19), (2.1, 21), (3.0, 18), (4.4, 18)):
+        s.limb((x + math.cos(a) * 8, y + math.sin(a) * 8, 6), (x + math.cos(a) * far, y + math.sin(a) * far, .4), 3.8, 1.2, 'bark', n)
+    for i in range(24):
+        u = i / 23
+        a, out = i * 2.4, 21 * math.sqrt(max(0, 1 - (2 * u - .8) ** 2 * .8))
+        s.ball((x + math.cos(a) * out, y + math.sin(a) * out, 46 + 27 * u), 7.6 + 3 * chance(i, x), 'leaf', n + 1 + i % 5,
+               look=lambda q, w, m: (np.full(q.shape[:2], 'leaf', object), (noise(w[..., 0] - w[..., 1] + 90, w[..., 2] * 1.6 - w[..., 0], 1.9) - .5) * .8 - .22))
+    n += 10
+    # a giant that fell long ago
+    log(s, (14, 108, 6.4), (58, 114, 6.4), 7, n)
+    for i in range(7):
+        s.ball((18 + i * 6, 108 + i * .8, 12.6), (4.6, 4, 1.8), 'leaf', n + 1)
+    n += 2
+    for x, y, r in ((97, 20, 6), (104, 24, 3.6), (110, 98, 5), (103, 104, 3), (70, 108, 3)):
+        s.ball((x, y, r * .3), (r * 1.2, r, r * .9), 'stone', n)
+        s.ball((x - .4, y - .4, r * .75), (r * .8, r * .7, r * .5), 'leaf', n + 1)
+    n += 2
+    for x, y, h in ((62, 105, 2.4), (65, 108, 1.6), (12, 100, 2.2), (92, 26, 2.4), (90, 28, 1.6), (112, 58, 2)):
+        s.post((x, y, 0), .7, h, 'canvas', n)
+        s.ball((x, y, h), (2, 2, 1.3), 'purple', n + 1, look=lambda q, w, m: (np.where(q[..., 2] < -.1, None, 'purple'), .1))
+    n += 2
+    for i, (x, y) in enumerate(((60, 24), (18, 58), (16, 96), (96, 40), (114, 44), (112, 76), (92, 112), (76, 114), (30, 92), (112, 112), (62, 16), (54, 94))):
+        for k in range(10):
+            a = k * .63 + i
+            s.limb((x, y, 0), (x + math.cos(a) * 6, y + math.sin(a) * 6, 3 + chance(i, k) * 3), .7, .3, 'pine' if k % 3 else 'leaf', n + k % 2, shadow=False)
+    return []
+
+
+def fern_bed(s, x, y, n):
+    """Branches and ferns laid down to sleep on"""
+    for i in range(26):
+        a, r = i * 2.4, 1.6 * math.sqrt(i)
+        cx, cy = x + math.cos(a) * r * 1.2, y + math.sin(a) * r * .9
+        s.limb((cx - 4, cy - 1.5 + chance(i, 2) * 3, .7 + chance(i, 3)), (cx + 4, cy + 1.5 - chance(i, 5) * 3, .9 + chance(i, 4)), .9, .5, ('leaf', 'pine', 'hay')[i % 3], 88 + i % 2)
+
+
+def mushrooms(s, x, y, n):
+    """Good ones to eat, on a rotten stump"""
+    s.post((x, y, 0), 4.8, 6, 'bark', 90, look=lambda q, w, m: (np.where(m[..., 2] > .9, 'wood', 'bark'), 0))
+    for i, (a, r, z, h, cap) in enumerate(((0, 0, 6, 3.6, 3), (1.2, 3.2, 6, 2.4, 2.2), (4, 3, 6, 2, 2), (.7, 6.6, 0, 3, 2.6), (2, 6.6, 0, 2, 2), (-.4, 6.6, 0, 2.2, 2.2))):
+        cx, cy = x + math.cos(a) * r, y + math.sin(a) * r
+        s.post((cx, cy, z), .9, h, 'canvas', 91)
+        s.ball((cx, cy, z + h), (cap, cap, cap * .6), 'gold', 92, look=lambda q, w, m: (np.where(q[..., 2] < -.1, None, 'gold'), -.1))
+
+
+DEEPFOREST = [('fern-bed', fern_bed, 50, 50), *[('mushrooms', mushrooms, x, y) for x, y in ((92, 60), (32, 88))], *[('berries', berries, x, y) for x, y in ((74, 40), (100, 86))],
+              ('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 86), 58, 82)]
+
+
+PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172), deepforest=(deepforest, 120, 186))
+THINGS = dict(inn=INN, guestroom=GUESTROOM, market=MARKET, library=LIBRARY, training=TRAINING, forest=FOREST, deepforest=DEEPFOREST)
 INDOORS = ('inn', 'guestroom', 'library')
 
 

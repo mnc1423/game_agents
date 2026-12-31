@@ -28,6 +28,9 @@ const STAGES={
   spots:{any:[[56,116],[68,116],[80,112],[92,104]],rest:[[57,112,4],[110,55,4],[67,112,4],[90,110]],train:[[82,40],[56,42],[84,74],[62,76]]},looks:{train:[[72,28],[48,32],[66,66],[24,74]]}},
  forest:{label:'Forest',place:'forest',wide:552,tall:483,top:172,look:[70,60],warm:[],outside:true,logs:true,fireflies:true,entry:[[126,61]],
   spots:{any:[[58,56],[84,60],[104,66],[38,56]],rest:[[48,77,4],[106,77,4],[62,85,4],[117,77,4]],gather:[[73,40],[117,42],[34,72],[80,80]]},looks:{gather:[[64,34],[108,34],[26,66],[94,70]]}},
+ // Only one person at a time is lost here, so everyone's shelter is the same bed of ferns by the hollow tree.
+ deepforest:{label:'Deep forest',place:'deep forest',wide:518,tall:480,top:186,look:[60,60],warm:[],outside:true,logs:true,fireflies:true,entry:[[118,66]],
+  spots:{any:[[60,64],[74,60],[72,72],[88,74]],rest:[[64,82,4],[76,82,4],[50,52,2],[88,74]],shelter:Array(4).fill([50,52,2]),gather:[[83,46],[84,66],[92,94],[42,84]]},looks:{gather:[[74,40],[92,60],[100,86],[32,88]]}},
 }
 // Activities that share a spot.
-const SPOT_OF={'meet traveler':'meet','buy food':'food',buy:'food',feed:'food','buy medicine':'cures','buy bandages':'cures','buy potion':'cures'}
+const SPOT_OF={forage:'gather','meet traveler':'meet','buy food':'food',buy:'food',feed:'food','buy medicine':'cures','buy bandages':'cures','buy potion':'cures'}

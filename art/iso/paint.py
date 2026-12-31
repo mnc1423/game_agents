@@ -80,6 +80,9 @@ STAGES = dict(
         ((55, 77, 4), 'a hollow fallen log with moss and small red mushrooms beside it'), ((94, 70, 5), 'a tree stump with a basket full of berries'), ((64, 34, 5), 'a bush with red berries'), ((26, 66, 5), 'a bush with red berries'),
         ((108, 34, 5), 'a bush with red berries'), ((72, 76, 4), 'a bush with red berries'), ((97, 49, 2), 'small red mushrooms'), ((115, 106, 2), 'grey stones with a little moss'), ((36, 102, 2), 'a grey stone with a little moss'),
         ((20, 8, 34), 'tall trees: ' + WOODS), ((64, 8, 32), 'tall trees: ' + WOODS), ((110, 8, 30), 'tall trees: ' + WOODS), ((8, 38, 30), 'trees: ' + WOODS), ((40, 36, 24), 'an old oak: ' + WOODS), ((86, 30, 24), 'a pine: ' + WOODS), ((8, 76, 28), 'a pine: ' + WOODS), ((14, 118, 20), 'a pine: ' + WOODS)]),
+    deepforest=(186, 'Ground: dark moss, roots, fallen needles and leaves, no path, a cut edge of brown soil.', [
+        ((34, 34, 12), 'a very old tree with a dark hollow in its trunk'), ((36, 111, 6), 'a huge fallen trunk with moss'), ((97, 20, 4), 'boulders with moss'), ((62, 105, 2), 'small purple mushrooms'),
+        ((28, 5, 36), 'tall pines: ' + WOODS), ((68, 8, 36), 'tall pines: ' + WOODS), ((107, 8, 32), 'tall pines: ' + WOODS), ((6, 50, 32), 'tall pines: ' + WOODS), ((6, 91, 30), 'tall pines: ' + WOODS)]),
 )
 
 
