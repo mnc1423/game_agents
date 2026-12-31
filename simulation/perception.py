@@ -4,7 +4,7 @@ import json
 
 from actions import food, helping, market, weather
 from motivation.utility import regard
-from . import absence, attack, celebrations, goals, letters, reviews, shortage, theft, visitors
+from . import absence, attack, celebrations, goals, letters, noticing, reviews, shortage, theft, visitors
 from .clock import Clock
 from .memory import KINDS, warmth
 from .events import Event, Observation, Perspective, perceive, whereabouts
@@ -21,7 +21,7 @@ def asleep(db, name):
 
 
 def save(db, name, observation):
-    if asleep(db, name):
+    if observation.kind != "starved" and asleep(db, name):
         return
     if observation.kind == "whereabouts":
         db.execute("DELETE FROM observations WHERE observer=? AND subject=? AND kind='whereabouts'",
@@ -69,7 +69,10 @@ def part(db, observer, subject, place, event, view):
         save(db, observer, Observation(key, minute, "seen", "whereabouts", subject, None, place,
                                        whereabouts(subject, place)))
     if visible:
+        db.execute("DELETE FROM meta WHERE key=?", (f"clear:{observer}:{subject}",))
         save(db, observer, Observation(key, minute, "seen", "signs", subject, None, view.location, json.dumps(visible)))
+    else:
+        db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (f"clear:{observer}:{subject}", minute))
 
 
 def move(db, view, event):
@@ -88,6 +91,9 @@ def move(db, view, event):
         absence.saw(db, view.actor, [n for n in witnesses if n != view.actor], view.minute, view.location)
         absence.saw(db, view.actor, [n for n in occupants if n != view.actor], view.minute, place)
         for name in occupants:
+            if name != view.actor:
+                noticing.meet(db, view.actor, name, view.minute)
+                noticing.meet(db, name, view.actor, view.minute)
             if name != view.actor and not asleep(db, name):
                 absence.saw(db, name, [view.actor], view.minute, place)
     db.execute("UPDATE characters SET profile=json_set(profile,'$.location',?) WHERE name=?",
@@ -122,7 +128,7 @@ def tell(db, teller, listener, observation_id):
         SELECT event_id,minute,kind,subject,other,place,fact FROM observations
         WHERE observer=? AND id=?
     """, (teller, observation_id)).fetchone()
-    if not row or row[2] not in KINDS or teller == listener or not db.execute("""
+    if not row or row[2] == "starved" or row[2] not in KINDS or teller == listener or not db.execute("""
         SELECT 1 FROM characters a JOIN characters b
         ON json_extract(a.profile,'$.location')=json_extract(b.profile,'$.location')
         WHERE a.name=? AND b.name=?
@@ -194,6 +200,8 @@ def perspective(db, actor):
     from . import companions, distance, favors, fear, plans, quests
     if fear.shaken(db, actor, attrs, minute):
         attrs["shaken"] = True
+    if hungry := fear.starved(db, actor, attrs, minute):
+        attrs["starved"] = hungry
     if scares := fear.places(db, actor, attrs, minute):
         attrs["dread"] = scares
     attrs.update(quests.senses(db, actor, minute))

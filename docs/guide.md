@@ -23,6 +23,10 @@ Each waking hour adds 4 sleepiness. From 85, sleepiness drains energy and mood. 
 
 Hunger rises by 5 each waking hour and half as fast during sleep. From 70 it drains energy and mood, and practice for a personal goal counts half. At 25 hunger an NPC can eat at camp for half an hour, using one portion and reducing hunger by 50. Two hours gathering in the forest brings back three portions. Camp starts with six and holds twenty. Away from camp, characters rely on the count they last saw.
 
+**Looking ahead.** Characters who are awake know up to two things that are coming, the most urgent first: hunger or sleepiness that will start to wear them down within six hours, too few meals at camp for everyone, and the market opening or closing within three hours if they could go there. The notes only state these facts. What to do about them is up to the character.
+
+After six straight hours at 70 hunger or more, even asleep, a person remembers going very hungry. For three days they feel uneasy about running out of food and can eat at camp even when full. Only they know the feeling. Another spell counts after they eat.
+
 Each NPC has their own coins and starts with 10. A two-hour shift at the inn pays 8 and is tiring. Leaving early pays for the time worked. A meal at the inn costs 4 coins, reduces hunger by 50 and uses no camp food. An NPC at the inn can pay for someone there who looks hungry, or ask someone to pay when they cannot afford a meal. The other may refuse, and both remember it. Nobody can see how many coins another NPC has. Without a model, characters work more when they have few coins and prefer camp food while it is in front of them.
 
 The **town** is a 90-minute round trip. Its market opens from 06:00 to 18:00 and refills every morning with 8 portions of food, 2 rolls of bandages, 2 doses of medicine and 2 healing potions.
@@ -199,6 +203,8 @@ With scores or a model, characters can talk, agree to do something together, and
 ### Memory
 
 Characters use sightings for four hours when deciding where to go. Each remembers episodes they experienced, witnessed or heard about. Small moments fade over days, while betrayals and rescues stay vivid. Repeated personal experiences over the last 30 days can form an impression. Recent experiences also affect how welcome someone’s company feels. Characters draw these memories from their own observations whenever they need them.
+
+When two characters meet again, each can notice how the other looks different from when they parted up to two days ago. For the first hour together, their notes say so, for example that a friend looked sick before and no longer does. They compare only what they saw themselves.
 
 ## Relationships and persistent state
 

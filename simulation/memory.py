@@ -68,6 +68,7 @@ KINDS = {
     "attend festival": (40, 1, "{a} went to the festival with {b}", "You often celebrate with {person}"),
     "leftout": (30, -1, "{b} went to the festival without asking {a}", (None, "{person} keeps leaving you out")),
     "stoodup": (40, -1, "{a} did not come to the festival with {b} as agreed", (None, "{person} keeps letting you down")),
+    "starved": (40, 0, "{fact}", None),
     "mauled": (80, 0, "{fact}", None),
     "clung": (35, 1, "{a} hid behind {b}, frightened", ("{person} often hides behind you when frightened", "You often hide behind {person} when frightened")),
     "wasted": (30, 0, "{fact}", None),
@@ -100,7 +101,7 @@ KINDS = {
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts, stated elsewhere while they matter.
-PASSING = ("quest", "questgone", "plan", "space", "clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
+PASSING = ("starved", "quest", "questgone", "plan", "space", "clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440

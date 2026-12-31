@@ -498,6 +498,7 @@ def advance_to_event(db, clock, until):
             for name, node in world.load(db).nodes.items():
                 previous = node.copy()
                 fade(node, after-60, after)
+                fear.hungry(db, name, previous, node, after)
                 food.hourly(db, name, node, name in sleepers)
                 if name not in sleepers:
                     sleeping.hourly(node)

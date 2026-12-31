@@ -28,7 +28,7 @@ People do things that make no sense when a feeling is strong. The rule for all o
 | Fear after a bad wound | Hide behind a friend, as in the reference video | Built. With Qwen, Wizard did it in 13 of 16 tries after an attack |
 | Fear after a bad wound | Hide although the attack is over, or refuse to sleep alone | Hiding in peace, sleeping near someone |
 | Fear of a place | Stay out of the forest where they got lost, even when hungry | Built. With Qwen, hungry characters went there in 0 of 48 tries, and in 5 of 48 without the memory. Few went either way |
-| Having starved | Eat when full, or hide food from the others | Eating when not hungry, a private store |
+| Having starved | Eat when full, or hide food from the others | Eating when full is built. With Qwen, two full characters ate anyway in 5 of 24 tries. Missing: a private store |
 | Having been robbed | Count their coins again and again, or accuse someone without proof | Checking belongings, accusing on a feeling |
 | Grief | Stay in bed, forget to eat, or work without a break | Grief that dulls hunger, or work while exhausted |
 | Anger | Start a quarrel, or train until they get hurt | Partly built: training below 50 health costs health and adds pain. Not tied to anger yet |

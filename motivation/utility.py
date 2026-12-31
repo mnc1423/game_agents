@@ -70,6 +70,8 @@ def train(a):
 
 def eat(a):
     parts = dict(hunger=food.EAT_URGENCY * a["hunger"] - food.EAT_FROM)
+    if a.get("starved"):
+        parts["starved"] = a["starved"]["weight"]
     if a.get("scarce") or a.get("dear"):
         # The hungrier they are, the less they hold back for the others.
         parts["leave"] = -(scarcity.COMPASSION_WEIGHT*a["compassion"] + scarcity.DUTY_WEIGHT*a["duty"]) * (100-a["hunger"])/50

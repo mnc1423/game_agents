@@ -92,6 +92,14 @@ def wording(kind, a):
         text = text.replace(money.count(market.PRICES[kind]), money.count(scarcity.PRICE))
     if kind in ("eat", "dine") and a["hunger"] >= food.DRAIN_FROM:
         text += ", which stops it from costing you energy and good mood"
+    if kind == "eat" and a.get("starved") and a["hunger"] < food.EAT_FROM:
+        relief = a["hunger"] or "nothing"
+        text = text.replace(f"by {food.EAT_RELIEF}", f"by {relief}")
+        count = a.get("food")
+        if count is not None:
+            portions = f"{count} portion{'s' if count != 1 else ''}"
+            text += f". Camp has {portions} left" if a.get("location") == "camp" else f". You last saw {portions} at camp"
+        text += ". Others eat from the same store"
     if kind == "eat" and a.get("pacts") and a["hunger"] < scarcity.PACT_HUNGER:
         text += f". You agreed with {' and '.join(a['pacts'])} not to do this until you are very hungry"
     return text

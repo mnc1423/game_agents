@@ -1,7 +1,7 @@
 """Being hurt frightens people, and the fright outlasts the wound."""
 import json
 
-from actions import dread, exploring, lost, potion, questing, searching, weather
+from actions import dread, exploring, food, lost, potion, questing, searching, starving, weather
 from motivation.utility import regard
 from .events import Event, Observation
 
@@ -20,6 +20,32 @@ DOUBT = "you cannot tell if the wound has really closed"
 def nerve(a):
     """How strongly danger gets to someone: more for the cautious, less for the brave."""
     return max(.5, min(1.6, 1 + (a["caution"]-CAUTION)/40 - (a["courage"]-50)/100))
+
+
+def hungry(db, name, before, node, minute):
+    """Count only whole hours spent very hungry, including sleep."""
+    from .perception import save
+    if before["hunger"] < food.DRAIN_FROM:
+        node.pop("hungry_hours", None)
+        return
+    hours = node["hungry_hours"] = node.get("hungry_hours", 0) + 1
+    if hours == starving.HOURS:
+        save(db, name, Observation(f"starved:{name}:{minute}", minute, "self", "starved", name, None,
+                                   node["location"], f"{name} went very hungry for {hours} hours"))
+
+
+def starved(db, name, a, minute):
+    row = db.execute("""
+        SELECT minute FROM observations WHERE observer=? AND subject=? AND source='self' AND kind='starved'
+        AND minute>? AND minute<=? ORDER BY minute DESC LIMIT 1""", (name, name, minute-starving.LASTS, minute)).fetchone()
+    if row:
+        age = minute-row[0]
+        return dict(age=age, weight=starving.weight(nerve(a), age))
+
+
+def uneasy(a):
+    from .memory import ago
+    return f"You have eaten since you went very hungry {ago(a['starved']['age'])}, but the thought of an empty store still makes you uneasy."
 
 
 def frighten(db, name, before, minute, place, how):

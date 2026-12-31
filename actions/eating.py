@@ -7,7 +7,7 @@ EFFECTS = {"hunger": -food.EAT_RELIEF}
 
 
 def blocked(view):
-    if view.attributes["hunger"] < food.EAT_FROM:
+    if view.attributes["hunger"] < food.EAT_FROM and not view.attributes.get("starved"):
         return "not hungry enough to eat"
     if view.attributes.get("food") == 0:
         return "no food at camp" if view.location == "camp" else "no food when you last saw camp"

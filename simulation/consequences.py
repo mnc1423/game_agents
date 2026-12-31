@@ -164,5 +164,7 @@ def wear(profile, event, end):
             delta = round(delta * (end-started) / (event.minute-started))
         profile[key] = max(0, min(100, old + delta))
         if profile[key] != old:
+            if key == "hunger" and profile[key] < old:
+                profile.pop("hungry_hours", None)
             changes.append(f"{key} {profile[key]-old:+d}")
     return changes

@@ -28,6 +28,10 @@ LAYERS = {"Feelings": ("feelings", "Feelings", STATE), "Personality": ("personal
 # What is spread over several lines: how it reads in the notes and among the things that are not possible.
 TOPICS = [
     ("illness", "Being sick", STATE, r"^(very |a little |slightly )?sick\b|^(Your|This) illness|^Care from others helps|^You have no medicine|^You are too weak to train|too sick to work", r"you are too sick|you have no medicine"),
+    ("hunger ahead", "Coming hunger", STATE, r"^If you do not eat, your hunger", None),
+    ("sleepiness ahead", "Coming sleepiness", STATE, r"^If you do not sleep, your sleepiness", None),
+    ("meals", "Meals for everyone", SITUATION, r"^Food at camp covers", None),
+    ("market hours", "Market hours", SITUATION, r"^The market in town", None),
     ("hunger", "Hunger", STATE, r"^[\w ]*\bhungry$|^Only eating eases|^It keeps growing, also", r"hungry"),
     ("tired", "Tiredness", STATE, r"^[\w ]*\b(tired|sleepy)$|too tired or hurt to work", r": (you are )?too tired"),
     ("pain", "Pain and wounds", STATE, r"^[\w ]*\b(in pain|badly hurt)$", None),
@@ -35,9 +39,11 @@ TOPICS = [
     ("food", "Food at camp", SITUATION, r"^Food at camp|^When you last saw camp, food", r"camp stores|no food"),
     ("weather", "Weather", SITUATION, r"\bstorm|^Dark clouds|^Camp, the library and the inn|^If one breaks", r"\bstorm"),
     ("company", "Who is here", SITUATION, r"^\w+ is here\b|^Nobody else is here", None),
+    ("noticing", "Changes since last meeting", SITUATION, r"^\w+ (looked|did not look) .* when you last saw them,", None),
     ("festival", "Festival", SITUATION, r"\bfestival\b", None),
     ("letter", "Letter from home", SITUATION, r"letter from home|^You do not know why \w+ looks", None),
     ("danger", "Danger", SITUATION, r"are attacking|tracks|camp's defenses|\braid", None),
+    ("starved", "Having gone hungry", SITUATION, r"^You have eaten since you went very hungry", None),
     ("dread", "Fear of a place", SITUATION, r"^The thought of being|^You have (not )?been back", None),
     ("theft", "Theft", SITUATION, r"\bstol|suspect|^You asked \w+ about it|stranger", None),
     ("shortage", "Food shortage", SITUATION, r"very little food left|^Food at the market|agreed to eat camp food only", None),

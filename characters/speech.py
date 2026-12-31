@@ -11,7 +11,7 @@ from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, apologies, attack, celebrations, companions, distance, favors, fear, goals, letters, plans, quests, shortage, theft, visitors
+from simulation import absence, ahead, apologies, attack, celebrations, companions, distance, favors, fear, goals, letters, noticing, plans, quests, shortage, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -196,6 +196,7 @@ def context(db, actor, partner=None):
     sleeping_now = asleep(db, actor)
     others = [] if sleeping_now else [n for n in nearby(db, view.location) if n != actor]
     here = [present(db, n) for n in others] or ["You are asleep." if sleeping_now else "Nobody else is here."]
+    here += noticing.changes(db, view, others)
     count = a["food"]
     away = []
     if count is not None:
@@ -208,9 +209,12 @@ def context(db, actor, partner=None):
     away += letters.described(db, actor, a, minute, {n: helping.signs(profile(db, n)) for n in others})
     away += attack.described(db, actor, a, minute)
     if not sleeping_now:
+        away += ahead.described(view, len(PROFILES))
         away += fear.described(db, view)
     if not lost.is_lost(view):
         away += fear.haunted(a, minute)
+    if a.get("starved") and a["hunger"] < food.DRAIN_FROM:
+        away.append(fear.uneasy(a))
     away += theft.described(db, actor, minute)
     if lost.is_lost(view):
         since = absence.missing(db).get("since", minute)
