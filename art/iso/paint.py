@@ -1,6 +1,7 @@
 """Paint a finished stage over with Nano Banana, one tile at a time. Needs Pillow and NumPy.
 
     python art/iso/paint.py setup FOLDER    copy the stages and this script (as next.py) into a shared folder
+    python art/iso/paint.py finish FOLDER NAME   keep a finished painting in art/painted; then run camp.py or places.py again
     python FOLDER/next.py [NAME]            check the last picture, take it over, write the next job; NAME starts a stage
 
 Whoever makes the pictures runs next.py after each one. A tile is 256 x 144 dots. Tiles run from the bottom to the top and
@@ -296,8 +297,72 @@ class Painting:
         Image.fromarray(out).resize((out.shape[1] * 3, out.shape[0] * 3), Image.NEAREST).save(os.path.join(self.dir, 'so-far-large.png'))
 
 
+# ---- from the painting to the game
+
+def spread(a, where, r):
+    """The sum of a over the dots of a square around each dot that belong to `where`"""
+    a = np.pad(np.where(where[..., None], a, 0).astype(float), ((r + 1, r), (r + 1, r), (0, 0))).cumsum(0).cumsum(1)
+    n = 2 * r + 1
+    return a[n:, n:] - a[:-n, n:] - a[n:, :-n] + a[:-n, :-n]
+
+
+def even(painted, day, part, ground):
+    """The same tone over the whole ground, although every tile came out a little different"""
+    out, colour = painted.astype(float), day[..., :3].astype(int)
+    sandy = colour[..., 0] > colour[..., 1]
+    for where in [np.isin(part, ground) & sandy, np.isin(part, ground) & ~sandy]:
+        if where.sum() < 500:
+            continue
+        here = spread(painted[..., :3], where, 14) / np.maximum(spread(day[..., :3], where, 14), 1)
+        whole = painted[..., :3][where].sum(0) / day[..., :3][where].sum(0)
+        out[..., :3][where] *= np.clip(whole / np.maximum(here, .01), .82, 1.22)[where]
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def by_night(painted, day, night, part):
+    """The painting in the light that the stage has at night, thing by thing, so that no light runs over an edge"""
+    out = painted.astype(float)
+    on = day[..., 3] > 0
+    # The rim round the whole stage belongs to no thing. It takes the light of whatever is next to it.
+    rim = on & (part == 0)
+    light = spread(night[..., :3], on & ~rim, 2) / np.maximum(spread(day[..., :3], on & ~rim, 2), 1)
+    out[..., :3][rim] *= np.clip(light, 0, 1.6)[rim]
+    for p in np.unique(part[on & ~rim]):
+        where = part == p
+        rows, cols = np.nonzero(where)
+        cut = np.s_[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
+        mask = where[cut]
+        light = spread(night[cut][..., :3], mask, 2) / np.maximum(spread(day[cut][..., :3], mask, 2), 1)
+        out[cut][..., :3][mask] *= np.clip(light, 0, 1.6)[mask]
+    return np.clip(out, 0, 255).astype(np.uint8)
+
+
+def dress(name, day, night, part, ground):
+    """Day and night of a stage from its painting if there is one, else as they are"""
+    path = os.path.join(HERE, '..', 'painted', f'{name}.png')
+    if not os.path.exists(path):
+        return day, night
+    painted = np.asarray(Image.open(path).convert('RGBA'))
+    if painted.shape != day.shape or (painted[..., 3] != day[..., 3]).any():
+        sys.exit(f'{name} no longer has the shape of its painting. Paint it again, or remove art/painted/{name}.png.')
+    painted = even(painted, day, part, ground)
+    return painted, by_night(painted, day, night, part)
+
+
+def finish(home, name):
+    painting = Painting(home, name)
+    if painting.state['done'] < len(painting.plan):
+        sys.exit(f'{name} is not finished: {painting.state["done"]} of {len(painting.plan)} tiles.')
+    out = os.path.join(HERE, '..', 'painted')
+    os.makedirs(out, exist_ok=True)
+    picture = np.where((painting.painted[..., 3] > 0)[..., None], painting.painted, painting.layout)
+    Image.fromarray(picture).save(os.path.join(out, f'{name}.png'), optimize=True)
+
+
 def setup(home):
     for name in STAGES:
+        if os.path.exists(os.path.join(HERE, '..', 'painted', f'{name}.png')):
+            continue
         folder = os.path.join(home, 'work', name)
         os.makedirs(folder, exist_ok=True)
         if os.path.exists(os.path.join(folder, 'state.json')):
@@ -311,6 +376,8 @@ def setup(home):
 def main(args):
     if args[:1] == ['setup'] and len(args) == 2:
         return setup(args[1])
+    if args[:1] == ['finish'] and len(args) == 3 and args[2] in STAGES:
+        return finish(*args[1:])
     if not os.path.isdir(os.path.join(HERE, 'work')) or args and args[0] not in STAGES:
         sys.exit(__doc__)
     begun = [n for n in STAGES if os.path.exists(os.path.join(HERE, 'work', n, 'state.json'))]

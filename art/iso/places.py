@@ -5,8 +5,10 @@ Writes NAME-day, NAME-night and NAME-depth to art/places. A person is about 20 t
 import math, os, sys
 import numpy as np
 from concurrent.futures import ProcessPoolExecutor
+from PIL import Image
 from camp import COLOURS, DAY, GROUND, EARTH, K, NIGHT, barrel, bush, chance, crate, details, log, noise, oak, pine, save_depth
 from dots import Stage, ramp
+from paint import dress
 
 COLOURS = COLOURS | {k: ramp(v) for k, v in dict(
     plaster='#5a4038 #9a7a60 #c8a884 #e4ccA4 #f6e6c4', beam='#24161a #42282a #5c3a30 #7a5040 #98694c', floor='#3a2226 #6a4030 #8a563a #a86e48 #c68c5c',
@@ -509,23 +511,20 @@ def scene(name, mood):
     picture, near, part = s.draw(colours, glow, steps=(.20, .50, .90), **(NIGHT if night else DAY))
     if name not in INDOORS:
         details(picture, part, seed=len(name))
-    return picture, near, plan
+    return picture, near, plan, part
 
 
-def make(job):
-    from PIL import Image
-    name, mood = job
+def main(names):
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'places')
-    picture, near, plan = scene(name, mood)
-    Image.fromarray(picture).save(os.path.join(out, f'{name}-{mood}.png'), optimize=True)
-    if mood == 'day':
-        save_depth(near, os.path.join(out, f'{name}-depth.png'), plan)
-    return name, mood, picture.shape
+    with ProcessPoolExecutor(5) as pool:
+        drawn = pool.map(scene, [n for n in names for _ in range(2)], ['day', 'night'] * len(names))
+        for name in names:
+            (day, near, plan, part), (night, *_) = next(drawn), next(drawn)
+            for mood, picture in zip(('day', 'night'), dress(name, day, night, part, (3,) if name in INDOORS else (GROUND, EARTH))):
+                Image.fromarray(picture).save(os.path.join(out, f'{name}-{mood}.png'), optimize=True)
+            save_depth(near, os.path.join(out, f'{name}-depth.png'), plan)
+            print(name, day.shape)
 
 
 if __name__ == '__main__':
-    names = [n for n in sys.argv[1:] if n in PLACES] or list(PLACES)
-    moods = [m for m in ('day', 'night') if m in sys.argv[1:]] or ['day', 'night']
-    with ProcessPoolExecutor(5) as pool:
-        for done in pool.map(make, [(n, m) for n in names for m in moods]):
-            print(*done)
+    main([n for n in sys.argv[1:] if n in PLACES] or list(PLACES))

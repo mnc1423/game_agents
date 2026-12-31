@@ -5,6 +5,8 @@ Writes camp-day, camp-night and camp-depth to art/places.
 import math, os, sys
 import numpy as np
 from PIL import Image
+from concurrent.futures import ProcessPoolExecutor
+from paint import dress
 from dots import Stage, ramp, turn
 
 WIDE, TALL, MIDDLE = 600, 462, (300, 134)
@@ -286,11 +288,11 @@ def save_depth(near, path, floor=None):
 def main():
     """The place by day and by night, and how near every dot is, so that people can stand behind things"""
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'places')
-    for mood in sys.argv[1:] or ('day', 'night'):
-        picture, near, _ = scene(mood)
+    with ProcessPoolExecutor(2) as pool:
+        (day, near, part), (night, _, _) = pool.map(scene, ('day', 'night'))
+    for mood, picture in zip(('day', 'night'), dress('camp', day, night, part, (GROUND, EARTH))):
         Image.fromarray(picture).save(os.path.join(out, f'camp-{mood}.png'), optimize=True)
-        if mood == 'day':
-            save_depth(near, os.path.join(out, 'camp-depth.png'))
+    save_depth(near, os.path.join(out, 'camp-depth.png'))
 
 
 if __name__ == '__main__':
