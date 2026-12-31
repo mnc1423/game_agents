@@ -4,14 +4,14 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import attempting, celebrating, defending, exploring, food, helping, lost, market, medicine, money, potion, questing, scarcity, searching, sickness, sleeping, visiting, watching, working
+from actions import attempting, celebrating, defending, exploring, food, grieving, helping, lost, market, medicine, money, potion, questing, scarcity, searching, sickness, sleeping, visiting, watching, working
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, ahead, apologies, attack, celebrations, companions, distance, favors, fear, goals, letters, noticing, plans, quests, shortage, theft, visitors
+from simulation import absence, ahead, apologies, attack, celebrations, companions, distance, favors, fear, goals, letters, noticing, plans, quests, shortage, shouting, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -30,7 +30,7 @@ FEELINGS = dict(anger="angry", sadness="sad", fear="afraid", anxiety="anxious", 
                 loneliness="lonely", gratitude="grateful", excitement="excited", jealousy="jealous",
                 embarrassment="embarrassed")
 BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry", illness="sick")
-STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]} | dict.fromkeys(("mauled", "lost", "attacked"), {"fear": 1})
+STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]} | dict.fromkeys(("mauled", "lost", "attacked"), {"fear": 1}) | {"shouted": shouting.HURT, "accused": {"anger": theft.ANGERS}, "protected": {"gratitude": 25}}
 # Minutes a feeling is still put down to what caused it. Fear lasts longer than the others.
 LASTS = dict(fear=3*1440)
 DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food",
@@ -60,6 +60,8 @@ def cause(happened, key, actor):
 def bond_text(name, bond, happened=()):
     value = regard(bond)
     past = {e.kind: f"{e.kind} you {ago(e.age)}" for e in reversed(happened) if e.other == name and e.kind in ("betrayed", "rescued")}
+    if shield := next((e for e in happened if e.other == name and e.kind == "protected"), None):
+        past.setdefault("rescued", f"protected you {ago(shield.age)}")
     if value <= -60 and (slap := next((e for e in happened if e.other == name and e.kind == "struck"), None)):
         past.setdefault("betrayed", f"slapped you {ago(slap.age)}")
     if value <= -60 and "betrayed" in past:
@@ -185,7 +187,7 @@ def context(db, actor, partner=None):
         feelings.append("in a good mood" if a["mood"] > 65 else "in a bad mood")
     if a.get("grief", 0) >= 20:
         feelings.append("grieving")
-    body = [degree(a[k], word) for k, word in BODY.items() if a.get(k, 0) >= 20]
+    body = [degree(a[k], word) + (" but without appetite" if k == "hunger" and not grieving.appetite(a) else "") for k, word in BODY.items() if a.get(k, 0) >= 20]
     if a["health"] < 50:
         body.append("badly hurt")
     if a.get("shaken"):
@@ -233,7 +235,7 @@ def context(db, actor, partner=None):
         away.append("Dark clouds are gathering, but no storm has broken yet and every place is still open. "
                     "If one breaks, the forest, the training ground and the road to town close until it passes.")
     if a["hunger"] >= 40:
-        away.append(hunger_text(a))
+        away.append(hunger_text(a) if grieving.appetite(a) else "You are grieving, so you hardly notice your hunger and food has no taste for you.")
     if a.get("illness"):
         away.append(illness_text(a))
     if a.get("illness", 0) >= sickness.VISIBLE or any("nurse" in helping.signs(profile(db, n)) for n in others):

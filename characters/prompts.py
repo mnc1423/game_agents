@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sleeping, strain, visiting, watching
+from actions import attempting, celebrating, defending, driven, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sleeping, grieving, strain, visiting, watching
 from motivation.goals import GOALS, serves
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness or hunger",
@@ -78,6 +78,9 @@ def wording(kind, a):
         text = text.replace("{test}", GOALS[goal["key"]].test)
         if serves(goal, kind):
             text += ". Counts toward your goal" + (", but only half as much while you are very hungry" if kind in ("study", "train") and a["hunger"] >= food.DRAIN_FROM else "")
+    text += driven.fact(a, kind)
+    if kind == "sleep" and grieving.heavy(a) and a["sleepiness"] < sleeping.NIGHT_FROM:
+        text += ". You are hardly sleepy"
     text += strain.fact(a, kind, GOALS[a["goal"]["key"]].place if a.get("goal") else None)
     if (plan := a.get("plan")) and plan["kind"] == kind:
         text += f". You planned this for this {plan['text'].rsplit(' ', 1)[1]}"
@@ -92,6 +95,8 @@ def wording(kind, a):
         text = text.replace(money.count(market.PRICES[kind]), money.count(scarcity.PRICE))
     if kind in ("eat", "dine") and a["hunger"] >= food.DRAIN_FROM:
         text += ", which stops it from costing you energy and good mood"
+    if kind in ("eat", "dine") and not grieving.appetite(a):
+        text += ". You have no appetite, so every bite would be an effort"
     if kind == "eat" and a.get("starved") and a["hunger"] < food.EAT_FROM:
         relief = a["hunger"] or "nothing"
         text = text.replace(f"by {food.EAT_RELIEF}", f"by {relief}")

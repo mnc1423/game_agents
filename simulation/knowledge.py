@@ -16,7 +16,7 @@ from .perception import move, save, tell
 
 GOAL_WORDS = "my goal|spell|record|by heart|every part|great stone|save up|saved up|stock"
 # News, and the words that give it away when said aloud.
-NEWSWORTHY = {"betrayed": "betray", "struck": "slap|hit|struck", "rescued": "rescue|saved", "failure": "fail", "success": "succe|won",
+NEWSWORTHY = {"betrayed": "betray", "struck": "slap|hit|struck", "shouted": "shout|yell", "rescued": "rescue|saved", "failure": "fail", "success": "succe|won",
               "repair": "apolog", "avoided": "walked out|avoid", "aided": "looked after|treated|tended|nursed|cared for|cooked for|bought|helped|company",
               "refused": "refuse|turned .*(down|away)|not want to talk",
               "absent": "seen|saw|missing|gone", "searched": "search|looked", "returned": "back|home|return",

@@ -4,6 +4,8 @@ import json
 from actions import food, money, watching
 from .events import Observation
 
+# How angry it makes someone to be robbed, to learn who did it, or to be accused of it for nothing.
+ANGERS = 25
 ANSWERS = ("stranger", "caught", "confessed")
 
 
@@ -45,6 +47,7 @@ def notice(db, name, minute):
     """Whoever is awake at camp sees that food was taken. Only the owner misses coins."""
     from .perception import asleep, save
     from . import reviews
+    from .attack import change
     theft = now(db)
     if not theft or name == theft["thief"] or asleep(db, name):
         return
@@ -53,6 +56,8 @@ def notice(db, name, minute):
         return
     what = fact(theft)
     if save(db, name, Observation(f"stolen:{theft['id']}", minute, "seen", "stolen", "", "", "camp", what)):
+        if name == theft["victim"]:
+            change(db, name, anger=ANGERS)
         reviews.schedule(db, name, "stolen", name, what[0].upper()+what[1:]+".")
 
 
@@ -164,7 +169,8 @@ def accuse(db, speaker, accused, minute, place):
         bond = json.loads(raw)
         bond.update(trust=max(0, bond["trust"]-10), resentment=min(100, bond["resentment"]+15), grievances=bond["grievances"]+1)
         db.execute("UPDATE relations SET bond=? WHERE source=? AND target=?", (json.dumps(bond), accused, speaker))
-        db.execute("UPDATE characters SET profile=json_set(profile,'$.anger',min(100,json_extract(profile,'$.anger')+10)) WHERE name=?", (accused,))
+        from .attack import change
+        change(db, accused, anger=ANGERS)
 
 
 def confess(db, thief, listener, minute, place):
@@ -177,7 +183,9 @@ def confess(db, thief, listener, minute, place):
     for name, delta in ((thief, -back), (theft["victim"], back)):
         db.execute("UPDATE characters SET profile=json_set(profile,'$.coins',json_extract(profile,'$.coins')+?) WHERE name=?", (delta, name))
     from .apologies import grievance
+    from .attack import change
     grievance(db, theft["victim"], thief, 20)
+    change(db, theft["victim"], anger=ANGERS)
     said = f"{thief} admitted to stealing from {theft['victim']}" + (" and gave everything back" if back == theft["amount"] else
                                                                   f" and gave back {money.count(back)}" if back else "")
     for name in nearby(db, place):

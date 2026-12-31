@@ -5,6 +5,7 @@ from dataclasses import dataclass
 KINDS = {
     "betrayed": (90, -1, "{b} betrayed {a}", ("You keep betraying {person}", "{person} keeps betraying you")),
     "struck": (90, -1, "{b} slapped {a}", ("You keep hitting {person}", "{person} keeps hitting you")),
+    "shouted": (45, -1, "{b} shouted at {a}", ("You keep shouting at {person}", "{person} keeps shouting at you")),
     "rescued": (90, 1, "{b} rescued {a}", ("You have rescued {person} again and again", "{person} has rescued you again and again")),
     "failure": (60, 0, "{a} and {b} failed a quest", "You often fail quests with {person}"),
     "success": (50, 1, "{a} and {b} completed a quest", "You often complete quests with {person}"),
@@ -106,7 +107,7 @@ FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("pulled", "leftbehind", "betrayed", "struck", "pressed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "clung", "deserted", "quit", "gift", "leftout", "stoodup",
+ONE_SIDED = ("pulled", "leftbehind", "betrayed", "struck", "shouted", "pressed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "clung", "deserted", "quit", "gift", "leftout", "stoodup",
              "errand", "forgot", "lent", "gave", "repaid", "unpaid", "forgave")
 
 
@@ -196,7 +197,7 @@ def warmth(db, actor, minute):
         # Neither an apology nor a refused request counts as a friendly chat.
         if e.kind == "apology" or (e.kind == "talked" and (person, e.age) in neutral_chats):
             continue
-        if e.kind in ("betrayed", "struck", "rescued", "refused", "aided", "denied", "accused", "protected", "gift",
+        if e.kind in ("betrayed", "struck", "shouted", "rescued", "refused", "aided", "denied", "accused", "protected", "gift",
                       "errand", "forgot", "lent", "gave", "repaid", "forgave") and actor != e.subject:
             continue
         if e.kind in ("pulled", "leftbehind", "avoided", "respected", "pressed", "broke", "took", "brought", "confessed", "deserted", "quit", "stoodup", "unpaid") and actor != e.other:

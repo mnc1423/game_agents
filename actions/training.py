@@ -1,7 +1,7 @@
 """Build competence through practice at the cost of time and energy."""
 from motivation.needs import Need
 from simulation.events import Perspective
-from . import sickness, weather
+from . import driven, sickness, weather
 from .base import Action
 
 EFFECTS = {"fatigue": 20, "energy": -20, "pain": 3, "confidence": 4, "stress": -5}
@@ -13,7 +13,7 @@ def blocked(view):
         return why
     if why := sickness.weak(view):
         return why
-    if a["health"] < 30 or a["fatigue"] >= 60 or a["energy"] < 30 or a["pain"] >= 50:
+    if a["health"] < 30 or driven.spent(a, "train") or a["pain"] >= 50:
         return "you are too tired or hurt until you rest"
 
 

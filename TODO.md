@@ -27,14 +27,14 @@ People do things that make no sense when a feeling is strong. The rule for all o
 | Fear of a place | Stay out of the forest where they got lost, even when hungry | Built. With Qwen, hungry characters went there in 0 of 48 tries, and in 5 of 48 without the memory. Few went either way |
 | Having starved | Eat when full, or hide food from the others | Eating when full is built. With Qwen, two full characters ate anyway in 5 of 24 tries. Missing: a private store |
 | Having been robbed | Count their coins again and again, or accuse someone without proof | Checking belongings, accusing on a feeling |
-| Grief | Stay in bed, forget to eat, or work without a break | Grief that dulls hunger, or work while exhausted |
-| Anger | Start a quarrel, or train until they get hurt | Partly built: training below 50 health costs health and adds pain. Not tied to anger yet |
+| Grief | Stay in bed, forget to eat, or work without a break | Built. With Qwen, Cleric forgets to eat and asks for comfort (10 of 10). Nobody stayed in bed or overworked |
+| Anger | Start a quarrel, or train until they get hurt | Built. With Qwen, Ranger shouts at who slapped them (9 of 10), Cleric talks to them (9 of 10), a tired Knight trains anyway (6 of 10) |
 | Wounded pride | Try again at once after failing, or refuse help while badly hurt | Trying again while tired or hurt |
 | Shame | Avoid the friend they let down instead of saying sorry | Keeping away out of shame |
 | Guilt | Give away coins they need themselves | Built. With Qwen, nobody gave coins in 48 tries. Cleric apologized at once, Knight went training. To try next: after a refused apology |
 | Jealousy | Turn down a friend who spent the day with someone else | Seeing it as a slight |
 | Loneliness | Agree to something dangerous only for the company | Nothing, only needs testing |
-| Gratitude | Follow the one who saved them, even into danger | Nothing, only needs testing |
+| Gratitude | Follow the one who saved them, even into danger | Built: being protected leaves gratitude. With Qwen it changes hardly anything in a raid: Cleric 6 of 10 instead of 5, Wizard 1 of 10 either way |
 | Joy | Spend all their coins at the festival | Things to buy there |
 
 ## Action plan

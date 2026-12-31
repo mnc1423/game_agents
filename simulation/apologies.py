@@ -7,7 +7,7 @@ from .knowledge import PROMISE_LASTS
 from .memory import DAY, ago
 from .perception import save
 
-REASONS = dict(betrayed="betraying {}", struck="slapping {}", accused="wrongly accusing {} of theft",
+REASONS = dict(betrayed="betraying {}", struck="slapping {}", shouted="shouting at {}", accused="wrongly accusing {} of theft",
                confessed="stealing from {}", broke="eating early despite the agreement with {}",
                unpaid="not paying {} back in time", deserted="running away and leaving {} behind during the attack")
 # Resentment lost per day once every grievance is settled.
@@ -71,8 +71,8 @@ def incidents(db, speaker, listener, minute):
     pending, promises = {}, {}
     rows = db.execute("""
         SELECT id,event_id,minute,kind,fact FROM observations WHERE observer=? AND source='self' AND minute<=?
-        AND ((subject=? AND other=? AND kind IN ('betrayed','struck','accused','repair','gift','gave','aided','errand','repaid'))
-          OR (subject=? AND other=? AND kind NOT IN ('betrayed','struck','accused','repair','gift','gave','aided','errand','repaid')))
+        AND ((subject=? AND other=? AND kind IN ('betrayed','struck','shouted','accused','repair','gift','gave','aided','errand','repaid'))
+          OR (subject=? AND other=? AND kind NOT IN ('betrayed','struck','shouted','accused','repair','gift','gave','aided','errand','repaid')))
         ORDER BY minute,id""", (speaker, minute, listener, speaker, speaker, listener))
     for oid, key, when, kind, fact in rows:
         if kind == "promised":

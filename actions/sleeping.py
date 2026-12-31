@@ -1,6 +1,6 @@
 """Daily rhythm, including recovery during an awake break."""
 from motivation.needs import Need
-from . import sickness
+from . import grieving, sickness
 from .base import Action
 
 NIGHT = 22
@@ -53,6 +53,8 @@ def hourly(node):
 def blocked(view):
     a = view.attributes
     if a["fatigue"] >= EXHAUSTED or a["energy"] <= LOW_ENERGY or sickness.weak(view):
+        return
+    if grieving.heavy(a) and a["sleepiness"] >= grieving.SLEEPS_FROM:
         return
     threshold = NIGHT_FROM if night(view.minute) else DAY_FROM
     if a["sleepiness"] < threshold:

@@ -5,7 +5,7 @@ import world
 from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, potion, questing, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, pull, regard, score
-from . import absence, apologies, attack, celebrations, companions, distance, favors, fear, goals, happenings, plans, quests, reviews, shortage, social, theft, visitors
+from . import absence, apologies, attack, celebrations, companions, distance, favors, fear, goals, happenings, plans, quests, reviews, shortage, shouting, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -159,6 +159,9 @@ def social_action(db, view, pick, mind):
     elif verb == "gift":
         visitors.give(db, view, other)
         does = f"give {other} a trinket"
+    elif verb == shouting.VERB:
+        shouting.shout(db, view, other)
+        does = f"shout at {other}"
     elif verb == "steal":
         theft.steal(db, view, other)
         does = f"steal from {other}"
@@ -183,7 +186,7 @@ def social_action(db, view, pick, mind):
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
     if verb == "protect" or (verb == fear.BEHIND and event):
         return
-    if verb in ("look", "drop", "steal", "gift", fear.BEHIND, *favors.ACTS) or not talk(db, actor, other, mind, pick["thought"], aid, invitation, apologize=verb == "apologize", favor=favor):
+    if verb in ("look", "drop", "steal", "gift", shouting.VERB, fear.BEHIND, *favors.ACTS) or not talk(db, actor, other, mind, pick["thought"], aid, invitation, apologize=verb == "apologize", favor=favor):
         wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
 
 

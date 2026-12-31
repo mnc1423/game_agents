@@ -521,6 +521,43 @@ def afraid(character, health, fear, potions, friend):
     return result
 
 
+FELT = ["Grief", "Anger"]
+
+
+def feeling_saves(character, feeling, strength, fatigue, sleepiness, hunger, beside, decided=True):
+    """The same body and the same hour, first calm and then with a strong feeling."""
+    if character == beside:
+        raise ValueError
+    saves = []
+    for felt in (False, True):
+        db = stage(character, fatigue=fatigue, energy=100-fatigue, sleepiness=sleepiness, hunger=hunger, **({feeling.lower(): strength} if felt else {}))
+        with db:
+            if beside != "Nobody":
+                change(db, beside, location="camp")
+            if felt and feeling == "Grief":
+                letters.deliver(db, character, START-60, 0)
+                change(db, character, grief=strength)
+            if felt and feeling == "Anger" and beside != "Nobody":
+                record(db, Event("lab:slap", START-60, "struck", character, "camp", beside))
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def moved(character, feeling, strength, fatigue, sleepiness, hunger, beside):
+    """What each does first."""
+    result = {}
+    for title, db in zip(("Calm", "Moved"), feeling_saves(character, feeling, strength, fatigue, sleepiness, hunger, beside, decided=False)):
+        with db:
+            db.execute("UPDATE meta SET value='1' WHERE key='autonomous'")
+        result[title] = decide(db, character)[0]
+        if result[title].startswith("idle") and (row := db.execute("SELECT note FROM journal WHERE actor=? AND note LIKE '%chose to shout%'", (character,)).fetchone()):
+            result[title] = "shout"
+        db.close()
+    return result
+
+
 LEARNED = ["Food was stolen", "Food was stolen, and by whom"]
 
 

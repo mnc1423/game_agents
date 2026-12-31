@@ -5,7 +5,7 @@ from motivation.utility import regard
 from .memory import DAY, ago
 
 # The hurts that can lead to it: how the victim puts it, and whether the victim is the subject of the memory.
-HURTS = {"struck": ("slapped you", True), "betrayed": ("betrayed you", True), "accused": ("accused you of theft", True),
+HURTS = {"struck": ("slapped you", True), "betrayed": ("betrayed you", True), "shouted": ("shouted at you", True), "accused": ("accused you of theft", True),
          "deserted": ("fled and left you behind", False), "confessed": ("stole from you", False), "quit": ("left you with the work", False),
          "stoodup": ("let you down", False), "broke": ("broke your agreement", False), "unpaid": ("did not pay you back in time", False)}
 # Someone who decided to keep away sticks with it for a while.

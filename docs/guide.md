@@ -103,6 +103,22 @@ During an attack anyone can hide behind one person who is not hiding. Those who 
 
 Without a model, strong fear alone is enough to drink a potion, to go and buy one or to hide behind a friend. The **Fear** cases in the Lab compare someone calm with the same person frightened.
 
+### Grief and anger
+
+**Grief.** A letter with bad news leaves someone grieving for days. From 40 on, three things change until it has eased:
+
+- **Appetite.** They hardly notice their hunger, so their notes do not warn them about it, and every bite would be an effort. They can still eat. From 70 hunger on, real hunger wins.
+- **Sleep.** They can go back to bed by day, unless they have just slept.
+- **Work.** They can go on working, gathering or training when others would have to stop. That costs 4 health, and training 10, with more pain and fatigue. At 90 fatigue or below 10 energy nobody can go on.
+
+Work, training, gathering and study keep their mind off the news and ease grief by 2.
+
+**Anger.** A betrayal, a slap, being shouted at, being robbed, learning who did it and being accused for nothing make people angry. It fades within hours. Training to the end takes away 20 anger. From 40 on, someone angry can also train although they are exhausted, at the same price. From 20 on, which a slap is enough for, they can **shout at** anyone who is awake beside them, whether or not that person did anything. It takes away 15 anger. The other one becomes angry and sad, trusts them less and remembers it, and so does everyone who saw it. It can lead to keeping away, can be apologized for, and the other may shout back. The same person can be shouted at again after four hours.
+
+**Gratitude.** Whoever was protected in an attack feels grateful, and their notes name who stood in front of them.
+
+A model reads all of this as facts beside its choices and decides for itself. Without a model, grief makes meals less likely and sleep and work more likely, and patience and compassion hold back shouting. The **Grief and anger** cases in the Lab compare someone calm with the same person moved.
+
 **Making up.** Someone who betrayed a companion, broke a food agreement or fled and left them behind can apologize in a chat. A thief must first confess. Someone who accused the wrong person must first learn who did it.
 
 - **Accept** settles one grievance, just like the player’s button. Resentment drops at once, then by 2 a day once nothing else is unsettled. Only a little trust returns, and both remember what happened.

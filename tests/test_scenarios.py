@@ -1,7 +1,9 @@
+import re
 import unittest
+from pathlib import Path
 from unittest.mock import patch
 
-from lab.scenarios import evaluate, suite
+from lab.scenarios import GROUPS, evaluate, suite
 
 
 class ScenarioTests(unittest.TestCase):
@@ -11,6 +13,11 @@ class ScenarioTests(unittest.TestCase):
             for case in group["cases"]:
                 with self.subTest(group=name, case=case["name"]):
                     self.assertTrue(case["passed"], case)
+
+    def test_every_group_has_its_own_help_text(self):
+        page = (Path(__file__).parent.parent / "pages" / "scenarios.html").read_text()
+        hints = re.search(r"const hints=\{\n(.*?)\n\}", page, re.S)[1]
+        self.assertEqual(re.findall(r'^"(.*?)":', hints, re.M), list(GROUPS))
 
     def test_every_fatigue_level(self):
         inputs = {tuple(c["values"]) for c in suite()["Party votes"]["cases"]}

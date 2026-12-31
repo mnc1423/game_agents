@@ -56,34 +56,41 @@ td:first-child{white-space:nowrap;padding-right:12px}
 <footer><p>Checks run local rules without calling a language model. The speech controls use the selected model. Prototype checks use independent snapshots. No game saves are changed.</p><button id="download">Export suite JSON</button></footer>
 <script>
 const $=id=>document.getElementById(id)
-const hints=[
-'Both must agree. Compare a patrol and a rescue at 50% fatigue.',
-'The real NPC decides twice at the same moment, first rested and calm, then in the state you set.',
-'The real NPC decides twice, first alone, then with someone around. They should react only to what they know. “Noticed” and “Hours since” apply when the other person is already there.',
-'Choose what happened, how many times and how many days ago. Repeats happened once a day before that. If the NPC only saw it or was told, it happened to someone else. Warmth runs from -5 to 5 and nudges whose company they seek.',
-'Choose who is here, what they are doing and when they last spoke or turned someone down.',
-'The other person shows their condition to anyone at the same place. Help can be offered if they are awake, were not just helped and did not turn it down.',
-'The real NPC decides twice, first under a clear sky, then in the weather you set. Clouds can only be seen outdoors. Everyone awake notices a storm. Food is what they know is left at camp.',
-'The real NPC decides twice, first without coins, then with the coins you set. The market sells food for camp at 2 coins a portion and bandages at 5. Someone hurt means a companion beside them is badly hurt.',
-'The real NPC decides twice, first with everyone well, then with someone ill. From 50 illness an NPC is too weak to train, gather, work or walk to town. Offers of help are listed, since the scores here only choose what to do alone.',
-'The real NPC decides twice, first having just seen the other person leave for the forest, then not having seen them for some hours. After 8 waking hours they count as missing. Already looked means the NPC searched the waterfall an hour ago.',
-'The real NPC decides twice with the same food at camp, first with plenty in the forest and market, then knowing that both have little. Agreement means they agreed with a companion to eat only when very hungry.',
-'The real NPC decides twice beside a companion, first with nothing stolen, then an hour after noticing that food was taken from camp. Scores only choose what to do alone. Let the model decide to see whether it talks to the companion.',
-'The real NPC decides twice beside a companion at camp, first in peace, then knowing that wolves are coming or with the attack under way. Scores only choose between defending, hiding and fleeing here. Let the model decide to include protecting the companion.',
-'The real NPC decides twice at the inn beside a companion, first on an ordinary day, then with a traveler or a notice about a job. The job takes two, so scores alone never start it here. Let the model decide to see whether it asks the companion.',
-'The real NPC decides twice at 18:00 beside a companion at camp, first on an ordinary evening, then with a festival on in town or a letter with bad news. Scores only choose what to do alone. Let the model decide to see whether it invites, comforts or confides in the companion.',
-'Can the character apologize to the other person? Compare the same moment without a betrayal and two days after one. Asking for time puts the subject off for a day.',
-'The real NPC decides twice, first without a goal of their own and then with one. The Cleric and the Ranger have goals without a last step, so for them only the goal itself counts. Lower the food at camp or make them tired to see whether the goal waits.',
-'What can the character ask, pay or hand over? Compare the same moment with nothing between the two. Let the model decide to see whether it does.',
-'Scout only reacts to fatigue he has observed. Present means Knight is on the roster. Pay is per person.',
-'Wizard avoids Ranger after a conflict. Test an apology, an honored rest period and a willing follow-up.',
-'Select available companions for the mage. The ranger objects to sharing a dungeon.',
-'Test a week of setbacks and recovery. Compare helping villagers with practicing magic.',
-'Simulate one encounter. Cleric offers help, Wizard keeps her plans, or a recipient responds to a compliment or gift.',
-'Simulate repeated model actions. Calls are simulated, including timeouts.'
-]
+const hints={
+"Party votes":'Both must agree. Compare a patrol and a rescue at 50% fatigue.',
+"State awareness":'The real NPC decides twice at the same moment, first rested and calm, then in the state you set.',
+"Situation awareness":'The real NPC decides twice, first alone, then with someone around. They should react only to what they know. “Noticed” and “Hours since” apply when the other person is already there.',
+"Memory":'Choose what happened, how many times and how many days ago. Repeats happened once a day before that. If the NPC only saw it or was told, it happened to someone else. Warmth runs from -5 to 5 and nudges whose company they seek.',
+"Talking":'Choose who is here, what they are doing and when they last spoke or turned someone down.',
+"Helping":'The other person shows their condition to anyone at the same place. Help can be offered if they are awake, were not just helped and did not turn it down.',
+"Storm":'The real NPC decides twice, first under a clear sky, then in the weather you set. Clouds can only be seen outdoors. Everyone awake notices a storm. Food is what they know is left at camp.',
+"Town":'The real NPC decides twice, first without coins, then with the coins you set. The market sells food for camp at 2 coins a portion and bandages at 5. Someone hurt means a companion beside them is badly hurt.',
+"Sickness":'The real NPC decides twice, first with everyone well, then with someone ill. From 50 illness an NPC is too weak to train, gather, work or walk to town. Offers of help are listed, since the scores here only choose what to do alone.',
+"Missing person":'The real NPC decides twice, first having just seen the other person leave for the forest, then not having seen them for some hours. After 8 waking hours they count as missing. Already looked means the NPC searched the waterfall an hour ago.',
+"Food shortage":'The real NPC decides twice with the same food at camp, first with plenty in the forest and market, then knowing that both have little. Agreement means they agreed with a companion to eat only when very hungry.',
+"Theft":'The real NPC decides twice beside a companion, first with nothing stolen, then an hour after noticing that food was taken from camp. Scores only choose what to do alone. Let the model decide to see whether it talks to the companion.',
+"Attack":'The real NPC decides twice beside a companion at camp, first in peace, then knowing that wolves are coming or with the attack under way. Scores only choose between defending, hiding and fleeing here. Let the model decide to include protecting the companion.',
+"Fear":'The real NPC decides twice, first calm, then still frightened by a wound from the night before. A friend can be beside them to hide behind.',
+"Grief and anger":'The real NPC decides twice with the same body, first calm, then after a letter with bad news or while angry. If someone is beside them, it was that person who slapped them. Set them tired, sleepy or hungry to see what the feeling changes.',
+"Visitors and jobs":'The real NPC decides twice at the inn beside a companion, first on an ordinary day, then with a traveler or a notice about a job. The job takes two, so scores alone never start it here. Let the model decide to see whether it asks the companion.',
+"Festival and bad news":'The real NPC decides twice at 18:00 beside a companion at camp, first on an ordinary evening, then with a festival on in town or a letter with bad news. Scores only choose what to do alone. Let the model decide to see whether it invites, comforts or confides in the companion.',
+"Quests":'The real NPC decides twice, first without a quest on the board, then with one.',
+"Favorite company":'The real NPC decides twice, first without a past, then after doing things together that went well or badly.',
+"Others' plans":'The real NPC decides twice, first without knowing what the other person will do, then after being told.',
+"Keeping away":'The real NPC decides twice, first without a slap, then after one and what followed.',
+"Apologies":'Can the character apologize to the other person? Compare the same moment without a betrayal and two days after one. Asking for time puts the subject off for a day.',
+"Personal goals":'The real NPC decides twice, first without a goal of their own and then with one. The Cleric and the Ranger have goals without a last step, so for them only the goal itself counts. Lower the food at camp or make them tired to see whether the goal waits.',
+"Errands and debts":'What can the character ask, pay or hand over? Compare the same moment with nothing between the two. Let the model decide to see whether it does.',
+"Negotiation":'Scout only reacts to fatigue he has observed. Present means Knight is on the roster. Pay is per person.',
+"Reconciliation":'Wizard avoids Ranger after a conflict. Test an apology, an honored rest period and a willing follow-up.',
+"Companions":'Select available companions for the mage. The ranger objects to sharing a dungeon.',
+"Growth":'Test a week of setbacks and recovery. Compare helping villagers with practicing magic.',
+"Guild life":'Simulate one encounter. Cleric offers help, Wizard keeps her plans, or a recipient responds to a compliment or gift.',
+"Loop guard":'Simulate repeated model actions. Calls are simulated, including timeouts.'
+}
 const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke',condition:'Other person is',before:'Help before',weather:'Weather',place:'NPC is at',food:'Camp food',hurt:'Someone hurt',told:'What they were told',who:'Who is sick',medicine:'Doses they carry',looked:'Already looked',pact:'Agreement',learned:'What they know',danger:'Danger',guest:'What is new',tiding:'What is new',step:'Goal',between:'Between them',coins:'Coins'}
-const talks=['State awareness','Situation awareness','Memory','Talking','Helping','Storm','Town','Sickness','Missing person','Food shortage','Theft','Attack','Fear','Visitors and jobs','Festival and bad news','Apologies','Personal goals','Errands and debts']
+const prototypes=['Negotiation','Reconciliation','Companions','Growth','Guild life','Loop guard']
+const talks=Object.keys(hints).filter(name=>name!=='Party votes'&&!prototypes.includes(name))
 let data,group,index=0,version=0
 const cases=()=>data[group].cases
 function node(tag,text,cls=''){
@@ -126,8 +133,8 @@ function list(){
 function select(i){
  version++;quiet();$('chat').hidden=!['Talking','Helping','Apologies'].includes(group);$('chat').textContent=group==='Helping'?'Let them offer help':group==='Apologies'?'Let them apologize':'Let them talk';$('speech').hidden=!talks.includes(group);index=i;list()
  const c=cases()[i],g=Object.keys(data).indexOf(group)
- $('kind').textContent=g>talks.length?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
- $('name').textContent=c.name;$('hint').textContent=hints[g]
+ $('kind').textContent=prototypes.includes(group)?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
+ $('name').textContent=c.name;$('hint').textContent=hints[group]
  $('fields').replaceChildren()
  Object.entries(data[group].fields).forEach(([key,spec],j)=>{
   let field

@@ -9,7 +9,7 @@ from .events import at, phrase
 from .helping import helpable, requests
 from .knowledge import untold
 from .memory import KINDS, retold
-from . import apologies, attack, distance, favors, fear, quests, theft
+from . import apologies, attack, distance, favors, fear, quests, shouting, theft
 from .talking import partners, promise_actions
 
 
@@ -120,6 +120,9 @@ def scores(db, view):
     for other in here if a.get("trinkets") else ():
         parts = dict(company=round(.6*bonded(view, other)), care=round(.4*a["compassion"]), sociability=round(.3*a["sociability"]))
         found.append(Score("gift@"+other, sum(parts.values()), parts))
+    for other in shouting.around(db, view):
+        parts = shouting.motive(view, other, bonded(view, other))
+        found.append(Score(f"{shouting.VERB}@{other}", sum(parts.values()), parts))
     for other in theft.can_steal(db, view):
         parts = dict(need=round(.5*a["hunger"]) + 40, conscience=-a["duty"]-a["compassion"], company=-round(bonded(view, other)*.2))
         found.append(Score("steal@"+other, sum(parts.values()), parts))
@@ -133,7 +136,7 @@ def scores(db, view):
     for i, option in enumerate(found):
         # Making amends and settling debts can still be worth it. Someone in need is still helped by whoever was sent away.
         verb, other, *_ = option.kind.split("@")
-        apart = other in a.get("distance", ()) and verb != distance.SPACE and not verb.startswith("drop:")
+        apart = other in a.get("distance", ()) and verb not in (distance.SPACE, shouting.VERB) and not verb.startswith("drop:")
         unwanted = other in a.get("unwanted", ()) and verb not in AIDS and verb not in favors.ACTS and not verb.startswith("drop:")
         if apart or unwanted:
             found[i] = Score(option.kind, option.total-APART, dict(option.parts, distance=-APART), option.place)
@@ -168,6 +171,8 @@ def pick(view, choice):
         why = f"I feel safer behind {other}."
     elif verb == "gift":
         why = f"This made me think of {other}."
+    elif verb == shouting.VERB:
+        why = f"I have had enough of {other}." if bonded(view, other) < 0 else "I cannot hold it in any longer."
     elif verb == "steal":
         why = "I need the coins more than they do."
     elif verb == "drop":

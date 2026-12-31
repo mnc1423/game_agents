@@ -2,7 +2,7 @@
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
                            WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
-                           APOLOGIES, apologizing, apology_saves, CAUSES, MOODS, quest, quest_saves, WENT, TOGETHER, liking, liking_saves, HEARD, STANDING, planning, plan_saves, AFTER, apart, distance_saves, STEPS, goal, goal_saves, BETWEEN, owing, favor_saves, LEARNED, stolen, theft_saves, afraid, fear_saves, DANGER, attacked, attack_saves,
+                           APOLOGIES, apologizing, apology_saves, CAUSES, MOODS, quest, quest_saves, WENT, TOGETHER, liking, liking_saves, HEARD, STANDING, planning, plan_saves, AFTER, apart, distance_saves, STEPS, goal, goal_saves, BETWEEN, owing, favor_saves, LEARNED, stolen, theft_saves, afraid, fear_saves, FELT, moved, feeling_saves, DANGER, attacked, attack_saves,
                            GUESTS, visited, visitor_saves, TIDINGS, tidings, tidings_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
@@ -212,6 +212,14 @@ GROUPS = {
         ("Terrified without a potion", ["Cleric",100,85,0,"Nobody"], ["study · library","buy potion · town",0]),
         ("Terrified beside a friend", ["Wizard",100,85,0,"Knight"], ["study · library","hide behind · camp",0]),
         ("A proud fighter beside a friend", ["Knight",100,60,0,"Cleric"], ["train · training ground","study · library",0])]),
+    "Grief and anger": (moved, dict(character=NAMES, feeling=FELT, strength=100, fatigue=100, sleepiness=100, hunger=100, beside=["Nobody", *NAMES]), [
+        ("No appetite", ["Cleric","Grief",80,20,10,45,"Nobody"], ["eat · camp","buy medicine · town"]),
+        ("Very hungry all the same", ["Cleric","Grief",80,20,10,80,"Nobody"], ["eat · camp","eat · camp"]),
+        ("Could go back to bed", ["Wizard","Grief",80,50,40,10,"Nobody"], ["study · library","study · library"]),
+        ("Work while exhausted", ["Knight","Grief",80,72,10,10,"Nobody"], ["rest · camp","rest · camp"]),
+        ("Anger looks for a fight", ["Knight","Anger",90,65,10,10,"Nobody"], ["rest · camp","rest · camp"]),
+        ("Beside the one who slapped them", ["Ranger","Anger",90,20,10,10,"Knight"], ["explore · waterfall","shout"]),
+        ("A patient healer, slapped", ["Cleric","Anger",60,20,10,10,"Knight"], ["buy medicine · town","buy medicine · town"])]),
     "Visitors and jobs": (visited, dict(character=NAMES, other=NAMES, bond=["Friend", "Neutral", "Betrayer"], guest=GUESTS, coins=60, fatigue=100), [
         ("A curious mind", ["Wizard","Knight","Neutral",GUESTS[0],24,20], ["study · library","meet traveler · inn",False]),
         ("A gift for a friend", ["Cleric","Knight","Friend",GUESTS[0],40,20], ["study · library","buy trinket · inn",False]),
@@ -328,6 +336,7 @@ SAVES = {"Errands and debts": (favor_saves, ("Nothing between them", "With this 
          "Visitors and jobs": (visitor_saves, ("Ordinary day", "Something new")),
          "Attack": (attack_saves, ("In peace", "In danger")),
          "Fear": (fear_saves, ("Calm", "Afraid")),
+         "Grief and anger": (feeling_saves, ("Calm", "With this feeling")),
          "Theft": (theft_saves, ("Nothing stolen", "After a theft")),
          "Food shortage": (shortage_saves, ("Plenty everywhere", "Food is short")),
          "Missing person": (missing_saves, ("Seen just now", "Not seen for hours")),

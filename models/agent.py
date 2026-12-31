@@ -11,7 +11,7 @@ from actions import celebrating, defending, food, lost, market, money, potion, q
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from motivation.goals import GOALS
-from simulation import apologies, attack, distance, favors, fear, goals, plans, quests, theft
+from simulation import apologies, attack, distance, favors, fear, goals, plans, quests, shouting, theft
 from simulation.clock import Clock
 from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
@@ -118,6 +118,8 @@ def options(db, actor):
             found[f"{questing.MOVE}@{name}"] = (quests.words(db, actor, name, questing.MOVE, view.minute), "talk", view.location)
     for key, text in ({} if busy else favors.acts(db, actor)).items():
         found[key] = (text, "favor", view.location)
+    for name in () if busy else shouting.around(db, view):
+        found[f"{shouting.VERB}@{name}"] = (shouting.words(name), shouting.VERB, view.location)
     for name in () if busy else theft.can_steal(db, view):
         found["steal@"+name] = (f"secretly take up to {money.count(watching.TAKES)} from {name}, who is asleep. Nobody would see it", "steal", view.location)
     for name, aids in helpable(db, actor).items():

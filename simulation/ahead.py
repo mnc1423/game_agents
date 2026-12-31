@@ -2,7 +2,7 @@
 from dataclasses import replace
 from math import ceil
 
-from actions import food, lost, market, sleeping
+from actions import food, grieving, lost, market, sleeping
 
 
 def described(view, people):
@@ -17,7 +17,8 @@ def described(view, people):
             ("hunger", food.DRAIN_FROM, food.AWAKE_RATE, "do not eat"),
             ("sleepiness", sleeping.DRAIN_FROM, sleeping.RISE, "do not sleep")):
         hours = ceil((limit - a[need]) / rise)
-        if 1 <= hours <= 6:
+        # Without an appetite nobody thinks of their next meal.
+        if 1 <= hours <= 6 and (need != "hunger" or grieving.appetite(a)):
             left = hours*60 - view.minute%60
             when = "about an hour" if left < 90 else f"about {round(left/60)} hours"
             soon.append((left, f"If you {unless}, your {need} will start costing you energy and good mood in {when}."))

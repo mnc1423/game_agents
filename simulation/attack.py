@@ -146,6 +146,7 @@ def end(db, minute, roll):
             for observer in (name, target):
                 remember(db, attack["id"], minute, observer, "protected", target, name)
             closer(db, target, name, 15)
+            change(db, target, gratitude=25)
             if target in hidden:
                 fear.comfort(db, target, name)
     for coward in [n for n, (kind, _) in choices.items() if kind == defending.FLEE]:

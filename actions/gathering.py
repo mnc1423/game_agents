@@ -1,6 +1,6 @@
 """Collect food in the forest and bring it back to camp."""
 from motivation.needs import Need
-from . import food, sickness, weather
+from . import driven, food, sickness, weather
 from .base import Action
 
 EFFECTS = {"fatigue": food.EFFORT, "energy": -food.EFFORT}
@@ -14,7 +14,7 @@ def blocked(view):
         return why
     if a.get("food") == food.CAPACITY:
         return "camp stores are full" if view.location == "camp" else "camp stores were full at last sight"
-    if a["health"] < food.MIN_HEALTH or a["fatigue"] >= food.MAX_FATIGUE or a["energy"] < food.EFFORT:
+    if a["health"] < food.MIN_HEALTH or driven.spent(a, "gather"):
         return "too tired or hurt to gather until you rest"
 
 
