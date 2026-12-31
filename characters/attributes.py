@@ -41,15 +41,3 @@ def modifiers(node, bond, mission):
                       + bond["familiarity"]/20 - bond["rivalry"]/10
                       + bond["dependence"]*(100-node["independence"])/1000)
     return {k: round(v) for k,v in values.items() if round(v)}
-
-
-def dialogue_details(node, bond):
-    """Keep the prompt compact by summarizing only the strongest differences."""
-    deviations = {k: node[k]-v for k,v in DEFAULTS.items()
-                  if k not in ("mood", "confidence", "fatigue")}
-    deviations.update({k: bond[k]-v for k,v in RELATIONS.items()
-                       if k not in ("trust", "resentment")})
-    strongest = sorted(deviations, key=lambda k: -abs(deviations[k]))[:5]
-    details = {k: node.get(k, bond.get(k)) for k in strongest if deviations[k]}
-    details.update({k: node[k] for k in TEXT if node[k]})
-    return details

@@ -28,6 +28,13 @@ ARRIVALS = ["Already there", "Walks in later"]
 WHY = dict(avoid="avoiding them", join="joining them")
 
 
+def set_bond(db, character, other, bond, place):
+    db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?",
+               (json.dumps(BONDS[bond]), character, other))
+    if bond in PAST:
+        record(db, Event("lab:past", START-2880, PAST[bond], character, place, other))
+
+
 @lru_cache(1)
 def blank():
     with tempfile.TemporaryDirectory() as folder:
@@ -95,10 +102,7 @@ def situation_saves(character, fatigue, other, bond, place, timing, noticed, hou
     db = stage(character, **mood)
     later = timing == "Walks in later"
     with db:
-        db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?",
-                   (json.dumps(BONDS[bond]), character, other))
-        if bond in PAST:
-            record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+        set_bond(db, character, other, bond, "camp")
         # Setting off from camp is noticed there. Coming in from the road is not.
         change(db, other, fatigue=20, location="camp" if noticed and not later else "road")
         if later:
@@ -192,10 +196,7 @@ def talk_saves(character, other, bond, doing, asked, decided=True):
     for save_db in (alone, db):
         with save_db:
             change(save_db, character, location=place)
-            save_db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?",
-                            (json.dumps(BONDS[bond]), character, other))
-            if bond in PAST:
-                record(save_db, Event("lab:past", START-2880, PAST[bond], character, place, other))
+            set_bond(save_db, character, other, bond, place)
             if asked != "Never":
                 kind = "talked" if asked == ASKED[1] else "refused"
                 save(save_db, character, Observation("lab:asked", START-60, "self", kind,
@@ -233,10 +234,7 @@ def help_saves(character, other, bond, condition, before, decided=True):
         db = stage(character)
         with db:
             change(db, other, location="camp", **CONDITIONS[looks])
-            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?",
-                       (json.dumps(BONDS[bond]), character, other))
-            if bond in PAST:
-                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            set_bond(db, character, other, bond, "camp")
             if before == HELPED[2]:
                 record(db, Event("lab:help", START-60, "unaided", character, "camp", other))
             elif before == HELPED[1]:
@@ -389,9 +387,7 @@ def tidings_saves(character, other, bond, tiding, loneliness, fatigue, decided=T
         with db:
             db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(evening),))
             change(db, other, location="camp")
-            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
-            if bond in PAST:
-                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            set_bond(db, character, other, bond, "camp")
             if new and tiding == TIDINGS[0]:
                 visitors.put(db, "festival", dict(start=evening))
                 save(db, character, Observation(f"festival:{evening}", evening-1440, "seen", "festival", "", "", "town", "a festival was announced in town"))
@@ -427,9 +423,7 @@ def visitor_saves(character, other, bond, guest, coins, fatigue, decided=True):
         with db:
             for name in (character, other):
                 change(db, name, location="inn")
-            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
-            if bond in PAST:
-                record(db, Event("lab:past", START-2880, PAST[bond], character, "inn", other))
+            set_bond(db, character, other, bond, "inn")
             if new:
                 (happenings.arrive if guest == GUESTS[0] else happenings.post)(db, START)
         if decided:
@@ -461,9 +455,7 @@ def attack_saves(character, other, bond, danger, health, fear, decided=True):
         db = stage(character, health=health, fear=fear)
         with db:
             change(db, other, location="camp")
-            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
-            if bond in PAST:
-                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            set_bond(db, character, other, bond, "camp")
             if not peace:
                 begun = danger == DANGER[1]
                 attack.put(db, dict(id=START-100, phase="raid" if begun else "tracks", foe="wolves", strength=110, prepared=0, ends=START+defending.LASTS))
@@ -570,9 +562,7 @@ def theft_saves(character, other, bond, learned, fatigue, decided=True):
         db = stage(character, fatigue=fatigue, energy=100-fatigue)
         with db:
             change(db, other, location="camp")
-            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
-            if bond in PAST:
-                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            set_bond(db, character, other, bond, "camp")
             absence.keep(db, character, {other: [START, "at camp", 0]})
             if stolen:
                 theft.take(db, START-300, None, None, 3)
@@ -605,9 +595,7 @@ def missing_saves(character, other, bond, hours, fatigue, looked, decided=True):
     for ago in (0, hours):
         db = stage(character, fatigue=fatigue, energy=100-fatigue)
         with db:
-            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS[bond]), character, other))
-            if bond in PAST:
-                record(db, Event("lab:past", START-2880, PAST[bond], character, "camp", other))
+            set_bond(db, character, other, bond, "camp")
             absence.keep(db, character, {other: [START-ago*60, "leaving for the forest", ago]})
             absence.sighting(db, character, other)
             if looked and ago:

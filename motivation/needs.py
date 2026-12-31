@@ -1,8 +1,6 @@
 """Derive urgency from the character's current state on a 0–100 scale."""
 from enum import StrEnum, auto
 
-from simulation.events import Perspective
-
 
 class Need(StrEnum):
     SURVIVAL = auto()
@@ -18,8 +16,3 @@ class Need(StrEnum):
     WEALTH = auto()
     JUSTICE = auto()
     ACHIEVEMENT = auto()
-
-
-def assess(view: Perspective) -> dict[Need, int]:
-    """Compute urgency once per need, including fatigue in the rest estimate."""
-    raise NotImplementedError
