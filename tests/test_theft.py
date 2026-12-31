@@ -15,6 +15,7 @@ from simulation import activities as sim, happenings, social, theft
 from simulation.knowledge import news, share
 from simulation.events import Observation
 from simulation.perception import perspective, save
+from simulation.talking import chat
 from tests.test_helping import TABLES, Plan
 
 
@@ -54,6 +55,20 @@ class Theft(unittest.TestCase):
         sim.advance(self.db, START+30)
         self.assertEqual(theft.now(self.db)["amount"], 3)
         self.assertIsNone(happenings.prowling(self.db))
+
+    def test_apology_after_an_accusation_keeps_its_answer(self):
+        self.noticed()
+        self.change("Knight", location="camp")
+        with self.db:
+            world.apply_change(self.db, world.load(self.db), dict(kind="betrayed", actor="Knight", target="Wizard", values={}))
+        before = self.bond("Knight", "Wizard")
+        with self.db:
+            chat(self.db, "Wizard", "Knight", Plan("accuse:theft", "deny:theft", "apologize", "accept:apology"))
+        after = self.bond("Knight", "Wizard")
+        # The accusation hurt as much as the apology made good.
+        self.assertEqual((after["resentment"], after["grievances"]), (before["resentment"], before["grievances"]))
+        self.assertIn("accepted the apology", self.db.execute(
+            "SELECT fact FROM observations WHERE observer='Knight' AND kind='talked' ORDER BY id DESC").fetchone()[0])
 
     def test_gives_up(self):
         self.send()

@@ -175,259 +175,318 @@ def result_text(name, partner, helper, requested, plan, later, offer):
     return "You agreed on no plans."
 
 
+class Talk:
+    """Where a conversation stands. What was said decides what may be said next and what comes of it."""
+
+    def __init__(self, starter, other):
+        self.starter = self.speaker = starter
+        self.listener = other
+        self.lines, self.spoken, self.last = [], [], {}
+        # What the listener has to answer now, and what the last line did.
+        self.asked = self.verb = None
+        # Plans and invitations.
+        self.plan = self.offer = None
+        self.invited = self.later = self.rejected = False
+        # Help offered or asked for.
+        self.helper = self.helped = self.turned_down = None
+        self.requested = False
+        # News, and people someone asked about.
+        self.told, self.asked_after, self.question = set(), set(), None
+        self.about_theft = []
+        # Requests of other kinds: an apology, a favor, distance, a quest and its terms, saving food.
+        self.apology = self.wish = self.apart = self.joining = self.condition = self.agreed = None
+        # What came of it, in words.
+        self.outcome, self.favored = None, {}
+
+    def next(self):
+        """The other one speaks."""
+        self.speaker, self.listener = self.listener, self.speaker
+        return True
+
+    @property
+    def declined(self):
+        return self.lines[-1]["choice"] == "decline"
+
+    def partner(self, name):
+        return self.listener if name == self.speaker else self.speaker
+
+
+def offered(db, t, i, opening, minute):
+    """What the speaker can say in line number i."""
+    possible = [f"{kind}@{place}" for kind, place in feasible(db, t.speaker, joint=True)]
+    if t.asked:
+        return answers(db, t.speaker, t.listener, t.asked, possible, minute)
+    if opening and i == 0:
+        return [opening]
+    # They may still change their mind.
+    change = ["accept:"+t.turned_down] if t.turned_down and t.speaker != t.helper else []
+    if i == MAX_LINES-1:
+        return ["end"] + change
+    choices = ["talk"] if i == 0 else ["talk", "decline"] if i == 1 else ["talk", "end"]
+    if apologies.available(db, t.speaker, t.listener, minute) and not at_limit(db, minute).intersection((t.speaker, t.listener)):
+        choices.append("apologize")
+    if i < MAX_LINES-1 and distance.can_ask(db, t.speaker, t.listener, minute):
+        choices.append(distance.SPACE)
+    # One invitation per chat, and never as the last line, so it always gets an answer.
+    if not t.invited:
+        choices += ["invite:"+p for p in possible+plans_ahead(db, t.speaker, t.listener, perspective(db, t.speaker))]
+    if not t.helper:
+        choices += aid_moves(db, t.speaker, t.listener)
+    choices += change
+    if t.speaker not in {name for name, _ in t.told}:
+        choices += [f"tell:{key}" for key in news(db, t.speaker, t.listener, minute)]
+    if i < MAX_LINES-2:
+        choices += ["about:"+p for p in absence.absent(db, t.speaker, minute) if p != t.listener and p not in t.asked_after]
+    if not t.agreed and i < MAX_LINES-1 and shortage.can_suggest(db, t.speaker, t.listener, minute):
+        choices.append("pact:food")
+    if t.speaker not in {name for _, name, _, _ in t.about_theft}:
+        choices += [c for c in theft.moves(db, t.speaker, t.listener, minute) if i < MAX_LINES-1 or not c.startswith(("accuse:", "question:"))]
+    if i < MAX_LINES-1:
+        choices += favors.moves(db, t.speaker, t.listener, minute)
+    # Leave room for an answer and for terms.
+    if i < MAX_LINES-2 and not t.joining and quests.can_ask(db, t.speaker, t.listener, minute):
+        choices.append(questing.MOVE)
+    # Someone just asked when they last saw a person and they can say.
+    if t.question and (known := [e.id for e in untold(db, t.speaker, t.listener, minute) if e.kind == "absent" and e.other == t.question]):
+        return [f"tell:{known[0]}", "talk"]
+    return choices
+
+
+def next_line(db, t, choices, mind, reason, minute):
+    """Let the speaker pick one of these. None if nobody can speak for them."""
+    with favors.asking(db, t.wish if t.asked in favors.MOVES.values() else None), quests.terms(db, t.condition if t.asked == "terms" else None):
+        reply = mind.turn(db, t.speaker, t.listener, t.spoken.copy(), choices, reason if t.speaker == t.starter else "")
+    if reply is None and (t.asked in ("apology", distance.SPACE) or choices in (["apologize"], [distance.SPACE])):
+        from .social import turn
+        reply = turn(db, t.speaker, t.listener, t.spoken, choices)
+    if reply is None:
+        return None
+    if reply["choice"] not in choices:
+        raise ValueError("Invalid choice")
+    line = dict(name=t.speaker, say=reply["say"], thought=reply["thought"],
+                choice=reply["choice"], feeling=reply["feeling"])
+    if line["choice"] == "apologize":
+        t.apology = apologies.available(db, t.speaker, t.listener, minute)
+    t.lines.append(line)
+    t.last[t.speaker] = line
+    t.spoken.append((t.speaker, line["say"]))
+    return line
+
+
+def understood(db, t, line, invitation, minute, place):
+    """Take in what was just said. Return whether the conversation goes on."""
+    verb, _, activity = line["choice"].partition(":")
+    t.verb = verb
+    if t.asked == "apology":
+        return False
+    if t.asked == "quest":
+        t.joining = t.listener, t.speaker, line["choice"], None
+        if verb in ("more", "without"):
+            t.condition, t.asked = dict(choice=line["choice"]), "terms"
+            return t.next()
+        return False
+    if t.asked == "terms":
+        t.joining = t.speaker, t.listener, t.joining[2], line["choice"]
+        return False
+    if line["choice"] == questing.MOVE:
+        for e in untold(db, t.speaker, t.listener, minute):
+            if e.kind == "quest":
+                share(db, t.speaker, t.listener, e.id, minute, place)
+        t.asked = "quest"
+        return t.next()
+    if t.asked in favors.MOVES.values():
+        t.wish = t.wish, line["choice"], t.listener, t.speaker
+        return False
+    if verb in favors.MOVES:
+        t.wish, t.asked = line["choice"], favors.MOVES[verb]
+        return t.next()
+    if t.asked == distance.SPACE:
+        t.apart = t.listener, line["choice"]
+        return False
+    if verb == distance.SPACE:
+        t.asked = distance.SPACE
+        return t.next()
+    if verb == "apologize":
+        t.asked = "apology"
+        return t.next()
+    leaving = verb == "leave"
+    if leaving:
+        t.verb = verb = "refuse"
+        line["choice"] = "refuse:"+activity
+    t.question = activity if verb == "about" else None
+    if t.question:
+        t.asked_after.add(t.question)
+        absence.sighting(db, t.listener, t.question)
+    secret = {searching.KIND: "absent", visiting.JOB: "job", celebrating.KIND: "festival"}.get(activity.split("@")[0]) if verb == "invite" else None
+    if secret:
+        # Asking someone to join a search or a job tells them about it.
+        for e in untold(db, t.speaker, t.listener, minute):
+            if e.kind == secret:
+                share(db, t.speaker, t.listener, e.id, minute, place)
+    if verb == "invite" and activity.startswith(celebrating.KIND):
+        celebrations.invited(db, t.speaker, t.listener, minute, place)
+    if verb in ("decline", "end"):
+        return False
+    if verb == "accept" and activity == "pact":
+        t.agreed = "yes"
+    elif verb == "accept":
+        t.plan = activity.removeprefix("ask:")
+        t.helped = t.plan in AIDS
+        return False
+    if verb == "tell":
+        t.told.add((t.speaker, int(activity)))
+    if verb == "refuse" and activity.startswith("ask:"):
+        return False
+    if verb == "refuse" and "@" in activity:
+        t.rejected = True
+    if verb == "refuse" and activity in AIDS:
+        t.turned_down = activity
+    t.later = t.later or verb == "later"
+    if verb == "invite":
+        t.offer = t.speaker, activity.split("@")[0]
+    if verb == "help":
+        t.helper = t.speaker
+    if t.asked == "account":
+        theft.account(db, t.speaker, t.listener, minute, place, evaded=verb == "evade")
+    t.asked = activity if verb in ("invite", "help") else None
+    if verb in ("suspect", "accuse", "confess", "deny"):
+        t.about_theft.append((verb, t.speaker, t.listener, activity))
+    if verb == "accuse":
+        t.asked = "theft"
+    if verb == "question":
+        t.asked = "account"
+        theft.question(db, t.speaker, t.listener, minute, place)
+    if verb == "pact":
+        t.asked, t.agreed = "pact", "no"
+    if verb == "ask":
+        t.requested = True
+        t.helper = t.listener
+        t.asked = line["choice"]
+    if verb == "later" or leaving or (invitation and verb == "refuse"):
+        # They have a plan, or this was all they came for.
+        return False
+    t.invited = t.invited or verb == "invite"
+    return t.next()
+
+
+def spread(db, t, minute, place):
+    """Write down what was said. The other now knows whatever news it held."""
+    stamp = clock_text(minute)
+    for name, words in t.spoken:
+        target = t.partner(name)
+        note = f'{stamp} · {name} to {target} · "{words}"'
+        db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (name, target, note))
+    heard = set(t.told)
+    for name, words in t.spoken:
+        heard |= {(name, key) for key in mentioned(db, name, t.partner(name), minute, words)}
+    for name, observation in sorted(heard):
+        share(db, name, t.partner(name), observation, minute, place)
+    for charge, name, partner, person in t.about_theft:
+        if charge == "suspect":
+            theft.suspect(db, name, partner, person, minute, place)
+        elif charge == "accuse":
+            theft.accuse(db, name, partner, minute, place)
+        elif charge == "confess":
+            theft.confess(db, name, partner, minute, place)
+
+
+def settle(db, t, minute, place, key):
+    """Agreements, refusals, apologies and favors take effect."""
+    actor, other = t.starter, t.partner(t.starter)
+    if t.agreed == "yes":
+        shortage.agree(db, actor, other, minute, place, key)
+    if t.later:
+        promise(db, actor, other, t.offer[1], minute, place, key)
+    if t.rejected:
+        drop(db, actor, other, t.offer[1])
+        drop(db, other, actor, t.offer[1])
+    if t.requested:
+        asker = t.partner(t.helper)
+        if not t.helped:
+            record(db, Event(key+":ask", minute, "denied", asker, place, t.helper))
+            db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
+                       (t.helper, asker, f"{clock_text(minute)} · {t.helper} turned down {asker}'s request for help"))
+    elif t.helper and not t.helped:
+        record(db, Event(key+":help", minute, "unaided", t.helper, place, t.partner(t.helper)))
+    # What each will remember, unless it follows from the plan or the help alone.
+    if t.apology:
+        t.outcome = apologies.finish(db, t.apology, t.listener, t.speaker, t.verb, minute, place)
+    if t.wish:
+        _, _, asker, asked_one = t.wish
+        t.favored = dict(zip((asker, asked_one), favors.settle(db, *t.wish, minute, place, key)))
+    if t.joining:
+        t.favored = dict(zip(t.joining[:2], quests.settle(db, *t.joining, minute, place)))
+    if t.apart:
+        asker, reply = t.apart
+        t.favored = distance.told(db, asker, t.partner(asker), reply, minute, place, key)
+    else:
+        distance.met(db, actor, other, minute, place, bool(t.plan) or bool(t.apology) and t.verb == "accept")
+
+
+def remember(db, t, name, view, minute, place, key):
+    """What one of the two keeps of it. Return how much closer they feel, if the conversation meant anything."""
+    partner = t.partner(name)
+    bubble = dict(minute=minute, say=t.last[name]["say"], other=partner)
+    if t.apology:
+        bubble["reason"] = t.outcome
+    db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("talk:"+name, json.dumps(bubble)))
+    if t.apology:
+        save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
+                                   f'{partner} said: "{t.last[partner]["say"][:160]}" {t.outcome}'))
+        return 0
+    if t.declined:
+        return None
+    outcome = result_text(name, partner, t.helper, t.requested, t.plan, t.later, t.offer)
+    if t.agreed == "yes":
+        outcome = "You agreed to eat camp food only when very hungry." + (" " + outcome if t.plan or t.later else "")
+    if t.favored:
+        outcome = t.favored[name]
+    words = max((w for n, w in t.spoken if n == partner), key=len)
+    save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
+                               f'{partner} said: "{words[:160]}" {outcome}'))
+    friendship = (view or perspective(db, name)).relationships[partner]["friendship"]
+    delta = dict(closer=round(3*(100-friendship)/100), further=-round(3*friendship/100), same=0)[t.last[name]["feeling"]]
+    if t.requested and not t.helped:
+        delta = -min(2, friendship) if name != t.helper else 0
+    db.execute("UPDATE relations SET bond=json_set(bond,'$.friendship',?) WHERE source=? AND target=?",
+               (friendship+delta, name, partner))
+    db.execute("""
+        UPDATE characters SET profile=json_set(profile,'$.loneliness',
+            max(0,json_extract(profile,'$.loneliness')-10)) WHERE name=?
+    """, (name,))
+    return delta
+
+
+def clock_text(minute):
+    return f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d}"
+
+
 def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize=False, favor=None):
     """An optional opening move still needs an answer from the other person."""
     view = perspective(db, actor)
     minute, place = view.minute, view.location
     opening = opening_move(db, view, other, aid, invitation, apologize, favor)
-    apology = wish = apart = joining = condition = None
-    lines, spoken, last = [], [], {}
-    asked = plan = offer = None
-    invited = later = requested = rejected = False
-    helper = helped = turned_down = None
-    told, asked_after, question, agreed = set(), set(), None, None
-    about_theft = []
-    speaker, listener = actor, other
+    t = Talk(actor, other)
     for i in range(MAX_LINES):
-        possible = [f"{kind}@{place}" for kind, place in feasible(db, speaker, joint=True)]
-        if asked:
-            choices = answers(db, speaker, listener, asked, possible, minute)
-        elif opening and i == 0:
-            choices = [opening]
-        elif i == MAX_LINES-1:
-            choices = ["end"]
-            if turned_down and speaker != helper:
-                choices += ["accept:"+turned_down]
-        else:
-            choices = ["talk"] if i == 0 else ["talk", "decline"] if i == 1 else ["talk", "end"]
-            if apologies.available(db, speaker, listener, minute) and not at_limit(db, minute).intersection((speaker, listener)):
-                choices.append("apologize")
-            if i < MAX_LINES-1 and distance.can_ask(db, speaker, listener, minute):
-                choices.append(distance.SPACE)
-            # One invitation per chat, and never as the last line, so it always gets an answer.
-            if not invited:
-                choices += ["invite:"+p for p in possible+plans_ahead(db, speaker, listener, perspective(db, speaker))]
-            if not helper:
-                choices += aid_moves(db, speaker, listener)
-            # They may still change their mind.
-            if turned_down and speaker != helper:
-                choices += ["accept:"+turned_down]
-            if speaker not in {name for name, _ in told}:
-                choices += [f"tell:{key}" for key in news(db, speaker, listener, minute)]
-            if i < MAX_LINES-2:
-                choices += ["about:"+p for p in absence.absent(db, speaker, minute) if p != listener and p not in asked_after]
-            if not agreed and i < MAX_LINES-1 and shortage.can_suggest(db, speaker, listener, minute):
-                choices.append("pact:food")
-            if speaker not in {name for _, name, _, _ in about_theft}:
-                choices += [c for c in theft.moves(db, speaker, listener, minute) if i < MAX_LINES-1 or not c.startswith(("accuse:", "question:"))]
-            if i < MAX_LINES-1:
-                choices += favors.moves(db, speaker, listener, minute)
-            # Leave room for an answer and for terms.
-            if i < MAX_LINES-2 and not joining and quests.can_ask(db, speaker, listener, minute):
-                choices.append(questing.MOVE)
-            # Someone just asked when they last saw a person and they can say.
-            if question and (known := [e.id for e in untold(db, speaker, listener, minute) if e.kind == "absent" and e.other == question]):
-                choices = [f"tell:{known[0]}", "talk"]
-        with favors.asking(db, wish if asked in favors.MOVES.values() else None), quests.terms(db, condition if asked == "terms" else None):
-            reply = mind.turn(db, speaker, listener, spoken.copy(), choices, reason if speaker == actor else "")
-        if reply is None and (asked in ("apology", distance.SPACE) or choices in (["apologize"], [distance.SPACE])):
-            from .social import turn
-            reply = turn(db, speaker, listener, spoken, choices)
-        if reply is None:
-            if i < 2 or asked:
+        line = next_line(db, t, offered(db, t, i, opening, minute), mind, reason, minute)
+        if line is None:
+            if i < 2 or t.asked:
                 return None
             break
-        if reply["choice"] not in choices:
-            raise ValueError("Invalid choice")
-        line = dict(name=speaker, say=reply["say"], thought=reply["thought"],
-                    choice=reply["choice"], feeling=reply["feeling"])
-        if line["choice"] == "apologize":
-            apology = apologies.available(db, speaker, listener, minute)
-        lines.append(line)
-        last[speaker] = line
-        spoken.append((speaker, line["say"]))
-        verb, _, activity = line["choice"].partition(":")
-        if asked == "apology":
+        if not understood(db, t, line, invitation, minute, place):
             break
-        if asked == "quest":
-            joining = listener, speaker, line["choice"], None
-            if verb in ("more", "without"):
-                condition, asked = dict(choice=line["choice"]), "terms"
-                speaker, listener = listener, speaker
-                continue
-            break
-        if asked == "terms":
-            joining = speaker, listener, joining[2], line["choice"]
-            break
-        if line["choice"] == questing.MOVE:
-            for e in untold(db, speaker, listener, minute):
-                if e.kind == "quest":
-                    share(db, speaker, listener, e.id, minute, place)
-            asked = "quest"
-            speaker, listener = listener, speaker
-            continue
-        if asked in favors.MOVES.values():
-            wish = wish, line["choice"], listener, speaker
-            break
-        if verb in favors.MOVES:
-            wish, asked = line["choice"], favors.MOVES[verb]
-            speaker, listener = listener, speaker
-            continue
-        if asked == distance.SPACE:
-            apart = listener, line["choice"]
-            break
-        if verb == distance.SPACE:
-            asked = distance.SPACE
-            speaker, listener = listener, speaker
-            continue
-        if verb == "apologize":
-            asked = "apology"
-            speaker, listener = listener, speaker
-            continue
-        leaving = verb == "leave"
-        if leaving:
-            verb, line["choice"] = "refuse", "refuse:"+activity
-        question = activity if verb == "about" else None
-        if question:
-            asked_after.add(question)
-            absence.sighting(db, listener, question)
-        secret = {searching.KIND: "absent", visiting.JOB: "job", celebrating.KIND: "festival"}.get(activity.split("@")[0]) if verb == "invite" else None
-        if secret:
-            # Asking someone to join a search or a job tells them about it.
-            for e in untold(db, speaker, listener, minute):
-                if e.kind == secret:
-                    share(db, speaker, listener, e.id, minute, place)
-        if verb == "invite" and activity.startswith(celebrating.KIND):
-            celebrations.invited(db, speaker, listener, minute, place)
-        if verb in ("decline", "end"):
-            break
-        if verb == "accept" and activity == "pact":
-            agreed = "yes"
-        elif verb == "accept":
-            plan = activity.removeprefix("ask:")
-            helped = plan in AIDS
-            break
-        if verb == "tell":
-            told.add((speaker, int(activity)))
-        if verb == "refuse" and activity.startswith("ask:"):
-            break
-        if verb == "refuse" and "@" in activity:
-            rejected = True
-        if verb == "refuse" and activity in AIDS:
-            turned_down = activity
-        later = later or verb == "later"
-        if verb == "invite":
-            offer = speaker, activity.split("@")[0]
-        if verb == "help":
-            helper = speaker
-        if asked == "account":
-            theft.account(db, speaker, listener, minute, place, evaded=verb == "evade")
-        asked = activity if verb in ("invite", "help") else None
-        if verb in ("suspect", "accuse", "confess", "deny"):
-            about_theft.append((verb, speaker, listener, activity))
-        if verb == "accuse":
-            asked = "theft"
-        if verb == "question":
-            asked = "account"
-            theft.question(db, speaker, listener, minute, place)
-        if verb == "pact":
-            asked, agreed = "pact", "no"
-        if verb == "ask":
-            requested = True
-            helper = listener
-            asked = line["choice"]
-        if verb == "later" or leaving or (invitation and verb == "refuse"):
-            # They have a plan, or this was all they came for.
-            break
-        invited = invited or verb == "invite"
-        speaker, listener = listener, speaker
 
     key = f"talk:{actor}:{minute}:{other}"
-    stamp = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d}"
-    for name, words in spoken:
-        target = other if name == actor else actor
-        note = f'{stamp} · {name} to {target} · "{words}"'
-        db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (name, target, note))
-    heard = set(told)
-    for name, words in spoken:
-        heard |= {(name, key) for key in mentioned(db, name, other if name == actor else actor, minute, words)}
-    for name, observation in sorted(heard):
-        share(db, name, other if name == actor else actor, observation, minute, place)
-    for verb, name, partner, person in about_theft:
-        if verb == "suspect":
-            theft.suspect(db, name, partner, person, minute, place)
-        elif verb == "accuse":
-            theft.accuse(db, name, partner, minute, place)
-        elif verb == "confess":
-            theft.confess(db, name, partner, minute, place)
-    if agreed == "yes":
-        shortage.agree(db, actor, other, minute, place, key)
-    if later:
-        promise(db, actor, other, offer[1], minute, place, key)
-    if rejected:
-        drop(db, actor, other, offer[1])
-        drop(db, other, actor, offer[1])
-    if requested:
-        asker = other if helper == actor else actor
-        if not helped:
-            record(db, Event(key+":ask", minute, "denied", asker, place, helper))
-            db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
-                       (helper, asker, f"{stamp} · {helper} turned down {asker}'s request for help"))
-    elif helper and not helped:
-        record(db, Event(key+":help", minute, "unaided", helper, place, other if helper == actor else actor))
-    if apology:
-        outcome = apologies.finish(db, apology, listener, speaker, verb, minute, place)
-    favored = {}
-    if wish:
-        _, _, asker, asked_one = wish
-        favored = dict(zip((asker, asked_one), favors.settle(db, *wish, minute, place, key)))
-    if joining:
-        favored = dict(zip(joining[:2], quests.settle(db, *joining, minute, place)))
-    if apart:
-        asker, reply = apart
-        favored = distance.told(db, asker, other if asker == actor else actor, reply, minute, place, key)
-    else:
-        distance.met(db, actor, other, minute, place, bool(plan) or bool(apology) and verb == "accept")
-    declined = lines[-1]["choice"] == "decline"
-    effects = {}
-    if declined:
+    spread(db, t, minute, place)
+    settle(db, t, minute, place, key)
+    if t.declined:
         record(db, Event(key, minute, "refused", actor, place, other))
     else:
         for witness in nearby(db, place):
-            if witness not in last:
+            if witness not in t.last:
                 save(db, witness, Observation(key, minute, "seen", "talked", actor, other, place,
                                               f"{actor} talked with {other}"))
-    for name, partner in ((actor, other), (other, actor)):
-        bubble = dict(minute=minute, say=last[name]["say"], other=partner)
-        if apology:
-            bubble["reason"] = outcome
-        db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("talk:"+name, json.dumps(bubble)))
-        if apology:
-            effects[name] = 0
-            save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
-                                       f'{partner} said: "{last[partner]["say"][:160]}" {outcome}'))
-            continue
-        if declined:
-            continue
-        outcome = result_text(name, partner, helper, requested, plan, later, offer)
-        if agreed == "yes":
-            outcome = "You agreed to eat camp food only when very hungry." + (" " + outcome if plan or later else "")
-        if favored:
-            outcome = favored[name]
-        words = max((w for n, w in spoken if n == partner), key=len)
-        save(db, name, Observation(key, minute, "self", "talked", name, partner, place,
-                                   f'{partner} said: "{words[:160]}" {outcome}'))
-        side = view if name == actor else perspective(db, name)
-        friendship = side.relationships[partner]["friendship"]
-        delta = dict(closer=round(3*(100-friendship)/100), further=-round(3*friendship/100), same=0)[last[name]["feeling"]]
-        if requested and not helped:
-            delta = -min(2, friendship) if name == asker else 0
-        effects[name] = delta
-        db.execute("UPDATE relations SET bond=json_set(bond,'$.friendship',?) WHERE source=? AND target=?",
-                   (friendship+delta, name, partner))
-        db.execute("""
-            UPDATE characters SET profile=json_set(profile,'$.loneliness',
-                max(0,json_extract(profile,'$.loneliness')-10)) WHERE name=?
-        """, (name,))
-    return dict(lines=lines, declined=declined, effects=effects, plan=plan,
-                helper=helper if helped else None, requested=requested)
+    # Their feelings before the conversation count for the one who began it.
+    effects = {name: remember(db, t, name, view if name == actor else None, minute, place, key) for name in (actor, other)}
+    return dict(lines=t.lines, declined=t.declined, effects={name: n for name, n in effects.items() if n is not None}, plan=t.plan,
+                helper=t.helper if t.helped else None, requested=t.requested)
