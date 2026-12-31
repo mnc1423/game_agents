@@ -20,6 +20,7 @@ from models.agent import Mind, decide as decide_action
 from simulation.helping import helpable
 from simulation.perception import asleep
 from simulation.talking import chat, partners
+from lab import cases
 from lab.scenarios import SAVES, arguments, suite, evaluate, hear, choose
 from characters.speech import context, speak
 
@@ -194,7 +195,7 @@ def run(path, data, mind=None):
 
 
 SIM = ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves", "/sim/compare")
-PAGES = ("/simulation", "/live", "/compare", "/knowledge", "/why", "/scenarios")
+PAGES = ("/simulation", "/live", "/compare", "/knowledge", "/why", "/scenarios", "/cases")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -245,6 +246,8 @@ class Handler(BaseHTTPRequestHandler):
                 with closing(sqlite3.connect(world.DB)) as db:
                     found["decisions"] = [d | {"thinking": False, "first": d["id"]-10**9} for d in why.recent(db, None, 12)[::-1]]
             return self.reply(found)
+        if self.path == "/cases/results":
+            return self.reply(json.loads(cases.RESULTS.read_text()) if cases.RESULTS.is_file() else {"cases": {}})
         if self.path == "/minds":
             with closing(sqlite3.connect(world.DB)) as db:
                 db.execute("BEGIN")

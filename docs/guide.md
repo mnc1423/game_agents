@@ -284,6 +284,30 @@ The choices on offer stay the same, and what was said in a chat cannot be remove
 
 It takes the kept decisions of a save, which is only read, and fresh ones from the Scenario Lab. Each decision the model makes the same way at least 6 of 8 times is asked again without one fact at a time. It is also asked once more with nothing removed, which shows how much changes by chance. The report compares state, situation and memory, and whether the reasons name the facts that mattered. It can take an hour. A stopped run carries on where it was. Use `--report` to read the results again, and `python -m models.check_model` for the model IDs.
 
+### Decisions at work
+
+The [At work page](http://127.0.0.1:8765/cases) shows the same test on four made-up cases from everyday jobs: a refund request, an IT alert, an invoice and a delivery. `lab/cases.py` holds the cases and measures them:
+
+```
+.venv/bin/python -m lab.cases MODEL_ID [CASE ...]
+```
+
+Each case has two facts about the agent's state, two about the situation and two from memory. The model decides 24 times with every fact, 24 more times to see what chance does, and 24 times without each fact, each kind and all of them. A change of 10 or more tries counts as clear. By chance alone the largest change was 6. A run takes about 15 minutes and saves to `docs/experiments/work-cases.json`, which the page draws.
+
+With Qwen3.5-9B:
+
+| Case | Mostly chose | Clear effects |
+|---|---|---|
+| Customer support | Refund the 80 euros (17 of 24) | Without the refund limit 0 refunds, without the earlier failures 7. Without any memory 2 |
+| IT incident | Compare the alert with the orders (23) | None. It chose the same with no facts at all |
+| Invoice approval | Call the supplier (17) | Without the earlier fraud it approved the invoice with the new bank account 24 of 24 times instead of 5. Without any memory 18 |
+| Delivery planning | Call the hospital (15) | No single fact. With no facts at all it sent the van 20 of 24 times instead of 7 |
+
+- **Memory can matter more than the warning sign.** The new bank account was named in 90 percent of the reasons, but removing it changed 8 tries. The earlier fraud was named in 42 percent and changed 19.
+- **Reasons are not proof.** In the IT case the false alarm was named in 71 percent of the reasons and changed nothing.
+
+These are four cases, one model and one wording each, so they show what can happen, not how often.
+
 ## Compare two runs
 
 The [Compare page](http://127.0.0.1:8765/compare) shows what one difference leads to. It plays two copies of your save for 1 to 14 days. In the second, an event starts right away, or one character has another trait, such as more courage. Your save does not change.

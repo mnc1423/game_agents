@@ -16,6 +16,26 @@ function branch(kind, key) {
   const who = names.find(name => key.includes('@'+name))
   return who ? 'With '+who : 'On their own'
 }
+// Lines between the parts of a tree. They follow when the page changes its size.
+function wiring(box, core) {
+  const svg = 'http://www.w3.org/2000/svg', lines = document.createElementNS(svg,'svg'), wires = []
+  box.prepend(lines)
+  new ResizeObserver(() => {
+    const at = box.getBoundingClientRect()
+    for (const [from,to,path] of wires) {
+      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect()
+      const x1 = a.right-at.left, x2 = b.left-at.left, y1 = a.top+a.height/2-at.top, y2 = b.top+(to === core ? b.height/2 : 14)-at.top, bend = (x2-x1)*.55
+      path.setAttribute('d','M'+x1+' '+y1+' C'+(x1+bend)+' '+y1+' '+(x2-bend)+' '+y2+' '+x2+' '+y2)
+    }
+  }).observe(box)
+  return (from,to,look) => {
+    const path = document.createElementNS(svg,'path')
+    path.setAttribute('class',look)
+    lines.append(path)
+    wires.push([from,to,path])
+    return path
+  }
+}
 // What it was told on the left, what it could do on the right. The lines show what the tests find.
 // live: small enough to see at once, and everything keeps its place when the answer comes.
 function tree(root, d, live=false) {
@@ -25,17 +45,8 @@ function tree(root, d, live=false) {
   legend.id = 'legend'
   legend.innerHTML = '<b style="color:var(--gold)">Gold</b>: the choice, and facts its reason mentions. After a test, thick <b style="color:var(--state)">green</b> lines are facts that changed the choice, <b style="color:#ffe08a">yellow</b> ones may have. The model decides for itself; the tree only draws what it saw and what it picked.'
   const box = add(part,'div','','tree'+(live ? ' live' : '')+(d.thinking ? ' thinking' : ''))
-  const lines = document.createElementNS('http://www.w3.org/2000/svg','svg')
-  box.append(lines)
   const left = add(box,'div'), core = add(box,'div','','core'), right = add(box,'div')
-  const rows = {}, wires = [], leaves = {}
-  const wire = (from,to,look) => {
-    const path = document.createElementNS('http://www.w3.org/2000/svg','path')
-    path.setAttribute('class',look)
-    lines.append(path)
-    wires.push([from,to,path])
-    return path
-  }
+  const rows = {}, wire = wiring(box,core), leaves = {}
   Object.assign(add(core,'img'),{src:'/art/'+d.actor.toLowerCase()+'.png',alt:''})
   add(core,'strong',d.actor)
   add(core,'small',d.thinking ? 'thinking…' : time(d.minute))
@@ -77,15 +88,6 @@ function tree(root, d, live=false) {
     wire(core,side,'no')
     for (const line of d.blocked) add(side,'div',line,'leaf no')
   }
-  const draw = () => {
-    const at = box.getBoundingClientRect()
-    for (const [from,to,path] of wires) {
-      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect()
-      const x1 = a.right-at.left, x2 = b.left-at.left, y1 = a.top+a.height/2-at.top, y2 = b.top+(to === core ? b.height/2 : 14)-at.top, bend = (x2-x1)*.55
-      path.setAttribute('d','M'+x1+' '+y1+' C'+(x1+bend)+' '+y1+' '+(x2-bend)+' '+y2+' '+x2+' '+y2)
-    }
-  }
-  new ResizeObserver(draw).observe(box)
   return {rows,
     moved:(key,effect) => facts[key].setAttribute('class',{clear:'clear',maybe:'maybe'}[effect] || 'none'),
     counts:(picks,tries) => { for (const key in leaves) leaves[key].textContent = picks[key] ? picks[key]+' of '+tries : '' }}

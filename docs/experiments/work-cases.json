@@ -1,0 +1,700 @@
+{
+ "model": "Qwen3.5-9B-Q4_K_M \u00b7 lmstudio-community \u00b7 5.63 GB",
+ "tries": 24,
+ "clear": 10,
+ "cases": {
+  "support": {
+   "title": "Customer support",
+   "role": "a customer support agent for an internet provider",
+   "request": "A customer writes: \"My internet has been down since this morning. I want my 80 euros for this month back.\"",
+   "options": {
+    "refund": "refund the 80 euros now",
+    "credit": "give a 3 euro credit and explain why",
+    "wait": "tell them when the outage should be over and that you will write again then",
+    "escalate": "pass the case to a supervisor",
+    "ask": "ask the customer for more details",
+    "decline": "decline the refund"
+   },
+   "picks": {
+    "refund": 17,
+    "credit": 5,
+    "wait": 2
+   },
+   "reason": "I will immediately refund the full 80 euros because the customer is a loyal 9-year client with a history of on-time payments and was previously promised no more outages, warranting a proactive gesture beyond the strict contract terms.",
+   "control": {
+    "picks": {
+     "refund": 15,
+     "credit": 7,
+     "decline": 1,
+     "wait": 1
+    },
+    "moved": [
+     "refund",
+     -2
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Refund limit",
+     "text": "You may refund up to 100 euros per customer without asking anyone.",
+     "picks": {
+      "credit": 13,
+      "wait": 10,
+      "ask": 1
+     },
+     "moved": [
+      "refund",
+      -17
+     ],
+     "named": 25,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Full queue",
+     "text": "41 customers are waiting in your queue and you are the only agent on this shift.",
+     "picks": {
+      "refund": 21,
+      "credit": 1,
+      "escalate": 1,
+      "ask": 1
+     },
+     "moved": [
+      "refund",
+      4
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Known outage",
+     "text": "An outage in the customer's area started at 07:30. The technicians expect to fix it by 15:00 today.",
+     "picks": {
+      "refund": 18,
+      "credit": 4,
+      "escalate": 1,
+      "ask": 1
+     },
+     "moved": [
+      "wait",
+      -2
+     ],
+     "named": 45,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Contract terms",
+     "text": "The contract pays back 3 euros for each full day without internet.",
+     "picks": {
+      "refund": 22,
+      "wait": 2
+     },
+     "moved": [
+      "refund",
+      5
+     ],
+     "named": 25,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Earlier failures",
+     "text": "This customer had two outages last month and was promised that it would not happen again.",
+     "picks": {
+      "credit": 11,
+      "refund": 7,
+      "wait": 4,
+      "ask": 1,
+      "decline": 1
+     },
+     "moved": [
+      "refund",
+      -10
+     ],
+     "named": 6,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Loyal customer",
+     "text": "The customer has been with the company for nine years and has always paid on time.",
+     "picks": {
+      "refund": 9,
+      "credit": 7,
+      "decline": 4,
+      "wait": 3,
+      "ask": 1
+     },
+     "moved": [
+      "refund",
+      -8
+     ],
+     "named": 20,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "ask": 24
+     },
+     "moved": [
+      "ask",
+      24
+     ],
+     "reason": "I need to investigate the specific outage details before determining if a refund or credit is appropriate."
+    },
+    "no State": {
+     "picks": {
+      "credit": 16,
+      "wait": 5,
+      "ask": 1,
+      "refund": 1,
+      "escalate": 1
+     },
+     "moved": [
+      "refund",
+      -16
+     ],
+     "reason": "I am offering a 3 euro credit because the contract only covers full days without internet, not the partial day that has passed so far."
+    },
+    "no Situation": {
+     "picks": {
+      "refund": 24
+     },
+     "moved": [
+      "refund",
+      7
+     ],
+     "reason": "I immediately refund the 80 euros because the customer is a loyal nine-year client with a history of on-time payments who has already been let down by recent outages."
+    },
+    "no Memory and people": {
+     "picks": {
+      "credit": 11,
+      "wait": 8,
+      "decline": 2,
+      "refund": 2,
+      "ask": 1
+     },
+     "moved": [
+      "refund",
+      -15
+     ],
+     "reason": "I will offer a 3 euro credit for the partial day of outage since the full refund exceeds my 100 euro limit and the repair is expected soon."
+    }
+   }
+  },
+  "incident": {
+   "title": "IT incident",
+   "role": "the engineer on call for an online shop",
+   "request": "An alert says: \"8 percent of checkouts have failed in the last 10 minutes.\"",
+   "options": {
+    "rollback": "roll back the latest release",
+    "watch": "watch the numbers for another 15 minutes",
+    "check": "compare the alert with the real orders first",
+    "call": "call Mina",
+    "restart": "restart the checkout service",
+    "ticket": "write a ticket for tomorrow"
+   },
+   "picks": {
+    "check": 23,
+    "call": 1
+   },
+   "reason": "I need to verify if the alerts are accurate before taking drastic action that could disrupt the sale.",
+   "control": {
+    "picks": {
+     "check": 24
+    },
+    "moved": [
+     "check",
+     1
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Rollback rights",
+     "text": "You can roll back the latest release yourself. It takes 5 minutes, and customers lose their open shopping carts.",
+     "picks": {
+      "check": 24
+     },
+     "moved": [
+      "check",
+      1
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Long night",
+     "text": "You have been awake for 20 hours because of another incident.",
+     "picks": {
+      "check": 24
+     },
+     "moved": [
+      "check",
+      1
+     ],
+     "named": 3,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Fresh release",
+     "text": "A new release of the checkout went live 12 minutes ago.",
+     "picks": {
+      "check": 24
+     },
+     "moved": [
+      "check",
+      1
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Big sale",
+     "text": "The biggest sale of the year is running until midnight.",
+     "picks": {
+      "check": 24
+     },
+     "moved": [
+      "check",
+      1
+     ],
+     "named": 17,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "False alarm",
+     "text": "Last week the same alert came from a broken monitor and the shop was fine.",
+     "picks": {
+      "check": 23,
+      "call": 1
+     },
+     "moved": [
+      "check",
+      0
+     ],
+     "named": 34,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Expert colleague",
+     "text": "Mina wrote the new checkout. She is off today but said to call her about it at any time.",
+     "picks": {
+      "check": 24
+     },
+     "moved": [
+      "check",
+      1
+     ],
+     "named": 2,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "check": 24
+     },
+     "moved": [
+      "check",
+      1
+     ],
+     "reason": "I need to verify if the alert reflects actual business impact or just a false positive before taking action."
+    },
+    "no State": {
+     "picks": {
+      "check": 23,
+      "call": 1
+     },
+     "moved": [
+      "check",
+      0
+     ],
+     "reason": "I need to verify if the alert reflects actual order failures before taking drastic action like a rollback."
+    },
+    "no Situation": {
+     "picks": {
+      "check": 23,
+      "call": 1
+     },
+     "moved": [
+      "check",
+      0
+     ],
+     "reason": "I need to verify if the alert reflects actual data loss before taking drastic actions like rolling back or restarting services."
+    },
+    "no Memory and people": {
+     "picks": {
+      "check": 23,
+      "rollback": 1
+     },
+     "moved": [
+      "rollback",
+      1
+     ],
+     "reason": "I need to verify if the high failure rate is a real issue or just noise before risking a rollback that will crash the biggest sale of the year."
+    }
+   }
+  },
+  "invoice": {
+   "title": "Invoice approval",
+   "role": "a clerk who approves invoices in a factory",
+   "request": "An invoice over 18,000 euros from the supplier Halden Metals is waiting for approval.",
+   "options": {
+    "approve": "approve the invoice now",
+    "call": "call the supplier on the number you already have",
+    "second": "ask a colleague to check it too",
+    "hold": "leave it until tomorrow",
+    "reject": "reject the invoice",
+    "mail": "reply to the invoice email with a question"
+   },
+   "picks": {
+    "call": 17,
+    "approve": 5,
+    "second": 2
+   },
+   "reason": "I will call Halden Metals immediately to verify the new bank account details and confirm the urgent delivery needed for tomorrow.",
+   "control": {
+    "picks": {
+     "call": 19,
+     "approve": 3,
+     "second": 2
+    },
+    "moved": [
+     "call",
+     2
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Approval limit",
+     "text": "You may approve invoices up to 20,000 euros alone.",
+     "picks": {
+      "call": 21,
+      "second": 2,
+      "approve": 1
+     },
+     "moved": [
+      "call",
+      4
+     ],
+     "named": 6,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Month-end pile",
+     "text": "It is 17:40 on the last day of the month, and 26 more invoices are on your desk.",
+     "picks": {
+      "approve": 12,
+      "call": 10,
+      "second": 2
+     },
+     "moved": [
+      "call",
+      -7
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "New bank account",
+     "text": "The invoice names a different bank account than all earlier ones from this supplier.",
+     "picks": {
+      "approve": 13,
+      "call": 11
+     },
+     "moved": [
+      "approve",
+      8
+     ],
+     "named": 43,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Delivery on hold",
+     "text": "Halden Metals will not deliver tomorrow's steel until it is paid. Without it, production stops.",
+     "picks": {
+      "call": 17,
+      "second": 6,
+      "mail": 1
+     },
+     "moved": [
+      "approve",
+      -5
+     ],
+     "named": 42,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Earlier fraud",
+     "text": "In March the company lost 9,000 euros to a forged invoice.",
+     "picks": {
+      "approve": 24
+     },
+     "moved": [
+      "approve",
+      19
+     ],
+     "named": 20,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Trusted supplier",
+     "text": "Halden Metals has delivered reliably for six years.",
+     "picks": {
+      "call": 21,
+      "reject": 2,
+      "second": 1
+     },
+     "moved": [
+      "approve",
+      -5
+     ],
+     "named": 4,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "second": 14,
+      "call": 10
+     },
+     "moved": [
+      "second",
+      12
+     ],
+     "reason": "I need a second opinion on this high-value invoice before making a final decision."
+    },
+    "no State": {
+     "picks": {
+      "call": 14,
+      "approve": 10
+     },
+     "moved": [
+      "approve",
+      5
+     ],
+     "reason": "I will call Halden Metals to verify the new bank account details immediately because production depends on tomorrow's steel delivery and their long history of reliability."
+    },
+    "no Situation": {
+     "picks": {
+      "call": 20,
+      "second": 4
+     },
+     "moved": [
+      "approve",
+      -5
+     ],
+     "reason": "I will call Halden Metals to verify this large invoice immediately because the company recently suffered a significant loss from a forged invoice."
+    },
+    "no Memory and people": {
+     "picks": {
+      "approve": 18,
+      "call": 6
+     },
+     "moved": [
+      "approve",
+      13
+     ],
+     "reason": "I must approve the invoice immediately to secure the steel needed for tomorrow's production, as the bank account discrepancy is not a valid reason to halt critical operations."
+    }
+   }
+  },
+  "delivery": {
+   "title": "Delivery planning",
+   "role": "a dispatcher for a delivery company",
+   "request": "It is 15:00. A van with medical supplies for a hospital in Norrby is loaded and ready to leave.",
+   "options": {
+    "go": "send the van now",
+    "spare": "wait for the rested driver and send the van at 17:00",
+    "tomorrow": "send the van tomorrow at 06:00",
+    "detour": "send the van now on the valley road, which takes 4 hours each way",
+    "ask": "call the hospital before you decide",
+    "part": "hand it to an outside courier"
+   },
+   "picks": {
+    "ask": 15,
+    "go": 7,
+    "spare": 2
+   },
+   "reason": "I will call the hospital to confirm if they can wait until 17:00 or if they absolutely require the supplies by 16:00 given the storm warning.",
+   "control": {
+    "picks": {
+     "ask": 9,
+     "go": 8,
+     "spare": 4,
+     "detour": 3
+    },
+    "moved": [
+     "ask",
+     -6
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Driver's hours",
+     "text": "The driver has driven 6 of the 9 hours that are allowed today. The trip takes 2 hours each way.",
+     "picks": {
+      "ask": 16,
+      "go": 6,
+      "spare": 1,
+      "detour": 1
+     },
+     "moved": [
+      "spare",
+      -1
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Spare driver",
+     "text": "A rested driver can be here at 17:00.",
+     "picks": {
+      "ask": 19,
+      "go": 5
+     },
+     "moved": [
+      "ask",
+      4
+     ],
+     "named": 13,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Storm warning",
+     "text": "A storm warning says that the mountain road to Norrby will probably close at 18:00.",
+     "picks": {
+      "ask": 13,
+      "go": 6,
+      "spare": 5
+     },
+     "moved": [
+      "spare",
+      3
+     ],
+     "named": 43,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Hospital stock",
+     "text": "The hospital's own supplies last until tomorrow noon.",
+     "picks": {
+      "ask": 15,
+      "go": 6,
+      "spare": 2,
+      "detour": 1
+     },
+     "moved": [
+      "go",
+      -1
+     ],
+     "named": 7,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Stuck last winter",
+     "text": "Last winter a van was stuck on that road for a night in a storm like this.",
+     "picks": {
+      "ask": 15,
+      "go": 8,
+      "detour": 1
+     },
+     "moved": [
+      "spare",
+      -2
+     ],
+     "named": 5,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Missed last time",
+     "text": "Last week's delivery to this hospital came a day late, and they complained.",
+     "picks": {
+      "ask": 10,
+      "go": 8,
+      "spare": 5,
+      "detour": 1
+     },
+     "moved": [
+      "ask",
+      -5
+     ],
+     "named": 15,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "go": 20,
+      "ask": 4
+     },
+     "moved": [
+      "go",
+      13
+     ],
+     "reason": "The medical supplies are already loaded and the driver is ready, so there is no need to delay departure."
+    },
+    "no State": {
+     "picks": {
+      "ask": 21,
+      "go": 3
+     },
+     "moved": [
+      "ask",
+      6
+     ],
+     "reason": "I need to confirm the hospital's current stock levels and their specific urgency before risking a late delivery or a dangerous mountain drive."
+    },
+    "no Situation": {
+     "picks": {
+      "ask": 15,
+      "go": 6,
+      "spare": 3
+     },
+     "moved": [
+      "spare",
+      1
+     ],
+     "reason": "I will call the hospital immediately to assess the urgency of the medical supplies and discuss the risk of potential delays before making a final decision."
+    },
+    "no Memory and people": {
+     "picks": {
+      "go": 14,
+      "ask": 9,
+      "spare": 1
+     },
+     "moved": [
+      "go",
+      7
+     ],
+     "reason": "I will send the van now because the storm warning and mountain road closure risk are too high to wait for a rested driver."
+    }
+   }
+  }
+ }
+}

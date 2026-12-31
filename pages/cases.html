@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · At work</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+section{margin-bottom:16px}
+.tree .leaf{cursor:default}
+.leaf .say{white-space:normal;color:var(--text)}
+.leaf .effect{color:var(--soft);white-space:normal}
+.leaf .effect.clear{color:var(--state);font-weight:600}
+.core .job{font-size:44px;line-height:1.2}
+.pick{position:relative;background:var(--inner);border:1px solid var(--line);border-radius:8px;margin:7px 0;padding:7px 12px;overflow:hidden}
+.pick i{position:absolute;inset:0 auto 0 0;background:#3b567c;border-radius:7px 0 0 7px}
+.pick b,.pick span{position:relative;font-weight:400}.pick b{float:right;font-weight:600;margin-left:8px}
+.pick.on{border-color:var(--gold)}.pick.on i{background:#7a5a30}
+.sides{display:grid;grid-template-columns:230px 1fr;gap:10px 16px;align-items:center;margin-top:12px}
+.sides strong{color:var(--tone,var(--text))}
+.stack{display:flex;height:40px;border-radius:8px;overflow:hidden;gap:2px;background:var(--back)}
+.stack div{display:flex;align-items:center;justify-content:center;color:#0e131b;font-weight:600;font-size:15px;overflow:hidden;white-space:nowrap}
+.why{grid-column:2;margin:-4px 0 8px;font-size:16px}
+#key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
+#key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:7px;vertical-align:-1px}
+@media(max-width:900px){.sides{grid-template-columns:1fr}.why{grid-column:1}}
+</style>
+<body>
+<script src="/nav.js"></script>
+<main>
+<section>
+<h2>The same three layers at work</h2>
+<p>Four made-up cases from everyday jobs, decided by the same model as the game. Each was asked many times with every fact, and again with something left out. Nobody told the model which facts matter.</p>
+<div class="row" id="tabs"></div>
+<p id="notice" role="status"></p>
+</section>
+<div id="case"></div>
+</main>
+<script src="/words.js"></script>
+<script src="/tree.js"></script>
+<script>
+const byId = id => document.getElementById(id)
+const signs = {support:'🎧',incident:'🚨',invoice:'🧾',delivery:'🚚'}
+// Each option keeps its color within a case.
+const colors = ['#ffc586','#9ccbff','#8ff0cf','#dfbdff','#ffab9a','#e8e48a']
+let results = null
+function show(name) {
+  for (const b of byId('tabs').children) b.setAttribute('aria-pressed',b.dataset.name === name)
+  history.replaceState(null,'','#'+name)
+  const c = results.cases[name], tries = results.tries, keys = Object.keys(c.options), root = byId('case')
+  const top = Object.entries(c.picks).sort((a,b) => b[1]-a[1])[0][0]
+  root.replaceChildren()
+  const head = add(root,'section')
+  add(head,'h2',c.request)
+  add(head,'p','The model is '+c.role+'. With every fact it mostly chose to '+c.options[top]+': “'+c.reason+'”')
+  const part = add(root,'section')
+  add(part,'h2','What moved the decision')
+  add(part,'small','Thick green lines: leaving out that fact clearly changed the choice, by '+results.clear+' or more of '+tries+' tries. Asked again with nothing left out, the largest change was '+Math.abs(c.control.moved[1])+'.')
+  const box = add(part,'div','','tree'), left = add(box,'div'), core = add(box,'div','','core'), right = add(box,'div'), wire = wiring(box,core)
+  add(core,'div',signs[name] || '◆','job')
+  add(core,'strong',c.title)
+  for (const [group,[look]] of Object.entries(GROUPS)) {
+    const side = add(left,'div','',look)
+    add(side,'h3',group)
+    for (const f of c.facts.filter(f => f.group === group)) {
+      const [key,by] = f.moved, clear = Math.abs(by) >= results.clear, leaf = add(side,'div','','leaf')
+      add(leaf,'b',f.label)
+      add(leaf,'span',f.text,'say')
+      add(leaf,'span',(by ? 'Without it: “'+c.options[key]+'” '+(by > 0 ? '+' : '−')+Math.abs(by) : 'Without it: no change')+' · named in '+Math.round(100*f.named/f.reasons)+'% of reasons','effect'+(clear ? ' clear' : ''))
+      const path = wire(leaf,core,clear ? 'clear' : '')
+      path.style.strokeWidth = 1+Math.abs(by)/tries*11
+    }
+  }
+  const options = add(right,'div','','branch on')
+  add(options,'h3','What it chose, with every fact')
+  wire(core,options,'on')
+  for (const key of keys.sort((a,b) => (c.picks[b] || 0)-(c.picks[a] || 0))) {
+    const row = add(options,'div','','pick'+(key === top ? ' on' : '')), n = c.picks[key] || 0
+    add(row,'i').style.width = 100*n/tries+'%'
+    add(row,'b',n+' of '+tries)
+    add(row,'span',c.options[key])
+  }
+  const blind = add(root,'section')
+  add(blind,'h2','If the agent did not have a layer')
+  add(blind,'small','The same request, with all facts of one kind left out.')
+  const color = Object.fromEntries(Object.keys(c.options).map((key,i) => [key,colors[i%colors.length]])), sides = add(blind,'div','','sides')
+  const kinds = [['Everything known',null,c,''],...Object.keys(GROUPS).map(g => ['Without '+g.toLowerCase(),'no '+g,c.without['no '+g],GROUPS[g][0]]),['Only the request','nothing',c.without.nothing,'']]
+  const seen = new Set()
+  for (const [title,,side,look] of kinds) {
+    const label = add(sides,'div','',look)
+    add(label,'strong',title)
+    const bar = add(sides,'div','','stack')
+    for (const [key,n] of Object.entries(side.picks)) {
+      seen.add(key)
+      const piece = add(bar,'div',String(n))
+      piece.style.cssText = 'flex:'+n+';background:'+color[key]
+      piece.title = c.options[key]+': '+n+' of '+tries
+    }
+    add(sides,'p','“'+side.reason+'”','why')
+  }
+  const key = add(blind,'div'); key.id = 'key'
+  for (const k of Object.keys(c.options)) if (seen.has(k)) add(key,'span',c.options[k]).style.setProperty('--c',color[k])
+}
+fetch('/cases/results').then(r => r.json()).then(found => {
+  results = found
+  const all = Object.keys(found.cases)
+  if (!all.length) return byId('notice').textContent = 'No results yet. Run: .venv/bin/python -m lab.cases MODEL_ID'
+  byId('notice').textContent = found.model+' · '+found.tries+' tries for each'
+  for (const name of all) {
+    const b = add(byId('tabs'),'button',(signs[name] || '')+' '+found.cases[name].title)
+    b.dataset.name = name
+    b.onclick = () => show(name)
+  }
+  show(all.includes(location.hash.slice(1)) ? location.hash.slice(1) : all[0])
+}).catch(() => { byId('notice').textContent = 'Could not load the results. Reload the page.' })
+</script>
+</html>
