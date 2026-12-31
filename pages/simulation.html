@@ -13,7 +13,7 @@ header{margin:0}
 #clock p{margin:8px 0 0}
 #notice{color:var(--gold)}
 #mind{flex:1;width:0;min-width:120px}
-#next{color:var(--gold)}
+#next,#tree{color:var(--gold)}
 main{margin-top:12px}
 aside{display:flex;flex-direction:column;gap:10px;min-width:0}
 aside button,aside select,#look button{padding:6px 10px}
@@ -92,6 +92,7 @@ details .row{margin-top:10px;gap:6px}
 <button data-minutes="240">+4 h</button>
 <button data-minutes="480">+8 h</button>
 <button id="next" disabled>Next finish</button>
+<button id="tree" title="Opens a popup that shows every decision of the model while it is made">Tree ↗</button>
 </div>
 <div class="row" style="margin-top:8px">
 <label class="row"><input type="checkbox" id="auto" disabled>NPCs choose</label>
@@ -432,6 +433,12 @@ const auto = byId("auto")
 let lastAuto = false
 auto.onchange = () => request("/sim/auto",{on:auto.checked,...(auto.checked ? mind() : {})})
 function mind() { return byId('mind').value && auto.checked ? {mind:byId('mind').value} : {} }
+byId('tree').onclick = () => {
+  // One popup beside the simulation. Pressing again brings it back to the front.
+  const popup = window.open('/live','campfire-live','popup,width=1100,height=880,left='+Math.max(0,screen.availWidth-1110)+',top=20')
+  if (popup) popup.focus()
+  else byId('notice').textContent = 'The browser blocked the popup. Allow popups for this page and press the button again.'
+}
 byId('unload').onclick = async () => {
   setPlaying(false)
   const response = await fetch('/unload',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(() => null)

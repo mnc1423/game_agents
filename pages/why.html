@@ -13,27 +13,7 @@ section{margin-bottom:16px}
 .clear{color:var(--state);font-weight:600}.maybe{color:#ffe08a}.warn{color:var(--warn)}
 ul{margin:4px 0;padding-left:20px}
 #legend b{font-weight:600}
-/* The decision as a tree: facts on the left, options on the right. */
-.tree{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1.15fr);gap:70px;align-items:center;margin-top:14px}
-.tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.tree path{fill:none;stroke:#53658a;stroke-width:1.5}
-.tree path.on{stroke:var(--gold);stroke-width:3}
-.tree path.clear{stroke:var(--state);stroke-width:6}.tree path.maybe{stroke:#ffe08a;stroke-width:4}.tree path.none{opacity:.35}
-.tree path.no{stroke-dasharray:5 6}
-.tree h3{margin:12px 0 6px;font-size:16px}
-.leaf{display:block;width:100%;text-align:left;padding:5px 12px;margin:5px 0;background:var(--inner);border:1px solid var(--line);border-left:4px solid var(--tone,var(--line));border-radius:8px;line-height:1.4;font-size:16px;position:relative}
-.leaf span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:var(--soft)}
-.leaf b{font-weight:600}.leaf i{font-style:normal}
-.leaf.on{border-color:var(--gold)}.leaf.on b{color:var(--gold)}
-.leaf .count{float:right;color:var(--state);font-weight:600;margin-left:8px}
-.leaf.no{color:var(--soft);border-style:dashed}
-.core{background:#273449;border:2px solid var(--gold);border-radius:14px;padding:16px 12px;text-align:center;position:relative}
-.core img{image-rendering:pixelated;height:88px;display:block;margin:0 auto 6px}
-.core strong{display:block;font-size:19px}
-.branch{border-left:2px solid var(--line);padding-left:16px;margin:14px 0;position:relative}
-.branch.on{border-color:var(--gold)}
-.branch h3{margin:0 0 4px}
-@media(max-width:900px){.fact{grid-template-columns:1fr;gap:4px}.tree{grid-template-columns:minmax(0,1fr);gap:14px}.tree svg{display:none}}
+@media(max-width:900px){.fact{grid-template-columns:1fr;gap:4px}}
 </style>
 <body>
 <script src="/nav.js"></script>
@@ -45,19 +25,10 @@ ul{margin:4px 0;padding-left:20px}
 <div id="decision"></div>
 </main>
 <script src="/words.js"></script>
+<script src="/tree.js"></script>
 <script>
 const byId = id => document.getElementById(id)
-const names = ['Wizard','Knight','Cleric','Ranger']
-const intro = {decide:'', aim:'Goal: ', intend:'Plan: ', muster:'Setting out: ', turn:'In a chat: '}
-const pad = n => String(n).padStart(2,'0')
-const time = m => 'Day '+(1+Math.floor(m/1440))+' '+pad(Math.floor(m/60)%24)+':'+pad(m%60)
-// The option without its details.
-const short = (d, key) => (d.choices[key] || key).split(/[,.(]/)[0].trim()
 let decisions = [], shown = 0
-function add(parent, tag, text='', cls='') {
-  const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls
-  parent.append(e); return e
-}
 async function post(data) {
   const r = await fetch('/why/test',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
   const body = await r.json()
@@ -147,85 +118,6 @@ function show(i) {
     const no = add(every,'ul')
     for (const line of d.blocked) add(no,'li',line)
   }
-}
-// Which branch of the tree an option belongs to.
-function branch(kind, key) {
-  if (kind === 'turn') return /^(invite|accept|later)/.test(key) ? 'Do something together' : 'In the talk'
-  if (kind !== 'decide') return 'Options'
-  const who = names.find(name => key.includes('@'+name))
-  return who ? 'With '+who : 'On their own'
-}
-// What it was told on the left, what it could do on the right. The lines show what the tests find.
-function tree(root, d) {
-  const part = add(root,'section')
-  add(part,'h2','The decision at a glance')
-  const legend = add(part,'small')
-  legend.id = 'legend'
-  legend.innerHTML = '<b style="color:var(--gold)">Gold</b>: the choice, and facts its reason mentions. After a test, thick <b style="color:var(--state)">green</b> lines are facts that changed the choice, <b style="color:#ffe08a">yellow</b> ones may have. The model decides for itself; the tree only draws what it saw and what it picked.'
-  const box = add(part,'div','','tree')
-  const lines = document.createElementNS('http://www.w3.org/2000/svg','svg')
-  box.append(lines)
-  const left = add(box,'div'), core = add(box,'div','','core'), right = add(box,'div')
-  const rows = {}, wires = [], leaves = {}
-  const wire = (from,to,look) => {
-    const path = document.createElementNS('http://www.w3.org/2000/svg','path')
-    path.setAttribute('class',look)
-    lines.append(path)
-    wires.push([from,to,path])
-    return path
-  }
-  Object.assign(add(core,'img'),{src:'/art/'+d.actor.toLowerCase()+'.png',alt:''})
-  add(core,'strong',d.actor)
-  add(core,'small',time(d.minute))
-  const facts = {}
-  for (const [group,[look]] of Object.entries(GROUPS)) {
-    const parts = d.parts.filter(p => p.group === group)
-    if (!parts.length) continue
-    const side = add(left,'div','',look)
-    add(side,'h3',group)
-    for (const p of parts) {
-      const leaf = add(side,'button','','leaf'+(p.mentioned ? ' on' : ''))
-      add(leaf,'b',factLabel(p))
-      add(leaf,'span',factText(p.facts))
-      leaf.title = factText(p.facts)
-      leaf.onclick = () => rows[p.key].scrollIntoView({behavior:'smooth',block:'center'})
-      facts[p.key] = wire(leaf,core,p.mentioned ? 'on' : '')
-    }
-  }
-  const groups = {}
-  for (const key of Object.keys(d.choices)) (groups[branch(d.kind,key)] ??= []).push(key)
-  // The chosen branch, and in it the choice, come first.
-  const first = branch(d.kind,d.choice)
-  for (const name of Object.keys(groups).sort((a,b) => (b === first)-(a === first))) {
-    const side = add(right,'div','','branch'+(name === first ? ' on' : ''))
-    add(side,'h3',name)
-    wire(core,side,name === first ? 'on' : '')
-    for (const key of groups[name].sort((a,b) => (b === d.choice)-(a === d.choice))) {
-      const leaf = add(side,'div','','leaf'+(key === d.choice ? ' on' : ''))
-      leaves[key] = add(leaf,'b','','count')
-      leaf.append(Object.assign(document.createElement(key === d.choice ? 'b' : 'i'),{textContent:short(d,key)}))
-      if (key === d.choice) leaf.append(' ← chosen')
-      leaf.title = d.choices[key]
-    }
-  }
-  if (d.blocked.length) {
-    const side = add(right,'div','','branch')
-    add(side,'h3','Not possible then')
-    wire(core,side,'no')
-    for (const line of d.blocked) add(side,'div',line,'leaf no')
-  }
-  const draw = () => {
-    const at = box.getBoundingClientRect()
-    for (const [from,to,path] of wires) {
-      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect()
-      const x1 = a.right-at.left, x2 = b.left-at.left, y1 = a.top+a.height/2-at.top, y2 = b.top+(to === core ? b.height/2 : 14)-at.top, bend = (x2-x1)*.55
-      path.setAttribute('d','M'+x1+' '+y1+' C'+(x1+bend)+' '+y1+' '+(x2-bend)+' '+y2+' '+x2+' '+y2)
-    }
-  }
-  new ResizeObserver(draw).observe(box)
-  return {rows,
-    moved:(key,effect) => facts[key].setAttribute('class',{clear:'clear',maybe:'maybe'}[effect] || 'none'),
-    counts:(picks,tries) => { for (const key in leaves) leaves[key].textContent = picks[key] ? picks[key]+' of '+tries : '' }}
 }
 for (const name of names) add(byId('actors'),'button',name).onclick = () => open(name)
 byId('list').onchange = () => show(byId('list').value)

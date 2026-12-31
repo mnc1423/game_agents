@@ -7,7 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPConnection
 from pathlib import Path
 from threading import Barrier, Thread
-from unittest.mock import Mock, patch
+from unittest.mock import MagicMock, Mock, patch
 
 import dashboard
 import world
@@ -40,7 +40,7 @@ class Simulation(unittest.TestCase):
                 conn.request("POST", path, json.dumps(data), {"Content-Type": "application/json"})
             response = conn.getresponse()
             body = response.read()
-            return response.status, body if path in ("/simulation", "/knowledge", "/why", "/compare", "/words.js") else json.loads(body)
+            return response.status, body if path in ("/simulation", "/live", "/knowledge", "/why", "/compare", "/words.js") else json.loads(body)
         finally:
             conn.close()
 
@@ -164,7 +164,7 @@ class Simulation(unittest.TestCase):
     def test_scene(self):
         conn = HTTPConnection(*self.server.server_address, timeout=5)
         self.addCleanup(conn.close)
-        for name, inside in (("scene", b"paintIcon"), ("nav", b"Scenario Lab"), ("effects", b"paintSigns"), ("places", b"STAGES"), ("stage", b"showState")):
+        for name, inside in (("scene", b"paintIcon"), ("nav", b"Scenario Lab"), ("tree", b"function branch"), ("effects", b"paintSigns"), ("places", b"STAGES"), ("stage", b"showState")):
             conn.request("GET", f"/{name}.js")
             response = conn.getresponse()
             self.assertEqual(response.status, 200)
@@ -232,8 +232,11 @@ class Simulation(unittest.TestCase):
         self.assertEqual(get("/style.css")[0], 200)
         for page in dashboard.PAGES:
             text = get(page)[1]
-            self.assertIn(b'src="/nav.js"', text)
             self.assertIn(b'href="/style.css"', text)
+            # The live tree is a popup of the simulation, not a page of the menu.
+            if page == "/live":
+                continue
+            self.assertIn(b'src="/nav.js"', text)
             self.assertIn(f"'{page}'".encode(), get("/nav.js")[1])
 
     def test_offer_help_in_the_lab(self):
@@ -284,6 +287,34 @@ class Simulation(unittest.TestCase):
                 self.assertEqual(self.request("/why/test", bad)[0], 400)
             found.return_value.clear()
             self.assertEqual(self.request("/why/test", dict(id=saved["id"]))[0], 400)
+
+    def test_the_live_tree_hears_of_questions_and_answers(self):
+        self.assertEqual(self.request("/live/start")[1]["decisions"], [])
+        live, heard = dashboard.Live(), []
+
+        def reply(request, timeout):
+            heard.append(live.since(0))
+            choice = json.loads(request.data)["response_format"]["json_schema"]["schema"]["properties"]["choice"]["enum"][0]
+            text = json.dumps(dict(choice=choice if len(heard) > 1 else "nonsense", thought="I am tired.", say="Hm."))
+            answer = MagicMock()
+            answer.__enter__.return_value.read.return_value = json.dumps({"choices": [{"message": {"content": text}}]})
+            return answer
+        with closing(sqlite3.connect(world.DB)) as db, db, patch.object(agent, "urlopen", reply), patch.object(dashboard, "live", live):
+            mind = agent.Mind("m", "http://x", None, "m", "M", live)
+            picked = mind(db, "Wizard")
+            asked, = heard[1]["decisions"]
+            self.assertTrue(asked["thinking"] and asked["choice"] is None and asked["parts"] and asked["choices"])
+            done, = live.since(asked["number"])["decisions"]
+            self.assertEqual((done["choice"], done["thinking"], done["first"]), (picked["choice"], False, asked["first"]))
+            self.assertEqual(live.since(done["number"])["decisions"], [])
+            self.assertEqual(self.request("/live/0")[1]["decisions"], [done])
+            # A run that ends in the middle of a question leaves nobody thinking.
+            live(0, "Knight", "decide", agent.ASKED.last | mind.source, None)
+            self.assertTrue(live.since(0)["thinking"])
+            live.rest()
+            self.assertEqual((live.since(0)["thinking"], len(live.since(0)["decisions"])), (False, 1))
+        # After a restart the page begins with the save.
+        self.assertEqual([d["choice"] for d in self.request("/live/start")[1]["decisions"]], [picked["choice"]])
 
     def test_advance(self):
         status, state = self.start()

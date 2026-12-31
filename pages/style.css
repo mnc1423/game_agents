@@ -19,3 +19,36 @@ input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px;flex:none}
 .state>h3,.situation>h3,.memory>h3{color:var(--tone)}
 .warn{color:var(--warn)}
 [hidden]{display:none!important}
+/* The decision as a tree: facts on the left, options on the right. */
+.tree{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1.15fr);gap:70px;align-items:center;margin-top:14px}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tree path{fill:none;stroke:#53658a;stroke-width:1.5}
+.tree path.on{stroke:var(--gold);stroke-width:3}
+.tree path.clear{stroke:var(--state);stroke-width:6}.tree path.maybe{stroke:#ffe08a;stroke-width:4}.tree path.none{opacity:.35}
+.tree path.no{stroke-dasharray:5 6}
+.tree h3{margin:12px 0 6px;font-size:16px}
+.leaf{display:block;width:100%;text-align:left;padding:5px 12px;margin:5px 0;background:var(--inner);border:1px solid var(--line);border-left:4px solid var(--tone,var(--line));border-radius:8px;line-height:1.4;font-size:16px;position:relative}
+.leaf span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:var(--soft)}
+.leaf b{font-weight:600}.leaf i{font-style:normal}
+.leaf.on{border-color:var(--gold)}.leaf.on b{color:var(--gold)}
+.leaf .count{float:right;color:var(--state);font-weight:600;margin-left:8px}
+.leaf.no{color:var(--soft);border-style:dashed}
+.core{background:#273449;border:2px solid var(--gold);border-radius:14px;padding:16px 12px;text-align:center;position:relative}
+.core img{image-rendering:pixelated;height:88px;display:block;margin:0 auto 6px}
+.core strong{display:block;font-size:19px}
+.branch{border-left:2px solid var(--line);padding-left:16px;margin:14px 0;position:relative}
+.branch.on{border-color:var(--gold)}
+.branch h3{margin:0 0 4px}
+@media(max-width:900px){.tree{grid-template-columns:minmax(0,1fr);gap:14px}.tree svg{display:none}}
+/* The live tree fits on one screen. */
+.tree.live{margin-top:0;gap:60px;grid-template-columns:minmax(0,1fr) 170px minmax(0,1fr)}
+.live h3{margin:8px 0 3px}
+.live .leaf{margin:3px 0;padding:2px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:default}
+.live .leaf span{display:inline;margin-left:8px}
+.live .branch{margin:8px 0;padding-left:12px}
+.thinking .core{animation:think 1.2s infinite alternate}
+@keyframes think{to{box-shadow:0 0 26px #ffc58677}}
+.live:not(.thinking) path.on{stroke-dasharray:900;animation:draw .7s ease-out}
+@keyframes draw{from{stroke-dashoffset:900}to{stroke-dashoffset:0}}
+@media(prefers-reduced-motion:reduce){.thinking .core,.live path.on{animation:none!important}}
+@media(max-width:900px){.tree.live{grid-template-columns:minmax(0,1fr)}}

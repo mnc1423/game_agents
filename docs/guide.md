@@ -2,7 +2,7 @@
 
 [Back to the README](../README.md)
 
-[Simulation](#simulation) · [The save](#the-save) · [Knowledge](#knowledge) · [Why this choice?](#why-this-choice) · [Scenario Lab](#scenario-lab)
+[Simulation](#simulation) · [The save](#the-save) · [Live tree](#live-tree) · [Knowledge](#knowledge) · [Why this choice?](#why-this-choice) · [Scenario Lab](#scenario-lab)
 
 ## Simulation
 
@@ -235,6 +235,12 @@ When two characters meet again, each can notice how the other looks different fr
 SQLite stores profiles, relationships, memories, decisions and a journal in `campfire.sqlite3`. A NetworkX directed graph is loaded for each snapshot. Writes include a revision to prevent stale or duplicate updates. The **Journal** tab shows the latest 25 entries. Changes to traits and bonds stay until an event changes them. Feelings and outlook drift back toward the character’s normal as game time passes. Use the pages from localhost only.
 
 To see what one different trait does, use [Compare](#compare-two-runs). It changes only a copy of the save.
+
+## Live tree
+
+**Tree ↗** in the Simulation opens a popup that follows the model while it decides. When a character is asked, the tree shows what they were told on the left and what they could do on the right. When the answer comes, the chosen branch and the facts named in the reason turn gold. Put it beside the simulation and press **Play** there. Chats, goals, plans and quests appear too.
+
+You can follow one character, choose how long each decision stays, and hold one to read it. If the popup falls more than four decisions behind, it jumps to the newest. It starts with the latest decisions of your save. Choices made by scores have no tree. Browsers pause windows that are fully covered, so keep both visible.
 
 ## Knowledge
 

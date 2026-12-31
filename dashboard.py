@@ -9,6 +9,7 @@ from pathlib import Path
 from threading import Lock
 from time import monotonic
 import signal
+from collections import deque
 from models.model_catalog import ModelError, discover, runner, server_binary
 
 import mindmap
@@ -26,6 +27,34 @@ PAGE = Path(__file__).with_name("pages") / "simulation.html"
 lock = Lock()
 advance_lock = Lock()
 compare_lock = Lock()
+
+
+class Live:
+    """What the model is asked and answers, as it happens. A step is only saved when it is over, so the save is too late for this."""
+
+    def __init__(self):
+        self.lock, self.number, self.last = Lock(), 0, deque(maxlen=20)
+
+    def __call__(self, minute, actor, kind, asked, result):
+        shown = why.described(None, minute, actor, kind, asked, result) | {"thinking": result is None}
+        with self.lock:
+            self.number += 1
+            # An answer takes the place of its question, and so does a second try after a bad answer.
+            old = self.last.pop() if self.last and self.last[-1]["thinking"] else None
+            self.last.append(shown | {"number": self.number, "first": old["first"] if old and old["actor"] == actor else self.number})
+
+    def since(self, number):
+        with self.lock:
+            return dict(number=self.number, thinking=bool(self.last) and self.last[-1]["thinking"], decisions=[d for d in self.last if d["number"] > number])
+
+    def rest(self):
+        """The run is over, so nobody is thinking any more."""
+        with self.lock:
+            if self.last and self.last[-1]["thinking"]:
+                self.last.pop()
+
+
+live = Live()
 
 
 def overview(db):
@@ -51,12 +80,13 @@ def simulate(path, data):
     if not lock.acquire(False):
         raise ValueError("The model is busy. Try again shortly.")
     try:
-        mind = Mind(model.name, runner.endpoint(model), runner.token, model.key, model.label)
+        mind = Mind(model.name, runner.endpoint(model), runner.token, model.key, model.label, live)
         result = run(path, data, mind)
         return result | {"mind": model.label, "decisions": mind.calls, "mind_failed": mind.failed}
     except ModelError as exc:
         raise ValueError(str(exc)) from exc
     finally:
+        live.rest()
         lock.release()
 
 
@@ -161,7 +191,7 @@ def run(path, data, mind=None):
 
 
 SIM = ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves", "/sim/compare")
-PAGES = ("/simulation", "/compare", "/knowledge", "/why", "/scenarios")
+PAGES = ("/simulation", "/live", "/compare", "/knowledge", "/why", "/scenarios")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -189,7 +219,7 @@ class Handler(BaseHTTPRequestHandler):
             if not image:
                 return self.send_error(404)
             return self.reply(image.read_bytes(), mime="image/png")
-        if self.path in ("/scene.js", "/effects.js", "/spells.js", "/places.js", "/stage.js", "/words.js", "/nav.js"):
+        if self.path in ("/scene.js", "/effects.js", "/spells.js", "/places.js", "/stage.js", "/words.js", "/nav.js", "/tree.js"):
             return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
         if re.fullmatch(r"/pixelfx/[a-z]+(/[a-z]+)?/[a-z_][a-z0-9-]*\.js", self.path) and (file := PAGE.with_name("pixelfx") / self.path[9:]).is_file():
             return self.reply(file.read_bytes(), mime="text/javascript")
@@ -203,6 +233,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith("/why/") and self.path[5:] in world.PROFILES:
             with closing(sqlite3.connect(world.DB)) as db:
                 return self.reply(why.recent(db, self.path[5:]))
+        if re.fullmatch(r"/live/\d{1,9}", self.path):
+            return self.reply(live.since(int(self.path[6:])))
+        if self.path == "/live/start":
+            # What was decided before the server started is in the save. It comes before everything that is counted.
+            found = live.since(0)
+            if not found["decisions"]:
+                with closing(sqlite3.connect(world.DB)) as db:
+                    found["decisions"] = [d | {"thinking": False, "first": d["id"]-10**9} for d in why.recent(db, None, 12)[::-1]]
+            return self.reply(found)
         if self.path == "/minds":
             with closing(sqlite3.connect(world.DB)) as db:
                 db.execute("BEGIN")

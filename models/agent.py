@@ -261,6 +261,8 @@ ASKED = local()
 
 def request(model, system, user, schema, base, token, seed, temp, limit):
     ASKED.last = dict(model=model, system=system, user=user, schema=schema, temp=temp, limit=limit)
+    if watch := getattr(ASKED, "watch", None):
+        watch(ASKED.last)
     body = dict(model=model, temperature=temp, top_p=.9, seed=seed, max_tokens=limit,
                 messages=[dict(role="system", content=system), dict(role="user", content=user)],
                 response_format=dict(type="json_schema", json_schema=dict(name="decision", strict=True, schema=schema)))
@@ -404,7 +406,9 @@ def record(db, minute, actor, kind, asked, result):
 class Mind:
     """Decides for every NPC with one model. After a failure the scores take over for the rest of the run."""
 
-    def __init__(self, model, base, token=None, key=None, label=None):
+    def __init__(self, model, base, token=None, key=None, label=None, watch=None):
+        # watch(minute, actor, kind, asked, result) hears of every question when it is asked, without a result, and when it is answered.
+        self.watch = watch
         self.model, self.base, self.token = model, base, token
         # Every model is served under the same name, so a saved decision needs these to find the right one again.
         self.source = dict(key=key, label=label or model)
@@ -435,14 +439,20 @@ class Mind:
         for attempt in range(2):
             self.calls += 1
             ASKED.last = None
+            minute = Clock(db).minute
+            tell = lambda asked, result=None: self.watch and self.watch(minute, actor, fn.__name__, asked | self.source, result)
+            ASKED.watch = tell
             try:
                 result = fn(self.model, db, actor, *args, base=self.base, token=self.token, seed=seed+attempt)
                 if ASKED.last:
-                    record(db, Clock(db).minute, actor, fn.__name__, ASKED.last | self.source, result)
+                    record(db, minute, actor, fn.__name__, ASKED.last | self.source, result)
+                    tell(ASKED.last, result)
                 return result
             except (ValueError, KeyError, IndexError, TypeError):
                 continue
             except OSError:
                 break
+            finally:
+                ASKED.watch = None
         self.failed = True
         return None

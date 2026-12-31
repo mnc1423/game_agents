@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · Live tree</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+body{margin:10px auto;width:min(1500px,97%)}
+section{padding:12px 16px;margin-bottom:10px}
+#now{min-height:142px;border-left:4px solid var(--gold)}
+#now p{margin:3px 0}
+#now h2{margin:0}
+#list button{padding:4px 10px}
+#list button[aria-pressed=false]{color:var(--soft)}
+#behind{margin-left:auto}
+#notice{color:var(--gold)}#notice:empty{display:none}
+</style>
+<body>
+<main>
+<div class="row" style="margin-bottom:10px">
+<label>Follow <select id="who"><option value="">everyone</option></select></label>
+<label title="How long an answer stays before the next decision is shown">Show each for <select id="hold"><option value="1000">1 second</option><option value="3000" selected>3 seconds</option><option value="6000">6 seconds</option></select></label>
+<button id="pause" aria-pressed="false">❚❚ Hold this one</button>
+<small id="behind"></small>
+</div>
+<p id="notice" role="status"></p>
+<section id="now" aria-live="polite"></section>
+<div id="tree"></div>
+<section><small>Latest decisions. Select one to hold it.</small><div class="row" id="list" style="margin-top:6px"></div></section>
+</main>
+<script src="/words.js"></script>
+<script src="/tree.js"></script>
+<script>
+const byId = id => document.getElementById(id)
+// Everything heard so far by the number of its question. An answer replaces its question.
+const heard = new Map()
+let last = 'start', shown = null, since = 0, held = false
+for (const name of names) byId('who').add(new Option(name))
+const wanted = () => [...heard.values()].filter(d => !byId('who').value || d.actor === byId('who').value)
+function show(d) {
+  if (shown?.first !== d.first || shown.thinking !== d.thinking) since = Date.now()
+  shown = d
+  const top = byId('now')
+  top.replaceChildren()
+  add(top,'h2',d.actor+(d.thinking ? ' is thinking…' : ' chose: '+short(d,d.choice)))
+  add(top,'small',time(d.minute)+' · '+({decide:'What to do next',aim:'What to work toward',intend:'What to plan for today',muster:'Whether to set out',turn:'What to say in a talk'}[d.kind]))
+  if (!d.thinking) {
+    add(top,'p','Its reason: '+(d.thought || 'none given'))
+    if (d.say) add(top,'p','Said: “'+d.say+'”')
+  }
+  byId('tree').replaceChildren()
+  tree(byId('tree'),d,true)
+  list()
+}
+function list() {
+  byId('list').replaceChildren(...wanted().slice(-12).reverse().map(d => {
+    const b = document.createElement('button')
+    b.textContent = d.actor+': '+(d.thinking ? '…' : intro[d.kind]+short(d,d.choice))
+    b.setAttribute('aria-pressed',d.first === shown?.first)
+    b.onclick = () => { hold(true); show(d) }
+    return b
+  }))
+}
+function hold(on) {
+  held = on
+  byId('pause').textContent = on ? '▶ Follow again' : '❚❚ Hold this one'
+  byId('pause').setAttribute('aria-pressed',on)
+}
+// The next decision waits until the one on the screen has been readable for a while.
+function step() {
+  const all = wanted(), current = shown && heard.get(shown.first)
+  // Its answer has come.
+  if (current && current !== shown) return show(current)
+  const later = all.filter(d => !shown || !current || d.first > shown.first)
+  byId('behind').textContent = later.length > 1 || held && later.length ? later.length+' newer' : ''
+  if (held || !later.length) return
+  if (!shown || shown.thinking || !all.includes(shown)) return show(shown ? later[0] : later.at(-1))
+  // Far behind, it goes on with the newest.
+  if (Date.now()-since >= Number(byId('hold').value)) show(later.length > 4 ? later.at(-1) : later[0])
+}
+async function listen() {
+  try {
+    if (!document.hidden) {
+      const response = await fetch('/live/'+last)
+      if (!response.ok) throw new Error()
+      const found = await response.json()
+      // The server was started again and counts from the beginning.
+      if (found.number < last) heard.clear()
+      last = found.number
+      for (const d of found.decisions) heard.set(d.first,d)
+      while (heard.size > 40) heard.delete(heard.keys().next().value)
+      // A question whose run ended without an answer.
+      const open = [...heard.values()].at(-1)
+      if (open?.thinking && !found.thinking) { heard.delete(open.first); if (shown?.first === open.first) shown = null }
+      byId('notice').textContent = heard.size ? '' : 'No decisions yet. In the Simulation, turn on “NPCs choose”, pick a model and press Play. Choices made by scores have no tree.'
+      list()
+      step()
+    }
+  } catch { byId('notice').textContent = 'The server does not answer. Trying again…' }
+  setTimeout(listen,400)
+}
+byId('pause').onclick = () => hold(!held)
+byId('who').onchange = () => { hold(false); shown = null; list(); step() }
+listen()
+</script>
+</html>

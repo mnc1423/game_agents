@@ -125,9 +125,9 @@ def now(db, actor, said=""):
     return Asked(opening, "").parts(said)
 
 
-def described(row):
-    number, minute, actor, kind, asked, result = row
-    asked, result = json.loads(asked), json.loads(result)
+def described(number, minute, actor, kind, asked, result):
+    """A decision taken apart for the pages. While the model is still thinking there is no result."""
+    result = {k: (result or {}).get(k) for k in ("choice", "thought", "say", "unknown")}
     request = Asked(asked["system"], asked["user"])
     said = f"{result['thought'] or ''} {result['say'] or ''}"
     parts = request.parts(said)
@@ -141,8 +141,9 @@ def described(row):
 
 
 def recent(db, actor, limit=30):
-    rows = db.execute("SELECT id,minute,actor,kind,asked,result FROM decisions WHERE actor=? ORDER BY id DESC LIMIT ?", (actor, limit))
-    return [described(row) for row in rows]
+    """The latest decisions of one character, or of everyone, the newest first."""
+    rows = db.execute("SELECT id,minute,actor,kind,asked,result FROM decisions WHERE ? IN (actor,'') ORDER BY id DESC LIMIT ?", (actor or "", limit))
+    return [described(*row[:4], *map(json.loads, row[4:])) for row in rows]
 
 
 def load(db, number):

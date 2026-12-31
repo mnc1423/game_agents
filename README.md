@@ -145,7 +145,7 @@ Each line is a separate decision by the character speaking. They get their own n
 
 | Page | Use it to |
 |---|---|
-| [Simulation](http://127.0.0.1:8765/) | Watch the four live, see their state, situation and memories, ask them something, or choose activities for them |
+| [Simulation](http://127.0.0.1:8765/) | Watch the four live, see their state, situation and memories, ask them something, or choose activities for them. **Tree ↗** opens a popup that shows the model deciding in real time |
 | [Knowledge](http://127.0.0.1:8765/knowledge) | See what each character knows and how news spread |
 | [Why this choice?](http://127.0.0.1:8765/why) | See each decision as a tree of facts and options, and test which facts mattered |
 | [Compare](http://127.0.0.1:8765/compare) | Play two copies of your save with one difference and see what it changes |
