@@ -85,7 +85,7 @@ function paintSigns(ctx,person,doing,x,y,tall,now,hit){
   for(let i=0;i<4;i++){ctx.fillStyle='#8fb8e6';ctx.fillRect(Math.round(x-19+i*2),Math.round(y-tall-2+(now/90+i*5)%9),1,2)}
  }
  if(person.chatting){
-  const bx=x+7,by=y-tall-7
+  const [i,j]=person.bubble,bx=x+i,by=y-tall+j
   sign(ctx,'talk',bx,by)
   // One dot after the other lights up, as if they were speaking.
   ctx.fillStyle='#e8505b';ctx.fillRect(Math.round(bx)+1+3*(Math.floor(now/350)%3),Math.round(by)+2,1,1)

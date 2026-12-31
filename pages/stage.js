@@ -10,11 +10,12 @@ const SITTING=['rest','eat','dine','study','fed','bought','tended','nursed','com
 // Every stage is shown at the same size in the middle of a picture of 600 x 484 dots, three canvas pixels each.
 const PAGE={wide:600,tall:484,zoom:3},STEP=2.05
 let stageName='camp',STAGE=STAGES.camp,HEARTH=STAGE.look,roomOf=null
-// Who hides behind someone crouches on their far side, away from the fire or from the attackers.
+// Who hides behind someone crouches on their far side, away from the fire or from the attackers, and a little to the side to be seen.
 const HIDING=['hide','hide behind'],APART=9
 function cover([x,y],foes){
  const [a,b]=foes?RAIDED[0]:HEARTH,far=Math.hypot(x-a,y-b)
- return [x+(x-a)/far*APART,y+(y-b)/far*APART]
+ const at=[x+(x-a)/far*APART,y+(y-b)/far*APART],away=([i,j])=>Math.hypot(i-HEARTH[0],j-HEARTH[1])
+ return [[at[0]+5,at[1]-5],[at[0]-5,at[1]+5]].sort((p,q)=>away(q)-away(p))[0]
 }
 const STAGE_ART={}
 let campers={}
@@ -73,12 +74,15 @@ function lightAt([x,y]){
  const warm=Math.max(0,...STAGE.warm.map(([a,b,reach])=>1-STEP*Math.hypot(x-a,y-b)/reach))
  return view.night?[.55,.55,.8].map((c,i)=>c*(1-.5*warm)+[.9,.78,.68][i]*warm):[1,1,1]
 }
-// Someone in bed: head and shoulders on the pillow, along the bed, and the blanket over the rest.
+// Someone in bed, lying along it with the head on the pillow. The blanket covers everything below the neck.
+const NECK=20
 function paintTucked(ctx,image){
  const {width:w,height:h,data}=readDots(image),[X,Y]=onStage(STAGE.bed).map(Math.round),light=lightAt(STAGE.bed)
- for(let j=0;j<Math.min(17,h);j++)for(let i=0;i<w;i++){
-  const o=4*(j*w+i);if(!data[o+3])continue
-  ctx.fillStyle=`rgb(${light.map((c,k)=>Math.round(data[o+k]*c))})`;ctx.fillRect(X-9+j,Y+5+(j>>1)+Math.round((w/2-i)*.8),1,1)
+ for(let y=-w;y<w;y++)for(let x=-w;x<w;x++){
+  // One dot down the drawing is a step to the lower right, one dot to its left a step to the lower left.
+  const j=Math.floor(y+x/2),i=Math.floor(w/2-y+x/2),o=4*(j*w+i)
+  if(j<0||j>=Math.min(NECK,h)||i<0||i>=w||!data[o+3])continue
+  ctx.fillStyle=`rgb(${light.map((c,k)=>Math.round(data[o+k]*c))})`;ctx.fillRect(X+x,Y+y,1,1)
  }
  return [X+4,Y+8,18]
 }
@@ -99,10 +103,10 @@ function paintStanding(ctx,image,at,{flip=false,lying=false,lift=0}={}){
  }
  spare.putImageData(page,0,0)
  // The shadow lies on the floor, so whatever stands in front of the floor covers it.
- const wide=Math.round(lying?W*.42:Math.min(13,W*.36)),high=lying?5:4
+ const wide=Math.round(lying?W*.45:Math.min(13,W*.36)),high=lying?6:4,below=lying?Y-5:Y
  ctx.fillStyle='#0b0e1755'
  for(let j=-high;j<=high;j++)for(let i=-wide;i<=wide;i++){
-  const px=X+i,py=Y+j
+  const px=X+i,py=below+j
   if((i/wide)**2+(j/high)**2>1||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||ground[py*STAGE.wide+px]>foot+.61237*2*j/STEP+2.5)continue
   ctx.fillRect(px,py,1,1)
  }
@@ -133,6 +137,13 @@ function along(one,now){
  one.at=b;one.way.shift();one.from=null;one.left=null
  return along(one,now)
 }
+// Where a speech bubble touches nobody else: right or left above the head, or else further out.
+function bubbleFor(one,x,y,tall){
+ const others=Object.values(campers).filter(o=>o!==one&&!o.gone).map(o=>onStage(o.at))
+ const free=([i,j])=>others.every(([a,b])=>x+i+9<a-16||x+i>a+16||y-tall+j+7<b-58||y-tall+j>b)
+ const places=[[7,-7],[-16,-7],[17,4],[-26,4],[7,-16],[-16,-16]]
+ return places.find(free)||places[0]
+}
 function paintCamper(ctx,name,one,now){
  const plain=art[name];if(!plain?.naturalWidth)return
  const raid=stageName==='camp'&&view.foes,time=still.matches?0:now+one.slot*700,walks=one.walks,doing=walks?'walk':one.kind,sits=SITTING.includes(doing)||HIDING.includes(doing)&&!!one.person.activity?.target,asleep=doing==='sleep'
@@ -150,10 +161,13 @@ function paintCamper(ctx,name,one,now){
  const breath=!walks&&!asleep&&!strikes&&!still.matches&&Math.sin(time/600)>.4?1:0
  // The frightened tremble.
  const shake=!walks&&sits&&HIDING.includes(doing)&&!still.matches&&Math.floor(time/90)%2?.25:0
- const [x,y,tall]=asleep&&stageName==='guestroom'?paintTucked(ctx,image):paintStanding(ctx,image,[one.at[0]+shake,one.at[1]-shake],{flip,lying:asleep,lift:sits&&name!=='ranger'?4:0})
- if(doing&&doing!=='walk'){ctx.save();ctx.translate(x,y-tall-54-breath);paintIcon(ctx,doing,0);ctx.restore()}
+ const [x,y,tall]=asleep&&stageName==='guestroom'?paintTucked(ctx,image):paintStanding(ctx,image,[one.at[0]+shake,one.at[1]-shake],{flip,lying:asleep,lift:sits?one.seat:0})
+ // A sign that would cover someone further back moves aside.
+ const behind=Object.values(campers).filter(o=>o!==one&&!o.gone).map(o=>onStage(o.at)).find(([i,j])=>Math.abs(i-x)<18&&j<y&&y-tall-10<j&&y-tall-2>j-48)
+ const aside=behind?(behind[0]>x?-1:1)*(20-Math.abs(behind[0]-x)):0
+ if(doing&&doing!=='walk'){ctx.save();ctx.translate(x+aside,y-tall-54-breath);paintIcon(ctx,doing,0);ctx.restore()}
  // Steps of an hour or more pass over a chat, and it takes a moment to get there. It shows once they stand together.
- paintSigns(ctx,{...one.person,chatting:mate?one.talks&&!mate.walks:one.person.chatting&&!one.mate},doing,x,y,tall,time)
+ paintSigns(ctx,{...one.person,bubble:bubbleFor(one,x,y,tall),chatting:mate?one.talks&&!mate.walks:one.person.chatting&&!one.mate},doing,x,y,tall,time)
 }
 // The way over the floor from one place to another, around everything that stands there.
 function route(from,to){
@@ -218,6 +232,8 @@ function paintStage(now){
  if(view.guest&&STAGE.guest&&art.traveler?.naturalWidth)drawn.push([STAGE.guest,()=>paintStanding(ctx,art.traveler,STAGE.guest)])
  for(const name of PARTY){
   const one=campers[name];if(!one)continue
+  // Several who come together walk in one after the other.
+  if(one.wait>now)continue
   one.walks=along(one,now)
   // Whoever has left disappears at the end of the path.
   if(one.leaves&&!one.walks){delete campers[name];continue}
@@ -253,8 +269,8 @@ const isHere=person=>stageName==='guestroom'?person.name===roomOf:person.locatio
 function placeFor(name,person){
  const slot=PARTY.indexOf(name),kind=person.activity?.kind
  if(stageName==='guestroom')return {key:'bed',at:STAGE.bedside}
- const group=SPOT_OF[kind]||kind,key=STAGE.spots[group]?group:'any',spot=STAGE.spots[key][slot],look=STAGE.looks?.[key]
- return {key:kind||view.foes?key:'idle',look:Array.isArray(look?.[0])?look[slot]:look,...(spot.up?{...spot,at:spot.up.at(-1)}:{at:spot})}
+ const group=SPOT_OF[kind]||kind,key=STAGE.spots[group]?group:SITTING.includes(kind)&&STAGE.spots.rest?'rest':'any',spot=STAGE.spots[key][slot],look=STAGE.looks?.[key]
+ return {key:kind||view.foes?key:'idle',look:Array.isArray(look?.[0])?look[slot]:look,...(spot.up?{...spot,at:spot.up.at(-1)}:{at:spot.slice(0,2),seat:spot[2]})}
 }
 // Where someone will be once they have arrived.
 function standsAt(name,person){
@@ -292,7 +308,7 @@ function company(state){
 const behindFire=([x,y])=>stageName==='camp'&&Math.abs(x-y-HEARTH[0]+HEARTH[1])<12&&x+y<HEARTH[0]+HEARTH[1]
 // The free place beside someone that is nearest to whoever comes, if possible not behind the fire.
 function beside([x,y],[a,b]){
- const near=[[8,-8],[-8,8],[11,-3],[-3,11],[3,-11],[-11,3]].map(([i,j])=>[x+i,y+j]).filter(([i,j])=>!floor||floor.free(Math.floor(i),Math.floor(j)))
+ const near=[[10,-10],[-10,10],[11,-3],[-3,11],[3,-11],[-11,3]].map(([i,j])=>[x+i,y+j]).filter(([i,j])=>!floor||floor.free(Math.floor(i),Math.floor(j)))
  return near.sort((p,q)=>behindFire(p)-behindFire(q)||Math.hypot(p[0]-a,p[1]-b)-Math.hypot(q[0]-a,q[1]-b))[0]||[x+8,y-8]
 }
 function spotFor(name,person,state,pairs){
@@ -328,6 +344,7 @@ function wayTo(one,spot){
 }
 // Bring everyone who is here in, and let the others walk out. At first sight everyone is already in place.
 let latest=null
+const GAP=1300
 function showStage(state,first){
  latest=state
  if(first)campers={}
@@ -347,12 +364,12 @@ function showStage(state,first){
    continue
   }
   const spot=spotFor(name,person,state,pairs),comes=!one
-  if(comes)one=campers[name]={at:door,way:[]}
+  if(comes)one=campers[name]={at:door,way:[],wait:quick?0:Math.max(performance.now(),...Object.values(campers).map(o=>(o.wait||0)+GAP))}
   if(comes||one.leaves||one.key!==spot.key){
    const way=quick?[]:wayTo(one,spot)
    Object.assign(one,{way,from:null,left:null,look:spot.look,idle:null,away:false},quick?{at:spot.at}:{})
   }
-  Object.assign(one,{leaves:false,gone:!!spot.gone,up:spot.up||(one.at[2]>0?one.up:null),key:spot.key,slot,person,kind:person.activity?.kind})
+  Object.assign(one,{leaves:false,gone:!!spot.gone,seat:spot.seat||0,up:spot.up||(one.at[2]>0?one.up:null),key:spot.key,slot,person,kind:person.activity?.kind})
   const pair=pairs[name],meets=pair?.talks&&(person.chatting||state.talked?.[person.name])
   // On one's own again: the rest of the walk to the other still happens before the way back.
   Object.assign(one,{mate:pair?.mate,goes:!!pair?.goes,talks:!!pair?.talks,until:meets?performance.now()+CHAT:pair?one.until:0})

@@ -10,15 +10,7 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 
 - [ ] **Mage and Ranger in eight directions** — Missing: Mage E, NE, N and Ranger S, SE, E, NE, N. Prompts and references are in `art/nb3/wizard` and `art/nb3/ranger`, which are not in the repository. Gemini’s free limit is about 12 pictures at a time. Then fill in `HEROES` in `art/turns.py`, measure the eyes and add both to `TURNING` in `pages/stage.js`. This also brings them to the Knight's size.
 - [ ] **Other movements** — Sitting seen from behind, fighting, casting, shooting, praying and lying down, for all four.
-- [ ] **Awkward pictures** — Found by GPT and checked by Claude on 2026-12-31.
-   - [ ] Sit on the logs, chairs and stools, not in front of or beside them: camp, tavern, library and training ground.
-   - [ ] Lie flat on free ground at camp. The Knight seems to float above his shadow.
-   - [ ] Guest room: more of the head on the pillow, with the blanket starting at the shoulders.
-   - [ ] Nobody helps from behind the fire, as is already so for talking.
-   - [ ] Hiding: stand further to the side, so that the one hiding and both health bars can be seen.
-   - [ ] Market: do not stop behind the street lamp. Library: not behind the candle.
-   - [ ] Signs and speech bubbles do not land on someone else.
-   - [ ] Needs drawings: lying down, eating with food in hand, and a sitting Cleric with the finer lines of her standing pictures.
+- [ ] **Awkward pictures that need drawings** — Lying down, eating with food in hand, and a sitting Cleric with the finer lines of her standing pictures. The rest of what GPT found is fixed in code.
 - [ ] **Paint the other places** — Tavern (`inn`, 11 tiles), guest room (6), market (10), library, training ground and forest (11 each). Start with the tavern, to see how a room turns out.
 - [ ] **Close-up views still missing** — Deep forest, river, waterfall, old quarry, old mine, ruins and old road.
 

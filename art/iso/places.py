@@ -363,7 +363,7 @@ def library(s, side):
     book(52, 60, 8.4, 'red', 32, True); book(70, 58, 8.4, 'leaf', 32, True)
     for i, c in enumerate(('blue', 'red', 'gold', 'purple')):
         book(61 + (i % 2) * .7, 64 - (i % 2) * .5, 8.4 + i * 1.5, c, 34 + i)
-    s.post((64, 58, 8.4), 1.7, .8, 'gold', 38); s.post((64, 58, 8.4), .5, 5, 'gold', 38); s.ball((64, 58, 14), (1.7, 1.7, 2), 'gold', 39, glow=True, shadow=False)
+    s.post((70, 55.5, 8.4), 1.7, .8, 'gold', 38); s.post((70, 55.5, 8.4), .5, 5, 'gold', 38); s.ball((70, 55.5, 14), (1.7, 1.7, 2), 'gold', 39, glow=True, shadow=False)
     def chair(x, y, back):
         s.box((x, y, 4), (x + 6, y + 6, 5), 'wood', 40)
         for i in (0, 5):
@@ -380,7 +380,7 @@ def library(s, side):
         for i in range(3 + k % 3):
             book(x + chance(i, k), y + chance(k, i), i * 1.5, ('leaf', 'red', 'blue', 'gold', 'purple')[(i + k) % 5], 50 + i)
     lamp(s, 65, 62, 34, 58, 8); lamp(s, 27, 100, 30, 58, 12)
-    return [((64, 60, 16), 130, 1.0, .1), ((27, 100, 28), 90, .7, .1)]
+    return [((70, 57, 16), 130, 1.0, .1), ((27, 100, 28), 90, .7, .1)]
 
 
 def training(s, side):

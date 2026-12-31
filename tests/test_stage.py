@@ -59,7 +59,33 @@ const CASES={
   const scared={Cleric:{activity:{kind:'hide behind',target:'Knight'}}};start(scared)
   showState(ctx,{...state(scared),attack:'raid',foe:'bandits'});walk()
   const far=n=>Math.hypot(campers[n].at[0]-RAIDED[0][0],campers[n].at[1]-RAIDED[0][1])
-  return {near:away('cleric','knight'),behind:far('cleric')-far('knight')}
+  const [a,b]=['cleric','knight'].map(n=>onStage(campers[n].at)[0])
+  return {near:away('cleric','knight'),behind:far('cleric')-far('knight'),beside:Math.abs(a-b)}
+ },
+ arriving(){
+  // Everyone comes back to camp at the same moment.
+  const gone=Object.fromEntries(['Wizard','Knight','Cleric','Ranger'].map(n=>[n,{location:'forest'}]));start(gone);showState(ctx,state())
+  let near=1e9,n=0
+  do{clock+=45;paintStage(clock);const out=Object.values(campers).filter(o=>o.walks&&o.wait<=clock).map(o=>onStage(o.at));out.forEach((p,i)=>out.slice(i+1).forEach(q=>near=Math.min(near,Math.hypot(p[0]-q[0],p[1]-q[1]))))}while(++n<2700&&Object.values(campers).some(o=>o.way.length))
+  return {near,there:Object.values(campers).every(o=>!o.way.length)}
+ },
+ bubbles(){
+  const idle={activity:null},talk=n=>({...idle,chatting:n}),all={Wizard:talk('Knight'),Knight:talk('Wizard'),Cleric:talk('Ranger'),Ranger:talk('Cleric')}
+  start({Wizard:idle,Knight:idle,Cleric:idle,Ranger:idle});showState(ctx,state(all));walk()
+  const on=[];for(const n of PARTY){const [x,y]=onStage(campers[n].at),[i,j]=bubbleFor(campers[n],x,y,56);for(const o of PARTY)if(o!==n){const [a,b]=onStage(campers[o].at);if(x+i+9>a-12&&x+i<a+12&&y-56+j+7>b-50&&y-56+j<b)on.push(n+' on '+o)}}
+  return on
+ },
+ seats(){
+  start();const seats=PARTY.map(n=>[...campers[n].at,campers[n].seat])
+  start(Object.fromEntries(['Wizard','Knight','Cleric','Ranger'].map(n=>[n,{activity:null}])))
+  return {seats,standing:PARTY.map(n=>campers[n].seat)}
+ },
+ apart(){
+  // The two nearest places of every group that several can use at once, in dots on the screen.
+  const near={};for(const [name,stage] of Object.entries(STAGES))for(const [group,spots] of Object.entries(stage.spots||{})){
+   const at=spots.filter(Array.isArray).map(onStage);if(at.length)near[name+' '+group]=Math.min(...at.flatMap((p,i)=>at.slice(i+1).map(q=>Math.hypot(p[0]-q[0],p[1]-q[1]))))
+  }
+  return near
  }
 }
 addEventListener('load',()=>{
@@ -140,9 +166,29 @@ class Stage(unittest.TestCase):
 
     def test_hides_on_the_far_side_of_a_friend(self):
         found = self.result("hiding")
-        # All of the distance between them is away from the attackers.
-        self.assertAlmostEqual(found["behind"], found["near"], 3)
+        self.assertGreater(found["behind"], 5)
         self.assertLess(found["near"], 15)
+        # Far enough to the side to see both, and their health.
+        self.assertGreaterEqual(found["beside"], 18)
+
+    def test_arrive_one_after_the_other(self):
+        found = self.result("arriving")
+        self.assertTrue(found["there"])
+        self.assertGreater(found["near"], 25)
+
+    def test_no_bubble_covers_someone_else(self):
+        self.assertEqual(self.result("bubbles"), [])
+
+    def test_sits_on_the_logs_and_stands_on_the_ground(self):
+        found = self.result("seats")
+        self.assertEqual(len({tuple(seat[:2]) for seat in found["seats"]}), 4)
+        self.assertTrue(all(seat[2] > 0 for seat in found["seats"]))
+        self.assertEqual(found["standing"], [0, 0, 0, 0])
+
+    def test_nobody_shares_a_place(self):
+        for group, dots in self.result("apart").items():
+            with self.subTest(group):
+                self.assertGreater(dots, 12)
 
 
 if __name__ == "__main__":
