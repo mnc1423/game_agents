@@ -619,8 +619,153 @@ DEEPFOREST = [('fern-bed', fern_bed, 50, 50), *[('mushrooms', mushrooms, x, y) f
               ('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 86), 58, 82)]
 
 
-PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172), deepforest=(deepforest, 120, 186))
-THINGS = dict(inn=INN, guestroom=GUESTROOM, market=MARKET, library=LIBRARY, training=TRAINING, forest=FOREST, deepforest=DEEPFOREST)
+def raised(s, z, build, *args):
+    """The same thing on higher ground"""
+    before = len(s.shapes)
+    build(s, *args)
+    for shape in s.shapes[before:]:
+        shape['at'] = shape['at'] + np.array([0, 0, z])
+
+
+def tufts(s, places, n):
+    for i, (x, y) in enumerate(places):
+        for k in range(9):
+            a = k * .7 + i
+            s.limb((x, y, 0), (x + math.cos(a) * 5, y + math.sin(a) * 5, 4 + chance(i, k) * 3), .6, .25, 'leaf' if k % 3 else 'pine', n + k % 2, shadow=False)
+
+
+def reeds(s, places, n):
+    for i, (x, y) in enumerate(places):
+        for k in range(7):
+            a, r = k * 2.4 + i, 1.2 * math.sqrt(k)
+            cx, cy, h = x + math.cos(a) * r, y + math.sin(a) * r, 8 + chance(i, k) * 6
+            s.limb((cx, cy, 0), (cx + math.cos(a) * 1.4, cy, h), .5, .3, 'leaf', n, shadow=False)
+            if k % 2:
+                s.ball((cx + math.cos(a) * 1.4, cy, h), (.9, .9, 2), 'bark', n + 1, shadow=False)
+
+
+def ripples(x, y, far):
+    """How light the water is: far runs from 0 in the middle to 1 at the bank."""
+    return np.where(noise(x * .6 + 30, y * 1.8, 2.6) > .78, .35, (far > .8) * .2 - .05)
+
+
+FALL = 45, 67            # how far along the cliff the water falls
+
+
+def outflow(y):
+    return 50 + 7 * np.sin((y - 60) / 15)
+
+
+def pool(x, y):
+    """The pool under the waterfall and the stream that leaves it towards the lower left"""
+    return pool_far(x, y) < 1
+
+
+def pool_far(x, y):
+    basin = np.hypot((x - 46) / 25, (y - 56) / 23)
+    return np.where(y > 62, np.minimum(basin, np.abs(x - outflow(y)) / 9), basin)
+
+
+def waterfall(s, side):
+    def top(x, y):
+        far = pool_far(x, y)
+        bare = noise(x + 90, y + 10, 12) + (noise(x, y, 4) - .5) * .3 > .72
+        colour = np.where(far < 1, 'water', np.where(far < 1.16, 'stone', np.where(bare, 'path', 'grass')))
+        return colour, np.where(far < 1, ripples(x, y, far), (noise(x, y, 9) - .5) * .32)
+    land(s, side, top)
+    n = 100
+    def rock(q, w, m):
+        x, y, z = w[..., 0], w[..., 1], w[..., 2]
+        flat = m[..., 2] > .5
+        crack = np.abs((z + 3 * noise(x + y, x - y, 9)) / 9 % 1 - .5) > .43
+        moss = noise(x + y * 1.3 + 7, z * 1.4, 6) > .72
+        return np.where(flat, 'grass', np.where(moss, 'leaf', 'stone')), np.where(flat, (noise(x, y, 6) - .5) * .4, crack * -.3 + (noise(x + y * 1.6, z * 1.8, 3) - .5) * .4)
+    # the cliff in pillars of different height, lower towards both ends
+    for i, (a, b, deep, high) in enumerate(((0, 12, 17, 30), (12, 23, 24, 40), (23, 34, 20, 48), (34, 45, 27, 45), (45, 67, 20, 43), (67, 79, 28, 46), (79, 90, 21, 38), (90, 102, 25, 28), (102, 113, 18, 18), (113, 124, 13, 9))):
+        s.box((0, a, 0), (deep, b, high), 'stone', n + i, look=rock)
+    n += 10
+    for i, (x, y, deep, high) in enumerate(((27, 30, 9, 15), (28, 68, 10, 13), (24, 84, 9, 10), (22, 14, 10, 17))):
+        s.box((x - 4, y, 0), (x - 4 + deep, y + 11, high), 'stone', n + i, look=rock)
+    n += 4
+    # the river on top, the sheet of water, and foam where it lands
+    s.box((0, FALL[0], 42), (21, FALL[1], 43.6), 'water', n)
+    def sheet(q, w, m):
+        y, z = w[..., 1], w[..., 2]
+        streak = noise(y * 2.2, z * .16 + 40, 1.6)
+        return np.where(streak > .74, 'glass', 'water'), np.where(streak > .74, .3, (streak - .3) * .8)
+    s.box((18, FALL[0], 0), (23, FALL[1], 43.6), 'water', n + 1, look=sheet)
+    for i in range(12):
+        s.ball((25 + chance(i, 1) * 6, FALL[0] + 1 + i * 1.85, .6), (3 + chance(i, 2) * 2, 2.6, 2 + chance(i, 3) * 2), 'glass', n + 2, shadow=False)
+    n += 3
+    for x, y, r in ((40, 80, 4), (70, 40, 5), (73, 47, 3), (62, 82, 4), (34, 100, 4.6), (61, 104, 3), (48, 58, 3), (108, 112, 5), (102, 117, 3)):
+        s.ball((x, y, r * .3), (r * 1.2, r, r * .9), 'stone', n)
+    n += 1
+    for x, y, tall, z in ((8, 7, 38, 30), (10, 29, 32, 48), (9, 84, 34, 38), (10, 97, 34, 28)):
+        raised(s, z, pine, x, y, tall, n); n += 10
+    for kind, x, y, tall in (('pine', 36, 6, 62), ('oak', 54, 7, 48), ('pine', 72, 5, 66), ('pine', 88, 8, 56), ('oak', 106, 7, 44), ('pine', 118, 22, 40), ('pine', 14, 118, 40)):
+        (pine if kind == 'pine' else oak)(s, x, y, tall * .86, n); n += 10
+    for x, y, r in ((84, 26, 5), (118, 104, 4), (24, 113, 4)):
+        bush(s, x, y, r, n); n += 1
+    tufts(s, ((76, 60), (70, 92), (98, 30), (114, 48), (88, 112), (66, 116), (74, 24), (112, 90)), n)
+    return []
+
+
+def river_far(x, y):
+    return np.abs(y - 58 - 9 * np.sin(x / 23) - 2 * np.sin(x / 7)) / 18
+
+
+def river_water(x, y):
+    """The water, except for the ford"""
+    return (river_far(x, y) < 1) & (np.abs(x - 92.5) > 3.6)
+
+
+def river(s, side):
+    def top(x, y):
+        far = river_far(x, y)
+        near = y > 60
+        way = near & (np.abs(x - 93 - (y - 80) * .3) + (noise(x, y + 50, 5) - .5) * 6 < 6) & (y < 108) | (np.abs(y - 104 - 3 * np.sin(x / 11)) + (noise(x + 50, y, 5) - .5) * 6 < 6) & (x > 88)
+        colour = np.where(far < 1, 'water', np.where(far < 1.3, 'stone', np.where(way, 'path', 'grass')))
+        return colour, np.where(far < 1, ripples(x, y, far) - (far < .5) * .12, np.where((far >= 1) & (far < 1.3), .1 + (noise(x * 1.7, y * 1.7, 2) - .5) * .6, (noise(x, y, 9) - .5) * .32))
+    land(s, side, top)
+    n = 100
+    for kind, x, y, tall in (('pine', 7, 6, 70), ('pine', 22, 9, 58), ('oak', 38, 6, 50), ('pine', 55, 8, 64), ('pine', 70, 5, 72), ('oak', 86, 10, 46), ('pine', 103, 6, 62), ('pine', 119, 9, 52),
+                             ('pine', 7, 24, 54), ('oak', 11, 98, 46), ('pine', 8, 118, 50)):
+        (pine if kind == 'pine' else oak)(s, x, y, tall * .86, n); n += 10
+    # flat stones to walk over
+    x = 92.5
+    for i, y in enumerate(range(30, 80, 6)):
+        if river_far(np.array(x), np.array(float(y))) < 1.1:
+            s.ball((x + (i % 2) * 1.4 - .7, y, .2), (4, 2.8, 1.3), 'stone', n)
+    for x, y, r in ((40, 62, 5), (46, 66, 3), (66, 46, 4), (112, 58, 4.4), (22, 70, 3.4), (70, 96, 4), (30, 116, 4.4), (120, 118, 4)):
+        s.ball((x, y, r * .3), (r * 1.2, r, r * .9), 'stone', n + 1)
+    n += 2
+    reeds(s, ((52, 82), (58, 80), (14, 84), (20, 86), (112, 72), (118, 70), (32, 36), (120, 34), (76, 34)), n)
+    n += 2
+    # an old boat pulled up on the bank
+    x, y = 36, 94
+    def hull(q, w, m):
+        board = np.abs(w[..., 2] / 2.2 % 1 - .5) > .4
+        return np.where(q[..., 2] > .12, None, 'wood'), board * -.25 + (noise(w[..., 0], w[..., 2] * 3, 3) - .5) * .3
+    s.ball((x, y, 5.6), (15, 6.6, 6), 'wood', n, look=hull)
+    s.add('post', (x, y, 3.2), (12.4, 5, .5), 'bark', n + 1, axes=np.eye(3))
+    for i in (-5, 4):
+        s.box((x + i - 1.3, y - 5.6, 4.6), (x + i + 1.3, y + 5.6, 5.8), 'wood', n + 2)
+    s.limb((x - 8, y + 7.5, .8), (x + 12, y + 10, .8), .6, .6, 'wood', n + 3)
+    s.ball((x + 13, y + 10.2, .8), (3, 1.4, .8), 'wood', n + 3)
+    n += 4
+    for x, y, r in ((62, 122, 4), (120, 88, 4), (50, 20, 4)):
+        bush(s, x, y, r, n); n += 1
+    tufts(s, ((60, 98), (84, 118), (18, 108), (108, 116), (110, 92), (66, 24), (24, 30), (106, 26), (46, 112)), n)
+    return []
+
+
+def seat(at):
+    return [('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 86), *at)]
+
+
+PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172), deepforest=(deepforest, 120, 186), waterfall=(waterfall, 124, 184), river=(river, 128, 164))
+WATER = dict(forest=brook, waterfall=pool, river=river_water)
+THINGS = dict(inn=INN, guestroom=GUESTROOM, market=MARKET, library=LIBRARY, training=TRAINING, forest=FOREST, deepforest=DEEPFOREST, waterfall=seat((82, 78)), river=seat((52, 104)))
 INDOORS = ('inn', 'guestroom', 'library')
 
 
@@ -652,7 +797,7 @@ def scene(name, what):
     for n, (_, thing, x, y) in enumerate(THINGS.get(name, ())):
         if what in ('all', n):
             thing(s, x, y, n)
-    plan = floor(s, side, brook if name == 'forest' else None)
+    plan = floor(s, side, WATER.get(name))
     for shape in s.shapes:
         shape['at'], shape['size'] = shape['at'] * K, shape['size'] * K
         if shape['look']:

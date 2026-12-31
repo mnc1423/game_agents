@@ -9,7 +9,7 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 ## Pictures
 
 - [ ] **More effects from pixelfx** — Healing, a sword cut and a spell are in `pages/pixelfx`. [The others](https://github.com/patch-gg/pixelfx/blob/main/docs/CATALOG.md) worth a try: arrows and hits in an attack, poison, smoke, rain, falling leaves. They are drawn from the side for a figure 38 dots tall, ours are about 50 and seen at an angle, so large ones and rings on the ground need a look.
-- [ ] **Close-up views still missing** — River, waterfall, old quarry, old mine, ruins and old road.
+- [ ] **Close-up views still missing** — Old quarry, old mine, ruins and old road.
 
 ## Behavior
 

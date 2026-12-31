@@ -83,6 +83,12 @@ STAGES = dict(
     deepforest=(186, 'Ground: dark moss, roots, fallen needles and leaves, no path, a cut edge of brown soil.', [
         ((34, 34, 12), 'a very old tree with a dark hollow in its trunk'), ((36, 111, 6), 'a huge fallen trunk with moss'), ((97, 20, 4), 'boulders with moss'), ((62, 105, 2), 'small purple mushrooms'),
         ((28, 5, 36), 'tall pines: ' + WOODS), ((68, 8, 36), 'tall pines: ' + WOODS), ((107, 8, 32), 'tall pines: ' + WOODS), ((6, 50, 32), 'tall pines: ' + WOODS), ((6, 91, 30), 'tall pines: ' + WOODS)]),
+    waterfall=(184, 'Ground: wet grass with tufts, pebbles at the water, a cut edge of brown soil.', [
+        ((22, 56, 22), 'the waterfall: a sheet of falling water with light streaks'), ((46, 56, 0), 'the clear pool with ripples and foam'), ((51, 104, 0), 'the stream that leaves the pool'), ((24, 28, 30), 'the grey cliff with cracks, ledges and moss'),
+        ((25, 78, 26), 'the grey cliff with cracks, ledges and moss'), ((72, 43, 3), 'grey boulders'), ((54, 7, 26), 'trees: ' + WOODS), ((80, 7, 28), 'pines: ' + WOODS)]),
+    river=(164, 'Ground: grass with tufts, a bank of gravel, a trodden path, a cut edge of brown soil.', [
+        ((30, 66, 0), 'the broad clear river with ripples'), ((92, 58, 0), 'flat stones to cross the river'), ((36, 94, 5), 'an old wooden rowing boat pulled up on the bank'), ((55, 81, 6), 'reeds'),
+        ((40, 62, 3), 'grey boulders in the water'), ((22, 9, 28), 'pines: ' + WOODS), ((70, 6, 32), 'pines: ' + WOODS), ((110, 7, 28), 'pines: ' + WOODS)]),
 )
 
 

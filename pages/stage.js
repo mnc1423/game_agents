@@ -407,6 +407,25 @@ function paintRockets(ctx,now){
 }
 // From 0 to about a half, never the same for long.
 const flicker=now=>Math.max(0,Math.min(.55,.2+.13*Math.sin(now/137)+.1*Math.sin(now/59+1)+.12*Math.sin(now/410)))
+// Light on flowing water: short glints run along a stream, and streaks and foam down a waterfall. Whatever stands in front hides them.
+function paintWater(ctx,now){
+ const {stream,fall}=STAGE,bright=view.night?'#8fb4dc':'#e4f8fc'
+ const dash=([x,y,z=0],wide,high,strong)=>{
+  const [i,j]=onStage([x,y,z]).map(Math.round)
+  for(let k=0;k<wide;k++){const at=j*STAGE.wide+i+k;if(ground[at]>STEP*.61237*(x+y)+z+3)continue;ctx.globalAlpha=strong;ctx.fillRect(i+k,j,1,high)}
+ }
+ ctx.fillStyle=bright
+ if(stream)for(let i=0;i<stream.glints;i++){
+  const t=(chance(i)+now/stream.takes)%1,[x,y]=stream.way(t),[a,b]=stream.way(Math.min(1,t+.01)),long=Math.hypot(a-x,b-y)||1,off=(chance(i+50)*2-1)*stream.wide
+  const strong=(view.night?.35:.7)*Math.max(0,Math.sin(now/700+i*2.1))*Math.min(1,12*t,12*(1-t));if(strong>.05)dash([x-(b-y)/long*off,y+(a-x)/long*off],3+Math.floor(chance(i+9)*4),1,strong)
+ }
+ if(fall)for(let i=0;i<30;i++){
+  const t=(chance(i)+now/(900+500*chance(i+70)))%1,y=fall.from+(fall.to-fall.from)*chance(i+20)
+  dash([fall.x,y,fall.high*(1-t*t)],1,3+Math.round(5*t),view.night?.3:.65)
+  if(i<14)dash([fall.x+3+7*chance(i+40)+3*t,y,5*Math.sin(Math.PI*t)],2,1,(view.night?.4:.8)*(1-t))
+ }
+ ctx.globalAlpha=1
+}
 function paintStage(now){
  const ctx=painter,picture=stageArt(view.night?'-night':'-day'),left=(PAGE.wide-STAGE.wide)/2,top=Math.floor((PAGE.tall-STAGE.tall)/2)
  ctx.setTransform(PAGE.zoom,0,0,PAGE.zoom,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,PAGE.wide,PAGE.tall)
@@ -420,6 +439,7 @@ function paintStage(now){
  ctx.drawImage(picture,0,0)
  // The flames flicker: now and then a little of the picture with low flames shows.
  if(view.night&&stageArt('-dim')&&!still.matches){ctx.globalAlpha=flicker(now);ctx.drawImage(stageArt('-dim'),0,0);ctx.globalAlpha=1}
+ if((STAGE.stream||STAGE.fall)&&!still.matches)paintWater(ctx,now)
  const drawn=stageName==='camp'?[[HEARTH,()=>paintCampfire(ctx,still.matches?0:now)]]:[]
  if(view.guest&&STAGE.guest&&art.traveler?.naturalWidth)drawn.push([STAGE.guest,()=>paintStanding(ctx,art.traveler,STAGE.guest)])
  for(const name of PARTY){
