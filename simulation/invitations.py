@@ -6,7 +6,6 @@ from .memory import ago
 
 # Older answers no longer count, so nobody carries a refusal around forever.
 LASTS = 7 * 1440
-KEPT = 12
 WORDS = 120
 TIMES = {1: "once", 2: "twice"}
 
@@ -19,7 +18,7 @@ def get(db, asker):
 
 def answered(db, asker, other, kind, answer, words, minute):
     known = get(db, asker)
-    known[other] = [entry for entry in known.get(other, []) if minute-entry[0] < LASTS][1-KEPT:] + [[minute, kind, answer, words[:WORDS]]]
+    known[other] = [entry for entry in known.get(other, []) if minute-entry[0] < LASTS] + [[minute, kind, answer, words[:WORDS]]]
     db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("invited:"+asker, json.dumps(known)))
 
 

@@ -1,6 +1,7 @@
+from dataclasses import replace
 import unittest
 
-from actions import boredom, leisure
+from actions import attempting, boredom, leisure
 from characters.speech import context
 from lab.awareness import stage
 from models import why
@@ -90,8 +91,15 @@ class Leisure(unittest.TestCase):
                 goals.take(self.db, "Knight", key, perspective(self.db, "Knight").minute, "test")
             self.do(kind, PLACES[kind])
             goal = perspective(self.db, "Knight").attributes["goal"]
+            self.assertEqual(next(s.parts["goal"] for s in sim.scores_for(self.db, perspective(self.db, "Knight")) if s.kind == kind), 10)
             self.assertEqual(goal["progress"], leisure.KINDS[kind].minutes)
             self.assertIn("Counts toward your goal", options(self.db, "Knight")[f"{kind}@{PLACES[kind]}"][0])
+
+    def test_the_pike_is_not_caught_in_the_dark(self):
+        view = perspective(self.db, "Knight")
+        view.attributes["goal"] = dict(key="pike", ready=True)
+        for hour, possible in ((12, True), (23, False)):
+            self.assertEqual(bool(attempting.propose(replace(view, minute=hour*60))), possible)
 
 
 if __name__ == "__main__":

@@ -52,6 +52,10 @@ class Invitations(unittest.TestCase):
         mine, _ = self.note((START-DAY, "no", "No."))
         self.assertIn("together once", mine[0])
 
+    def test_many_answers_do_not_push_a_refusal_out(self):
+        mine, _ = self.note((START-2*DAY, "no", "No."), *((START-n*60, "yes", "Fine.") for n in range(20, 0, -1)))
+        self.assertIn("yes 20 times and no once", mine[0])
+
     def test_a_chat_updates_it(self):
         for answer, counted in (("refuse", "no once"), ("later", "later once and no once")):
             with self.db:

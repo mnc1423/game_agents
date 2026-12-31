@@ -1,6 +1,6 @@
 """The last step of some goals: one real try after all the practice."""
 from motivation.goals import GOALS
-from . import sickness, weather
+from . import sickness, sleeping, weather
 from .base import Action
 
 KIND = "attempt"
@@ -22,6 +22,8 @@ def blocked(view):
         return
     if why := weather.closed(view, goal.place):
         return why
+    if goal.place in weather.PARTS and sleeping.night(view.minute):
+        return "it is too dark at the water"
     if why := sickness.weak(view):
         return why
     if a["health"] < 30 or a["fatigue"] >= 60 or a["energy"] < 30 or a["pain"] >= 50:

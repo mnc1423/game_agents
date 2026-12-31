@@ -208,7 +208,8 @@ class Money(unittest.TestCase):
         count = dict(self.db.execute("SELECT kind,count(*) FROM events WHERE done=1 GROUP BY kind"))
         self.assertTrue(8 <= count["work"] <= 60, count)
         self.assertGreater(count["eat"], 10)
-        self.assertGreater(count["dine"], 10)
+        # Fish from the river leaves less need for meals at the inn.
+        self.assertGreater(count["dine"], 5)
         for table in TABLES:
             fields = "actor,target,note" if table == "journal" else "*"
             query = f"SELECT {fields} FROM {table} ORDER BY rowid"

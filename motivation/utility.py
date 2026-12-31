@@ -19,7 +19,7 @@ PLANNED = 15
 # Shared activities they can come to like more with one person than another. A meal is a meal, at camp or at the inn.
 SAME = dict(study="study", train="train", gather="gather", work="work", eat="eat", dine="eat", rest="rest") | {watching.KIND: "keep watch"} | {kind: kind for kind in leisure.KINDS}
 # How much more an activity appeals when it serves their own goal. Buying supplies or work needs a stronger pull than a habit.
-GOAL_BONUS = dict(study=10, train=10, explore=0) | dict.fromkeys(("gather", market.FOOD, "work"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
+GOAL_BONUS = {"study": 10, "train": 10, "fish": 10, "make music": 10, "explore": 0} | dict.fromkeys(("gather", market.FOOD, "work"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
 
 
 @dataclass(frozen=True)
