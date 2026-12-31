@@ -152,7 +152,7 @@ class Simulation(unittest.TestCase):
                 self.assertEqual((status, kind, image[:8]), (200, "image/png", b"\x89PNG\r\n\x1a\n"))
         poses = [f"-walk-{i}" for i in range(1, 5)]
         made = [name.lower()+pose for name in world.PROFILES for pose in [*poses, "-sit"]]
-        for name in [*made, "bandit", *("bandit"+pose for pose in poses), "traveler", "wolf", "knight-turns", *(f"{place}-{kind}" for place in ("camp", "inn", "guestroom", "market", "library", "training", "forest") for kind in ("day", "night", "depth"))]:
+        for name in [*made, "bandit", *("bandit"+pose for pose in poses), "traveler", "wolf", "knight-turns", "cleric-turns", *(f"{place}-{kind}" for place in ("camp", "inn", "guestroom", "market", "library", "training", "forest") for kind in ("day", "night", "depth"))]:
             self.assertEqual(get(f"/art/{name}.png")[0], 200, name)
         for path in ("/art/nobody.png", "/art/../world.png", "/art/..%2fworld.png", "/art/"):
             self.assertEqual(get(path)[0], 404)

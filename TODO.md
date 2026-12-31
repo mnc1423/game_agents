@@ -20,7 +20,9 @@ Checked against the code on 2026-12-31. Details are in the sections below.
 Details are under [Next session](#next-session).
 
 1. [x] **Paint the camp** — Done with Nano Banana over our own 3D layout, without Blender. See [Continue on another computer](#continue-on-another-computer).
-2. [ ] **Eight directions for the Cleric** — Prepare her kit, then clean the five pictures and put her in the camp. Mage and Ranger follow.
+2. [x] **Eight directions for the Cleric** — Made with Nano Banana in the browser and put together by `art/turns.py`. Mage and Ranger follow. For them, order one picture with the front, side, angled back and back view first, and use each view as the reference for its direction. With only the angled front view, the front came out turned to the side twice.
+   - [ ] **Mage and Ranger in eight directions** — Four-sided pictures are done for both, and the Mage’s S and SE. Missing: Mage E, NE, N and Ranger S, SE, E, NE, N. Prompts and references are in `art/nb3/wizard` and `art/nb3/ranger`, which are not in the repository. Gemini’s free limit is about 12 pictures at a time.
+   - [ ] **Other movements** — Sitting seen from behind, fighting, casting, shooting and lying down, for all four.
 3. [x] **Fix what went wrong in the Qwen run** — Medicine for hunger, lost while very hungry, very hungry but busy, and going on patrol sick. Errands need a longer run.
 4. [ ] **Finish the camp** — Festival look, live motion, and the new Knight in the whole-town view.
 5. [ ] **Tidy the code** — Split `chat`, test the camp page, shorten this list.
@@ -83,7 +85,7 @@ Written on 2026-12-31. The findings come from the three-day Qwen run (four saves
 - [ ] **Whole town** — It still shows the Knight's old drawing.
 - [ ] **Watch the camp move** — Only still pictures were checked. Look at walking speed, sliding feet and bandits in the camp.
 - [ ] **Festival look in the camp** — Lanterns and fireworks only show in the whole-town view.
-- [ ] **Put the script for `knight-turns.png` into `art`** — It is outside the project, so the picture cannot be made again from here.
+- [ ] **Put the script for `knight-turns.png` into `art`** — `art/turns.py` makes the Cleric’s. The Knight’s script is still outside the project, so his picture cannot be made again from here.
 
 **Behavior to fix**
 

@@ -12,7 +12,7 @@ const STAGE_ART={}
 let campers={}
 // Heroes who turn to face where they walk. In a -turns picture every row is a direction, clockwise on the sheet from
 // the front: S SE E NE N NW W SW. The columns are eight steps, standing with closed eyes, and sitting (SE and SW only).
-const TURNING=['knight'],TURN={wide:72,tall:70,top:5,foot:60,step:85,stand:[2,3,2,1,1,1,2,3],blink:8,sit:9},turned=new Map()
+const TURNING=['knight','cleric'],TURN={wide:72,tall:70,top:4,foot:60,step:85,stand:[2,3,2,1,1,1,2,3],blink:8,sit:9},turned=new Map()
 let ground=null,floor=null,stageSpare=null
 for(const name of Object.keys(STAGES).flatMap(n=>[n+'-day',n+'-night',n+'-depth'])){
  const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintNow(0)};image.src='/art/'+name+'.png'
