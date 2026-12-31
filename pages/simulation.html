@@ -4,15 +4,15 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Campfire · Simulation</title>
 <style>
-*{box-sizing:border-box}
-body{margin:24px auto;width:min(1140px,94%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif}
+*{box-sizing:border-box;scrollbar-color:#445672 transparent}
+body{margin:14px auto;width:min(1900px,96%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif}
 header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 header,.clock{justify-content:space-between}
 a,span,#notice{color:#ffc586}
-h1{font-size:24px}small{color:#a6b9d3;font:bold 12px monospace;letter-spacing:1px}
+h1{font-size:22px;margin:0}small{color:#a6b9d3;font:bold 12px monospace;letter-spacing:1px}
 h2{font-size:19px;margin:0}
 section,article{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:16px;min-width:0}
-strong{font-size:clamp(26px,4vw,40px);font-variant-numeric:tabular-nums}
+strong{font-size:26px;font-variant-numeric:tabular-nums}
 button{padding:9px 12px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;cursor:pointer}
 #mind,#speed{padding:9px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;max-width:240px}
 button:hover,:focus-visible{outline:2px solid #ffbf7a}
@@ -20,7 +20,6 @@ button:disabled{opacity:.5;cursor:default}
 #next{color:#ffc586}
 p{color:#bdcbe0;margin:8px 0;font-size:14px}
 #notice{min-height:1.5em}
-#party{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:12px;margin-bottom:16px}
 label{display:grid;grid-template-columns:90px 1fr 30px;align-items:center;text-align:right;gap:8px;margin:6px 0;font-size:14px}
 label:first-letter{text-transform:uppercase}
 meter,progress{width:100%;min-width:0;accent-color:#ffb565}
@@ -29,18 +28,35 @@ meter::-webkit-meter-optimum-value{background:#94edd0}
 article .row{margin-top:15px;gap:6px}
 li{padding:8px 0;border-bottom:1px solid #354358;overflow-wrap:anywhere}
 ul{list-style:none;padding:0;margin:0}
-#camp{position:relative;margin-bottom:16px}
+main{margin-top:12px}
+aside{display:flex;flex-direction:column;gap:10px;min-width:0}
+aside button,aside select{padding:7px 9px}
+#tabs{gap:6px}
+#tabs button{flex:1 0 auto}
+[hidden]{display:none!important}
+#world .row{margin-top:12px}
 canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 #look{margin-bottom:8px}
-#away{flex-basis:100%;min-height:1.5em}
-#look button[aria-pressed=true]{border-color:#ffc586;color:#ffc586}
+#away{min-height:1.5em}
+button[aria-pressed=true]{border-color:#ffc586;color:#ffc586}
 #voices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
 #voices > div{background:#10151ef2;padding:6px;border-radius:10px;text-align:center;font:14px/1.3 system-ui}
 #voices q{display:block}
 #voices small{display:block;font-size:11px;letter-spacing:0}
 #voices small button{color:inherit;font:inherit;background:none;border:0;text-decoration:underline dotted;margin:0;min-width:0}
 #voices button{color:#ffc586;font-weight:bold;padding:2px 8px;margin-bottom:3px}
+/* Beside the picture, only the open tab scrolls. */
+@media(min-width:961px){
+ body{height:calc(100vh - 28px);display:flex;flex-direction:column}
+ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,460px);grid-template-rows:minmax(0,1fr);gap:16px}
+ #camp{display:flex;flex-direction:column;min-height:0}
+ canvas{flex:1;min-height:0;object-fit:contain}
+ /* Longer lines leave the picture as large as it was. */
+ #voices{height:112px;flex-shrink:0;overflow-y:auto}
+ #shelf{flex:1;min-height:0;overflow-y:auto}
+}
 @media(max-width:960px){
+ aside{margin-top:14px}
  #voices{display:block}
  #voices > div{display:flex;align-items:center;text-align:left;margin:4px 0;gap:8px}
  #voices button{min-width:78px;margin:0}
@@ -57,6 +73,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <canvas width="1800" height="1452" role="img" aria-label="The party in and around the camp"></canvas>
 <div id="voices"></div>
 </div>
+<aside>
 <section>
 <div class="row clock">
 <strong id="time">Day 1 · 06:00</strong>
@@ -72,8 +89,15 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <button id="next" disabled>Next finish</button>
 </div>
 </div>
-<p id="food"></p>
 <p id="weather"></p>
+<p id="notice" role="status" aria-live="polite"></p>
+</section>
+<div class="row" id="tabs"></div>
+<div id="shelf">
+<div id="party"></div>
+<section id="world" hidden>
+<h2>World</h2>
+<p id="food"></p>
 <div class="row">
 <button id="storm">Bring a storm</button>
 <button id="sickness">Make someone ill</button>
@@ -93,9 +117,9 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 </div>
 <p id="note">You choose activities for now. Changes are saved to your game.</p>
 </section>
-<p id="notice" role="status" aria-live="polite"></p>
-<div id="party"></div>
-<section><h2>Journal</h2><ul id="journal"></ul></section>
+<section id="notes" hidden><h2>Journal</h2><ul id="journal"></ul></section>
+</div>
+</aside>
 </main>
 <script src="/words.js"></script>
 <script src="/scene.js"></script>
@@ -108,6 +132,17 @@ const buttons = {dine:'Buy meal'}
 // These only get a button while they are possible.
 const rare = ['search', 'keep watch', 'prepare defenses', 'defend', 'hide', 'flee', 'meet traveler', 'buy trinket', 'attend festival', 'explore', 'attempt', 'shelter', 'call out', 'try to get home', 'forage']
 const weathers = {clouds:'Dark clouds are gathering. Only NPCs outdoors can see them.', storm:'A storm is raging. The forest, the training ground and the road to town are closed.'}
+// The sidebar shows one character, the world or the journal.
+const TABS = ['Wizard','Knight','Cleric','Ranger','World','Journal']
+let tab = TABS.includes(localStorage.simTab) ? localStorage.simTab : 'Wizard'
+function open(name) {
+  localStorage.simTab = tab = name
+  for (const button of byId('tabs').children) button.setAttribute('aria-pressed',button.textContent === tab)
+  for (const panel of byId('party').children) panel.hidden = panel.id !== 'card-'+tab
+  byId('world').hidden = tab !== 'World'
+  byId('notes').hidden = tab !== 'Journal'
+  byId('shelf').scrollTop = 0
+}
 const pad = n => String(n).padStart(2,'0')
 function time(minute, separator=' · ') {
   return 'Day '+(1+Math.floor(minute/1440))+separator+pad(Math.floor(minute/60)%24)+':'+pad(minute%60)
@@ -122,6 +157,7 @@ function card(person, minute) {
   const panel = add(byId('party'),'article','')
   panel.id = 'card-'+person.name
   panel.tabIndex = -1
+  panel.hidden = person.name !== tab
   add(panel,'h2',person.name)
   const activity = person.activity
   const place = person.location === 'camp' ? 'at camp' : ['town','deep forest'].includes(person.location) ? 'in '+(person.location === 'town' ? 'town' : 'the deep forest') : 'at the '+person.location
@@ -183,7 +219,7 @@ function scene(state) {
     const see = add(where,'button',person.location)
     see.title = 'Look at this place'
     see.onclick = () => look(kind === 'sleep' && person.location === 'inn' ? 'guestroom' : Object.keys(STAGES).find(n => STAGES[n].place === person.location) || stageName,name)
-    button.onclick = () => byId('card-'+name).focus()
+    button.onclick = () => { open(name); byId('card-'+name).focus() }
     add(bubble,'q',person.line)
   }
   canvas.setAttribute('aria-label','Where everyone is: '+labels.join(', '))
@@ -226,7 +262,7 @@ async function send(path,data) {
   auto.disabled = true
   if (data?.mind) byId('notice').textContent = 'The NPCs are thinking. This takes about 2 seconds per decision, and longer the first time.'
   const focus = document.activeElement
-  const enabled = document.querySelectorAll('button:enabled')
+  const enabled = document.querySelectorAll('button:enabled:not(#tabs *)')
   for (const button of enabled) button.disabled = true
   try {
     const response = await fetch(path,data && {
@@ -251,6 +287,8 @@ async function send(path,data) {
     else document.querySelector('[data-minutes]').focus()
   }
 }
+for (const name of TABS) add(byId('tabs'),'button',name).onclick = () => open(name)
+open(tab)
 for (const button of document.querySelectorAll('[data-minutes]')) {
   button.onclick = () => request('/sim/advance',{minutes:Number(button.dataset.minutes),...mind()})
 }
