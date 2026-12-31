@@ -243,6 +243,8 @@ Characters use sightings for four hours when deciding where to go. Each remember
 
 When two characters meet again, each can notice how the other looks different from when they parted up to two days ago. For the first hour together, their notes say so, for example that a friend looked sick before and no longer does. They compare only what they saw themselves.
 
+**Earlier invitations.** When one of them has turned down an invitation, both keep one record of it instead of a pile of memories: how often one asked the other in the last seven days, how often the answer was yes, later or no, how long ago the last no was and what was said. A later yes updates it, and older answers drop out. For example: “In the last 7 days you invited Ranger to do something together 4 times. They said yes once and no 3 times. The last no was 2 days ago, when you wanted to train. Their words: …” `simulation/invitations.py` keeps it.
+
 ## The save
 
 SQLite stores profiles, relationships, memories, decisions and a journal in `campfire.sqlite3`. A NetworkX directed graph is loaded for each snapshot. Writes include a revision to prevent stale or duplicate updates. The **Journal** tab shows the latest 25 entries. Changes to traits and bonds stay until an event changes them. Feelings and outlook drift back toward the character’s normal as game time passes. Use the pages from localhost only.

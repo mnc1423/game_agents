@@ -11,7 +11,7 @@ from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, ahead, apologies, attack, celebrations, companions, distance, favors, fear, goals, letters, noticing, plans, quests, shortage, shouting, theft, visitors
+from simulation import absence, ahead, apologies, attack, celebrations, companions, distance, favors, fear, goals, invitations, letters, noticing, plans, quests, shortage, shouting, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -286,6 +286,7 @@ def context(db, actor, partner=None):
         "Promises": promises(db, actor, minute),
         "Errands and debts": favors.described(db, actor, minute),
         "Keeping away": distance.described(db, actor, minute),
+        "Invitations": invitations.described(db, actor, minute, partner),
         "Company": companions.described(db, actor, minute, DOING),
         "Impressions": list(patterns.values()),
         "People": bonds or ["nobody on your mind"],

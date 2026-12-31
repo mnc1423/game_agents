@@ -2,7 +2,7 @@
 import json
 
 from actions import celebrating, lost, money, questing, searching, visiting, weather
-from . import absence, apologies, celebrations, distance, favors, quests, shortage, theft
+from . import absence, apologies, celebrations, distance, favors, invitations, quests, shortage, theft
 from actions.helping import AIDS
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
@@ -175,6 +175,10 @@ def result_text(name, partner, helper, requested, plan, later, offer):
     return "You agreed on no plans."
 
 
+# What each reply to an invitation counts as.
+ANSWERS = dict(accept="yes", later="later", refuse="no")
+
+
 class Talk:
     """Where a conversation stands. What was said decides what may be said next and what comes of it."""
 
@@ -187,6 +191,8 @@ class Talk:
         # Plans and invitations.
         self.plan = self.offer = None
         self.invited = self.later = self.rejected = False
+        # Every invitation that got an answer: who asked, for what, the answer and the words.
+        self.answers = []
         # Help offered or asked for.
         self.helper = self.helped = self.turned_down = None
         self.requested = False
@@ -317,6 +323,8 @@ def understood(db, t, line, invitation, minute, place):
     if t.question:
         t.asked_after.add(t.question)
         absence.sighting(db, t.listener, t.question)
+    if "@" in activity and verb in ANSWERS:
+        t.answers.append((t.listener, activity.split("@")[0], ANSWERS[verb], line["say"]))
     secret = {searching.KIND: "absent", visiting.JOB: "job", celebrating.KIND: "festival"}.get(activity.split("@")[0]) if verb == "invite" else None
     if secret:
         # Asking someone to join a search or a job tells them about it.
@@ -397,6 +405,8 @@ def settle(db, t, minute, place, key):
         shortage.agree(db, actor, other, minute, place, key)
     if t.later:
         promise(db, actor, other, t.offer[1], minute, place, key)
+    for asker, kind, answer, words in t.answers:
+        invitations.answered(db, asker, t.partner(asker), kind, answer, words, minute)
     if t.rejected:
         drop(db, actor, other, t.offer[1])
         drop(db, other, actor, t.offer[1])
