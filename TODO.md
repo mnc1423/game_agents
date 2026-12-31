@@ -3,12 +3,11 @@
 Checked against the code on 2026-12-31. How everything works is in the [guide](docs/guide.md). Finished work is in the git history.
 
 - **Needs the GPU:** the checks [with Qwen](#checks-with-qwen).
-- **Needs Nano Banana or GPT:** other movements. GPT drew Ranger and one view of the Mage in eight directions with the same references and prompts.
+- **Needs Nano Banana or GPT:** the close-up views still missing. GPT drew Ranger and one view of the Mage in eight directions with the same references and prompts.
 - **Needs nothing special:** the feelings below, and the player's part.
 
 ## Pictures
 
-- [ ] **Other movements** — Falling when badly hurt, cheering, drinking a potion, and real steps for eating, gathering and bandaging, which only breathe so far.
 - [ ] **More effects from pixelfx** — Healing, a sword cut and a spell are in `pages/pixelfx`. [The others](https://github.com/patch-gg/pixelfx/blob/main/docs/CATALOG.md) worth a try: arrows and hits in an attack, poison, smoke, rain, falling leaves. They are drawn from the side for a figure 38 dots tall, ours are about 50 and seen at an angle, so large ones and rings on the ground need a look.
 - [ ] **Close-up views still missing** — Deep forest, river, waterfall, old quarry, old mine, ruins and old road.
 

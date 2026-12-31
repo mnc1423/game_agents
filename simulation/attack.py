@@ -129,7 +129,7 @@ def end(db, minute, roll):
     foe = attack["foe"]
     result = "were driven off" if won else f"took {lost} portion{'s' * (lost != 1)} of food" if lost else "left the camp in ruins"
     fact = f"{foe} attacked the camp and {result}"
-    db.execute("INSERT OR REPLACE INTO meta VALUES ('raided',?)", (json.dumps(dict(id=attack["id"], minute=minute, fact=fact)),))
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('raided',?)", (json.dumps(dict(id=attack["id"], minute=minute, fact=fact, won=won)),))
     db.execute("DELETE FROM meta WHERE key='attack'")
     for name in choices:
         finish(db, current(db, name), minute, dict(defend="defended the camp", hide=f"hid behind {hidden[name]} during the attack" if name in hidden else "hid during the attack", flee="fled to the inn")[choices[name][0]]

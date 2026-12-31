@@ -158,8 +158,9 @@ class Attack(unittest.TestCase):
             with db:
                 sim.start(db, "defend", "Knight")
             sim.advance(db, RAID+30)
-            results.append(attack.aftermath(db)["fact"].split(" and ")[1])
-        self.assertEqual(results, ["took 3 portions of food", "were driven off"])
+            results.append((attack.aftermath(db)["fact"].split(" and ")[1], sim.overview(db)["driven_off"]))
+        # The page shows them cheering after an attack that was driven off.
+        self.assertEqual(results, [("took 3 portions of food", None), ("were driven off", RAID+30)])
 
     def test_preparing(self):
         self.change("Knight", location="forest")

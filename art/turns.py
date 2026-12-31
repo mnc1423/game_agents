@@ -7,7 +7,9 @@ art/characters/<name>-turns.png. With `poses` before the name it makes art/chara
 more.png in the same folder instead. First row: asleep, sitting, eating, reading, ready to act and acting. Second row:
 sitting, ready and acting seen from behind, then caring, gathering and working. With `fight` it makes
 art/characters/<name>-fight.png from fight_front.png and fight_back.png, eight steps each. With `bed`
-it makes art/characters/<name>-bed.png from bed.png and between.png: twelve steps of going to sleep, after `poses`. Needs Pillow and NumPy. The pictures are not in the repository.
+it makes art/characters/<name>-bed.png from bed.png and between.png: twelve steps of going to sleep, after `poses`.
+With `moves` it makes art/characters/<name>-moves.png from moves.png and falls.png: drinking, cheering, collapsing and second
+steps, after `poses` and the walk. Needs Pillow and NumPy. The pictures are not in the repository.
 """
 from pathlib import Path
 import sys
@@ -241,6 +243,45 @@ def bed(name):
     return finish(sheet)
 
 
+def moves(name):
+    """Two rows of six steps with the feet on the ground, also in the jump: the page lifts it.
+
+    First row, from moves.png: opening a bottle, drinking, wiping the mouth, about to jump, in the air, a fist raised. Second row,
+    from falls.png: staggering, on the knees, lying, then the second step of eating, gathering and caring."""
+    cut = lambda kind, row, column: np.array(Image.open(ROOT / "characters" / f"{name}-{kind}.png").convert("RGBA"))[row * TALL:row * TALL + TALL, column * WIDE:column * WIDE + WIDE].astype(int)
+    standing, seconds = cut("turns", 1, 3), {9: cut("poses", 0, 2), 10: cut("poses", 1, 4), 11: cut("poses", 1, 3)}
+    sheet = np.zeros((TALL * 2, WIDE * 6, 4), np.uint8)
+    for later, kind in enumerate(("moves", "falls")):
+        path = ROOT / "nb3" / name / "raw" / f"{kind}.png"
+        whole = next(steps(path, Image.open(path).width / 160, grid=(1, 1)))
+        for n in range(6):
+            row, column = divmod(n, 3)
+            drawn = clean(np.pad(whole[row * 60:row * 60 + 60, PARTS[column]:PARTS[column + 1]], ((3, 3), (3, 3), (0, 0))), reds=True)
+            dots = np.argwhere(drawn[..., 3])
+            down, step = FOOT - dots[:, 0].max(), later * 6 + n
+            # The middle of the body for most. A second step goes where the first one is, dot on dot.
+            right = WIDE // 2 - round(dots[:, 1].mean())
+            if step < 6 or step in seconds:
+                like = seconds.get(step, standing)
+                def apart(right):
+                    cell = put(drawn, dots, down, right)
+                    # Whoever stands keeps the legs where they are. The arms may go anywhere.
+                    top = 0 if step in seconds else FOOT - 16
+                    return np.abs(cell[top:] - like[top:]).sum()
+                right = min(range(right - 12, right + 13), key=apart)
+            sheet[later * TALL:later * TALL + TALL, n * WIDE:n * WIDE + WIDE] = put(drawn, dots, down, right)
+    return finish(sheet)
+
+
+def put(drawn, dots, down, right):
+    """An empty cell with a drawing in it, moved by so many dots."""
+    cell = np.zeros((TALL, WIDE, 4), int)
+    for y, x in dots:
+        if 0 <= y + down < TALL and 0 <= x + right < WIDE:
+            cell[y + down, x + right] = drawn[y, x]
+    return cell
+
+
 def slots(whole):
     """Cuts eight steps out of a picture. A sword may reach into the next part, so whatever hangs together stays together.
 
@@ -330,9 +371,9 @@ def build(name):
 
 
 if __name__ == "__main__":
-    kind, make, names = {"poses": ("poses", poses, POSES), "bed": ("bed", bed, POSES), "fight": ("fight", fight, HEROES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
+    kind, make, names = {"poses": ("poses", poses, POSES), "bed": ("bed", bed, POSES), "moves": ("moves", moves, POSES), "fight": ("fight", fight, HEROES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
     if sys.argv[-1] not in names:
-        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses|bed " + "|".join(POSES) + "\n       python art/turns.py fight " + "|".join(HEROES))
+        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses|bed|moves " + "|".join(POSES) + "\n       python art/turns.py fight " + "|".join(HEROES))
     target = ROOT / "characters" / f"{sys.argv[-1]}-{kind}.png"
     make(sys.argv[-1]).save(target, optimize=True)
     print(target)

@@ -115,6 +115,19 @@ const CASES={
   start();const down=seen(500,asleep),up=seen(500),stands=one().bed==null
   start(asleep);return {down,up,stands,first:bedStep(one(),clock)}
  },
+ moves(){
+  // What happens to them, drawing by drawing, and that they go on afterwards.
+  const all=(more,extra)=>({...state(Object.fromEntries(['Wizard','Knight','Cleric','Ranger'].map(n=>[n,more]))),...extra})
+  const seen=(before,after)=>{
+   campers={};painter=null;changeStage('camp',before);showState(ctx,before);clock+=45;paintStage(clock);showState(ctx,after);const steps=[];let high=0
+   for(let i=0;i<200;i++){clock+=45;paintStage(clock);const one=campers.knight,a=one.act?acting(one,clock):null,s=a?a.drawing.join(''):'';high=Math.max(high,a?.hop||0);if(steps.at(-1)!==s)steps.push(s)}
+   return {steps,high,over:!campers.knight.act}
+  }
+  const idle={activity:null},hurt=health=>({...idle,health})
+  return {ready:PARTY.every(n=>STAGE_ART[n+'-moves']),stagger:seen(all(hurt(90)),all(hurt(70))),collapse:seen(all(hurt(40)),all(hurt(20))),scratch:seen(all(hurt(90)),all(hurt(85))),
+   asleep:seen(all({health:40,activity:{kind:'sleep'}}),all({health:20,activity:{kind:'sleep'}})),
+   won:seen(all(idle,{attack:'raid',foe:'wolves'}),all(idle,{driven_off:700})),later:seen(all(idle,{driven_off:700}),all(idle,{driven_off:700}))}
+ },
  light(){
   // At the fire it is brighter and warmer than at the edge of the camp, and shadows point away from the flames.
   start();const day=lightAt([70,90]);showState(ctx,{...state(),dark:true})
@@ -272,6 +285,17 @@ class Stage(unittest.TestCase):
         self.assertEqual(found["up"][:5], [10, 9, 8, 7, 6])
         self.assertTrue(found["stands"])
         self.assertEqual(found["first"], 11)
+
+    def test_wounds_make_them_stagger_or_fall_and_a_win_makes_them_cheer(self):
+        found = self.result("moves")
+        self.assertTrue(found["ready"])
+        self.assertEqual(found["stagger"]["steps"], ["10", ""])
+        self.assertEqual(found["collapse"]["steps"], ["10", "11", "12", "11", "10", ""])
+        self.assertEqual(found["won"]["steps"], ["03", "04", "03", "04", "03", "05", ""])
+        self.assertGreater(found["won"]["high"], 5)
+        for calm in ("scratch", "asleep", "later"):
+            self.assertEqual(found[calm]["steps"], [""], calm)
+        self.assertTrue(all(found[name]["over"] for name in ("stagger", "collapse", "won")))
 
     def test_firelight_and_shadows_at_night(self):
         found = self.result("light")
