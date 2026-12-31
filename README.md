@@ -4,7 +4,9 @@ Four RPG companions who live their own lives. Wizard, Knight, Cleric and Ranger 
 
 A local language model can make every decision from what that character feels, sees and remembers. Without a model, scoring rules decide instead. Everything runs on your own computer.
 
-[Quick start](#quick-start) · [How an NPC decides](#how-an-npc-decides) · [Pages](#pages) · [Code map](#code-map) · [More docs](#more-docs)
+It is also a testbed for a question that matters outside games: **which facts about its state, its situation and its past really change what a language model decides?** The same test runs on [decisions at work](#real-world-scenarios).
+
+[Quick start](#quick-start) · [State and situation](#state-aware-and-situation-aware) · [Real-world scenarios](#real-world-scenarios) · [How an NPC decides](#how-an-npc-decides) · [Pages](#pages) · [Code map](#code-map) · [More docs](#more-docs)
 
 ## Quick start
 
@@ -19,6 +21,45 @@ python3 -m venv .venv
 Open the [Simulation page](http://127.0.0.1:8765/simulation), turn on **NPCs choose** and select **+8 h**. Press Ctrl+C in the terminal to stop.
 
 This works without a model. To let one decide, install `llama-server`, put a GGUF file in `~/models` and choose it beside **NPCs choose**. See [local models](docs/models.md) for details.
+
+## State-aware and situation-aware
+
+Each character is a stateful, context-aware agent. Three kinds of facts reach the model, always as that character knows them:
+
+| | Question it answers | Example |
+|---|---|---|
+| **State** | How am I? | “A little tired, hungry” |
+| **Situation** | What is going on around me? | “Knight is here with you, and looks badly hurt” |
+| **Memory** | What happened before? | “Knight rescued you 10 hours ago” |
+
+Telling the model a fact does not mean it uses it. So the project measures it: ask the same decision many times, take one fact away, ask again, and compare with what chance alone changes.
+
+With Qwen3.5-9B, 33 of 82 game decisions were steady enough to test:
+
+| Taken away | Clearly changed the choice |
+|---|---|
+| Nothing, only asked again | 0 of 33 |
+| A fact about their state | 26 of 146 (18%) |
+| A fact about the situation | 8 of 128 (6%) |
+| A memory, or a thought about someone | 1 of 89 (1%) |
+
+The reasons the model gives are weak evidence: they named only 7 of 24 facts that clearly changed a choice. The [guide](docs/guide.md) explains how to run this on your own save.
+
+## Real-world scenarios
+
+The [At work page](http://127.0.0.1:8765/cases) runs the same test on made-up workplace decisions. Each was decided 24 times with all facts, then 24 times without each one. With Qwen3.5-9B:
+
+| Case | Mostly chose | What changed the decision |
+|---|---|---|
+| Customer support | Refund the customer | The agent's own refund limit, and the customer's earlier failures |
+| IT incident | Compare the alert with the orders | Nothing. It chose the same with no facts at all |
+| Invoice approval | Call the supplier | The memory of an earlier fraud. Without it, the invoice with a new bank account was approved 24 of 24 times instead of 5 |
+| Delivery planning | Call the hospital | No single fact, only taking all of them away |
+
+- **One memory can decide everything.** In the invoice case it mattered more than the warning sign on the invoice itself.
+- **A good reason is not proof.** The model often named facts that changed nothing.
+
+These are four cases, one model and one wording each. They show what can happen, not how often. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
 
 ## How an NPC decides
 
@@ -161,7 +202,7 @@ Each line is a separate decision by the character speaking. They get their own n
 | `motivation/` | How activities are scored |
 | `characters/` | Traits, feelings, votes, voices and prompt wording |
 | `models/` | Finding, running and asking local models |
-| `lab/` | Scenario Lab cases |
+| `lab/` | Scenario Lab, workplace cases, and measuring which facts change a decision |
 | `pages/`, `art/` | Web pages and character images |
 | `tests/` | Run with `.venv/bin/python -m unittest`, no model needed |
 
