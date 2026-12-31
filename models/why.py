@@ -152,8 +152,8 @@ def load(db, number):
     return json.loads(row[0]), json.loads(row[1])["choice"]
 
 
-def again(asked, part, base, token):
-    """Ask the same thing several times, optionally without one part. The choices on offer stay the same."""
+def again(asked, part, base, token, first=1000):
+    """Ask the same thing several times, optionally without one part. The choices on offer stay the same. first is the first seed."""
     request = Asked(asked["system"], asked["user"])
     if part is not None and part not in {f[1] for _, _, facts in request.lines for f in facts}:
         raise ValueError("No such fact in this decision.")
@@ -162,7 +162,7 @@ def again(asked, part, base, token):
     if next(iter(schema["properties"])) == "choice":
         # The choice is written first, so what would follow cannot change it.
         schema = dict(schema, required=["choice"], properties=dict(choice=schema["properties"]["choice"]))
-    picks = Counter(agent.request(asked["model"], system, user, schema, base, token, 1000+i, asked["temp"], asked["limit"])["choice"] for i in range(TRIES))
+    picks = Counter(agent.request(asked["model"], system, user, schema, base, token, first+i, asked["temp"], asked["limit"])["choice"] for i in range(TRIES))
     return dict(picks.most_common())
 
 

@@ -111,7 +111,8 @@ class LocalRunner:
     def ready(self, model):
         return self.key == model.key and self.process is not None and self.process.poll() is None
 
-    def endpoint(self, model):
+    def endpoint(self, model, slots=1):
+        """slots is how many requests a freshly started model answers at once. Each has the usual context."""
         if self.ready(model):
             return self.base
         binary = server_binary()
@@ -125,8 +126,8 @@ class LocalRunner:
         qwen4 = "qwen4-35b-a3b" in model.path.name.lower()
         args = [str(binary), "-m", str(model.path), "--alias", model.name,
                 "--host", "127.0.0.1", "--port", str(port), "--offline",
-                "--no-mmproj", "--reasoning", "off", "-c", "4096" if qwen4 else "2048",
-                "-np", "1"]
+                "--no-mmproj", "--reasoning", "off", "-c", str((4096 if qwen4 else 2048)*slots),
+                "-np", str(slots)]
         if qwen4:
             args.extend(["--cpu-moe", "--gpu-layers", "99", "--fit", "off",
                          "--override-tensor", "per_layer_token_embd=CPU",

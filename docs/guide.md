@@ -255,6 +255,16 @@ The tree also shows the results of tests: thick green lines lead from facts that
 
 The choices on offer stay the same, and what was said in a chat cannot be removed. A test shows whether one fact matters. Two facts that point the same way can hide each other. Nothing in your save changes.
 
+### Many decisions at once
+
+`lab/influence.py` runs the same test over many decisions, to learn what moves a model in general:
+
+```
+.venv/bin/python -m lab.influence MODEL_ID .runtime/influence/results.jsonl --save campfire.sqlite3 --cases 2
+```
+
+It takes the kept decisions of a save, which is only read, and fresh ones from the Scenario Lab. Each decision the model makes the same way at least 6 of 8 times is asked again without one fact at a time. It is also asked once more with nothing removed, which shows how much changes by chance. The report compares state, situation and memory, and whether the reasons name the facts that mattered. It can take an hour. A stopped run carries on where it was. Use `--report` to read the results again, and `python -m models.check_model` for the model IDs.
+
 ## Compare two runs
 
 The [Compare page](http://127.0.0.1:8765/compare) shows what one difference leads to. It plays two copies of your save for 1 to 14 days. In the second, an event starts right away, or one character has another trait, such as more courage. Your save does not change.
