@@ -30,7 +30,7 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
     attempting.KIND: f"{{test}}, {attempting.MINUTES} minutes. It can fail, more easily when tired or unsure of yourself",
     defending.PREPARE: "put up stakes and ropes for 90 minutes, helps those who defend the camp but does nothing if nobody is there to fight, tiring",
     defending.DEFEND: "fight the attackers together with anyone else who does, you will probably get hurt. The more people fight, the better the chance to drive them off",
-    defending.HIDE: "stay out of sight, probably unhurt, but the others fight without you",
+    defending.HIDE: f"stay out of sight for {defending.SLOT} minutes and then decide again, probably unhurt, but the others fight without you",
     defending.FLEE: "run away to safety, unhurt, but the others are left behind",
     lost.SHELTER: "rest under cover for 3 hours, eases tiredness and sleepiness",
     lost.CALL: "shout for help for an hour, anyone searching any part of the forest meanwhile will find you",
@@ -41,7 +41,7 @@ ORIGINAL = MEALS | dict(
     **RECOVERY,
     study="read and learn for 2 hours, slightly tiring",
     train="hard physical practice for 2 hours, very tiring and it hurts",
-    wait="stand around {place} for half an hour, which gains and recovers nothing",
+    wait="stand around {place} for 10 minutes, which gains and recovers nothing",
     resent="You resent {name} and want to keep away from them.",
     decide="Decide for yourself what to do next, as this person would. Weigh what you want against your body, feelings, "
            "memories, and who is or may be at each place. Going somewhere means being around whoever is there.",
@@ -52,7 +52,7 @@ NEUTRAL = MEALS | dict(
     **RECOVERY,
     study="read and learn for 2 hours, slightly tiring",
     train="hard physical practice for 2 hours, tiring and leaves you sore",
-    wait="do nothing {place} for half an hour, does not ease tiredness",
+    wait="do nothing {place} for 10 minutes, does not ease tiredness",
     resent="You resent {name}.",
     decide="Decide what to do next.",
 )

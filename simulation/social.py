@@ -1,15 +1,15 @@
 """Choose company and answer in character without a model."""
 import hashlib
 
-from actions import celebrating, money, questing, sleeping
+from actions import celebrating, money, potion, questing, sleeping
 from actions.helping import AIDS
-from motivation.utility import Score, celebrate, defend, liking, regard, SAME, score
+from motivation.utility import Score, celebrate, defend, frightened, hide, liking, regard, SAME, score
 from .consequences import offered, prospect
 from .events import at, phrase
 from .helping import helpable, requests
 from .knowledge import untold
 from .memory import KINDS, retold
-from . import apologies, attack, distance, favors, quests, theft
+from . import apologies, attack, distance, favors, fear, quests, theft
 from .talking import partners, promise_actions
 
 
@@ -73,6 +73,11 @@ def scores(db, view):
             parts = defend(view.attributes) | dict(bond=.35*bonded(view, other), care=.4*view.attributes["compassion"]-20)
             parts = {k: round(v) for k, v in parts.items()}
             found.append(Score("protect@"+other, sum(parts.values()), parts))
+        fighting = attack.responses(db)
+        for other in attack.can_hide_behind(db, view):
+            if other in fighting and bonded(view, other) > 0:
+                parts = {k: round(v) for k, v in (hide(view.attributes) | dict(bond=.35*bonded(view, other), pride=-.2*view.attributes["pride"])).items()}
+                found.append(Score(f"{fear.BEHIND}@{other}", sum(parts.values()), parts))
         return found
     here = partners(db, view.actor, limit_listeners=True, view=view)
     aids = helpable(db, view.actor)
@@ -108,6 +113,10 @@ def scores(db, view):
             if aid == "buy":
                 parts["price"] = -max(0, money.SAVINGS-a["coins"])
             found.append(Score(aid+"@"+other, sum(parts.values()), parts))
+    for other, place in fear.shields(db, view).items():
+        if bonded(view, other) > 0:
+            parts = dict(fear=round(potion.FEAR_WEIGHT*frightened(a)), company=round(.4*bonded(view, other)), pride=-round(.3*a["pride"]))
+            found.append(Score(f"{fear.BEHIND}@{other}", sum(parts.values()), parts, place))
     for other in here if a.get("trinkets") else ():
         parts = dict(company=round(.6*bonded(view, other)), care=round(.4*a["compassion"]), sociability=round(.3*a["sociability"]))
         found.append(Score("gift@"+other, sum(parts.values()), parts))
@@ -155,6 +164,8 @@ def pick(view, choice):
         why = f"I owe {other} an apology."
     elif verb == "protect":
         why = f"Nobody touches {other}."
+    elif kind == fear.BEHIND:
+        why = f"I feel safer behind {other}."
     elif verb == "gift":
         why = f"This made me think of {other}."
     elif verb == "steal":

@@ -121,6 +121,7 @@ FEELINGS = {
 
 
 def line(name, kind, cause, key) -> str:
+    kind = "hide" if kind == "hide behind" else kind
     index = sha256(key.encode()).digest()[0] % 2
     action = ACTIONS.get(name, ACTIONS["Wizard"])[("idle", "rest", "study", "train", "eat", "gather", "sleep", "work", "dine", "buy food", "buy bandages", "buy medicine", "take medicine", "buy potion", "drink potion",
                                                        "search", "shelter", "call out", "try to get home", "keep watch",

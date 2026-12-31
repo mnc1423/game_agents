@@ -69,6 +69,7 @@ KINDS = {
     "leftout": (30, -1, "{b} went to the festival without asking {a}", (None, "{person} keeps leaving you out")),
     "stoodup": (40, -1, "{a} did not come to the festival with {b} as agreed", (None, "{person} keeps letting you down")),
     "mauled": (80, 0, "{fact}", None),
+    "clung": (35, 1, "{a} hid behind {b}, frightened", ("{person} often hides behind you when frightened", "You often hide behind {person} when frightened")),
     "wasted": (30, 0, "{fact}", None),
     "missed": (15, 0, "{a} and {b} never went to the festival they had agreed on", None),
     "quest": (60, 0, "{fact}", None),
@@ -104,7 +105,7 @@ FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("pulled", "leftbehind", "betrayed", "struck", "pressed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "deserted", "quit", "gift", "leftout", "stoodup",
+ONE_SIDED = ("pulled", "leftbehind", "betrayed", "struck", "pressed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "clung", "deserted", "quit", "gift", "leftout", "stoodup",
              "errand", "forgot", "lent", "gave", "repaid", "unpaid", "forgave")
 
 

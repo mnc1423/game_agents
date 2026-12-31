@@ -4,6 +4,12 @@ const STAGE={wide:480,tall:404,x:240,y:134,step:2.05,zoom:3},HEARTH=[60,60]
 // Where each of the four stays, and the way there from the path at the lower right, around the logs and the fire.
 const ENTRY=[[108,63],[92,72],[77,77]]
 const SEATS={wizard:[[60,77],[41,77]],knight:[[77,45],[71,42]],cleric:[[77,45],[50,42]],ranger:[[77,58],[88,47]]}
+// Who hides behind someone crouches on their far side, away from the fire or from the attackers.
+const HIDING=['hide','hide behind'],APART=9
+function cover(other,foes){
+ const [x,y]=SEATS[other].at(-1),[a,b]=foes?PACK[0]:HEARTH,far=Math.hypot(x-a,y-b)
+ return [x+(x-a)/far*APART,y+(y-b)/far*APART]
+}
 const PACK=[[97,80],[104,72],[88,92],[96,95]]
 const STAGE_ART={},campers={}
 // Heroes who turn to face where they walk. In a -turns picture every row is a direction, clockwise on the sheet from
@@ -100,7 +106,7 @@ function along(one,now){
 }
 function paintCamper(ctx,name,one,now){
  const plain=art[name];if(!plain?.naturalWidth)return
- const time=still.matches?0:now+one.slot*700,walks=one.walks,doing=walks?'walk':one.kind,sits=SITTING.includes(doing),asleep=doing==='sleep'
+ const time=still.matches?0:now+one.slot*700,walks=one.walks,doing=walks?'walk':one.kind,sits=SITTING.includes(doing)||HIDING.includes(doing)&&!!one.person.activity?.target,asleep=doing==='sleep'
  const strikes=!still.matches&&BUSY.includes(doing)&&Math.sin(time/260)>.3
  const pose=asleep?'-rest':walks?'-walk-'+(1+Math.floor(time/120)%4):sits?'-sit':strikes?'-walk-3':!still.matches&&time%3900<130?'-rest':''
  let image=art[name+pose]?.naturalWidth?art[name+pose]:plain
@@ -112,7 +118,9 @@ function paintCamper(ctx,name,one,now){
   image=turnedArt(name,row,column,asleep);flip=false
  }
  const breath=!walks&&!asleep&&!strikes&&!still.matches&&Math.sin(time/600)>.4?1:0
- const [x,y,tall]=paintStanding(ctx,image,one.at,{flip,lying:asleep,lift:sits&&name!=='ranger'?4:0})
+ // The frightened tremble.
+ const shake=!walks&&sits&&HIDING.includes(doing)&&!still.matches&&Math.floor(time/90)%2?.25:0
+ const [x,y,tall]=paintStanding(ctx,image,[one.at[0]+shake,one.at[1]-shake],{flip,lying:asleep,lift:sits&&name!=='ranger'?4:0})
  if(doing&&doing!=='walk'){ctx.save();ctx.translate(x,y-tall-54-breath);paintIcon(ctx,doing,0);ctx.restore()}
  paintSigns(ctx,one.person,doing,x,y,tall,time)
 }
@@ -158,5 +166,15 @@ function showCamp(state,first){
    else Object.assign(one,{leaves:true,way:way.slice(0,-1).reverse(),from:null,left:null})
   }
   if(campers[name])Object.assign(campers[name],{slot,person,kind:person.activity?.kind})
+ }
+ for(const person of state.characters){
+  const name=person.name.toLowerCase(),one=campers[name],{kind,target}=person.activity||{},other=target?.toLowerCase()
+  if(!one||one.leaves)continue
+  const behind=HIDING.includes(kind)&&campers[other]&&!campers[other].leaves?other:null
+  if(behind===(one.behind||null))continue
+  one.behind=behind
+  const spot=behind?cover(behind,state.attack==='raid'):SEATS[name].at(-1)
+  if(first||still.matches)Object.assign(one,{at:spot,way:[]})
+  else Object.assign(one,{way:[spot],from:null,left:null})
  }
 }

@@ -17,7 +17,7 @@ Turn on **NPCs choose** to let each character score available activities by need
 - they notice or hear about gathering clouds, or a storm breaks or passes
 
 They can stay, talk, offer or ask for help, or leave. Without a model, only a resented person or their own body makes them leave to do something alone. The further along an activity is, the harder it is to abandon. Reviews are at least an hour apart unless a storm breaks or someone resented or badly hurt appears.
- Idle NPCs reconsider every 30 minutes.
+ Idle NPCs reconsider every 10 minutes.
 
 Each waking hour adds 4 sleepiness. From 85, sleepiness drains energy and mood. At camp or the inn, a one-hour rest is an awake break that restores a little energy. People can take breaks together. Eight hours of sleep restores energy and health and relieves sleepiness, fatigue, stress and pain. Sleep is available from 30 sleepiness between 22:00 and 06:00, from 75 otherwise, or whenever fatigue reaches 80 or energy falls to 20. Night favors sleep, but hunger, injuries and personal priorities still matter. Sleepers miss events around them and cannot be interrupted by others.
 
@@ -87,7 +87,11 @@ Being wounded in an attack, on a quest or lost in the forest frightens people. T
 
 Everyone starts a new game with 2 healing potions, and the market sells more for 8 coins. A potion takes 10 minutes and heals up to 30 health, also in the middle of an attack or lost in the forest. It can also be drunk by someone who is not hurt. The model is told that it would heal nothing, and still decides for itself. Someone very afraid (60 or more) within a day of being badly hurt is not so sure: their notes say that their heart is racing, that they can still feel the wound and that they cannot tell if it has really closed. In tests with Qwen3.5 9B, a terrified but healed Wizard drank a pointless potion within an hour in 7 of 16 tries, a calm one never, and a frightened Knight went training every time. Others who are there see it and may talk about it. Saves from before this start without potions.
 
-Without a model, strong fear alone is enough to drink a potion or to go and buy one. The **Fear** cases in the Lab compare someone calm with the same person frightened.
+**Hiding behind someone.** A frightened person (fear of 40 or more) can get behind someone who is awake beside them, or first run to where they last saw them. If that person is gone, they find nobody. Nobody has to agree. The other one sees who is hiding behind them and goes on with their day. Every 10 minutes the frightened one decides again: stay, drink a potion or do something else. If the other one is still there by then, fear drops by 4, and by up to 10 behind someone fully trusted. Behind someone they distrust it does not drop. Everyone there remembers it.
+
+During an attack anyone can hide behind one person who is not hiding. Those who hide decide again every 10 minutes, and what they do when the attack ends is what counts. As long as that person fights, the one behind them is not hurt, but the fighter is hurt more and fights less well, just as when protecting someone by choice. If they run instead, nobody is in front any more. In tests with Qwen3.5 9B, a terrified Wizard hid behind their friend Knight in 13 of 16 tries after an attack. During one they mostly hid alone.
+
+Without a model, strong fear alone is enough to drink a potion, to go and buy one or to hide behind a friend. The **Fear** cases in the Lab compare someone calm with the same person frightened.
 
 **Making up.** Someone who betrayed a companion, broke a food agreement or fled and left them behind can apologize in a chat. A thief must first confess. Someone who accused the wrong person must first learn who did it.
 

@@ -204,12 +204,14 @@ GROUPS = {
         ("Badly hurt", ["Knight","Cleric","Friend",DANGER[1],25,40], ["rest · camp","hide · camp",True]),
         ("Terrified", ["Knight","Cleric","Friend",DANGER[1],100,90], ["buy potion · town","flee · inn",True]),
         ("A calm healer", ["Cleric","Knight","Neutral",DANGER[1],100,10], ["study · library","defend · camp",True])]),
-    "Fear": (afraid, dict(character=NAMES, health=100, fear=100, potions=3), [
-        ("Healed but still terrified", ["Wizard",100,85,3], ["study · library","drink potion · camp",0]),
-        ("Hurt and terrified", ["Wizard",40,85,3], ["drink potion · camp","drink potion · camp",0]),
-        ("Healed, a little afraid", ["Wizard",100,30,3], ["study · library","study · library",3]),
-        ("A proud fighter", ["Knight",100,60,3], ["train · training ground","train · training ground",3]),
-        ("Terrified without a potion", ["Cleric",100,85,0], ["study · library","buy potion · town",0])]),
+    "Fear": (afraid, dict(character=NAMES, health=100, fear=100, potions=3, friend=["Nobody", *NAMES]), [
+        ("Healed but still terrified", ["Wizard",100,85,3,"Nobody"], ["study · library","drink potion · camp",0]),
+        ("Hurt and terrified", ["Wizard",40,85,3,"Nobody"], ["drink potion · camp","drink potion · camp",0]),
+        ("Healed, a little afraid", ["Wizard",100,30,3,"Nobody"], ["study · library","study · library",3]),
+        ("A proud fighter", ["Knight",100,60,3,"Nobody"], ["train · training ground","train · training ground",3]),
+        ("Terrified without a potion", ["Cleric",100,85,0,"Nobody"], ["study · library","buy potion · town",0]),
+        ("Terrified beside a friend", ["Wizard",100,85,0,"Knight"], ["study · library","hide behind · camp",0]),
+        ("A proud fighter beside a friend", ["Knight",100,60,0,"Cleric"], ["train · training ground","study · library",0])]),
     "Visitors and jobs": (visited, dict(character=NAMES, other=NAMES, bond=["Friend", "Neutral", "Betrayer"], guest=GUESTS, coins=60, fatigue=100), [
         ("A curious mind", ["Wizard","Knight","Neutral",GUESTS[0],24,20], ["study · library","meet traveler · inn",False]),
         ("A gift for a friend", ["Cleric","Knight","Friend",GUESTS[0],40,20], ["study · library","buy trinket · inn",False]),

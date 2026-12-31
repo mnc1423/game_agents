@@ -8,6 +8,8 @@ FOES = ("wolves", "bandits")
 # Tracks in the forest come this long before the attack.
 WARNING = 6 * 60
 LASTS = 30
+# Whoever hides decides again this often. Those who fight or run see it through.
+SLOT = 10
 REMEMBERED = 12 * 60
 PREPARE = "prepare defenses"
 DEFEND, HIDE, FLEE = "defend", "hide", "flee"
@@ -51,12 +53,12 @@ class Response:
         raid = view.attributes.get("raid")
         if not raid:
             return ()
-        return (Action(self.kind, view.actor, raid["ends"]-view.minute, {Need.SAFETY: 10}, 0, self.EFFECTS, self.place),)
+        return (Action(self.kind, view.actor, min(raid["ends"]-view.minute, SLOT if self.kind == HIDE else LASTS), {Need.SAFETY: 10}, 0, self.EFFECTS, self.place),)
 
 
 prepare = Prepare()
 RESPONSES = {DEFEND: Response(DEFEND, dict(fatigue=15, energy=-15, stress=10)),
-             HIDE: Response(HIDE, dict(stress=15)),
+             HIDE: Response(HIDE, dict(stress=5)),
              FLEE: Response(FLEE, dict(fatigue=10, energy=-10, stress=10), "inn")}
 
 

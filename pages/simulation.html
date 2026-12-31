@@ -63,7 +63,7 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <select id="mind" aria-label="Who decides"><option value="">by scores (instant)</option></select>
 <button id="play" aria-pressed="false">▶ Play</button>
 <select id="speed" aria-label="Speed"><option value="5">5 min per second</option><option value="15" selected>15 min per second</option><option value="60">1 h per second</option></select>
-<button data-minutes="30">+30 min</button>
+<button data-minutes="10">+10 min</button>
 <button data-minutes="60">+1 h</button>
 <button data-minutes="240">+4 h</button>
 <button data-minutes="480">+8 h</button>
@@ -124,7 +124,7 @@ function card(person, minute) {
   add(panel,'h2',person.name)
   const activity = person.activity
   const place = person.location === 'camp' ? 'at camp' : ['town','deep forest'].includes(person.location) ? 'in '+(person.location === 'town' ? 'town' : 'the deep forest') : 'at the '+person.location
-  add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
+  add(panel,'p',(activity ? doingWords[activity.kind].replace('behind someone','behind '+activity.target)+(activity.kind === 'hide' && activity.target ? ' behind '+activity.target : '')+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
   add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : '')+(person.potions ? ' · '+person.potions+(person.potions === 1 ? ' healing potion' : ' healing potions') : '')+(person.trinkets ? ' · a trinket' : ''))
   if (person.goal) add(panel,'p','Goal: '+person.goal)
   if (person.quest) add(panel,'p',person.quest)

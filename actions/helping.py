@@ -14,18 +14,20 @@ EFFECTS = {
     "buy": {"mood": 3},
     "bought": {"hunger": -food.EAT_RELIEF, "gratitude": 10, "mood": 5},
     "feed": {"fatigue": 2, "mood": 3},
+    # Not help anyone offers: a frightened person simply gets behind someone. What it does depends on who that is.
+    "hide behind": {},
     "fed": {"fatigue": -10, "energy": 10, "hunger": -food.FEED_RELIEF, "gratitude": 10, "mood": 5},
 }
 DOING = {"tend": "treating {}'s wounds", "tended": "having wounds treated by {}",
          "feed": "cooking for {}", "fed": "eating a meal from {}",
          "buy": "buying {} a meal", "bought": "eating a meal paid for by {}",
          "nurse": "looking after {}, who is sick", "nursed": "being looked after by {} while sick",
-         "comfort": "keeping {} company", "comforted": "being kept company by {}"}
+         "comfort": "keeping {} company", "comforted": "being kept company by {}", "hide behind": "hiding behind {}"}
 DONE = {"tend": "treated {}'s wounds", "tended": "had wounds treated by {}",
         "feed": "cooked for {}", "fed": "ate a meal from {}",
         "buy": "bought {} a meal", "bought": "ate a meal paid for by {}",
         "nurse": "looked after {}, who was sick", "nursed": "was looked after by {} while sick",
-        "comfort": "kept {} company", "comforted": "was kept company by {}"}
+        "comfort": "kept {} company", "comforted": "was kept company by {}", "hide behind": "hid behind {}"}
 
 
 def wanted(a, place):

@@ -76,7 +76,7 @@ class Speech(unittest.TestCase):
                            (f"{kind}:Wizard:{START+start}", START+end, kind, "Wizard", "camp", partner))
             db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(START+640),))
         self.assertEqual(speech.context(db, "Wizard")["Today"], ["You woke up 6 hours ago. Since then you studied for 4 hours, "
-                         "then stood around doing nothing for 30 minutes, then trained with Knight for 2 hours."])
+                         "then stood around doing nothing for 40 minutes, then trained with Knight for 2 hours."])
 
     def test_every_voice(self):
         self.assertEqual(set(speech.VOICES), set(speech.PROFILES))

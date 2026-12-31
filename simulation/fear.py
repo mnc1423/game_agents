@@ -1,10 +1,16 @@
 """Being hurt frightens people, and the fright outlasts the wound."""
-from actions import potion
-from .events import Observation
+import json
+
+from actions import lost, potion, weather
+from motivation.utility import regard
+from .events import Event, Observation
 
 # How cautious the four are on average.
 CAUTION = 17
 BADLY = 50
+BEHIND = "hide behind"
+# They decide again this often.
+SLOT = 10
 # From this much fear on, someone who was badly hurt within a day no longer trusts that they are well.
 SHAKEN = 60
 FEELS = ("your heart is racing", "your hands shake", "you can still feel the wound")
@@ -37,6 +43,76 @@ def shaken(db, name, a, minute):
     return a["fear"] >= SHAKEN and bool(db.execute(
         "SELECT 1 FROM observations WHERE observer=? AND subject=? AND kind='mauled' AND minute BETWEEN ? AND ?",
         (name, name, minute-1440, minute)).fetchone())
+
+
+def shields(db, view):
+    """Whom a frightened person could get behind, as {name: place}: those here, and those they saw elsewhere lately."""
+    from .helping import occupied
+    from .knowledge import can_search
+    from .perception import asleep
+    a = view.attributes
+    if a["fear"] < potion.FEAR_FROM or a.get("raid") or lost.is_lost(view) or view.actor in occupied(db):
+        return {}
+    found, mine = {}, behind(db, view.actor)
+    for m in view.memories:
+        if m.kind != "whereabouts" or m.subject in mine or m.subject == view.actor:
+            continue
+        if m.place == view.location:
+            if not asleep(db, m.subject):
+                found[m.subject] = m.place
+        elif m.place != lost.PLACE and not weather.closed(view, m.place) and can_search(db, view, m.subject):
+            found[m.subject] = m.place
+    return found
+
+
+def behind(db, name):
+    """Who is hiding behind this person now."""
+    return [n for n, in db.execute("SELECT actor FROM events WHERE kind=? AND target=? AND done=0 ORDER BY seq", (BEHIND, name))]
+
+
+def hide(db, view, other):
+    """Get behind someone, going to them first if need be. None if they are not there after all."""
+    from .clock import Clock
+    from .knowledge import search
+    from .perception import asleep, nearby
+    place = shields(db, view)[other]
+    if place != view.location:
+        search(db, view, other, "hide", place)
+        if other not in nearby(db, place) or asleep(db, other):
+            return None
+    db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind IN ('idle','react')", (view.actor,))
+    event = Event(f"{BEHIND}:{view.actor}:{other}:{view.minute}", view.minute+SLOT, BEHIND, view.actor, place, other)
+    Clock(db).queue.schedule(event)
+    return event
+
+
+def comfort(db, name, other):
+    """Being close to someone eases fear as far as they are trusted. Return how much."""
+    from .attack import change
+    bond, = db.execute("SELECT bond FROM relations WHERE source=? AND target=?", (name, other)).fetchone()
+    value = regard(json.loads(bond))
+    relief = 0 if value <= -20 else round(4 + max(0, min(100, value))/16)
+    change(db, name, fear=-relief)
+    return relief
+
+
+def hid(db, event):
+    """A while behind someone. It only counts if they stayed. Everyone there remembers it, once a day."""
+    from .perception import asleep, nearby, save
+    if event.target not in nearby(db, event.location):
+        return
+    comfort(db, event.actor, event.target)
+    for name in nearby(db, event.location):
+        if not asleep(db, name):
+            save(db, name, Observation(f"clung:{event.actor}:{event.target}:{event.minute//1440}", event.minute, "self" if name in (event.actor, event.target) else "seen", "clung",
+                                       event.actor, event.target, event.location, f"{event.actor} hid behind {event.target}"))
+
+
+def described(db, view):
+    """Who is hiding behind whom right here."""
+    from .perception import nearby
+    return [f"{n} is frightened and hiding behind {'you' if name == view.actor else name}." for name in nearby(db, view.location)
+            for n in behind(db, name) if n != view.actor]
 
 
 def drink(db, view):

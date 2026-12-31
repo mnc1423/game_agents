@@ -44,7 +44,7 @@ const DOING={
  hide:(c,t,x,y,h)=>{if(t%2400<1600)sign(c,'mark',x,y-h-9)},
  quest:(c,t,x,y,h,hit)=>{if(hit??Math.sin(t/260)>.3)sign(c,'spark',x+7,y-h*.5);drift(c,t,'dust',x,y-1,{n:2,life:900,rise:3,wide:10})},
 }
-Object.assign(DOING,{dine:DOING.eat,fed:DOING.eat,bought:DOING.eat,nursed:DOING.tended,'take medicine':DOING.tended,'drink potion':DOING.tended,nurse:DOING.tend,comfort:DOING.comforted,flee:DOING.walk,
+Object.assign(DOING,{dine:DOING.eat,fed:DOING.eat,bought:DOING.eat,nursed:DOING.tended,'take medicine':DOING.tended,'drink potion':DOING.tended,nurse:DOING.tend,comfort:DOING.comforted,flee:DOING.walk,'hide behind':DOING.hide,
  'buy medicine':DOING['buy food'],'buy potion':DOING['buy food'],'buy bandages':DOING['buy food'],'buy trinket':DOING['buy food'],buy:DOING['buy food'],feed:DOING.eat,'prepare defenses':DOING.train,'repair bridge':DOING.train,attempt:DOING.train})
 // How they are, whatever they do: sick, badly hurt, grieving. Then whether they are in a chat.
 function paintSigns(ctx,person,doing,x,y,tall,now,hit){

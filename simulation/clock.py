@@ -5,7 +5,7 @@ from .events import Event
 from .scheduler import Scheduler
 
 PHYSICAL_INTERVAL = 10
-MOTIVATION_INTERVAL = 30
+MOTIVATION_INTERVAL = 10
 
 
 class Clock:

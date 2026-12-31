@@ -32,7 +32,7 @@ People do things that make no sense when a feeling is strong. The rule for all o
 | Feeling or past | What they might do | What is missing |
 |---|---|---|
 | Fear after a bad wound | Drink potions at full health | Built. With Qwen, Wizard did it in 7 of 16 tries and Knight in none |
-| Fear after a bad wound | Hide behind a friend, as in the reference video | Asking someone to stand in front of them |
+| Fear after a bad wound | Hide behind a friend, as in the reference video | Built. With Qwen, Wizard did it in 13 of 16 tries after an attack |
 | Fear after a bad wound | Hide although the attack is over, or refuse to sleep alone | Hiding in peace, sleeping near someone |
 | Fear of a place | Stay out of the forest where they got lost, even when hungry | Fear tied to a place |
 | Having starved | Eat when full, or hide food from the others | Eating when not hungry, a private store |

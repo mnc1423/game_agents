@@ -76,7 +76,7 @@ class Attack(unittest.TestCase):
         with self.db:
             sim.start(self.db, "sleep", "Cleric", "camp")
         sim.advance(self.db, RAID)
-        self.assertEqual(set(agent.options(self.db, "Cleric")), {"defend@camp", "hide@camp", "flee@inn", "protect@Knight"})
+        self.assertEqual(set(agent.options(self.db, "Cleric")), {"defend@camp", "hide@camp", "flee@inn", "protect@Knight", "hide behind@Knight"})
         self.assertIn("attacking the camp right now", self.situation("Cleric"))
         self.assertNotIn("attacking", self.situation("Wizard"))
         self.assertNotIn("raid", self.attrs("Wizard"))
@@ -84,6 +84,7 @@ class Attack(unittest.TestCase):
             attack.protect(self.db, perspective(self.db, "Knight"), "Cleric")
         self.assertIn("Knight is fighting them and protecting you.", self.situation("Cleric"))
         self.assertNotIn("protect@Knight", agent.options(self.db, "Cleric"))
+        self.assertNotIn("hide behind@Knight", agent.options(self.db, "Cleric"))
         with self.assertRaises(ValueError), self.db:
             sim.start(self.db, "rest", "Cleric", "camp")
 
@@ -112,6 +113,38 @@ class Attack(unittest.TestCase):
         self.assertEqual(self.attrs("Cleric")["health"], 100)
         self.assertIn("Knight protected you when the camp was attacked", " ".join(context(self.db, "Cleric")["Memories"]))
         self.assertGreater(perspective(self.db, "Cleric").warmth["Knight"], 0)
+
+    def test_hiding_behind_someone(self):
+        for stance, safe in (("defend", True), ("flee", False)):
+            db = self.db = stage("Knight")
+            self.addCleanup(db.close)
+            self.change("Cleric", location="camp")
+            self.change("Ranger", location="camp")
+            self.approach(130)
+            sim.advance(db, RAID)
+            with db:
+                self.assertIn("who has not decided what to do yet", agent.options(db, "Cleric")["hide behind@Knight"][0])
+                sim.carry_out(db, perspective(db, "Cleric"), dict(choice="hide behind@Knight", kind="hide behind", place="camp", thought="I am scared.", say="Stay there!"))
+            self.assertIn("Cleric is hiding behind you.", self.situation())
+            # One person at a time, nobody else can step in front of them, and they cannot be in front of others.
+            self.assertFalse({"hide behind@Knight", "hide behind@Cleric", "protect@Cleric"} & set(agent.options(db, "Ranger")))
+            self.assertFalse({"hide behind@Cleric", "protect@Cleric", "protect@Ranger"} & set(agent.options(db, "Knight")))
+            with db:
+                sim.start(db, stance, "Knight")
+                sim.start(db, "hide", "Ranger")
+            for minute in range(RAID+defending.SLOT, RAID+defending.LASTS, defending.SLOT):
+                sim.advance(db, minute)
+                # Those who hide decide again, those who fight see it through.
+                self.assertIn("defend@camp", agent.options(db, "Cleric"))
+                with db:
+                    if safe:
+                        attack.hide_behind(db, perspective(db, "Cleric"), "Knight")
+            sim.advance(db, RAID+defending.LASTS)
+            self.assertEqual("protected" in self.kinds("Cleric"), safe)
+            self.assertIn("hid from an attack behind Knight for " + ("30" if safe else "10"), " ".join(context(db, "Cleric")["Today"]))
+            if safe:
+                self.assertEqual(self.attrs("Cleric")["health"], 100)
+                self.assertLess(self.attrs()["health"], 80)
 
     def test_defenses_help(self):
         results = []

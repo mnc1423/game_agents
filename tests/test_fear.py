@@ -122,6 +122,87 @@ class Fear(unittest.TestCase):
         self.assertEqual(profile(db, "Wizard")["health"], 50+potion.HEALS)
         self.assertFalse(db.execute("SELECT 1 FROM observations WHERE kind='wasted'").fetchone())
 
+    def cling(self, db, other="Knight", place="camp"):
+        with db:
+            sim.carry_out(db, perspective(db, "Wizard"), dict(choice="hide behind@"+other, kind=fear.BEHIND, place=place, thought="I am scared.", say="Stay there!"))
+
+    def bond(self, db, value):
+        with db:
+            db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source='Wizard' AND target='Knight'", (json.dumps(dict(trust=value, friendship=value)),))
+
+    def test_hiding_behind_someone(self):
+        left = []
+        for value in (90, 50, 20):
+            db = self.save(fear=80)
+            self.bond(db, value)
+            self.assertNotIn("hide behind@Knight", agent.options(db, "Wizard"))
+            with db:
+                change(db, "Knight", location="camp")
+                change(db, "Cleric", location="camp")
+            self.assertIn("get behind Knight and stay there", agent.options(db, "Wizard")["hide behind@Knight"][0])
+            self.cling(db)
+            for name, whom in (("Knight", "you"), ("Cleric", "Knight")):
+                self.assertIn(f"Wizard is frightened and hiding behind {whom}.", context(db, name)["Situation"])
+            sim.advance(db, START+fear.SLOT)
+            left.append(profile(db, "Wizard")["fear"])
+            self.assertIn("You hid behind Knight", " ".join(context(db, "Wizard")["Memories"]))
+            self.assertIn("Wizard hid behind you", " ".join(context(db, "Knight")["Memories"]))
+            self.assertIn("Wizard hid behind Knight", " ".join(context(db, "Cleric")["Memories"]))
+            self.assertIn("hid behind Knight for 10 minutes", " ".join(context(db, "Wizard")["Today"]))
+        # The more trust, the more it helps. Behind someone they distrust it does nothing.
+        self.assertEqual(left, [71, 76, 80])
+
+    def test_deciding_again(self):
+        db = self.save(fear=80, potions=2)
+        with db:
+            change(db, "Knight", location="camp")
+        self.cling(db)
+        sim.advance(db, START+fear.SLOT)
+        self.assertLessEqual({"hide behind@Knight", "drink potion@camp", "study@library"}, set(agent.options(db, "Wizard")))
+        self.cling(db)
+        sim.advance(db, START+2*fear.SLOT)
+        self.assertIn("hid behind Knight for 20 minutes", " ".join(context(db, "Wizard")["Today"]))
+        # One fright is one memory, however long it lasts.
+        self.assertEqual(db.execute("SELECT count(*) FROM observations WHERE observer='Knight' AND kind='clung'").fetchone()[0], 1)
+
+    def test_it_only_helps_if_they_stay(self):
+        db = self.save(fear=80)
+        self.bond(db, 90)
+        with db:
+            change(db, "Knight", location="camp")
+        self.cling(db)
+        with db:
+            sim.start(db, "train", "Knight")
+        sim.advance(db, START+30)
+        self.assertEqual(profile(db, "Wizard")["fear"], 80)
+        self.assertNotIn("hid behind", " ".join(context(db, "Wizard")["Memories"]))
+
+    def test_running_to_someone(self):
+        for still_there in (True, False):
+            db = self.save(fear=80)
+            with db:
+                change(db, "Knight", location="camp")
+                sim.start(db, "train", "Knight")
+            self.assertIn("run to Knight at the training ground, where you last saw them", agent.options(db, "Wizard")["hide behind@Knight"][0])
+            if not still_there:
+                with db:
+                    change(db, "Knight", location="library")
+            self.cling(db, place="training ground")
+            self.assertEqual(profile(db, "Wizard")["location"], "training ground")
+            self.assertEqual(fear.behind(db, "Knight"), ["Wizard"] if still_there else [])
+
+    def test_who_does_not_hide(self):
+        db = self.save(fear=30)
+        with db:
+            change(db, "Knight", location="camp")
+        self.assertNotIn("hide behind@Knight", agent.options(db, "Wizard"))
+        with db:
+            change(db, "Wizard", fear=80)
+            change(db, "Knight", fear=80)
+        self.cling(db)
+        # Nobody hides behind the one who is hiding behind them.
+        self.assertNotIn("hide behind@Wizard", agent.options(db, "Knight"))
+
     def test_buying(self):
         db = self.save(coins=20)
         with db:

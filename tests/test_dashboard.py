@@ -238,7 +238,7 @@ class Simulation(unittest.TestCase):
         status, state = self.start()
         self.assertEqual(status, 200)
         self.assertEqual(state["next"], 120)
-        self.assertEqual(state["characters"][0]["activity"], dict(kind="study", started=0, ends=120))
+        self.assertEqual(state["characters"][0]["activity"], dict(kind="study", started=0, ends=120, target=None))
         status, state = self.request("/sim/advance", dict(minutes=180))
         self.assertEqual(status, 200)
         self.assertEqual(state["minute"], 180)
@@ -294,6 +294,7 @@ class Auto(unittest.TestCase):
             self.assertTrue(state["autonomous"])
             self.assertEqual(state["next"], 60)
             state = dashboard.simulate("/sim/advance", {"to": "next"})
-            self.assertEqual(state["minute"], 60)
+            # Someone who waited may start and finish something before the first plan ends.
+            self.assertIn(state["minute"], range(10, 61))
             self.assertTrue(state["finished"])
             self.assertFalse(dashboard.simulate("/sim/auto", {"on": False})["autonomous"])

@@ -105,6 +105,9 @@ def end(db, minute, roll):
     attack, choices = now(db), responses(db)
     graph = world.load(db).nodes
     fighters = {n: target for n, (kind, target) in choices.items() if kind == defending.DEFEND}
+    # Whoever got behind a fighter is protected just like someone a fighter chose to protect.
+    hidden = {n: target for n, (kind, target) in choices.items() if kind == defending.HIDE and target}
+    fighters |= {target: n for n, target in hidden.items() if target in fighters}
     guarded = {target: n for n, target in fighters.items() if target}
     strength = sum(defending.power(graph[n]) * (defending.GUARDING if target else 1) for n, target in fighters.items())
     strength += defending.BARRICADE * attack.get("prepared", 0) if fighters else 0
@@ -129,7 +132,7 @@ def end(db, minute, roll):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('raided',?)", (json.dumps(dict(id=attack["id"], minute=minute, fact=fact)),))
     db.execute("DELETE FROM meta WHERE key='attack'")
     for name in choices:
-        finish(db, current(db, name), minute, dict(defend="defended the camp", hide="hid during the attack", flee="fled to the inn")[choices[name][0]]
+        finish(db, current(db, name), minute, dict(defend="defended the camp", hide=f"hid behind {hidden[name]} during the attack" if name in hidden else "hid during the attack", flee="fled to the inn")[choices[name][0]]
                + (f" · protected {fighters[name]}" if fighters.get(name) else ""))
     for name in present:
         save(db, name, Observation(f"attacked:{attack['id']}", minute, "self", "attacked", "", "", "camp", fact))
@@ -143,6 +146,8 @@ def end(db, minute, roll):
             for observer in (name, target):
                 remember(db, attack["id"], minute, observer, "protected", target, name)
             closer(db, target, name, 15)
+            if target in hidden:
+                fear.comfort(db, target, name)
     for coward in [n for n, (kind, _) in choices.items() if kind == defending.FLEE]:
         for other in present:
             remember(db, attack["id"], minute, coward, "deserted", coward, other)
@@ -168,13 +173,39 @@ def protect(db, view, other):
     return event
 
 
+def hide_behind(db, view, other):
+    """Hide with someone in front. It only helps if that person fights."""
+    from .clock import Clock
+    if other not in can_hide_behind(db, view):
+        raise ValueError("Nobody to hide behind")
+    db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind IN ('idle','react')", (view.actor,))
+    event = Event(f"{defending.HIDE}:{view.actor}:{other}:{view.minute}", min(view.attributes["raid"]["ends"], view.minute+defending.SLOT), defending.HIDE, view.actor, "camp", other)
+    Clock(db).queue.schedule(event)
+    return event
+
+
+def can_hide_behind(db, view):
+    """Those at camp who are not hiding themselves, have nobody behind them yet and are not behind this NPC."""
+    from .perception import nearby
+    if not view.attributes.get("raid"):
+        return []
+    acting = responses(db)
+    taken = {name if kind == defending.DEFEND else target for name, (kind, target) in acting.items() if target}
+    hiding = {name for name, (kind, _) in acting.items() if kind == defending.HIDE}
+    return [n for n in nearby(db, "camp") if n != view.actor and n not in taken | hiding]
+
+
 def can_protect(db, view):
     """Those still at camp who are not already protecting this NPC."""
     from .perception import nearby
     if not view.attributes.get("raid"):
         return []
-    behind = {target for name, (_, target) in responses(db).items() if name != view.actor}
-    protecting_me = {name for name, (_, target) in responses(db).items() if target == view.actor}
+    acting = responses(db)
+    if any(kind == defending.HIDE and target == view.actor for kind, target in acting.values()):
+        # Someone is already behind them.
+        return []
+    behind = {target if kind == defending.DEFEND else name for name, (kind, target) in acting.items() if target}
+    protecting_me = {name for name, (_, target) in acting.items() if target == view.actor}
     return [n for n in nearby(db, "camp") if n != view.actor and n not in behind | protecting_me]
 
 
@@ -183,7 +214,7 @@ def described(db, actor, a, minute):
     if raid := a.get("raid"):
         doing = {defending.DEFEND: "is fighting them", defending.HIDE: "is hiding", defending.FLEE: "has run to the inn"}
         return [f"{raid['foe'].capitalize()} are attacking the camp right now! Everyone here must act at once."] + [
-            f"{name} {doing[kind]}" + (f" and protecting {'you' if target == actor else target}" if target else "") + "."
+            f"{name} {doing[kind]}" + (f" {'behind' if kind == defending.HIDE else 'and protecting'} {'you' if target == actor else target}" if target else "") + "."
             for name, (kind, target) in responses(db).items() if name != actor]
     if known := expected(db, actor, minute):
         notes = [f"{known[2][0].upper()+known[2][1:]}, found {ago(minute-known[1])}. They have not attacked as far as you know. "

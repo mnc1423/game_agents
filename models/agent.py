@@ -7,11 +7,11 @@ from threading import local
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import celebrating, food, lost, market, money, potion, questing, searching, visiting, watching
+from actions import celebrating, defending, food, lost, market, money, potion, questing, searching, visiting, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from motivation.goals import GOALS
-from simulation import apologies, attack, distance, favors, goals, plans, quests, theft
+from simulation import apologies, attack, distance, favors, fear, goals, plans, quests, theft
 from simulation.clock import Clock
 from simulation.events import phrase
 from simulation.consequences import AWAKE, SOLO, offered as modules, prospect
@@ -83,7 +83,16 @@ def options(db, actor):
         found.pop("wait", None)
         for name in attack.can_protect(db, view):
             found["protect@"+name] = (f"stand in front of {name} and fight. {name} will not be hurt, but you will be hurt more", "protect", view.location)
+        acting = attack.responses(db)
+        for name in attack.can_hide_behind(db, view):
+            found[f"{fear.BEHIND}@{name}"] = (f"get behind {name}{', who is fighting' if name in acting else ', who has not decided what to do yet'}. "
+                                             f"You will not be hurt as long as {name} fights, but {name} will be hurt more. You decide again in {defending.SLOT} minutes", fear.BEHIND, view.location)
         return found
+    if not busy:
+        for name, place in fear.shields(db, view).items():
+            here = place == view.location
+            found[f"{fear.BEHIND}@{name}"] = (f"{'get' if here else 'run to '+name+' '+at(place)+', where you last saw them, and get'} behind {name if here else 'them'} "
+                                             f"and stay there for {fear.SLOT} minutes. Being close to someone you trust eases fear{company(view, place)}", fear.BEHIND, place)
     if not busy and not lost.is_lost(view):
         for key, text in distance.offered(db, view).items():
             found[key] = (text, key.split("@")[0], view.location)

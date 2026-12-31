@@ -486,12 +486,17 @@ def attacked(character, other, bond, danger, health, fear):
     return result
 
 
-def fear_saves(character, health, fear, potions, decided=True):
+def fear_saves(character, health, fear, potions, friend, decided=True):
     """The same moment with the same body, first calm and then still frightened by a wound from the night before."""
+    if character == friend:
+        raise ValueError
     saves = []
     for scared in (False, True):
         db = stage(character, health=health, potions=potions, fear=fear if scared else 0)
         with db:
+            if friend != "Nobody":
+                change(db, friend, location="camp")
+                db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(BONDS["Friend"]), character, friend))
             if scared:
                 save(db, character, Observation("lab:mauled", START-600, "self", "mauled", character, None, "camp",
                                                 f"{character} got badly hurt when wolves attacked the camp"))
@@ -501,9 +506,9 @@ def fear_saves(character, health, fear, potions, decided=True):
     return saves
 
 
-def afraid(character, health, fear, potions):
+def afraid(character, health, fear, potions, friend):
     """What each does first, and how many potions the frightened one still has two hours later."""
-    calm, db = fear_saves(character, health, fear, potions, decided=False)
+    calm, db = fear_saves(character, health, fear, potions, friend, decided=False)
     with db:
         db.execute("UPDATE meta SET value='1' WHERE key='autonomous'")
     for side in (calm, db):

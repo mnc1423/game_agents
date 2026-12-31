@@ -100,11 +100,18 @@ def today(db, actor, minute):
                 done[-1][2] += 1
             else:
                 done.append([kind, partner, 1])
-        elif length >= 30:
+        else:
             if done and done[-1][:2] == [kind, partner]:
                 done[-1][2] += length
             else:
                 done.append([kind, partner, length])
+    # Short stops are not worth a word, apart from hiding.
+    told, done = [d for d in done if d[2] >= 30 or d[0] in (potion.KIND, defending.HIDE, fear.BEHIND)], []
+    for item in told:
+        if done and done[-1][:2] == item[:2]:
+            done[-1][2] += item[2]
+        else:
+            done.append(item)
     verbs = dict(rest="rested", study="studied", train="trained", eat="ate", gather="gathered food",
                  work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing") | {
         market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages",
@@ -116,7 +123,7 @@ def today(db, actor, minute):
         lost.HOME: "tried to find the way home"}
     parts = [f"drank {potion.count(length)}" if kind == potion.KIND else
              (helping.DONE[kind].format(partner) if kind in helping.DONE else
-              verbs[kind] + (f" with {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
+              verbs[kind] + (f" {'behind' if kind == defending.HIDE else 'with'} {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
     if woke is None:
         return ["So far you " + ", then ".join(parts) + "."] if parts else []
     return [f"You woke up {ago(minute-woke)}." + (" Since then you " + ", then ".join(parts) + "." if parts else "")]
@@ -200,6 +207,8 @@ def context(db, actor, partner=None):
     away += celebrations.described(a, minute)
     away += letters.described(db, actor, a, minute, {n: helping.signs(profile(db, n)) for n in others})
     away += attack.described(db, actor, a, minute)
+    if not sleeping_now:
+        away += fear.described(db, view)
     away += theft.described(db, actor, minute)
     if lost.is_lost(view):
         since = absence.missing(db).get("since", minute)

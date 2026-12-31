@@ -148,6 +148,14 @@ def social_action(db, view, pick, mind):
         does = f"protect {other}"
         db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+actor, json.dumps(
             dict(event_id=event.event_id, reason=pick["thought"], cause="own", say=pick.get("say")))))
+    elif verb == fear.BEHIND:
+        event = attack.hide_behind(db, view, other) if view.attributes.get("raid") else fear.hide(db, view, other)
+        does = f"hide behind {other}"
+        if event:
+            db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("choice:"+actor, json.dumps(
+                dict(event_id=event.event_id, reason=pick["thought"], cause="own", say=pick.get("say")))))
+        else:
+            does += ", but did not find them"
     elif verb == "gift":
         visitors.give(db, view, other)
         does = f"give {other} a trinket"
@@ -173,9 +181,9 @@ def social_action(db, view, pick, mind):
         does = f"offer {other} help" if aid else f"talk with {other}"
     note = f"Day {minute//1440+1} {minute//60%24:02d}:{minute%60:02d} · {actor} chose to {does} · {pick['thought']}"
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, note))
-    if verb == "protect":
+    if verb == "protect" or (verb == fear.BEHIND and event):
         return
-    if verb in ("look", "drop", "steal", "gift", *favors.ACTS) or not talk(db, actor, other, mind, pick["thought"], aid, invitation, apologize=verb == "apologize", favor=favor):
+    if verb in ("look", "drop", "steal", "gift", fear.BEHIND, *favors.ACTS) or not talk(db, actor, other, mind, pick["thought"], aid, invitation, apologize=verb == "apologize", favor=favor):
         wait(db, perspective(db, actor), PHYSICAL_INTERVAL)
 
 
@@ -560,6 +568,8 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                     move(db, perspective(db, event.actor), replace(event, event_id=event.event_id+":return", location="camp"))
                 elif event.kind in helping.AIDS:
                     complete(db, event)
+                elif event.kind == fear.BEHIND:
+                    fear.hid(db, event)
                 goals.finished(db, event)
                 notice(db, event.actor)
                 theft.notice(db, event.actor, event.minute)
@@ -582,20 +592,20 @@ def overview(db) -> dict:
     minute = Clock(db).minute
     graph = world.load(db)
     pending = db.execute("""
-        SELECT actor, kind, event_id, minute FROM events WHERE done=0 ORDER BY minute, seq
+        SELECT actor, kind, event_id, minute, target FROM events WHERE done=0 ORDER BY minute, seq
     """).fetchall()
-    busy = {actor: dict(kind=kind, started=int(event_id.rsplit(":", 1)[1]), ends=end)
-            for actor, kind, event_id, end in pending if kind in EFFECTS}
+    busy = {actor: dict(kind=kind, started=int(event_id.rsplit(":", 1)[1]), ends=end, target=target)
+            for actor, kind, event_id, end, target in pending if kind in EFFECTS}
     choices = {key[7:]: json.loads(value) for key, value in
                db.execute("SELECT key,value FROM meta WHERE key GLOB 'choice:*'")}
     current = {}
     reasons = {}
     chatting = set()
-    for actor, kind, event_id, end in pending:
+    for actor, kind, event_id, *_ in pending:
         choice = choices.get(actor, {})
         if choice.get("event_id") == event_id and choice.get("say"):
             reasons[actor], current[actor] = choice["reason"], choice["say"]
-        elif kind in ACTIVITIES:
+        elif kind in ACTIVITIES or kind == fear.BEHIND:
             cause = None
             if choice.get("event_id") == event_id:
                 reasons[actor] = choice["reason"]
@@ -628,5 +638,5 @@ def overview(db) -> dict:
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
                 market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), traveler=bool(visitors.get(db, "traveler")), festival=visitors.get(db, "festival").get("start"), job=bool(visitors.get(db, "job")), quest=quests.overview(db, minute), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
                 events=happenings.random_events(db),
-                next=next((end for _, kind, _, end in pending if kind in EFFECTS), None),
+                next=next((end for _, kind, _, end, _ in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])
