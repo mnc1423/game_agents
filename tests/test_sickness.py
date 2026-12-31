@@ -217,7 +217,7 @@ class Sickness(unittest.TestCase):
             with closing(sqlite3.connect(path)) as db:
                 state = sim.overview(db)
         self.assertEqual({(c["illness"], c["medicine"]) for c in state["characters"]}, {(0, 0)})
-        self.assertEqual(state["market"], dict(food=1, bandages=2, medicine=2))
+        self.assertEqual(state["market"], dict(food=1, bandages=2, medicine=2, potions=2))
 
 
 if __name__ == "__main__":

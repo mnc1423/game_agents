@@ -23,3 +23,4 @@ class Errand:
 food = Errand(market.FOOD, Need.SURVIVAL)
 bandages = Errand(market.BANDAGES, Need.SAFETY)
 medicine = Errand(market.MEDICINE, Need.SAFETY)
+potion = Errand(market.POTION, Need.SAFETY)

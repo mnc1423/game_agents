@@ -8,11 +8,11 @@ TRIP_MINUTES = 90
 EFFORT = 8
 OPENS = 6
 CLOSES = 18
-FOOD, BANDAGES, MEDICINE = "buy food", "buy bandages", "buy medicine"
-GOODS = {FOOD: "food", BANDAGES: "bandages", MEDICINE: "medicine"}
-PRICES = {FOOD: 2, BANDAGES: 5, MEDICINE: 6}
-STOCK = {FOOD: 8, BANDAGES: 2, MEDICINE: 2}
-CARRY = {FOOD: 5, BANDAGES: 1, MEDICINE: 1}
+FOOD, BANDAGES, MEDICINE, POTION = "buy food", "buy bandages", "buy medicine", "buy potion"
+GOODS = {FOOD: "food", BANDAGES: "bandages", MEDICINE: "medicine", POTION: "potions"}
+PRICES = {FOOD: 2, BANDAGES: 5, MEDICINE: 6, POTION: 8}
+STOCK = {FOOD: 8, BANDAGES: 2, MEDICINE: 2, POTION: 2}
+CARRY = {FOOD: 5, BANDAGES: 1, MEDICINE: 1, POTION: 1}
 # Of each thing they keep for themselves.
 MOST = 3
 # What a roll of bandages adds to having wounds treated.

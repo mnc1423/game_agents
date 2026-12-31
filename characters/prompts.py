@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching
+from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sickness, sleeping, visiting, watching
 from motivation.goals import GOALS, serves
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness or hunger",
@@ -16,6 +16,9 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
                      f"{money.count(market.PRICES[market.BANDAGES])}, makes treating someone's wounds work much better",
     market.MEDICINE: f"walk to the market and back in {market.TRIP_MINUTES} minutes with a dose of medicine you keep, costs "
                      f"{money.count(market.PRICES[market.MEDICINE])}, speeds up recovery from illness for you or someone you look after",
+    market.POTION: f"walk to the market and back in {market.TRIP_MINUTES} minutes with a healing potion you keep, costs "
+                   f"{money.count(market.PRICES[market.POTION])}, heals up to {potion.HEALS} health when you drink it",
+    potion.KIND: f"uses up one and heals up to {potion.HEALS} health in {potion.MINUTES} minutes",
     medicine.KIND: f"take your own medicine and wait {medicine.MINUTES} minutes for it to work, uses one dose and speeds up recovery",
     searching.KIND: f"look there for whoever is missing for {searching.MINUTES} minutes and return to camp, tiring. Finds them if they are in that part of the forest or can be heard calling",
     watching.KIND: f"stay awake at camp for {watching.MINUTES // 60} hours and guard it, a thief who comes meanwhile is caught, slightly tiring",
@@ -78,6 +81,9 @@ def wording(kind, a):
         text += f". You planned this for this {plan['text'].rsplit(' ', 1)[1]}"
     if kind in a.get("errands", ()):
         text += f". You told {' and '.join(a['errands'][kind])} you would bring them this"
+    if kind == potion.KIND:
+        text += (". You look unhurt, so it may heal nothing now" if a["health"] >= 100 and a.get("shaken") else
+                 ". You are not hurt, so it would heal nothing now" if a["health"] >= 100 else f". Your health is {a['health']} of 100")
     if kind == "gather" and a.get("scarce"):
         text = text.replace(f"{food.HARVEST} portions", f"only {scarcity.HARVEST} portion")
     if kind == market.FOOD and a.get("dear"):

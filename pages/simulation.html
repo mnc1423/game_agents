@@ -125,7 +125,7 @@ function card(person, minute) {
   const activity = person.activity
   const place = person.location === 'camp' ? 'at camp' : ['town','deep forest'].includes(person.location) ? 'in '+(person.location === 'town' ? 'town' : 'the deep forest') : 'at the '+person.location
   add(panel,'p',(activity ? doingWords[activity.kind]+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
-  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : '')+(person.trinkets ? ' · a trinket' : ''))
+  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : '')+(person.potions ? ' · '+person.potions+(person.potions === 1 ? ' healing potion' : ' healing potions') : '')+(person.trinkets ? ' · a trinket' : ''))
   if (person.goal) add(panel,'p','Goal: '+person.goal)
   if (person.quest) add(panel,'p',person.quest)
   if (person.plan) add(panel,'p','Plans to '+person.plan)
@@ -141,7 +141,7 @@ function card(person, minute) {
     progress.value = minute - activity.started
     progress.setAttribute('aria-label',doingWords[activity.kind])
   }
-  for (const key of [...(person.illness ? ['illness'] : []),'hunger','fatigue','energy','sleepiness','stress','pain','confidence']) {
+  for (const key of [...(person.illness ? ['illness'] : []),...(person.fear ? ['fear'] : []),'health','hunger','fatigue','energy','sleepiness','stress','pain','confidence']) {
     const label = add(panel,'label',key[0].toUpperCase()+key.slice(1))
     const meter = add(label,'meter','')
     meter.max = 100
@@ -188,7 +188,7 @@ function render(state) {
   scene(state)
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
-  byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food at '+state.food_price+' coins, '+state.market.bandages+' bandages, '+state.market.medicine+' medicine'
+  byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food at '+state.food_price+' coins, '+state.market.bandages+' bandages, '+state.market.medicine+' medicine, '+state.market.potions+' healing potions'
   byId('weather').textContent = (weathers[state.weather] || 'Clear sky.')+(state.missing ? ' '+state.missing+' is lost in the deep forest, and nobody else knows.' : '')+(state.attack === 'tracks' ? ' '+(state.foe === 'wolves' ? 'Wolves' : 'Bandits')+' are on their way to camp. Only someone in the forest can see their tracks.' : state.attack ? ' The camp is under attack!' : '')+(state.festival === null ? '' : state.minute < state.festival ? ' A festival opens in town on '+time(state.festival,' ')+'.' : ' The festival in town is on.')+state.characters.filter(c => c.grief).map(c => ' '+c.name+' is grieving over a letter from home.').join('')+(state.traveler ? ' A traveler is at the inn.' : '')+(state.job ? ' A job is on offer at the inn.' : '')+(state.quest ? ' '+state.quest.text : '')+(state.shortage ? ' Food is short: the forest yields little and the market charges double.' : '')
   byId('storm').disabled = !!state.weather
   byId('sickness').disabled = state.characters.some(c => c.illness)

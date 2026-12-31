@@ -60,7 +60,7 @@ Numbers become plain words, such as `fatigue 30` becoming “a little tired”. 
 | | Just now | What made them reconsider, such as “Knight just arrived, and looks badly hurt.” |
 | | Elsewhere | Where they last saw others, how those people looked, and the food last seen at camp |
 | | Weather | Gathering clouds if they saw them or were told, or a storm and what it closes |
-| | Carrying | Bandages and medicine, if any. Nobody else can see these either |
+| | Carrying | Bandages, medicine and healing potions, if any. Nobody else can see these either |
 | | Not known | Whose whereabouts they do not know |
 | | Coins | How many coins they have. Nobody else can see this |
 | **Goal** | Their own goal | What they are working toward, how far they are and when they last worked on it |

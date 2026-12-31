@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, scarcity, searching, sickness, sleeping, visiting, watching, weather
+from actions import attempting, celebrating, defending, exploring, food, lost, market, medicine, money, potion, scarcity, searching, sickness, sleeping, visiting, watching, weather
 from motivation.goals import GOALS, serves
 
 IDLE_BELOW = 15
@@ -141,6 +141,21 @@ def take_medicine(a):
     return dict(illness=sickness.TAKE_WEIGHT*a["illness"])
 
 
+def frightened(a):
+    return max(0, a["fear"]-potion.FEAR_FROM)
+
+
+def drink_potion(a):
+    # Fear alone is enough, hurt or not.
+    return dict(wounds=potion.WOUND_WEIGHT*max(0, 100-potion.WOUND_FROM-a["health"]), fear=potion.FEAR_WEIGHT*frightened(a))
+
+
+def buy_potion(a):
+    need = min(1, (frightened(a) + max(0, 60-a["health"]))/30)
+    return dict(fear=potion.FEAR_WEIGHT*frightened(a), wounds=.5*max(0, 60-a["health"]), owned=-potion.OWNED*a.get("potions", 0), spare=spare(a, need),
+                tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
 def search(a):
     return dict(worry=searching.WORRY + searching.HOURS_WEIGHT*min(searching.MOST_HOURS, max(m["hours"] for m in a["absent"].values())),
                 personality=searching.COMPASSION_WEIGHT*a["compassion"],
@@ -214,6 +229,7 @@ def attempt(a):
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
     market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
+    market.POTION: buy_potion, potion.KIND: drink_potion,
     visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair, celebrating.KIND: celebrate, exploring.KIND: explore, attempting.KIND: attempt,
     defending.PREPARE: prepare, defending.DEFEND: defend, defending.HIDE: hide, defending.FLEE: flee,
     searching.KIND: search, watching.KIND: watch, lost.SHELTER: shelter, lost.CALL: call_out, lost.HOME: try_home}
@@ -239,7 +255,7 @@ def score(view, action, recent) -> Score:
             parts["searched"] = -searching.SEARCHED
         # Everyone has their own idea of where to look first.
         parts["hunch"] = hashlib.sha256((view.actor+action.place).encode()).digest()[0] % 8
-    if kind in (market.BANDAGES, market.MEDICINE):
+    if kind in (market.BANDAGES, market.MEDICINE, market.POTION):
         # Someone already seen heading to town may well be buying the same thing.
         parts["coverage"] = -market.TOWN_COVERAGE * sum(
             m.place == action.place and m.kind == "whereabouts" for m in view.memories)
@@ -283,7 +299,7 @@ def score(view, action, recent) -> Score:
         parts["liking"] = liked
     for key, cost in (("distance", DISTANCE), ("unwanted", UNWANTED)):
         if there & set(a.get(key, ())):
-            parts[key] = -cost // (2 if kind in ("sleep", "eat", "dine", medicine.KIND) else 1)
+            parts[key] = -cost // (2 if kind in ("sleep", "eat", "dine", medicine.KIND, potion.KIND) else 1)
     return Score(kind, sum(parts.values()), parts, action.place)
 
 

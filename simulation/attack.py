@@ -3,6 +3,7 @@ import json
 
 import world
 from actions import defending, food
+from . import fear
 from .events import Event, Observation
 
 
@@ -118,6 +119,7 @@ def end(db, minute, roll):
     for name, wound in hurt.items():
         wound = max(0, min(wound, graph[name]["health"]-defending.LOWEST))
         change(db, name, health=-wound, pain=wound)
+        fear.frighten(db, name, graph[name]["health"], minute, "camp", f"when {attack['foe']} attacked the camp")
     lost = 0 if won else (food.stock(db)+1)//2
     if lost:
         food.take(db, lost)

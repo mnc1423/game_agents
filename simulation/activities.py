@@ -2,10 +2,10 @@
 import json
 from dataclasses import replace
 import world
-from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, questing, searching, sickness, sleeping, training, visiting, watching, weather, working
+from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, lost, market, medicine, money, potion, questing, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, pull, regard, score
-from . import absence, apologies, attack, celebrations, companions, distance, favors, goals, happenings, plans, quests, reviews, shortage, social, theft, visitors
+from . import absence, apologies, attack, celebrations, companions, distance, favors, fear, goals, happenings, plans, quests, reviews, shortage, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -56,6 +56,8 @@ def begin(db, kind, view, place, partner=None) -> Event | None:
         raise ValueError("not enough coins")
     if kind == medicine.KIND:
         db.execute("UPDATE characters SET profile=json_set(profile,'$.medicine',json_extract(profile,'$.medicine')-1) WHERE name=?", (actor,))
+    if kind == potion.KIND:
+        fear.drink(db, view)
     clock.queue.schedule(event)
     plans.started(db, actor, kind, view.minute)
     return event
@@ -104,6 +106,8 @@ def choice_cause(scores, kind, options=None, location="camp"):
     # Would someone else's presence elsewhere, or here, have changed the pick?
     if any(s.total > winner.total - pull(parts) for s in preferred):
         return "join" if pull(parts) > 0 else "avoid"
+    if kind in (potion.KIND, market.POTION) and parts.get("fear", 0) > parts.get("wounds", 0):
+        return "afraid"
     if parts.get("feelings", 0) >= 3:
         return "feelings"
     if kind in ("rest", "sleep"):
@@ -604,7 +608,7 @@ def overview(db) -> dict:
             chatting.add(key[5:])
             if "reason" in bubble:
                 reasons[key[5:]] = bubble["reason"]
-    fields = ("coins", "trinkets", "bandages", "medicine", "illness", "grief", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
+    fields = ("coins", "trinkets", "bandages", "medicine", "potions", "illness", "grief", "fear", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
@@ -616,7 +620,7 @@ def overview(db) -> dict:
                                activity=busy.get(name), chatting=name in chatting, options=list(scores),
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
-                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else
+                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, potion.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
                                scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes), plan=(plans.current(db, name, minute) or {}).get("text"), favorites=companions.favorites(db, name, minute), quest=quests.card(db, name, minute), favors=favors.described(db, name, minute),
                                **{key: attrs[key] for key in fields}))

@@ -68,6 +68,8 @@ KINDS = {
     "attend festival": (40, 1, "{a} went to the festival with {b}", "You often celebrate with {person}"),
     "leftout": (30, -1, "{b} went to the festival without asking {a}", (None, "{person} keeps leaving you out")),
     "stoodup": (40, -1, "{a} did not come to the festival with {b} as agreed", (None, "{person} keeps letting you down")),
+    "mauled": (80, 0, "{fact}", None),
+    "wasted": (30, 0, "{fact}", None),
     "missed": (15, 0, "{a} and {b} never went to the festival they had agreed on", None),
     "quest": (60, 0, "{fact}", None),
     "questgone": (60, 0, "{fact}", None),
@@ -93,6 +95,7 @@ KINDS = {
     "buy food": (20, 1, "{a} went to market for food with {b}", "You often go to market with {person}"),
     "buy bandages": (20, 1, "{a} went to market for bandages with {b}", "You often go to market with {person}"),
     "buy medicine": (20, 1, "{a} went to market for medicine with {b}", "You often go to market with {person}"),
+    "buy potion": (20, 1, "{a} went to market for a healing potion with {b}", "You often go to market with {person}"),
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts, stated elsewhere while they matter.
@@ -219,7 +222,7 @@ def retold(actor, fact, me="you"):
 
 def memory_text(actor, e):
     a, b = ("you" if name == actor else name for name in (e.subject, e.other))
-    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "search", "pact", "keep watch", "fought", "prepare defenses", "meet traveler", "repair bridge", "letdown", "attend festival", "missed"):
+    if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "buy potion", "search", "pact", "keep watch", "fought", "prepare defenses", "meet traveler", "repair bridge", "letdown", "attend festival", "missed"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
     prefix = ""

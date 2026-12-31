@@ -11,7 +11,7 @@ from time import strftime
 
 import networkx as nx
 
-from actions import food, money, sleeping
+from actions import food, money, potion, sleeping
 
 from characters.attributes import DEFAULTS, GROUPS, RELATIONS, TEXT, modifiers
 from characters.layers import LONG, learn
@@ -85,7 +85,7 @@ def init(path=DB, minute=0):
         db.execute("INSERT OR IGNORE INTO meta VALUES ('food', ?)", (food.START,))
         migrate_names(db)
         for name, profile in PROFILES.items():
-            attrs = {**DEFAULTS, **dict.fromkeys(TEXT, ""), **asdict(profile), "experience": 0}
+            attrs = {**DEFAULTS, **dict.fromkeys(TEXT, ""), **asdict(profile), "experience": 0, "potions": potion.START}
             attrs.pop("voice")
             db.execute("INSERT OR IGNORE INTO characters VALUES (?,?)", (name, json.dumps(attrs)))
             for other in PROFILES.keys() - {name}:
@@ -93,7 +93,7 @@ def init(path=DB, minute=0):
                            (name, other, json.dumps(RELATIONS | {"grievances": 0})))
         # Merge missing keys only. Existing field values and journal revisions win.
         for table, column, defaults in [
-            ("characters", "profile", {**DEFAULTS, **dict.fromkeys(TEXT, ""), "experience": 0, "harm": 0, "location": "camp", "coins": money.START, "bandages": 0, "medicine": 0, "illness": 0, "trinkets": 0, "grief": 0}),
+            ("characters", "profile", {**DEFAULTS, **dict.fromkeys(TEXT, ""), "experience": 0, "harm": 0, "location": "camp", "coins": money.START, "bandages": 0, "medicine": 0, "potions": 0, "illness": 0, "trinkets": 0, "grief": 0}),
             ("relations", "bond", RELATIONS | {"grievances": 0}),
         ]:
             rows = db.execute(f"SELECT rowid, {column} FROM {table}").fetchall()

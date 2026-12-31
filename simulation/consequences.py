@@ -4,7 +4,7 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import (attempting, celebrating, defending, dining, eating, exploring, food, gathering, helping, lost, market, medicine, money, questing, resting, searching, shopping, sleeping,
+from actions import (attempting, celebrating, defending, dining, eating, exploring, food, gathering, helping, lost, market, medicine, money, potion, questing, resting, searching, shopping, sleeping,
                      studying, training, visiting, watching, working)
 from . import goals, reviews, shortage
 from .clock import Clock, MOTIVATION_INTERVAL
@@ -13,7 +13,7 @@ from .perception import nearby, perspective, save
 
 ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering,
               "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages,
-              market.MEDICINE: shopping.medicine, medicine.KIND: medicine, searching.KIND: searching, watching.KIND: watching,
+              market.MEDICINE: shopping.medicine, medicine.KIND: medicine, market.POTION: shopping.potion, potion.KIND: potion, searching.KIND: searching, watching.KIND: watching,
               defending.PREPARE: defending.prepare, celebrating.KIND: celebrating,
               exploring.KIND: exploring, attempting.KIND: attempting} | visiting.KINDS | lost.KINDS | defending.RESPONSES
 # These end with the walk back to camp.
@@ -26,7 +26,11 @@ EFFECTS = {kind: module.EFFECTS for kind, module in ACTIVITIES.items()} | helpin
 
 def offered(view):
     """Someone lost in the forest, or caught in an attack, has their own few choices and none of the usual ones."""
-    special = lost.KINDS if lost.is_lost(view) else defending.RESPONSES if view.attributes.get("raid") else None
+    raid = view.attributes.get("raid")
+    special = lost.KINDS if lost.is_lost(view) else defending.RESPONSES if raid else None
+    # A potion is always at hand, as long as the attack leaves time to drink it.
+    if special and (not raid or raid["ends"]-view.minute > potion.MINUTES):
+        special = special | {potion.KIND: potion}
     return special or {kind: module for kind, module in ACTIVITIES.items() if kind not in lost.KINDS | defending.RESPONSES}
 
 
@@ -59,6 +63,7 @@ def apply_once(db: Connection, event: Event) -> bool:
             "work": "worked at the inn", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}",
             market.FOOD: "went to the market for food", market.BANDAGES: "went to the market for bandages",
             market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine",
+            market.POTION: "went to the market for a healing potion", potion.KIND: "drank a healing potion",
             visiting.MEET: "listened to the traveler", visiting.TRINKET: f"bought a trinket for {money.count(visiting.PRICE)}",
             visiting.JOB: "worked on the bridge", questing.KIND: "came back from the quest", celebrating.KIND: "went to the festival", defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", exploring.KIND: f"explored the {event.location}", attempting.KIND: "took the last step of a goal", lost.SHELTER: "sheltered in the forest",
             lost.CALL: "called out in the forest", lost.HOME: "tried to find the way home"}.get(event.kind, event.kind)
@@ -90,7 +95,7 @@ def feasible(db, actor, *, joint=False):
     """Every activity this NPC could start now, as (kind, place)."""
     view = prospect(db, actor)
     return [(a.kind, a.place) for module in offered(view).values() for a in module.propose(view)
-            if (joint or a.kind not in visiting.JOINT) and (not joint or a.kind not in ("sleep", medicine.KIND, visiting.TRINKET, exploring.KIND, attempting.KIND) and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
+            if (joint or a.kind not in visiting.JOINT) and (not joint or a.kind not in ("sleep", medicine.KIND, potion.KIND, visiting.TRINKET, exploring.KIND, attempting.KIND) and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
 
 
 def finish(db, event, end, description):

@@ -25,7 +25,7 @@ Hunger rises by 5 each waking hour and half as fast during sleep. From 70 it dra
 
 Each NPC has their own coins and starts with 10. A two-hour shift at the inn pays 8 and is tiring. Leaving early pays for the time worked. A meal at the inn costs 4 coins, reduces hunger by 50 and uses no camp food. An NPC at the inn can pay for someone there who looks hungry, or ask someone to pay when they cannot afford a meal. The other may refuse, and both remember it. Nobody can see how many coins another NPC has. Without a model, characters work more when they have few coins and prefer camp food while it is in front of them.
 
-The **town** is a 90-minute round trip. Its market opens from 06:00 to 18:00 and refills every morning with 8 portions of food, 2 rolls of bandages and 2 doses of medicine.
+The **town** is a 90-minute round trip. Its market opens from 06:00 to 18:00 and refills every morning with 8 portions of food, 2 rolls of bandages, 2 doses of medicine and 2 healing potions.
 
 - **Food** costs 2 coins a portion. One trip brings back up to 5 portions for the camp stores, as many as the NPC can pay for.
 - **Bandages** cost 5 coins a roll. An NPC can keep up to 3, and nobody else can see them. Treating someone’s wounds uses one roll and adds 15 health and 15 less pain.
@@ -80,6 +80,14 @@ After three days they stop asking around about the theft.
 - **Afterwards** they remember who fought beside them, who protected them and who ran.
 
 Without a model, courage and duty favor fighting, while caution, fear and wounds favor hiding or running.
+
+### Fear and healing potions
+
+Being wounded in an attack, on a quest or lost in the forest frightens people. The deeper the wound and the closer to death, the greater the fear. Caution makes it stronger and courage weaker. Fear fades by 4% an hour, much slower than other feelings, so someone can be healed and still afraid a day later. They remember being badly hurt, and their notes name it as the reason for their fear.
+
+Everyone starts a new game with 2 healing potions, and the market sells more for 8 coins. A potion takes 10 minutes and heals up to 30 health, also in the middle of an attack or lost in the forest. It can also be drunk by someone who is not hurt. The model is told that it would heal nothing, and still decides for itself. Someone very afraid (60 or more) within a day of being badly hurt is not so sure: their notes say that their heart is racing, that they can still feel the wound and that they cannot tell if it has really closed. In tests with Qwen3.5 9B, a terrified but healed Wizard drank a pointless potion within an hour in 7 of 16 tries, a calm one never, and a frightened Knight went training every time. Others who are there see it and may talk about it. Saves from before this start without potions.
+
+Without a model, strong fear alone is enough to drink a potion or to go and buy one. The **Fear** cases in the Lab compare someone calm with the same person frightened.
 
 **Making up.** Someone who betrayed a companion, broke a food agreement or fled and left them behind can apologize in a chat. A thief must first confess. Someone who accused the wrong person must first learn who did it.
 

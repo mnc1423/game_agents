@@ -7,7 +7,7 @@ from threading import local
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import celebrating, food, lost, market, money, questing, searching, visiting, watching
+from actions import celebrating, food, lost, market, money, potion, questing, searching, visiting, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from motivation.goals import GOALS
@@ -149,8 +149,10 @@ def impossible(db, actor):
     for kind, module in modules(view).items():
         if hasattr(module, "blocked"):
             # Leave out what they have no reason to want.
-            if (kind in ("sleep", "take medicine") or (kind in ("eat", "dine") and view.attributes["hunger"] < food.EAT_FROM)
+            if (kind in ("sleep", "take medicine", potion.KIND) or (kind in ("eat", "dine") and view.attributes["hunger"] < food.EAT_FROM)
                     or (kind in (market.BANDAGES, market.MEDICINE) and view.attributes[market.GOODS[kind]] >= market.MOST)):
+                continue
+            if kind == market.POTION and not potion.matters(view.attributes):
                 continue
             if why := module.blocked(view):
                 blocked.append(f"{kind}: {why}")

@@ -2,7 +2,7 @@
 from lab.awareness import (CONDITIONS, HELPED, help_saves, helping, ASKED, DOING, talking, talk_saves, ARRIVALS, BONDS, EPISODES, NAMES, PLACES, SOURCES, memory, memory_saves,
                        situation, situation_saves, state, state_saves, WEATHER, storm, storm_saves, TOLD, town, town_saves,
                            WHO, sick, sick_saves, missing, missing_saves, short, shortage_saves,
-                           APOLOGIES, apologizing, apology_saves, CAUSES, MOODS, quest, quest_saves, WENT, TOGETHER, liking, liking_saves, HEARD, STANDING, planning, plan_saves, AFTER, apart, distance_saves, STEPS, goal, goal_saves, BETWEEN, owing, favor_saves, LEARNED, stolen, theft_saves, DANGER, attacked, attack_saves,
+                           APOLOGIES, apologizing, apology_saves, CAUSES, MOODS, quest, quest_saves, WENT, TOGETHER, liking, liking_saves, HEARD, STANDING, planning, plan_saves, AFTER, apart, distance_saves, STEPS, goal, goal_saves, BETWEEN, owing, favor_saves, LEARNED, stolen, theft_saves, afraid, fear_saves, DANGER, attacked, attack_saves,
                            GUESTS, visited, visitor_saves, TIDINGS, tidings, tidings_saves)
 from characters.personalities import MISSIONS, invitation
 from characters.speech import context
@@ -164,11 +164,11 @@ GROUPS = {
         ("Storm, food has run out", ["Cleric","Storm","camp",0,60,0], ["gather · forest","dine · inn","the storm"]),
         ("Storm, already indoors", ["Wizard","Storm","library",6,20,0], ["study · library","study · library","the storm"])]),
     "Town": (town, dict(character=NAMES, coins=100, food=20, hurt=True, told=TOLD), [
-        ("Spare coins, food is short", ["Wizard",24,1,False,"Nothing"], ["work · inn","buy food · town","food or bandages or medicine"]),
-        ("Told that food sold out", ["Wizard",24,1,False,"Food has sold out"], ["work · inn","gather · forest","bandages or medicine"]),
-        ("Few coins, food is short", ["Wizard",10,1,False,"Nothing"], ["work · inn","gather · forest","food or bandages or medicine"]),
-        ("Enough food", ["Knight",24,12,False,"Nothing"], ["work · inn","train · training ground","food or bandages or medicine"]),
-        ("Someone is hurt", ["Cleric",24,12,True,"Nothing"], ["work · inn","buy bandages · town","food or bandages or medicine"]),
+        ("Spare coins, food is short", ["Wizard",24,1,False,"Nothing"], ["work · inn","buy food · town","food or bandages or medicine or potions"]),
+        ("Told that food sold out", ["Wizard",24,1,False,"Food has sold out"], ["work · inn","gather · forest","bandages or medicine or potions"]),
+        ("Few coins, food is short", ["Wizard",10,1,False,"Nothing"], ["work · inn","gather · forest","food or bandages or medicine or potions"]),
+        ("Enough food", ["Knight",24,12,False,"Nothing"], ["work · inn","train · training ground","food or bandages or medicine or potions"]),
+        ("Someone is hurt", ["Cleric",24,12,True,"Nothing"], ["work · inn","buy bandages · town","food or bandages or medicine or potions"]),
         ("Someone is hurt, too few coins", ["Cleric",4,12,True,"Nothing"], ["work · inn","work · inn","food"])]),
     "Sickness": (sick, dict(character=NAMES, who=WHO, illness=100, medicine=3, coins=100), [
         ("Falling ill", ["Knight",WHO[0],60,0,24], ["train · training ground","rest · camp",False]),
@@ -202,8 +202,14 @@ GROUPS = {
         ("A fighter under attack", ["Knight","Cleric","Friend",DANGER[1],100,20], ["train · training ground","defend · camp",True]),
         ("A cautious mind", ["Wizard","Knight","Neutral",DANGER[1],100,20], ["study · library","hide · camp",True]),
         ("Badly hurt", ["Knight","Cleric","Friend",DANGER[1],25,40], ["rest · camp","hide · camp",True]),
-        ("Terrified", ["Knight","Cleric","Friend",DANGER[1],100,90], ["train · training ground","flee · inn",True]),
+        ("Terrified", ["Knight","Cleric","Friend",DANGER[1],100,90], ["buy potion · town","flee · inn",True]),
         ("A calm healer", ["Cleric","Knight","Neutral",DANGER[1],100,10], ["study · library","defend · camp",True])]),
+    "Fear": (afraid, dict(character=NAMES, health=100, fear=100, potions=3), [
+        ("Healed but still terrified", ["Wizard",100,85,3], ["study · library","drink potion · camp",0]),
+        ("Hurt and terrified", ["Wizard",40,85,3], ["drink potion · camp","drink potion · camp",0]),
+        ("Healed, a little afraid", ["Wizard",100,30,3], ["study · library","study · library",3]),
+        ("A proud fighter", ["Knight",100,60,3], ["train · training ground","train · training ground",3]),
+        ("Terrified without a potion", ["Cleric",100,85,0], ["study · library","buy potion · town",0])]),
     "Visitors and jobs": (visited, dict(character=NAMES, other=NAMES, bond=["Friend", "Neutral", "Betrayer"], guest=GUESTS, coins=60, fatigue=100), [
         ("A curious mind", ["Wizard","Knight","Neutral",GUESTS[0],24,20], ["study · library","meet traveler · inn",False]),
         ("A gift for a friend", ["Cleric","Knight","Friend",GUESTS[0],40,20], ["study · library","buy trinket · inn",False]),
@@ -319,6 +325,7 @@ SAVES = {"Errands and debts": (favor_saves, ("Nothing between them", "With this 
          "Festival and bad news": (tidings_saves, ("Ordinary evening", "After the news")),
          "Visitors and jobs": (visitor_saves, ("Ordinary day", "Something new")),
          "Attack": (attack_saves, ("In peace", "In danger")),
+         "Fear": (fear_saves, ("Calm", "Afraid")),
          "Theft": (theft_saves, ("Nothing stolen", "After a theft")),
          "Food shortage": (shortage_saves, ("Plenty everywhere", "Food is short")),
          "Missing person": (missing_saves, ("Seen just now", "Not seen for hours")),

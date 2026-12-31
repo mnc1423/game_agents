@@ -6,6 +6,7 @@ import world
 from actions import food, lost, money, weather
 from actions.questing import EFFECTS, EXTRA, DANGER, KIND, LEAST, LEAVES, MINUTES, MOST, MOVE, NOTICE, OPEN, INN, QUESTS, blocked, odds
 from motivation.utility import regard
+from . import fear
 from .events import Event, Observation, at
 from .memory import DAY
 
@@ -260,9 +261,11 @@ def resolve(db, minute):
             graph[name][other]["trust"] = min(100, graph[name][other]["trust"] + 5*won)
         # Not everyone is hurt equally.
         wound = max(0, hurt - roll(db, "wound", state["id"], name) % 8)
+        before = node["health"]
         node["health"], node["pain"] = max(5, node["health"]-wound), min(100, node["pain"]+wound)
         node["coins"] += share(group, name) * won
         db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
+        fear.frighten(db, name, before, minute, quest.place, f"on a quest to {quest.aim}")
         for other in others:
             db.execute("UPDATE relations SET bond=? WHERE source=? AND target=?", (json.dumps(graph[name][other]), name, other))
             save(db, name, Observation(f"{key_of(state)}:{other}", minute, "self", kind, name, other, quest.place,

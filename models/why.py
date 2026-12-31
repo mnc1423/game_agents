@@ -47,7 +47,7 @@ TOPICS = [
 GOES_ON = r"^(It|They|Their|That|This|Anyone|Everyone|Nobody|Raiders|Two hours|You learned|You have told|You have heard|You do not know who|You are (not )?very hungry)\b"
 MENTIONS = {"illness": r"\b(sick|sickness|ill|illness|fever|medicine)\b", "hunger": r"\b(hungry|hunger|starv\w+)\b", "tired": r"\b(tired|sleepy|exhaust\w+|fatigue\w*)\b",
             "pain": r"\b(pain|badly hurt)\b", "coins": r"\b(coins?|money|afford|broke)\b", "food": r"\b(food|portions?)\b", "weather": r"\b(storm|clouds?)\b",
-            "goal": r"\bgoal\b", "promises": r"\b(promised?|owes?|debt|loan)\b"}
+            "goal": r"\bgoal\b", "feelings": r"\b(afraid|fear\w*|scared|terrified|shaken|panic\w*)\b", "promises": r"\b(promised?|owes?|debt|loan)\b"}
 URGENT = r"\bvery (hungry|sick|tired|sleepy|sad|angry|afraid|anxious|stressed)\b|badly hurt|too weak|is gone|storm is raging|under attack|due (today|now)|overdue"
 
 

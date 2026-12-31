@@ -15,7 +15,7 @@ URGENT = ("resent", "badly hurt", "very sick", "ill", "storm", "tracks", "letter
 
 
 def eligible(kind, remaining):
-    return kind not in ("sleep", "eat", "dine", "take medicine", "idle", "react", questing.KIND, *lost.KINDS, *defending.RESPONSES) and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
+    return kind not in ("sleep", "eat", "dine", "take medicine", "drink potion", "idle", "react", questing.KIND, *lost.KINDS, *defending.RESPONSES) and kind not in helping.EFFECTS and remaining > FINAL_MINUTES
 
 
 def get(db, key):

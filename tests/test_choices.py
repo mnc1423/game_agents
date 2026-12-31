@@ -37,7 +37,7 @@ class Choices(unittest.TestCase):
         self.assertEqual(winner(), "train")
         attrs.update(fatigue=100, sleepiness=0, stress=0, pain=0)
         self.assertEqual(sim.scores_for(self.db, view), [
-            Score("sleep", 67, dict(tired=20, drive=-8, night=55)), Score("rest", 70, {"need": 70})])
+            Score("sleep", 67, dict(tired=20, drive=-8, night=55)), Score("rest", 70, {"need": 70}), Score("drink potion", 0, {})])
 
     def test_close(self):
         scores = [Score("study", 20, {}), Score("train", 15, {}), Score("rest", 14, {})]

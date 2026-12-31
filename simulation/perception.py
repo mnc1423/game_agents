@@ -191,7 +191,9 @@ def perspective(db, actor):
         attrs["festival"] = start
     if mine := goals.senses(db, actor, attrs, minute):
         attrs["goal"] = mine
-    from . import companions, distance, favors, plans, quests
+    from . import companions, distance, favors, fear, plans, quests
+    if fear.shaken(db, actor, attrs, minute):
+        attrs["shaken"] = True
     attrs.update(quests.senses(db, actor, minute))
     if liking := companions.opinions(db, actor, minute):
         attrs["liking"] = liking

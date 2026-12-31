@@ -38,6 +38,8 @@ def blank():
         db.execute("UPDATE characters SET profile=json_set(profile,'$.location','road')")
         # Nobody is short of coins, so work only matters in a case about it.
         db.execute("UPDATE characters SET profile=json_set(profile,'$.coins',?)", (money.SAVINGS,))
+        # Potions only matter in a case about them.
+        db.execute("UPDATE characters SET profile=json_set(profile,'$.potions',0)")
         db.execute("UPDATE meta SET value='lab' WHERE key='seed'")
         db.execute("UPDATE meta SET value=? WHERE key='minute'", (str(START),))
         db.commit()
@@ -480,6 +482,36 @@ def attacked(character, other, bond, danger, health, fear):
         decide(side, character)
     result = {"In peace": outcome(peace, character)[0], "In danger": outcome(db, character)[0], "Could protect them": able}
     peace.close()
+    db.close()
+    return result
+
+
+def fear_saves(character, health, fear, potions, decided=True):
+    """The same moment with the same body, first calm and then still frightened by a wound from the night before."""
+    saves = []
+    for scared in (False, True):
+        db = stage(character, health=health, potions=potions, fear=fear if scared else 0)
+        with db:
+            if scared:
+                save(db, character, Observation("lab:mauled", START-600, "self", "mauled", character, None, "camp",
+                                                f"{character} got badly hurt when wolves attacked the camp"))
+        if decided:
+            decide(db, character)
+        saves.append(db)
+    return saves
+
+
+def afraid(character, health, fear, potions):
+    """What each does first, and how many potions the frightened one still has two hours later."""
+    calm, db = fear_saves(character, health, fear, potions, decided=False)
+    with db:
+        db.execute("UPDATE meta SET value='1' WHERE key='autonomous'")
+    for side in (calm, db):
+        decide(side, character)
+    result = {"Calm": outcome(calm, character)[0], "Afraid": outcome(db, character)[0]}
+    sim.advance(db, START+120)
+    result["Potions left after two hours"] = perspective(db, character).attributes["potions"]
+    calm.close()
     db.close()
     return result
 

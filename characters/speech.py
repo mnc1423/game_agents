@@ -4,14 +4,14 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import attempting, celebrating, defending, exploring, food, helping, lost, market, medicine, money, questing, scarcity, searching, sickness, sleeping, visiting, watching, working
+from actions import attempting, celebrating, defending, exploring, food, helping, lost, market, medicine, money, potion, questing, scarcity, searching, sickness, sleeping, visiting, watching, working
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, apologies, attack, celebrations, companions, distance, favors, goals, letters, plans, quests, shortage, theft, visitors
+from simulation import absence, apologies, attack, celebrations, companions, distance, favors, fear, goals, letters, plans, quests, shortage, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -30,11 +30,14 @@ FEELINGS = dict(anger="angry", sadness="sad", fear="afraid", anxiety="anxious", 
                 loneliness="lonely", gratitude="grateful", excitement="excited", jealousy="jealous",
                 embarrassment="embarrassed")
 BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry", illness="sick")
-STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]}
+STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]} | dict.fromkeys(("mauled", "lost", "attacked"), {"fear": 1})
+# Minutes a feeling is still put down to what caused it. Fear lasts longer than the others.
+LASTS = dict(fear=3*1440)
 DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food",
              work="working", dine="eating a bought meal") | {
     market.FOOD: "on a trip to buy food", market.BANDAGES: "on a trip to buy bandages",
     market.MEDICINE: "on a trip to buy medicine", medicine.KIND: "taking medicine",
+    market.POTION: "on a trip to buy a healing potion", potion.KIND: "drinking a healing potion",
     visiting.MEET: "listening to the traveler", visiting.TRINKET: "buying a trinket", visiting.JOB: "repairing the bridge", questing.KIND: "out on a quest", celebrating.KIND: "at the festival",
     exploring.KIND: "exploring the forest", attempting.KIND: "taking the last step of a goal",
     defending.PREPARE: "preparing the camp's defenses", defending.DEFEND: "defending the camp", defending.HIDE: "hiding",
@@ -46,11 +49,11 @@ def degree(value, word):
     return ("very " if value >= 70 else "" if value >= 40 else "a little ") + word
 
 
-def cause(happened, key):
-    """The latest thing within a day that stirred this feeling, in words."""
-    for e in happened:
-        if e.age < 1440 and STIRS.get(e.kind, {}).get(key, 0) > 0:
-            return "since " + KINDS[e.kind][2].format(a="you", b=e.other) + " " + ago(e.age)
+def cause(happened, key, actor):
+    """The latest thing that stirred this feeling, in words. A wound says more than the attack it came from."""
+    for e in sorted(happened, key=lambda e: e.kind != "mauled") if key == "fear" else happened:
+        if e.age < LASTS.get(key, 1440) and STIRS.get(e.kind, {}).get(key, 0) > 0:
+            return "since " + KINDS[e.kind][2].format(a="you", b=e.other, fact=retold(actor, e.fact)) + " " + ago(e.age)
     return ""
 
 
@@ -92,6 +95,11 @@ def today(db, actor, minute):
         length = end - int(event_id.rsplit(":", 1)[1])
         if kind == "sleep" or (kind == "rest" and length > sleeping.BREAK_MINUTES):
             done, woke = [], end
+        elif kind == potion.KIND:
+            if done and done[-1][0] == kind:
+                done[-1][2] += 1
+            else:
+                done.append([kind, partner, 1])
         elif length >= 30:
             if done and done[-1][:2] == [kind, partner]:
                 done[-1][2] += length
@@ -100,13 +108,14 @@ def today(db, actor, minute):
     verbs = dict(rest="rested", study="studied", train="trained", eat="ate", gather="gathered food",
                  work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing") | {
         market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages",
-        market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited",
+        market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited", market.POTION: "went to town to buy a healing potion",
         visiting.MEET: "listened to the traveler", visiting.TRINKET: "bought a trinket", visiting.JOB: "repaired the bridge", questing.KIND: "were out on a quest", celebrating.KIND: "went to the festival",
         exploring.KIND: "explored the forest", attempting.KIND: "took the last step of your goal",
         defending.PREPARE: "prepared the camp's defenses", defending.DEFEND: "defended the camp",
         defending.HIDE: "hid from an attack", defending.FLEE: "fled from an attack", watching.KIND: "kept watch at camp", searching.KIND: "searched the forest", lost.SHELTER: "sheltered in the forest", lost.CALL: "called for help",
         lost.HOME: "tried to find the way home"}
-    parts = [(helping.DONE[kind].format(partner) if kind in helping.DONE else
+    parts = [f"drank {potion.count(length)}" if kind == potion.KIND else
+             (helping.DONE[kind].format(partner) if kind in helping.DONE else
               verbs[kind] + (f" with {partner}" if partner else "")) + f" for {span(length)}" for kind, partner, length in done]
     if woke is None:
         return ["So far you " + ", then ".join(parts) + "."] if parts else []
@@ -137,6 +146,8 @@ def coins_text(view):
     text = f"You have {money.count(a['coins'])}."
     costs = {"a portion of food in town": scarcity.PRICE if a.get("dear") else market.PRICES[market.FOOD], "a meal at the inn": money.PRICE,
              "a roll of bandages": market.PRICES[market.BANDAGES], "a dose of medicine": market.PRICES[market.MEDICINE]}
+    if potion.matters(a):
+        costs["a healing potion"] = market.PRICES[market.POTION]
     short = [f"{thing} ({cost})" for thing, cost in costs.items() if a["coins"] < cost]
     if short:
         text += f" That is too little for {' or '.join(short)}. A shift at the inn pays {money.count(money.WAGE)}"
@@ -156,11 +167,11 @@ def context(db, actor, partner=None):
                for k in traits if abs(a[k]-a["core"][k]) >= 5][:2]
     outlook = [("high " if a[k] >= 70 else "low ") + k.replace("_", "-")
                for k in ("confidence", "motivation", "hope", "self_esteem") if not 30 < a[k] < 70]
-    happened = [e for e in episodes(db, actor, minute) if e.source == "self" and e.subject == actor]
+    happened = [e for e in episodes(db, actor, minute) if e.source == "self" and e.subject in (actor, "")]
     stirred = {}
     for k, word in FEELINGS.items():
         if a[k] >= 20:
-            stirred.setdefault(cause(happened, k), []).append(degree(a[k], word))
+            stirred.setdefault(cause(happened, k, actor), []).append(degree(a[k], word))
     feelings = [part for why, words in stirred.items()
                 for part in ([" and ".join(words) + " " + why] if why else words)]
     if not 35 <= a["mood"] <= 65:
@@ -170,6 +181,10 @@ def context(db, actor, partner=None):
     body = [degree(a[k], word) for k, word in BODY.items() if a.get(k, 0) >= 20]
     if a["health"] < 50:
         body.append("badly hurt")
+    if a.get("shaken"):
+        feelings.extend(fear.FEELS)
+        if a["health"] >= 50:
+            body = (body or ["rested"]) + [fear.DOUBT]
 
     sleeping_now = asleep(db, actor)
     others = [] if sleeping_now else [n for n in nearby(db, view.location) if n != actor]
@@ -240,7 +255,8 @@ def context(db, actor, partner=None):
         "Carrying": [f"You have {a['bandages']} roll{'s' * (a['bandages'] > 1)} of bandages. "
                      "Treating someone's wounds uses one and heals them much more."] * (a.get("bandages", 0) > 0) + [
                      f"You have {a['medicine']} dose{'s' * (a['medicine'] > 1)} of medicine. "
-                     "Looking after someone sick uses one and helps them much more."] * (a.get("medicine", 0) > 0),
+                     "Looking after someone sick uses one and helps them much more."] * (a.get("medicine", 0) > 0) + [
+                     f"You have {potion.count(a['potions'])}."] * (a.get("potions", 0) > 0),
         "Today": today(db, actor, minute),
         "Memories": memories or ["nothing important"],
         "Promises": promises(db, actor, minute),
@@ -274,7 +290,7 @@ def decision_text(db, view):
     liked |= dict.fromkeys(view.attributes.get("distance", ()), -100)
     names = " and ".join(n for n, v in liked.items() if (v < 0 if cause == "avoid" else v > 0))
     why = {"avoid": f" to keep away from {names or 'someone'}", "join": f" to be near {names or 'a friend'}",
-           "hungry": " because you are hungry", "tired": " because you need rest", "feelings": " because of how you feel",
+           "hungry": " because you are hungry", "tired": " because you need rest", "feelings": " because of how you feel", "afraid": " because you are afraid",
            "interest": " because it interests you", "personality": " because it suits you",
            "impulse": " on a whim"}.get(cause, "")
     return f"You chose {DOING[row[1]]} {at(row[2])}{why}."

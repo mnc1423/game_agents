@@ -5,7 +5,8 @@ LONG = GROUPS["Personality"].keys() | GROUPS["Interests"].keys()
 MEDIUM = {"confidence", "motivation", "resilience", "self_esteem", "hope"}
 SHORT = GROUPS["Emotions"].keys() | {"stress"}
 LEARNED_LIMIT = 20
-RECOVERY = ((60, .11, SHORT), (360, .12, MEDIUM))
+# Fear outlasts the wound that caused it.
+RECOVERY = ((60, .11, SHORT - {"fear"}), (60, .04, {"fear"}), (360, .12, MEDIUM))
 
 
 def normal(node, key):

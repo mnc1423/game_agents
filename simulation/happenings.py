@@ -4,7 +4,7 @@ import json
 
 import world
 from actions import celebrating, defending, food, lost, market, scarcity, searching, sickness, visiting, watching, weather
-from . import absence, attack, celebrations, letters, quests, reviews, shortage, theft, visitors
+from . import absence, attack, celebrations, fear, letters, quests, reviews, shortage, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import current, finish, wait
 from .events import Event, Observation
@@ -435,6 +435,7 @@ def lose(db, minute):
     a = profile(db, name)
     put(db, name, location=lost.PLACE, health=min(a["health"], lost.HEALTH),
         **{key: min(100, a[key]+delta) for key, delta in lost.HURT.items()})
+    fear.frighten(db, name, a["health"], minute, lost.PLACE, "deep in the forest")
     part = searching.PARTS[roll(db, "part", minute) % len(searching.PARTS)]
     db.execute("INSERT OR REPLACE INTO meta VALUES ('missing',?)", (json.dumps(dict(name=name, since=minute, part=part)),))
     save(db, name, Observation(f"lost:{minute}", minute, "self", "lost", name, None, lost.PLACE, f"{name} got lost in the forest"))

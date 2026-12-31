@@ -15,6 +15,38 @@ Checked against the code on 2026-12-31. Details are in the sections below.
 - **Campfire page:** all four characters talking the way they do in the simulation.
 - **Party invitations from the player:** characters form parties for quests themselves, with pay, danger and terms. You cannot invite them or join yet.
 
+## Today, 2026-12-31
+
+Details are under [Next session](#next-session).
+
+1. [ ] **See the pixel scene craft look** — Install Blender, run the river mill unchanged, then build one of our places the same way and compare it with the camp.
+2. [ ] **Eight directions for the Cleric** — Prepare her kit, then clean the five pictures and put her in the camp. Mage and Ranger follow.
+3. [ ] **Fix what went wrong in the Qwen run** — Medicine for hunger, lost while very hungry, very hungry but busy, hardly any errands, and going on patrol sick.
+4. [ ] **Finish the camp** — Festival look, live motion, and the new Knight in the whole-town view.
+5. [ ] **Tidy the code** — Split `chat`, test the camp page, shorten this list.
+
+## Feelings that beat good sense
+
+People do things that make no sense when a feeling is strong. The rule for all of these: code makes the feeling real and leaves the pointless choice open with its plain facts. The model decides. It is never told to act irrationally.
+
+| Feeling or past | What they might do | What is missing |
+|---|---|---|
+| Fear after a bad wound | Drink potions at full health | Built. With Qwen, Wizard did it in 7 of 16 tries and Knight in none |
+| Fear after a bad wound | Hide behind a friend, as in the reference video | Asking someone to stand in front of them |
+| Fear after a bad wound | Hide although the attack is over, or refuse to sleep alone | Hiding in peace, sleeping near someone |
+| Fear of a place | Stay out of the forest where they got lost, even when hungry | Fear tied to a place |
+| Having starved | Eat when full, or hide food from the others | Eating when not hungry, a private store |
+| Having been robbed | Count their coins again and again, or accuse someone without proof | Checking belongings, accusing on a feeling |
+| Grief | Stay in bed, forget to eat, or work without a break | Grief that dulls hunger, or work while exhausted |
+| Anger | Start a quarrel, or train until they get hurt | Training while in pain |
+| Wounded pride | Try again at once after failing, or refuse help while badly hurt | Trying again while tired or hurt |
+| Shame | Avoid the friend they let down instead of saying sorry | Keeping away out of shame |
+| Guilt | Give away coins they need themselves | Small gifts of coins after hurting someone |
+| Jealousy | Turn down a friend who spent the day with someone else | Seeing it as a slight |
+| Loneliness | Agree to something dangerous only for the company | Nothing, only needs testing |
+| Gratitude | Follow the one who saved them, even into danger | Nothing, only needs testing |
+| Joy | Spend all their coins at the festival | Things to buy there |
+
 ## Next session
 
 Written on 2026-12-31. The findings come from the three-day Qwen run (four saves in `.runtime/qwen-three-days`) and a look through the code.

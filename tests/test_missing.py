@@ -57,6 +57,8 @@ class Missing(unittest.TestCase):
     def test_what_the_lost_can_do(self):
         self.lose()
         self.assertEqual(set(agent.options(self.db, "Knight")), {f"{k}@{lost.PLACE}" for k in lost.KINDS})
+        self.change("Knight", potions=1)
+        self.assertIn(f"drink potion@{lost.PLACE}", agent.options(self.db, "Knight"))
         with self.assertRaises(ValueError), self.db:
             sim.start(self.db, "rest", "Knight", "camp")
         with self.assertRaises(ValueError), self.db:
