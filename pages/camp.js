@@ -145,6 +145,7 @@ function paintStage(now){
   drawn.push([spot,()=>paintStanding(ctx,image,spot,{flip:true})])
  })
  for(const [,paint] of drawn.sort((a,b)=>a[0][0]+a[0][1]-b[0][0]-b[0][1]))paint()
+ paintBars(ctx)
  if(view.weather==='storm'){
   // Rain only where the stage is.
   ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#16203a66';ctx.fillRect(0,0,STAGE.wide,STAGE.tall)

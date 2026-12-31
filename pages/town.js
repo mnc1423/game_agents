@@ -120,6 +120,7 @@ function paintTown(now){
   for(let i=0;i<4;i++){ctx.fillStyle='#ffd48a';ctx.fillRect(172+(i*5+tick)%17,166-(tick*2+i*9)%28,1,1)}
  }
  paintSky(ctx,view,still.matches?0:now)
+ paintBars(ctx)
 }
 // Either the camp from close up (camp.js) or the whole neighborhood.
 let closeUp=true

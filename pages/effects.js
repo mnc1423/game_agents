@@ -46,9 +46,21 @@ const DOING={
 }
 Object.assign(DOING,{dine:DOING.eat,fed:DOING.eat,bought:DOING.eat,nursed:DOING.tended,'take medicine':DOING.tended,'drink potion':DOING.tended,nurse:DOING.tend,comfort:DOING.comforted,flee:DOING.walk,'hide behind':DOING.hide,
  'buy medicine':DOING['buy food'],'buy potion':DOING['buy food'],'buy bandages':DOING['buy food'],'buy trinket':DOING['buy food'],buy:DOING['buy food'],feed:DOING.eat,'prepare defenses':DOING.train,'repair bridge':DOING.train,attempt:DOING.train})
+// Health above the head, only while it matters: when hurt, in an attack, or drinking a potion.
+// The bars wait until everyone is painted, so nobody stands in front of one.
+const bars=[]
+function paintBars(ctx){for(const bar of bars.splice(0))paintHealth(ctx,...bar)}
+function paintHealth(ctx,health,x,y){
+ const wide=20,left=Math.round(x)-wide/2,top=Math.round(y)-2,full=health>0?Math.max(1,Math.round(health/100*(wide-2))):0
+ ctx.fillStyle='#171526';ctx.fillRect(left,top,wide,4)
+ ctx.fillStyle='#4a4458';ctx.fillRect(left+1,top+1,wide-2,2)
+ const [light,dark]=health>60?['#9be05a','#5fa23c']:health>30?['#ffce54','#c77f2f']:['#ff6b6b','#b02f3f']
+ ctx.fillStyle=light;ctx.fillRect(left+1,top+1,full,1);ctx.fillStyle=dark;ctx.fillRect(left+1,top+2,full,1)
+}
 // How they are, whatever they do: sick, badly hurt, grieving. Then whether they are in a chat.
 function paintSigns(ctx,person,doing,x,y,tall,now,hit){
  DOING[doing]?.(ctx,now,x,y,tall,hit)
+ if(person.health<100||view.foes||person.activity?.kind==='drink potion')bars.push([person.health,x,y-tall])
  if(person.illness)drift(ctx,now,'bubble',x-1,y-tall*.92,{n:5,life:2300,rise:16,wide:30,inks:{k:'#2c4a2c',l:'#9be05a',w:'#f4ffd8',d:'#5fa23c'}})
  if(person.health<40)drift(ctx,now,'drop',x-1,y-tall*.5,{n:2,life:1700,rise:-tall*.4,wide:20})
  if(doing==='walk')return
