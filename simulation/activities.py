@@ -623,21 +623,21 @@ def overview(db) -> dict:
             chatting[key[5:]] = bubble.get("other") or True
             if "reason" in bubble:
                 reasons[key[5:]] = bubble["reason"]
-    fields = ("coins", "trinkets", "bandages", "medicine", "potions", "illness", "grief", "fear", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
+    fields = ("coins", "bandages", "medicine", "potions", "illness", "grief", "fear", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
               "motivation", "health", "mood")
     characters = []
     for name, attrs in graph.nodes.items():
         view = perspective(db, name)
-        scores = {} if name in busy else {s.kind: s.total for s in scores_for(db, view)}
+        options = [] if name in busy else [s.kind for s in scores_for(db, view)]
         speech = current.get(name) or line(name, "idle", None, f"{name}:{minute // 1440 + 1}")
         characters.append(dict(name=name, line=speech, location=view.location,
                                memories=[memory_text(name, e) for e in recall(db, name, minute, 3)],
-                               activity=busy.get(name), chatting=chatting.get(name), options=list(scores),
+                               activity=busy.get(name), chatting=chatting.get(name), options=options,
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
                                             **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, potion.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
-                               scores=scores, reason=reasons.get(name), goal=goals.summary(view.attributes), plan=(plans.current(db, name, minute) or {}).get("text"), favorites=companions.favorites(db, name, minute), quest=quests.card(db, name, minute), favors=favors.described(db, name, minute),
+                               reason=reasons.get(name), plan=(plans.current(db, name, minute) or {}).get("text"), favorites=companions.favorites(db, name, minute), quest=quests.card(db, name, minute),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),

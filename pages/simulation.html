@@ -3,70 +3,76 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Campfire · Simulation</title>
+<link rel="stylesheet" href="/style.css">
 <style>
-*{box-sizing:border-box;scrollbar-color:#445672 transparent}
-body{margin:14px auto;width:min(1900px,96%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif}
-header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header,.clock{justify-content:space-between}
-a,span,#notice{color:#ffc586}
-h1{font-size:22px;margin:0}small{color:#a6b9d3;font:bold 12px monospace;letter-spacing:1px}
-h2{font-size:19px;margin:0}
-section,article{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:16px;min-width:0}
-strong{font-size:26px;font-variant-numeric:tabular-nums}
-button{padding:9px 12px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;cursor:pointer}
-#mind,#speed{padding:9px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;max-width:240px}
-button:hover,:focus-visible{outline:2px solid #ffbf7a}
-button:disabled{opacity:.5;cursor:default}
-#next{color:#ffc586}
-p{color:#bdcbe0;margin:8px 0;font-size:14px}
-#notice{min-height:1.5em}
-label{display:grid;grid-template-columns:90px 1fr 30px;align-items:center;text-align:right;gap:8px;margin:6px 0;font-size:14px}
-label:first-letter{text-transform:uppercase}
-meter,progress{width:100%;min-width:0;accent-color:#ffb565}
-meter::-webkit-meter-bar{background:#2f3d54;border:0}
-meter::-webkit-meter-optimum-value{background:#94edd0}
-article .row{margin-top:15px;gap:6px}
-li{padding:8px 0;border-bottom:1px solid #354358;overflow-wrap:anywhere}
-ul{list-style:none;padding:0;margin:0}
+body{margin:12px auto;width:min(1900px,97%)}
+header{margin:0}
+#clock{padding:14px}
+#clock .row{gap:8px}
+#time{font-size:24px;font-variant-numeric:tabular-nums;margin-right:auto}
+#clock p{margin:8px 0 0}
+#notice{color:var(--gold)}
+#mind{flex:1;width:0;min-width:120px}
+#next{color:var(--gold)}
 main{margin-top:12px}
 aside{display:flex;flex-direction:column;gap:10px;min-width:0}
-aside button,aside select{padding:7px 9px}
+aside button,aside select,#look button{padding:6px 10px}
+#look{margin-bottom:8px;gap:6px}
 #tabs{gap:6px}
 #tabs button{flex:1 0 auto}
-[hidden]{display:none!important}
+canvas{width:100%;display:block;image-rendering:pixelated;border-radius:14px}
 #world .row{margin-top:12px}
-canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
-#look{margin-bottom:8px}
-#away{min-height:1.5em}
-button[aria-pressed=true]{border-color:#ffc586;color:#ffc586}
+#world label{gap:8px}
+#journal{list-style:none;padding:0;margin:0}
+#journal li{padding:9px 0;border-bottom:1px solid var(--line)}
+.choice{border-left:4px solid var(--gold);background:var(--inner);border-radius:0 10px 10px 0;padding:10px 14px;margin:10px 0}
+.choice p{margin:4px 0;color:var(--text)}
+.group{border-left:4px solid var(--tone);padding-left:14px;margin-top:20px}
+.group h3{margin:0 0 4px;font-size:19px}
+.group h3 small{font-weight:400}
+.group p{margin:7px 0;color:var(--text)}
+.group p b{color:var(--tone);font-weight:600;margin-right:6px}
+.group p.warn b{color:var(--warn)}
+.group p mark{margin-left:8px;font-size:15px;white-space:nowrap}
+.meters{display:grid;grid-template-columns:1fr 1fr;gap:2px 20px;margin:8px 0}
+.meters label{display:grid;grid-template-columns:88px 1fr 32px;gap:8px;align-items:center;font-size:16px}
+.meters output{text-align:right;font-variant-numeric:tabular-nums}
+meter,progress{width:100%;min-width:0;accent-color:var(--gold)}
+meter::-webkit-meter-bar{background:#33425c;border:0}
+meter::-webkit-meter-optimum-value{background:var(--state)}
+meter::-webkit-meter-suboptimum-value{background:#ffd479}
+meter::-webkit-meter-even-less-good-value{background:#ff8f7a}
+details{margin-top:18px}summary{color:var(--gold)}
+details .row{margin-top:10px;gap:6px}
+#asking{margin-top:10px}
+#ask{margin-top:10px}
+#ask input{flex:1;min-width:0}
+#answer:empty{display:none}
+#answer q{font-size:18px}
 #voices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
-#voices > div{background:#10151ef2;padding:6px;border-radius:10px;text-align:center;font:14px/1.3 system-ui}
-#voices q{display:block}
-#voices small{display:block;font-size:11px;letter-spacing:0}
-#voices small button{color:inherit;font:inherit;background:none;border:0;text-decoration:underline dotted;margin:0;min-width:0}
-#voices button{color:#ffc586;font-weight:bold;padding:2px 8px;margin-bottom:3px}
+#voices > div{background:var(--card);padding:8px;border-radius:10px;text-align:center;line-height:1.35}
+#voices q{display:block;margin-top:4px}
+#voices small button{color:inherit;font:inherit;background:none;border:0;padding:0 4px;text-decoration:underline dotted}
+#voices button{color:var(--gold);font-weight:600;padding:1px 9px}
 /* Beside the picture, only the open tab scrolls. */
 @media(min-width:961px){
- body{height:calc(100vh - 28px);display:flex;flex-direction:column}
- main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,29vw,460px);grid-template-rows:minmax(0,1fr);gap:16px}
+ body{height:calc(100vh - 24px);display:flex;flex-direction:column}
+ main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,34vw,620px);grid-template-rows:minmax(0,1fr);gap:16px}
  #camp{display:flex;flex-direction:column;min-height:0}
  canvas{flex:1;min-height:0;object-fit:contain}
  /* Longer lines leave the picture as large as it was. */
- #voices{height:112px;flex-shrink:0;overflow-y:auto}
+ #voices{height:128px;flex-shrink:0;overflow-y:auto}
  #shelf{flex:1;min-height:0;overflow-y:auto}
 }
 @media(max-width:960px){
  aside{margin-top:14px}
  #voices{display:block}
  #voices > div{display:flex;align-items:center;text-align:left;margin:4px 0;gap:8px}
- #voices button{min-width:78px;margin:0}
- #voices small{min-width:96px}
+ #voices q{flex:1;margin:0}
 }
 </style>
-<header>
-<h1><span>◆</span> Campfire <small> / SIMULATION</small></h1>
-<nav><a href="/">Campfire</a><a href="/graph">Relationships</a><a href="/knowledge">Knowledge</a><a href="/why">Why?</a><a href="/compare">Compare</a><a href="/scenarios">Scenario Lab</a></nav>
-</header>
+<body>
+<script src="/nav.js"></script>
 <main>
 <div id="camp">
 <div class="row" id="look"><small id="away"></small></div>
@@ -74,20 +80,23 @@ button[aria-pressed=true]{border-color:#ffc586;color:#ffc586}
 <div id="voices"></div>
 </div>
 <aside>
-<section>
-<div class="row clock">
-<strong id="time">Day 1 · 06:00</strong>
+<section id="clock">
 <div class="row">
-<label class="row"><input type="checkbox" id="auto" disabled>NPCs choose</label>
-<select id="mind" aria-label="Who decides"><option value="">by scores (instant)</option></select>
+<strong id="time">Day 1 · 06:00</strong>
 <button id="play" aria-pressed="false">▶ Play</button>
 <select id="speed" aria-label="Speed"><option value="5">5 min per second</option><option value="15" selected>15 min per second</option><option value="60">1 h per second</option></select>
+</div>
+<div class="row" style="margin-top:8px">
 <button data-minutes="10">+10 min</button>
 <button data-minutes="60">+1 h</button>
 <button data-minutes="240">+4 h</button>
 <button data-minutes="480">+8 h</button>
 <button id="next" disabled>Next finish</button>
 </div>
+<div class="row" style="margin-top:8px">
+<label class="row"><input type="checkbox" id="auto" disabled>NPCs choose</label>
+<select id="mind" aria-label="Who decides"><option value="">by scores (instant)</option></select>
+<button id="unload" title="Stops the language model, so that other programs can use the GPU. It loads again when it is needed.">Unload model</button>
 </div>
 <p id="weather"></p>
 <p id="notice" role="status" aria-live="polite"></p>
@@ -95,6 +104,12 @@ button[aria-pressed=true]{border-color:#ffc586;color:#ffc586}
 <div class="row" id="tabs"></div>
 <div id="shelf">
 <div id="party"></div>
+<section id="asking">
+<h2 id="askwho"></h2>
+<form class="row" id="ask"><input id="question" maxlength="200" required aria-label="Question" value="How are you, and what are you up to?"><button>Ask</button></form>
+<p id="answer" role="status"></p>
+<small>They answer from the notes above. Asking changes nothing.</small>
+</section>
 <section id="world" hidden>
 <h2>World</h2>
 <p id="food"></p>
@@ -142,6 +157,9 @@ function open(name) {
   for (const panel of byId('party').children) panel.hidden = panel.id !== 'card-'+tab
   byId('world').hidden = tab !== 'World'
   byId('notes').hidden = tab !== 'Journal'
+  byId('asking').hidden = tab === 'World' || tab === 'Journal'
+  byId('askwho').textContent = 'Ask '+tab
+  byId('answer').textContent = ''
   byId('shelf').scrollTop = 0
 }
 const pad = n => String(n).padStart(2,'0')
@@ -154,6 +172,19 @@ function add(parent, tag, value) {
   parent.append(element)
   return element
 }
+let ordersOpen = false
+// More is worse for all but these three.
+const GOOD = ['health','energy','confidence']
+function meters(box, person) {
+  const all = add(box,'div','')
+  all.className = 'meters'
+  for (const key of ['health','energy','hunger','fatigue','sleepiness','stress','pain','confidence',...(person.illness ? ['illness'] : []),...(person.fear ? ['fear'] : [])]) {
+    const label = add(all,'label',key[0].toUpperCase()+key.slice(1))
+    const meter = add(label,'meter','')
+    Object.assign(meter,{max:100,low:35,high:70,optimum:GOOD.includes(key) ? 100 : 0,value:person[key]})
+    add(label,'output',person[key])
+  }
+}
 function card(person, minute) {
   const panel = add(byId('party'),'article','')
   panel.id = 'card-'+person.name
@@ -163,30 +194,36 @@ function card(person, minute) {
   const activity = person.activity
   const place = person.location === 'camp' ? 'at camp' : ['town','deep forest'].includes(person.location) ? 'in '+(person.location === 'town' ? 'town' : 'the deep forest') : 'at the '+person.location
   add(panel,'p',(activity ? doingWords[activity.kind].replace('behind someone','behind '+activity.target)+(activity.kind === 'hide' && activity.target ? ' behind '+activity.target : '')+' '+place+' until '+time(activity.ends,' ') : 'Idle '+place))
-  add(panel,'p',person.coins+(person.coins === 1 ? ' coin' : ' coins')+(person.bandages ? ' · '+person.bandages+(person.bandages === 1 ? ' roll' : ' rolls')+' of bandages' : '')+(person.medicine ? ' · '+person.medicine+(person.medicine === 1 ? ' dose' : ' doses')+' of medicine' : '')+(person.potions ? ' · '+person.potions+(person.potions === 1 ? ' healing potion' : ' healing potions') : '')+(person.trinkets ? ' · a trinket' : ''))
-  if (person.goal) add(panel,'p','Goal: '+person.goal)
-  if (person.quest) add(panel,'p',person.quest)
-  if (person.plan) add(panel,'p','Plans to '+person.plan)
-  const favorites = Object.entries(person.favorites)
-  if (favorites.length) add(panel,'p','Favorite company: '+favorites.map(([kind,who]) => who+' for '+doingWords[kind].toLowerCase()).join(', '))
-  if (person.favors.length) add(panel,'p',person.favors.join(' ').replaceAll('You owe','Owes').replaceAll('owes you','owes them'))
-  if (person.memories.length) add(panel,'p','Remembers: '+person.memories.join(' '))
-  if (person.reason) add(panel,"p","Why: "+person.reason)
-  Object.assign(add(add(panel,'p',''),'a','What led to this choice?'),{href:'/why#'+person.name})
   if (activity) {
     const progress = add(panel,'progress','')
     progress.max = activity.ends - activity.started
     progress.value = minute - activity.started
     progress.setAttribute('aria-label',doingWords[activity.kind])
   }
-  for (const key of [...(person.illness ? ['illness'] : []),...(person.fear ? ['fear'] : []),'health','hunger','fatigue','energy','sleepiness','stress','pain','confidence']) {
-    const label = add(panel,'label',key[0].toUpperCase()+key.slice(1))
-    const meter = add(label,'meter','')
-    meter.max = 100
-    meter.value = person[key]
-    add(label,'output',person[key])
+  if (person.reason) {
+    const choice = add(panel,'div','')
+    choice.className = 'choice'
+    add(choice,'p','Why: '+person.reason)
+    Object.assign(add(choice,'a','See what led to it'),{href:'/why#'+person.name})
   }
-  const actions = add(panel,'div','')
+  for (const [group,[look,about]] of Object.entries(GROUPS)) {
+    const box = add(panel,'div','')
+    box.className = 'group '+look
+    add(add(box,'h3',group+' '),'small','· '+about)
+    if (group === 'State') meters(box,person)
+    for (const part of person.notes.filter(part => part.group === group)) {
+      const line = add(box,'p','')
+      line.className = part.urgent ? 'warn' : ''
+      add(line,'b',factLabel(part))
+      line.append(factText(part.facts))
+      if (part.mentioned) add(line,'mark','← in their reason')
+    }
+  }
+  const orders = add(panel,'details','')
+  orders.open = ordersOpen
+  orders.ontoggle = () => { ordersOpen = orders.open }
+  add(orders,'summary','Choose an activity for '+person.name)
+  const actions = add(orders,'div','')
   actions.className = 'row'
   const reasons = new Set()
   for (const kind of [...Object.keys(kinds), ...rare.filter(k => person.options.includes(k))]) {
@@ -198,7 +235,7 @@ function card(person, minute) {
       reasons.add(button.title)
     }
   }
-  if (reasons.size) add(panel,'p',[...reasons].join(' · '))
+  if (reasons.size) add(orders,'p',[...reasons].join(' · '))
 }
 function scene(state) {
   const characters = state.characters
@@ -359,11 +396,11 @@ async function tick() {
   while (pressed) await pause(30)
   const held = document.activeElement, home = held?.closest?.('#party article, #voices > div')
   const inside = home && [...home.parentElement.children].indexOf(home)
-  const nth = home && [...home.querySelectorAll('button,a')].indexOf(held), list = home?.parentElement.id
+  const nth = home && [...home.querySelectorAll('button,a,summary')].indexOf(held), list = home?.parentElement.id
   render(state)
   if (home) {
     const again = byId(list).children[inside]
-    ;(nth < 0 ? again : again.querySelectorAll('button,a')[nth])?.focus({preventScroll:true})
+    ;(nth < 0 ? again : again.querySelectorAll('button,a,summary')[nth])?.focus({preventScroll:true})
   }
   if (state.mind_failed) throw new Error('The model stopped answering, so scores decided the rest. Paused.')
   if (!auto.checked) byId('notice').textContent = 'NPCs choose is off, so they only do what you tell them.'
@@ -395,6 +432,25 @@ const auto = byId("auto")
 let lastAuto = false
 auto.onchange = () => request("/sim/auto",{on:auto.checked,...(auto.checked ? mind() : {})})
 function mind() { return byId('mind').value && auto.checked ? {mind:byId('mind').value} : {} }
+byId('unload').onclick = async () => {
+  setPlaying(false)
+  const response = await fetch('/unload',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}'}).catch(() => null)
+  byId('notice').textContent = response?.ok ? 'The model is unloaded. The GPU is free.' : (await response?.json())?.error || 'Could not reach the server.'
+}
+byId('ask').onsubmit = async event => {
+  event.preventDefault()
+  const who = tab, button = byId('ask').querySelector('button'), answer = text => { if (tab === who) byId('answer').textContent = text }
+  if (!byId('mind').value) return answer('Pick a model at the top first.')
+  button.disabled = true
+  answer(who+' is thinking…')
+  try {
+    const response = await fetch('/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({actor:who,question:byId('question').value,model:byId('mind').value})})
+    const reply = await response.json()
+    if (!response.ok) throw new Error(reply.error)
+    answer('“'+reply.line+'”'+(reply.unknown.length ? ' (Brought up '+reply.unknown.join(' and ')+' without knowing anything about them.)' : ''))
+  } catch (error) { answer(error.message) }
+  button.disabled = false
+}
 byId('mind').onchange = () => { localStorage.simMind = byId('mind').value }
 fetch('/state').then(r => r.json()).then(state => {
   for (const m of state.models) byId('mind').add(new Option('by '+m.label,m.id))

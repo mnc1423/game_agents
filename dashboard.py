@@ -1,10 +1,9 @@
-"""Local-only party invitation test bench."""
+"""Local web server for the simulation and the pages that explain it."""
 from contextlib import closing
 import sqlite3
 import json
 import os
 import re
-from collections import OrderedDict, deque
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from threading import Lock
@@ -22,14 +21,23 @@ from simulation.perception import asleep
 from simulation.talking import chat, partners
 from lab.scenarios import SAVES, arguments, suite, evaluate, hear, choose
 from characters.speech import context, speak
-from characters.personalities import MISSIONS
-from models.check_model import decide
 
-PAGE = Path(__file__).with_name("pages") / "dashboard.html"
+PAGE = Path(__file__).with_name("pages") / "simulation.html"
 lock = Lock()
 advance_lock = Lock()
 compare_lock = Lock()
-sessions = OrderedDict()
+
+
+def overview(db):
+    """The game now, and for everyone what a model would be told, sorted into state, situation and memory."""
+    if not db.in_transaction:
+        with db:
+            db.execute("BEGIN")
+            return overview(db)
+    state = activities.overview(db)
+    for person in state["characters"]:
+        person["notes"] = why.now(db, person["name"], person["reason"] or "")
+    return state
 
 
 def simulate(path, data):
@@ -76,9 +84,8 @@ def run(path, data, mind=None):
                 backup = world.new_game(world.DB)
             except (OSError, sqlite3.Error) as exc:
                 raise ValueError(f"New game not started. Your save is unchanged. {exc}") from exc
-            sessions.clear()
             with closing(sqlite3.connect(world.DB)) as db:
-                return activities.overview(db) | {"backup": f"backups/{backup.name}"}
+                return overview(db) | {"backup": f"backups/{backup.name}"}
 
     if path == "/sim/auto":
         if set(data) != {"on"} or type(data["on"]) is not bool:
@@ -87,7 +94,7 @@ def run(path, data, mind=None):
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 activities.set_auto(db, data["on"], mind)
-            return activities.overview(db)
+            return overview(db)
 
     if path == "/sim/events":
         if set(data) != {"on"} or type(data["on"]) is not bool:
@@ -96,7 +103,7 @@ def run(path, data, mind=None):
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 happenings.set_random(db, data["on"])
-            return activities.overview(db)
+            return overview(db)
 
     if path == "/sim/thieves":
         if set(data) != {"on"} or type(data["on"]) is not bool:
@@ -105,7 +112,7 @@ def run(path, data, mind=None):
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 happenings.set_thieves(db, data["on"])
-            return activities.overview(db)
+            return overview(db)
 
     if path == "/sim/event":
         if set(data) != {"kind"}:
@@ -114,7 +121,7 @@ def run(path, data, mind=None):
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 happenings.trigger(db, data["kind"])
-            return activities.overview(db)
+            return overview(db)
 
     if path == "/sim/start":
         if set(data) != {"actor", "kind"} or not all(isinstance(v, str) for v in data.values()):
@@ -123,7 +130,7 @@ def run(path, data, mind=None):
             with db:
                 db.execute("BEGIN IMMEDIATE")
                 activities.start(db, data["kind"], data["actor"])
-            return activities.overview(db)
+            return overview(db)
 
     minutes = data.get("minutes")
     if data != {"to": "next"} and (
@@ -146,7 +153,7 @@ def run(path, data, mind=None):
                 finished = activities.advance(db, max(clock.minute, stop), mind)
         else:
             finished = activities.advance(db, target, mind)
-        result = activities.overview(db)
+        result = overview(db)
         result["finished"] = [dict(actor=e.actor, kind=e.kind, minute=e.minute, place=e.location) for e in finished]
         # Chats are over at once, so the page also learns of those that a long step passed by.
         result["talked"] = {key[5:]: json.loads(value).get("other") for key, value in bubbles(db).items() if before.get(key) != value}
@@ -154,7 +161,7 @@ def run(path, data, mind=None):
 
 
 SIM = ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves", "/sim/compare")
-PAGES = ("/simulation", "/compare", "/knowledge", "/why", "/graph", "/scenarios")
+PAGES = ("/simulation", "/compare", "/knowledge", "/why", "/scenarios")
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -182,15 +189,17 @@ class Handler(BaseHTTPRequestHandler):
             if not image:
                 return self.send_error(404)
             return self.reply(image.read_bytes(), mime="image/png")
-        if self.path in ("/scene.js", "/effects.js", "/spells.js", "/places.js", "/stage.js", "/words.js"):
+        if self.path in ("/scene.js", "/effects.js", "/spells.js", "/places.js", "/stage.js", "/words.js", "/nav.js"):
             return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
         if re.fullmatch(r"/pixelfx/[a-z]+(/[a-z]+)?/[a-z_][a-z0-9-]*\.js", self.path) and (file := PAGE.with_name("pixelfx") / self.path[9:]).is_file():
             return self.reply(file.read_bytes(), mime="text/javascript")
+        if self.path == "/style.css":
+            return self.reply(PAGE.with_name("style.css").read_bytes(), mime="text/css")
         if self.path in PAGES:
             return self.reply(PAGE.with_name(self.path[1:]+".html").read_bytes())
         if self.path == "/sim":
             with closing(sqlite3.connect(world.DB)) as db:
-                return self.reply(activities.overview(db))
+                return self.reply(overview(db))
         if self.path.startswith("/why/") and self.path[5:] in world.PROFILES:
             with closing(sqlite3.connect(world.DB)) as db:
                 return self.reply(why.recent(db, self.path[5:]))
@@ -364,25 +373,6 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             lock.release()
 
-    def world(self):
-        self.changed(lambda data: world.snapshot(change=data))
-
-    def votes(self):
-        def count(data):
-            if type(data["fatigue"]) is not int or not 0 <= data["fatigue"] <= 100:
-                raise ValueError
-            state = world.snapshot()
-            return world.votes(state, data["fatigue"], data["mission"], data["actor"], data["target"], seed=state["seed"])
-        self.changed(count)
-
-    def changed(self, work):
-        try:
-            self.reply(work(self.body(4096)))
-        except world.StaleState:
-            self.reply({"error": "World changed. Reload before editing."}, 409)
-        except (ValueError, KeyError, TypeError):
-            self.reply({"error": "Invalid character, action or value."}, 400)
-
     def preview(self):
         try:
             data = self.body(512)
@@ -390,56 +380,7 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, KeyError, TypeError):
             self.reply({"error": "Invalid preview inputs"}, 400)
 
-    def decide(self):
-        try:
-            data = self.body(512)
-            fatigue = data["fatigue"]
-            mission = data.get("mission", "patrol")
-            if mission not in MISSIONS:
-                raise ValueError
-            session = data.get("session", "default")
-            if not isinstance(session, str) or not 1 <= len(session) <= 48:
-                raise ValueError
-            if type(fatigue) is not int or not 0 <= fatigue <= 100:
-                raise ValueError
-        except (KeyError, TypeError, ValueError):
-            return self.reply({"error": "Expected fatigue from 0 to 100."}, 400)
-        if not lock.acquire(False):
-            return self.reply({"error": "Another test is running. Try again shortly."}, 409)
-        try:
-            items = discover()
-            key = data.get("model")
-            if not isinstance(key, str) or key not in items:
-                return self.reply({"error": "Model unavailable. Refresh the list and select a model."}, 400)
-            model = items[key]
-            session = (session, key)
-            start = monotonic()
-            base = runner.endpoint(model)
-            saved = world.snapshot()
-            fatigue = max(fatigue, saved["characters"]["Knight"]["fatigue"])
-            state = {0: "fully rested", 100: "exhausted"}.get(
-                fatigue, f"at {fatigue}/100 fatigue (0 is fully rested, 100 is exhausted)")
-            history = sessions.setdefault(session, deque(maxlen=4))
-            sessions.move_to_end(session)
-            if len(sessions) > 64:
-                sessions.popitem(last=False)
-            votes = world.votes(saved, fatigue, mission, seed=saved["seed"])
-            result = decide(model.name, state, history, fatigue, mission, votes, saved,
-                            base=base, token=runner.token)
-            result["model"] = model.label
-            result["revision"] = saved["revision"]
-            result.update(seconds=round(monotonic() - start, 2), fatigue=fatigue)
-            history.append(result.copy())
-        except ModelError as exc:
-            return self.reply({"error": str(exc)}, 502)
-        except (OSError, ValueError, KeyError, IndexError, TypeError):
-            self.log_error("Model request failed")
-            return self.reply({"error": "No valid reply from the selected model. Check the server log or select another model."}, 502)
-        finally:
-            lock.release()
-        self.reply(result)
-
-    POSTS = {"/why/test": why, "/unload": unload, "/world": world, "/votes": votes, "/preview": preview, "/speak": speak, "/ask": ask, "/decide": decide}
+    POSTS = {"/why/test": why, "/unload": unload, "/preview": preview, "/speak": speak, "/ask": ask}
 
     def do_POST(self):
         if self.path in SIM:

@@ -1,0 +1,21 @@
+/* The look all pages share. State, situation and memory keep the same color everywhere. */
+:root{--back:#0e131b;--card:#1a2230;--inner:#121925;--line:#3b4961;--text:#f2f5fa;--soft:#d0dae8;--gold:#ffc586;--state:#8ff0cf;--situation:#9ccbff;--memory:#dfbdff;--warn:#ffab9a}
+*{box-sizing:border-box;scrollbar-color:#54678a transparent}
+body{margin:18px auto;width:min(1240px,94%);background:var(--back);color:var(--text);font:17px/1.55 "Segoe UI",system-ui,sans-serif}
+header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+header{justify-content:space-between;margin-bottom:16px}
+h1{font-size:23px;margin:0}h1 span,a,mark{color:var(--gold)}h1 small{font-weight:400}
+h2{font-size:21px;line-height:1.35;margin:0 0 6px}h3{font-size:17px;margin:18px 0 6px}
+p{margin:8px 0;color:var(--soft)}small{font-size:15px;color:var(--soft)}
+mark{background:none;font-weight:600}
+nav a{padding:5px 12px;border-radius:8px;text-decoration:none;color:var(--text)}
+nav a:hover{background:#273449}nav a[aria-current]{background:#273449;color:var(--gold);font-weight:600}
+section,article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;min-width:0;overflow-wrap:anywhere}
+button,select,input{font:inherit;font-size:16px;color:inherit;background:#273449;border:1px solid #53658a;border-radius:8px;padding:7px 12px;max-width:100%}
+button,select,summary{cursor:pointer}button:hover,:focus-visible{outline:2px solid var(--gold)}button:disabled{opacity:.5;cursor:default}
+button[aria-pressed=true]{border-color:var(--gold);color:var(--gold)}
+input[type=checkbox]{accent-color:var(--gold);width:18px;height:18px;flex:none}
+.state{--tone:var(--state)}.situation{--tone:var(--situation)}.memory{--tone:var(--memory)}
+.state>h3,.situation>h3,.memory>h3{color:var(--tone)}
+.warn{color:var(--warn)}
+[hidden]{display:none!important}

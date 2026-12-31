@@ -164,7 +164,7 @@ class Simulation(unittest.TestCase):
     def test_scene(self):
         conn = HTTPConnection(*self.server.server_address, timeout=5)
         self.addCleanup(conn.close)
-        for name, inside in (("scene", b"paintCamp"), ("effects", b"paintSigns"), ("places", b"STAGES"), ("stage", b"showState")):
+        for name, inside in (("scene", b"paintIcon"), ("nav", b"Scenario Lab"), ("effects", b"paintSigns"), ("places", b"STAGES"), ("stage", b"showState")):
             conn.request("GET", f"/{name}.js")
             response = conn.getresponse()
             self.assertEqual(response.status, 200)
@@ -208,6 +208,33 @@ class Simulation(unittest.TestCase):
         self.assertEqual(state["food"], 6)
         for key in "hunger fatigue energy sleepiness stress pain confidence motivation health mood".split():
             self.assertEqual(wizard[key], world.DEFAULTS[key])
+
+    def test_everyone_comes_with_what_a_model_would_be_told(self):
+        for person in self.request("/sim")[1]["characters"]:
+            with closing(sqlite3.connect(world.DB)) as db:
+                layers, _ = agent.notes(db, person["name"])
+            groups = {part["group"] for part in person["notes"]}
+            self.assertEqual(groups, {"State", "Situation", "Memory and people"})
+            told = " ".join(fact for part in person["notes"] for fact in part["facts"])
+            for fact in layers["Situation"]:
+                self.assertIn(fact.split(". ")[0], told)
+
+    def test_the_first_page_is_the_simulation_and_the_old_pages_are_gone(self):
+        def get(path):
+            conn = HTTPConnection(*self.server.server_address, timeout=5)
+            self.addCleanup(conn.close)
+            conn.request("GET", path)
+            response = conn.getresponse()
+            return response.status, response.read()
+
+        self.assertEqual(get("/"), get("/simulation"))
+        self.assertEqual(get("/graph")[0], 404)
+        self.assertEqual(get("/style.css")[0], 200)
+        for page in dashboard.PAGES:
+            text = get(page)[1]
+            self.assertIn(b'src="/nav.js"', text)
+            self.assertIn(b'href="/style.css"', text)
+            self.assertIn(f"'{page}'".encode(), get("/nav.js")[1])
 
     def test_offer_help_in_the_lab(self):
         def ask(*values):

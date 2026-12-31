@@ -19,6 +19,13 @@ class ScenarioTests(unittest.TestCase):
         hints = re.search(r"const hints=\{\n(.*?)\n\}", page, re.S)[1]
         self.assertEqual(re.findall(r'^"(.*?)":', hints, re.M), list(GROUPS))
 
+    def test_every_group_is_under_one_heading(self):
+        page = (Path(__file__).parent.parent / "pages" / "scenarios.html").read_text()
+        kinds = re.search(r"const KINDS=\[\n(.*?)\]\]\]", page, re.S)[1]
+        prototypes = re.search(r"const prototypes=\[(.*?)\]", page)[1]
+        named = re.findall(r"""'([^',]+)'|"([^"]+)\"""", re.sub(r"\['[^']*','[a-z]*',", "", kinds)+","+prototypes)
+        self.assertEqual(sorted(a or b for a, b in named), sorted(GROUPS))
+
     def test_every_fatigue_level(self):
         inputs = {tuple(c["values"]) for c in suite()["Party votes"]["cases"]}
         self.assertEqual(inputs, {(m, n) for m in ("patrol", "rescue", "duel")

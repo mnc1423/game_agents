@@ -3,45 +3,56 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Campfire · Why this choice?</title>
+<link rel="stylesheet" href="/style.css">
 <style>
-*{box-sizing:border-box}
-body{margin:24px auto;width:min(1140px,94%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif}
-header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header{justify-content:space-between;margin-bottom:14px}
-a,header span,#notice,mark{color:#ffc586}
-mark{background:none;font-weight:600}
-h1{font-size:24px}h2{font-size:19px;margin:0 0 6px}h3{font-size:15px;margin:18px 0 4px;color:#a6b9d3}
-small{color:#a6b9d3}
-section{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:16px;margin-bottom:14px;min-width:0;overflow-wrap:anywhere}
-button,select{padding:8px 12px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;max-width:100%}
-button{cursor:pointer}button:hover,:focus-visible{outline:2px solid #ffbf7a}button:disabled{opacity:.5;cursor:default}
-button[aria-pressed=true]{border-color:#ffc586;color:#ffc586}
-#notice{min-height:1.5em;margin:8px 0}
-.fact{display:grid;grid-template-columns:170px 1fr 230px;gap:12px;padding:10px 0;border-top:1px solid #354358;align-items:start}
-.fact p{margin:0;color:#bdcbe0}
+section{margin-bottom:16px}
+#notice{color:var(--gold);margin-bottom:0}#notice:empty{display:none}
+.fact{display:grid;grid-template-columns:190px 1fr 240px;gap:14px;padding:12px 0;border-top:1px solid var(--line);align-items:start;scroll-margin:20px}
+.fact p{margin:0;color:var(--text)}
 .fact small{display:block}
-.clear{color:#94edd0;font-weight:600}.maybe{color:#ffe08a}.none,.close{color:#a6b9d3}.warn{color:#ff9d8a}
+.clear{color:var(--state);font-weight:600}.maybe{color:#ffe08a}.warn{color:var(--warn)}
 ul{margin:4px 0;padding-left:20px}
-@media(max-width:760px){.fact{grid-template-columns:1fr;gap:4px}}
+#legend b{font-weight:600}
+/* The decision as a tree: facts on the left, options on the right. */
+.tree{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 190px minmax(0,1.15fr);gap:70px;align-items:center;margin-top:14px}
+.tree svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tree path{fill:none;stroke:#53658a;stroke-width:1.5}
+.tree path.on{stroke:var(--gold);stroke-width:3}
+.tree path.clear{stroke:var(--state);stroke-width:6}.tree path.maybe{stroke:#ffe08a;stroke-width:4}.tree path.none{opacity:.35}
+.tree path.no{stroke-dasharray:5 6}
+.tree h3{margin:12px 0 6px;font-size:16px}
+.leaf{display:block;width:100%;text-align:left;padding:5px 12px;margin:5px 0;background:var(--inner);border:1px solid var(--line);border-left:4px solid var(--tone,var(--line));border-radius:8px;line-height:1.4;font-size:16px;position:relative}
+.leaf span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;color:var(--soft)}
+.leaf b{font-weight:600}.leaf i{font-style:normal}
+.leaf.on{border-color:var(--gold)}.leaf.on b{color:var(--gold)}
+.leaf .count{float:right;color:var(--state);font-weight:600;margin-left:8px}
+.leaf.no{color:var(--soft);border-style:dashed}
+.core{background:#273449;border:2px solid var(--gold);border-radius:14px;padding:16px 12px;text-align:center;position:relative}
+.core img{image-rendering:pixelated;height:88px;display:block;margin:0 auto 6px}
+.core strong{display:block;font-size:19px}
+.branch{border-left:2px solid var(--line);padding-left:16px;margin:14px 0;position:relative}
+.branch.on{border-color:var(--gold)}
+.branch h3{margin:0 0 4px}
+@media(max-width:900px){.fact{grid-template-columns:1fr;gap:4px}.tree{grid-template-columns:minmax(0,1fr);gap:14px}.tree svg{display:none}}
 </style>
-<header>
-<h1><span>◆</span> Campfire <small>/ Why this choice?</small></h1>
-<nav><a href="/">Campfire</a><a href="/simulation">Simulation</a><a href="/graph">Relationships</a><a href="/knowledge">Knowledge</a><a href="/compare">Compare</a><a href="/scenarios">Scenario Lab</a></nav>
-</header>
+<body>
+<script src="/nav.js"></script>
 <main>
 <section>
-<div class="row" id="actors"></div>
-<p><select id="list" aria-label="Decision"></select></p>
+<div class="row"><div class="row" id="actors"></div><select id="list" aria-label="Decision"></select></div>
 <p id="notice" role="status" aria-live="polite"></p>
 </section>
 <div id="decision"></div>
 </main>
+<script src="/words.js"></script>
 <script>
 const byId = id => document.getElementById(id)
 const names = ['Wizard','Knight','Cleric','Ranger']
-const kinds = {decide:'', aim:'Goal: ', intend:'Plan: ', muster:'Setting out: ', turn:'In a chat: '}
+const intro = {decide:'', aim:'Goal: ', intend:'Plan: ', muster:'Setting out: ', turn:'In a chat: '}
 const pad = n => String(n).padStart(2,'0')
 const time = m => 'Day '+(1+Math.floor(m/1440))+' '+pad(Math.floor(m/60)%24)+':'+pad(m%60)
+// The option without its details.
+const short = (d, key) => (d.choices[key] || key).split(/[,.(]/)[0].trim()
 let decisions = [], shown = 0
 function add(parent, tag, text='', cls='') {
   const e = document.createElement(tag); e.textContent = text; if (cls) e.className = cls
@@ -62,7 +73,7 @@ async function open(actor) {
     decisions = await r.json()
   } catch (error) { decisions = []; byId('notice').textContent = error.message; return }
   byId('list').replaceChildren()
-  decisions.forEach((d,i) => byId('list').add(new Option(time(d.minute)+' · '+kinds[d.kind]+d.choice, i)))
+  decisions.forEach((d,i) => byId('list').add(new Option(time(d.minute)+' · '+intro[d.kind]+short(d,d.choice), i)))
   byId('list').hidden = !decisions.length
   byId('notice').textContent = decisions.length ? '' : 'No decisions by a model are saved for '+actor+' yet. On the Simulation page, turn on “NPCs choose”, pick a model and advance the time.'
   show(0)
@@ -73,33 +84,38 @@ function show(i) {
   root.replaceChildren()
   if (!d) return
   const top = add(root,'section')
-  add(top,'h2',d.actor+' chose: '+(d.choices[d.choice] || d.choice))
+  add(top,'h2',d.actor+' chose: '+short(d,d.choice))
   add(top,'small',time(d.minute)+' · '+d.model)
   add(top,'p','Its reason: '+(d.thought || 'none given'))
   if (d.say) add(top,'p','Said: “'+d.say+'”')
   if (d.odd.length) add(top,'p','Check this: it mentions '+d.odd.join(', ').toLowerCase()+', but nothing it was told does.','warn')
   if (d.unknown?.length) add(top,'p','Check this: it mentions '+d.unknown.join(', ')+', whom it knew nothing about.','warn')
   if (d.heard) add(top,'p','Said so far: '+d.heard)
+  const map = tree(root,d)
   const facts = add(root,'section'), head = add(facts,'div','','row')
   add(head,'h2','What it was told')
   const all = add(head,'button','Test every fact')
-  add(facts,'small','A test asks the model the same thing '+d.tries+' times, then '+d.tries+' times without that fact. The choices it can pick from stay the same. Orange facts are ones its reason mentions.')
+  add(facts,'small','A test asks the model the same thing '+d.tries+' times, then '+d.tries+' times without that fact. The choices it can pick from stay the same. Gold facts are ones its reason mentions.')
   let base = null
   const tests = []
-  for (const group of ['State','Situation','Memory and people']) {
+  for (const [group,[look,about]] of Object.entries(GROUPS)) {
     const parts = d.parts.filter(p => p.group === group)
     if (!parts.length) continue
-    add(facts,'h3',group)
+    const box = add(facts,'div','',look)
+    add(add(box,'h3',group+' '),'small','· '+about)
     for (const part of parts) {
-      const row = add(facts,'div','','fact')
-      add(row, 'div').append(Object.assign(document.createElement(part.mentioned ? 'mark' : 'strong'),{textContent:part.label}))
-      add(row,'p',part.facts.join(' · '))
+      const row = add(box,'div','','fact')
+      map.rows[part.key] = row
+      add(row, 'div').append(Object.assign(document.createElement(part.mentioned ? 'mark' : 'strong'),{textContent:factLabel(part)}))
+      add(row,'p',factText(part.facts))
       const side = add(row,'div'), button = add(side,'button','Test'), out = add(side,'div')
       const test = async () => {
         out.className = ''; out.textContent = 'Asking…'
         try {
           base ??= (await post({id:d.id})).picks
           const r = await post({id:d.id,part:part.key,before:base})
+          map.moved(part.key,r.effect)
+          map.counts(base,d.tries)
           out.className = r.effect
           out.textContent = {clear:'Changed the choice', maybe:'May have mattered', close:'Too close to tell', none:part.urgent ? 'Urgent, but no clear effect' : 'No clear effect'}[r.effect]
           if (r.effect === 'none' && part.urgent) out.className = 'warn'
@@ -122,15 +138,94 @@ function show(i) {
     for (const b of buttons) b.disabled = false
   }
   all.onclick = () => run(tests)
-  const could = add(root,'section')
-  add(could,'h2',d.kind === 'aim' ? 'Goals it could pick' : d.kind === 'intend' ? 'What it could plan' : d.kind === 'muster' ? 'Whether to set out' : 'What it could do')
-  const list = add(could,'ul')
+  const could = add(root,'section'), every = add(could,'details')
+  add(every,'summary','Everything it could choose from, word for word')
+  const list = add(every,'ul')
   for (const [key,text] of Object.entries(d.choices)) add(list,'li').append(Object.assign(document.createElement(key === d.choice ? 'mark' : 'span'),{textContent:text+(key === d.choice ? ' ← chosen' : '')}))
   if (d.blocked.length) {
-    add(could,'h3','Not possible then')
-    const no = add(could,'ul')
+    add(every,'h3','Not possible then')
+    const no = add(every,'ul')
     for (const line of d.blocked) add(no,'li',line)
   }
+}
+// Which branch of the tree an option belongs to.
+function branch(kind, key) {
+  if (kind === 'turn') return /^(invite|accept|later)/.test(key) ? 'Do something together' : 'In the talk'
+  if (kind !== 'decide') return 'Options'
+  const who = names.find(name => key.includes('@'+name))
+  return who ? 'With '+who : 'On their own'
+}
+// What it was told on the left, what it could do on the right. The lines show what the tests find.
+function tree(root, d) {
+  const part = add(root,'section')
+  add(part,'h2','The decision at a glance')
+  const legend = add(part,'small')
+  legend.id = 'legend'
+  legend.innerHTML = '<b style="color:var(--gold)">Gold</b>: the choice, and facts its reason mentions. After a test, thick <b style="color:var(--state)">green</b> lines are facts that changed the choice, <b style="color:#ffe08a">yellow</b> ones may have. The model decides for itself; the tree only draws what it saw and what it picked.'
+  const box = add(part,'div','','tree')
+  const lines = document.createElementNS('http://www.w3.org/2000/svg','svg')
+  box.append(lines)
+  const left = add(box,'div'), core = add(box,'div','','core'), right = add(box,'div')
+  const rows = {}, wires = [], leaves = {}
+  const wire = (from,to,look) => {
+    const path = document.createElementNS('http://www.w3.org/2000/svg','path')
+    path.setAttribute('class',look)
+    lines.append(path)
+    wires.push([from,to,path])
+    return path
+  }
+  Object.assign(add(core,'img'),{src:'/art/'+d.actor.toLowerCase()+'.png',alt:''})
+  add(core,'strong',d.actor)
+  add(core,'small',time(d.minute))
+  const facts = {}
+  for (const [group,[look]] of Object.entries(GROUPS)) {
+    const parts = d.parts.filter(p => p.group === group)
+    if (!parts.length) continue
+    const side = add(left,'div','',look)
+    add(side,'h3',group)
+    for (const p of parts) {
+      const leaf = add(side,'button','','leaf'+(p.mentioned ? ' on' : ''))
+      add(leaf,'b',factLabel(p))
+      add(leaf,'span',factText(p.facts))
+      leaf.title = factText(p.facts)
+      leaf.onclick = () => rows[p.key].scrollIntoView({behavior:'smooth',block:'center'})
+      facts[p.key] = wire(leaf,core,p.mentioned ? 'on' : '')
+    }
+  }
+  const groups = {}
+  for (const key of Object.keys(d.choices)) (groups[branch(d.kind,key)] ??= []).push(key)
+  // The chosen branch, and in it the choice, come first.
+  const first = branch(d.kind,d.choice)
+  for (const name of Object.keys(groups).sort((a,b) => (b === first)-(a === first))) {
+    const side = add(right,'div','','branch'+(name === first ? ' on' : ''))
+    add(side,'h3',name)
+    wire(core,side,name === first ? 'on' : '')
+    for (const key of groups[name].sort((a,b) => (b === d.choice)-(a === d.choice))) {
+      const leaf = add(side,'div','','leaf'+(key === d.choice ? ' on' : ''))
+      leaves[key] = add(leaf,'b','','count')
+      leaf.append(Object.assign(document.createElement(key === d.choice ? 'b' : 'i'),{textContent:short(d,key)}))
+      if (key === d.choice) leaf.append(' ← chosen')
+      leaf.title = d.choices[key]
+    }
+  }
+  if (d.blocked.length) {
+    const side = add(right,'div','','branch')
+    add(side,'h3','Not possible then')
+    wire(core,side,'no')
+    for (const line of d.blocked) add(side,'div',line,'leaf no')
+  }
+  const draw = () => {
+    const at = box.getBoundingClientRect()
+    for (const [from,to,path] of wires) {
+      const a = from.getBoundingClientRect(), b = to.getBoundingClientRect()
+      const x1 = a.right-at.left, x2 = b.left-at.left, y1 = a.top+a.height/2-at.top, y2 = b.top+(to === core ? b.height/2 : 14)-at.top, bend = (x2-x1)*.55
+      path.setAttribute('d','M'+x1+' '+y1+' C'+(x1+bend)+' '+y1+' '+(x2-bend)+' '+y2+' '+x2+' '+y2)
+    }
+  }
+  new ResizeObserver(draw).observe(box)
+  return {rows,
+    moved:(key,effect) => facts[key].setAttribute('class',{clear:'clear',maybe:'maybe'}[effect] || 'none'),
+    counts:(picks,tries) => { for (const key in leaves) leaves[key].textContent = picks[key] ? picks[key]+' of '+tries : '' }}
 }
 for (const name of names) add(byId('actors'),'button',name).onclick = () => open(name)
 byId('list').onchange = () => show(byId('list').value)

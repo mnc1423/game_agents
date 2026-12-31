@@ -1,11 +1,9 @@
-import json
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
 
-from models.check_model import decide
 from models.model_catalog import discover, runner
 
 
@@ -32,17 +30,3 @@ class CatalogTests(unittest.TestCase):
                 {model.path.name for model in discover().values()},
                 {"good.gguf", "part-00001-of-00002.gguf"},
             )
-
-    @patch("models.check_model.urlopen")
-    def test_gguf_schema_and_token(self, mock):
-        answer = {"action": "join", "line": "Ready?", "knight": "Lead on."}
-        mock.return_value.__enter__.return_value.read.return_value = json.dumps(
-            {"choices": [{"message": {"content": json.dumps(answer)}}]})
-        result = decide("campfire", "fully rested", token="example",
-                        base="http://127.0.0.1:12345/v1")
-        request = mock.call_args.args[0]
-        body = json.loads(request.data)
-        self.assertEqual(request.get_header("Authorization"), "Bearer example")
-        self.assertEqual(body["response_format"]["type"], "json_schema")
-        self.assertNotIn("structured_outputs", body)
-        self.assertEqual(result["line"], "Ready?")

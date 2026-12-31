@@ -119,6 +119,12 @@ class Asked:
         return list(found.values())
 
 
+def now(db, actor, said=""):
+    """What a model would be told at this moment. "mentioned" marks what the reason they gave last brings up."""
+    _, opening = agent.notes(db, actor)
+    return Asked(opening, "").parts(said)
+
+
 def described(row):
     number, minute, actor, kind, asked, result = row
     asked, result = json.loads(asked), json.loads(result)

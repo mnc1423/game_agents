@@ -1,53 +1,51 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Campfire · Scenario Lab</title>
+<link rel="stylesheet" href="/style.css">
 <style>
-*{box-sizing:border-box}body{margin:0 auto;padding:28px 0 55px;width:min(1180px,94%);font:15px/1.5 system-ui,sans-serif;background:#10151e;color:#f5f2ea}
-h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:-.7px}h2{font-size:21px;margin:8px 0}a{color:#ffc386;text-underline-offset:4px}
-header,nav,.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-header{margin-bottom:24px}small,.tag{font:600 12px monospace;letter-spacing:1px;color:#a8bad2}
-button,input,select{font:inherit;color:inherit;background:#242f41;border:1px solid #42536b;border-radius:8px;padding:9px 12px;min-width:0}
-button,select{cursor:pointer}button:hover{background:#36465c}
-input[type=checkbox]{accent-color:#ffb565;width:18px;height:18px}
-button:disabled{opacity:.5}#all,#run{background:#ffb565;color:#201914;font-weight:bold;border:0}
-section,aside{background:#1b2331;border:1px solid #334053;border-radius:14px;padding:20px;min-width:0}
-p{color:#b8c6d9;font-size:14px}.pass{color:#93ebc2}.fail,#error{color:#ff918a}.custom,.tag{color:#ffc384}
-#summary{font-size:24px;font-weight:bold}nav{margin:18px 0;justify-content:start;gap:6px}nav button{font-size:14px;border-color:transparent;padding:8px 11px}
+p{margin:0}h2{margin:8px 0}
+.row,footer{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.tag{font-size:15px;font-weight:600}
+input,select{min-width:0}
+#all,#run{background:#ffb565;color:#201914;font-weight:bold;border:0}
+aside{background:var(--card);border:1px solid var(--line);border-radius:14px;min-width:0}
+.pass{color:var(--state)}.fail,#error{color:var(--warn)}.custom,.tag{color:var(--gold)}
+#summary{font-size:24px;font-weight:bold}#groups{margin:18px 0}#groups .row{justify-content:start;gap:6px;margin:8px 0;border-left:4px solid var(--tone,var(--line));padding-left:12px}#groups strong{color:var(--tone,var(--soft));width:100%}#groups button{padding:5px 10px}
 [aria-pressed=true]{border-color:#ffbc79;color:#ffbc79;background:#382d29}
 main{display:grid;grid-template-columns:300px 1fr 1fr;gap:14px;align-items:start}
 aside{padding:12px}#search{width:100%;margin-bottom:7px}#list{max-height:445px;overflow:auto;scrollbar-color:#586d86 #172030}
-#list button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;margin:3px 0;padding:9px;background:transparent;border-color:transparent;font-size:14px}
+#list button{display:flex;align-items:center;gap:10px;text-align:left;width:100%;margin:3px 0;padding:7px 9px;background:transparent;border-color:transparent}
 #list button[aria-current=true]{background:#323e52;color:white}#list button:hover{border-color:#52617c}
 #fields{margin:18px 0}#fields label{display:flex;align-items:center;justify-content:space-between;gap:5px;margin-top:11px}#fields select{max-width:54%}
 #fields input[type=number]{width:85px}#run{flex:1}#results{margin:20px 0}
-table{width:100%;border-collapse:collapse;font-size:14px}td,th{text-align:left;padding:12px 3px;border-bottom:1px solid #364459;overflow-wrap:anywhere}th{color:#b4c2d6;font-size:12px}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px 3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{color:var(--soft);font-size:15px}
 td:first-child{white-space:nowrap;padding-right:12px}
-#live{display:block;margin-top:16px}#live[hidden]{display:none}footer{margin-top:18px}
+footer{margin-top:18px}
 @media(max-width:950px){main{grid-template-columns:1fr 1fr}aside{grid-column:1/-1}#list{max-height:150px}}
-@media(max-width:650px){main{grid-template-columns:1fr}section{padding:14px}nav button{font-size:13px}h1{font-size:21px}}
+@media(max-width:650px){main{grid-template-columns:1fr}section{padding:14px}}
 #speech{margin-top:14px}#speech[hidden]{display:none}#ask{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}#ask input{flex:2 1 260px}#ask select{flex:1 1 200px}
-#ask button{background:#94f6d0;color:#14231d;font-weight:bold;border:0}#lines{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+#ask button{background:var(--state);color:#14231d;font-weight:bold;border:0}#lines{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 #lines article{background:#161e2b;border-radius:10px;padding:16px;min-width:0}#lines q{display:block;font-size:18px;margin:8px 0 12px;color:#fff}
-#lines dl{margin:10px 0 0;font-size:14px;display:grid;grid-template-columns:90px 1fr;gap:6px 10px}#lines dt{color:#a8bad2}#lines dd{margin:0}#lines summary{cursor:pointer;color:#ffc386;font-size:14px}
-#lines .new{color:#94f6d0}@media(max-width:650px){#lines{grid-template-columns:1fr}}
-#report:not(:empty){margin:14px 0;padding:14px 18px;background:#1b2331;border:1px solid #42536b;border-radius:12px}
-#report div{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin:6px 0}
+#lines dl{margin:10px 0 0;display:grid;grid-template-columns:90px 1fr;gap:6px 10px}#lines dt{color:var(--soft)}#lines dd{margin:0}#lines summary{cursor:pointer;color:var(--gold)}
+#lines .new{color:var(--state)}@media(max-width:650px){#lines{grid-template-columns:1fr}}
+#report:not(:empty){margin:14px 0;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+#report div{display:flex;flex-wrap:wrap;gap:6px 18px;margin:6px 0}
 </style>
-<header><h1><span class="custom">◆</span> Campfire <small> / SCENARIO LAB</small></h1><a href="/graph" style="color:#94f6d0">Relationships →</a><a href="/">Live dialogue →</a><a href="/simulation" style="color:#94f6d0">Simulation</a><a href="/knowledge" style="color:#94f6d0">Knowledge</a><a href="/why" style="color:#94f6d0">Why?</a><a href="/compare" style="color:#94f6d0">Compare</a></header>
+<body>
+<script src="/nav.js"></script>
 <section class="row"><div><div id="summary" aria-live="polite">Loading checks…</div><p id="scope"></p></div>
 <div class="row"><label><input type="checkbox" id="failed"> Failures only</label><button id="all">Run all checks</button></div></section>
 <div id="report" role="status" aria-live="polite"></div>
 <div id="error" role="alert"></div>
-<nav aria-label="Scenario groups"></nav>
+<div id="groups" role="group" aria-label="Scenario groups"></div>
 <main>
 <aside><input type="search" id="search" placeholder="Search this group" aria-label="Find preset"><div id="list"></div></aside>
 <section><div class="tag" id="kind"></div><h2 id="name"></h2><p id="hint"></p>
 <form><div id="fields"></div><div class="row"><button id="reset" type="button">Reset</button><button id="run">Run case →</button></div></form>
 </section>
-<section aria-live="polite"><small>OUTCOME</small><h2 id="status"></h2><div id="results"></div><p id="detail"></p>
-<a id="live" hidden>Open in live dialogue →</a></section>
+<section aria-live="polite"><small>Outcome</small><h2 id="status"></h2><div id="results"></div><p id="detail"></p></section>
 </main>
-<section id="speech" hidden><small>WHAT THEY SAY</small>
+<section id="speech" hidden><h2>What they say</h2>
 <p>A local model speaks for this NPC twice, using only what the NPC knows in each case. <b>Hear both</b> asks your question after the scores have decided. <b>Let the model decide</b> gives it the possible actions and lets it choose for itself.</p>
 <form id="ask"><input id="question" maxlength="200" required aria-label="Question" value="How are you, and what are you up to?" list="ideas">
 <datalist id="ideas"><option>How are you, and what are you up to?<option>Where is Knight?<option>Has anyone hurt you lately?<option>What do you think of Knight?<option>Who do you trust?<option>Will you come on a quest with me?</datalist>
@@ -90,6 +88,12 @@ const hints={
 }
 const labels={observed:'Scout noticed fatigue',present:'Knight present',bond:'Scout’s bond',rested:'Break honored',followup:'Willing follow-up',together:'Same location',accept:'Accept social offer',rest:'Rested',practice:'Ward practice',other:'Other person',noticed:'Noticed them go',hours:'Hours since',timing:'Other person is',event:'What happened',days:'Days ago',source:'How they know',doing:'Other person is doing',asked:'Last time they spoke',condition:'Other person is',before:'Help before',weather:'Weather',place:'NPC is at',food:'Camp food',hurt:'Someone hurt',told:'What they were told',who:'Who is sick',medicine:'Doses they carry',looked:'Already looked',pact:'Agreement',learned:'What they know',danger:'Danger',guest:'What is new',tiding:'What is new',step:'Goal',between:'Between them',coins:'Coins'}
 const prototypes=['Negotiation','Reconciliation','Companions','Growth','Guild life','Loop guard']
+// What each group changes: how they are, what is around them, or what they remember.
+const KINDS=[
+['State','state',['State awareness','Sickness','Fear','Grief and anger','Personal goals']],
+['Situation','situation',['Situation awareness','Storm','Town','Missing person','Food shortage','Theft','Attack','Visitors and jobs','Festival and bad news','Quests',"Others' plans"]],
+['Memory and people','memory',['Memory','Talking','Helping','Favorite company','Keeping away','Apologies','Errands and debts']],
+['Older rule prototypes, without the real agent','',['Party votes',...prototypes]]]
 const talks=Object.keys(hints).filter(name=>name!=='Party votes'&&!prototypes.includes(name))
 let data,group,index=0,version=0
 const cases=()=>data[group].cases
@@ -98,7 +102,6 @@ function node(tag,text,cls=''){
 }
 function show(r,values){
  $('results').replaceChildren()
- $('live').hidden=true
  $('detail').textContent=''
  if(!r){$('status').textContent='Inputs changed';$('status').className='custom';$('detail').textContent='Run this case to see the new result.';return}
  const graded=r.passed!==null
@@ -115,7 +118,6 @@ function show(r,values){
  $('detail').textContent=graded?'Compared against a saved expectation.':'No preset matches these inputs. The suite totals are unchanged.'
  if(group==='Party votes'){
   $('detail').textContent+=' Party decision: '+(Object.values(r.actual).includes('rest')?'stay at camp.':'leave together.')
-  $('live').hidden=false;$('live').href='/#mission='+values[0]+'&fatigue='+values[1]
  }
 }
 function list(){
@@ -133,7 +135,7 @@ function list(){
 function select(i){
  version++;quiet();$('chat').hidden=!['Talking','Helping','Apologies'].includes(group);$('chat').textContent=group==='Helping'?'Let them offer help':group==='Apologies'?'Let them apologize':'Let them talk';$('speech').hidden=!talks.includes(group);index=i;list()
  const c=cases()[i],g=Object.keys(data).indexOf(group)
- $('kind').textContent=prototypes.includes(group)?'PROTOTYPE RULES':g?'REAL AGENT · THROWAWAY SAVE':'LIVE DECISION RULES'
+ $('kind').textContent=prototypes.includes(group)?'Prototype rules':g?'Real agent · throwaway save':'Old vote rules'
  $('name').textContent=c.name;$('hint').textContent=hints[group]
  $('fields').replaceChildren()
  Object.entries(data[group].fields).forEach(([key,spec],j)=>{
@@ -154,10 +156,14 @@ function select(i){
 }
 function tab(k,i=0){
  group=k;$('search').value='';$('list').scrollTop=0
- const nav=document.querySelector('nav');nav.replaceChildren()
- for(const [name,g] of Object.entries(data)){
-  const b=node('button',name+' · '+g.cases.length)
-  b.setAttribute('aria-pressed',String(name===k));b.onclick=()=>tab(name);nav.append(b)
+ const box=$('groups');box.replaceChildren()
+ for(const [title,look,names] of KINDS){
+  const row=node('div','','row '+look);row.append(node('strong',title))
+  for(const name of names){
+   const b=node('button',name+' · '+data[name].cases.length)
+   b.setAttribute('aria-pressed',String(name===k));b.onclick=()=>tab(name);row.append(b)
+  }
+  box.append(row)
  }
  select(i)
 }
@@ -251,7 +257,7 @@ async function talk(decide,chat=false){
   }
   r.sides.forEach((side,i)=>{
    const card=node('article',''),facts=node('dl',''),more=node('details','')
-   card.append(node('small',side.title.toUpperCase()),node('q',side.line||side.say||'…'))
+   card.append(node('small',side.title),node('q',side.line||side.say||'…'))
    if(decide)card.insertBefore(node('h2',({tend:'offer to treat wounds',feed:'offer to cook',buy:'offer to buy a meal'}[side.kind]||side.kind||'wait')+' · '+side.place),card.lastChild),card.append(node('p','Why: '+side.thought))
    if(side.unknown.length)card.append(node('p','Brought up '+side.unknown.join(' and ')+' without knowing anything about them.','fail'))
    for(const [name,items] of Object.entries(side.layers)){

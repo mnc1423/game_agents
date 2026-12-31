@@ -3,35 +3,24 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Campfire · Compare two runs</title>
+<link rel="stylesheet" href="/style.css">
 <style>
-*{box-sizing:border-box}
-body{margin:24px auto;width:min(1140px,94%);background:#10151e;color:#edf1f8;font:15px/1.5 system-ui,sans-serif}
-header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-header{justify-content:space-between;margin-bottom:14px}
-a,header span,#notice{color:#ffc586}
-h1{font-size:24px}h2{font-size:19px;margin:0 0 6px}
-small,th{color:#a6b9d3}
-section{background:#1b2331;border:1px solid #354358;border-radius:15px;padding:16px;margin-bottom:14px;min-width:0;overflow-wrap:anywhere}
-button,select,input[type=number]{padding:8px 12px;border:1px solid #445672;border-radius:8px;background:#273449;color:inherit;font:inherit;max-width:100%}
-button{cursor:pointer}button:hover,:focus-visible{outline:2px solid #ffbf7a}button:disabled{opacity:.5;cursor:default}
-p{margin:8px 0;color:#bdcbe0}
-#notice{min-height:1.5em}
-.sides{display:grid;grid-template-columns:120px 1fr 1fr;gap:12px;padding:10px 0;border-top:1px solid #354358}
+section{margin-bottom:16px}
+#notice{min-height:1.5em;color:var(--gold)}
+.sides{display:grid;grid-template-columns:120px 1fr 1fr;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .sides small{display:block}
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%}
-th,td{text-align:left;padding:6px 10px 6px 0;border-top:1px solid #354358}
+th,td{text-align:left;padding:6px 10px 6px 0;border-top:1px solid var(--line)}
 td:nth-child(n+3),th:nth-child(n+3){text-align:right;font-variant-numeric:tabular-nums}
 ul{margin:4px 0;padding-left:20px}
-[hidden]{display:none!important}
 @media(max-width:760px){.sides{grid-template-columns:1fr;gap:4px}}
 </style>
-<header>
-<h1><span>◆</span> Campfire <small>/ Compare two runs</small></h1>
-<nav><a href="/">Campfire</a><a href="/simulation">Simulation</a><a href="/graph">Relationships</a><a href="/knowledge">Knowledge</a><a href="/why">Why?</a><a href="/scenarios">Scenario Lab</a></nav>
-</header>
+<body>
+<script src="/nav.js"></script>
 <main>
 <section>
+<h2>Compare two runs</h2>
 <p>Plays two copies of your save, the second with one difference. Scores decide in both, without a model. Your save does not change.</p>
 <form class="row" id="form">
 <select id="change" aria-label="What is different"></select>

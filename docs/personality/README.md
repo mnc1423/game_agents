@@ -6,7 +6,7 @@
 
 A Cleric can care deeply about injured travelers and still distrust the Knight who betrayed them. **Compassion** describes the Cleric’s general priorities. **Trust** describes how the Cleric feels about one particular partner. **Anger** describes how the Cleric feels right now.
 
-The six editor tabs group fields by subject. The layers below explain how those fields change and what persists. All saved values survive a restart.
+The fields are grouped by subject. The layers below explain how those fields change and what persists. All saved values survive a restart.
 
 | Layer | Fields | How they change |
 |---|---|---|
@@ -17,11 +17,11 @@ The six editor tabs group fields by subject. The layers below explain how those 
 
 Recovery rounds each step to at least one point and stops at normal. Normal uses catalog defaults. Each point above or below 50 in optimism shifts mood and happiness by 0.3 and hope by 0.4. Courage shifts confidence by 0.3 per point from 50.
 
-Three net failures teach +2 caution and three net successes teach −2. The hidden harm counter adds one per betrayal and subtracts one per rescue. At +3 it teaches +2 caution and −2 forgivingness. At −3 it does the reverse. Each counter resets when it teaches. The editor shows core and learned amounts for changed traits.
+Three net failures teach +2 caution and three net successes teach −2. The hidden harm counter adds one per betrayal and subtracts one per rescue. At +3 it teaches +2 caution and −2 forgivingness. At −3 it does the reverse. Each counter resets when it teaches.
 
 ### Example of a betrayal
 
-With a fresh profile, select **Cleric → Knight** and record **Betrayed by Knight**. This saves an event immediately.
+This is what happens to a fresh Cleric when the Knight betrays them.
 
 | Value | Before | After | Layer |
 |---|---:|---:|---|
@@ -30,7 +30,7 @@ With a fresh profile, select **Cleric → Knight** and record **Betrayed by Knig
 | Cleric’s trust in Knight | 50 | 20 | Relationships |
 | Knight’s trust in Cleric | 50 | 50 | Reverse relationship |
 
-At the default forgivingness of 50, **Accept apology** then raises the Cleric’s trust to 25 and lowers resentment from 30 to 15. The journal keeps the original betrayal. Each betrayal accepts one apology. Further apologies change nothing until there is a new grievance. Raising resentment in the editor also opens one.
+At the default forgivingness of 50, accepting an apology then raises the Cleric’s trust to 25 and lowers resentment from 30 to 15. The journal keeps the original betrayal. Each betrayal accepts one apology. Further apologies change nothing until there is a new grievance.
 
 ## Starting profiles
 
@@ -45,21 +45,21 @@ These are the values assigned when a character is first created. Editing a saved
 
 ## Attribute reference
 
-The [relationship editor](http://127.0.0.1:8765/graph) has **43 numeric fields per character**, **9 per directed relationship** and **3 text fields per character**. Each slider runs from 0 to 100. A higher value means more of the named quality, including drawbacks such as pain. The tables describe what happens when you raise one value while holding the others constant.
+The save has **43 numeric fields per character**, **9 per directed relationship** and **3 text fields per character**. Each number runs from 0 to 100. A higher value means more of the named quality, including drawbacks such as pain. The tables describe what happens when you raise one value while holding the others constant.
 
 [Personality](#personality) · [Emotions](#emotions) · [Mental state](#mental-state) · [Physical state](#physical-state) · [Interests](#interests) · [Relationships](#relationships)
 
 ### Reading a vote
 
-Live votes with a margin from −5 to +5 can gain or lose up to 5 points from impulse. The save, pair, mission, voter’s numeric traits and bonds toward the partner determine the roll. Changing fatigue or restarting never rerolls it. Scenario Lab is roll-free.
+These older votes are only used by **Party votes** in the Scenario Lab. Votes with a margin from −5 to +5 can gain or lose up to 5 points from impulse. The save, pair, mission, voter’s numeric traits and bonds toward the partner determine the roll. Changing fatigue or restarting never rerolls it. Scenario Lab is roll-free.
 
-Each character starts with 65 points, adds the mission trait, then subtracts caution and the highest fatigue value among both characters and the test slider. The backend adds the remaining personal and relationship adjustments. A total of **zero or more** means join, subject to the physical limits below. Small edits may leave the score unchanged because the backend rounds groups of adjustments.
+Each character starts with 65 points, adds the mission trait, then subtracts caution and the highest fatigue value among both characters and the test input. The backend adds the remaining personal and relationship adjustments. A total of **zero or more** means join, subject to the physical limits below. Small edits may leave the score unchanged because the backend rounds groups of adjustments.
 
 For example, at 50 fatigue with original profiles, Wizard scores 65 + 10 duty − 30 caution − 50 fatigue = **−5** on Forest patrol. Switching to Lost child replaces 10 duty with 36 compassion, bringing her to **+21**.
 
 ### Personality
 
-These traits describe how a character usually approaches decisions. The first four mission and risk traits have character-specific starting values. Other personality sliders start at 50.
+These traits describe how a character usually approaches decisions. The first four mission and risk traits have character-specific starting values. Other personality traits start at 50.
 
 | Attribute | Meaning | Effect of a higher value |
 |---|---|---|
@@ -111,7 +111,7 @@ These fields describe current self-belief and capacity to cope. Stress starts at
 
 ### Physical state
 
-Health and energy start at 100. The other physical fields start at 0. The relationship editor’s **Rest at camp** affects only the selected character. Its effects below are separate from simulation activities.
+Health and energy start at 100. The other physical fields start at 0. The table below is about the older votes and events, not about simulation activities.
 
 In the simulation, an hour of awake rest removes 8 fatigue, 2 stress and 1 pain and restores 6 energy and 2 health. Eight hours of sleep removes 100 sleepiness, 80 fatigue, 15 stress and 10 pain and restores 80 energy and 20 health. Sleepiness rises 4 each waking hour. At 85 or more it costs 2 energy and 2 mood per waking hour. Driven or anxious characters may stay up later.
 
@@ -126,7 +126,7 @@ In the simulation, an hour of awake rest removes 8 fatigue, 2 stress and 1 pain 
 
 ### Interests
 
-These sliders describe what the character enjoys or values. All six start at 50. The three optional text fields start empty and accept up to 120 characters each.
+These numbers describe what the character enjoys or values. All six start at 50. The three optional text fields start empty and accept up to 120 characters each.
 
 | Attribute | Meaning | Current use |
 |---|---|---|
@@ -156,8 +156,6 @@ Each value belongs to one direction. **Wizard → Knight** describes Wizard’s 
 | Dependence | Reliance on the partner’s support | Raises willingness to accompany them, especially with low independence. |
 | Familiarity | Experience interacting with this partner | Raises willingness slightly. Each recorded experience adds one point. |
 
-### How dialogue uses attributes
+### Where the code is
 
-The backend decides the votes before asking the selected model to speak. Each refusal records its cause, such as fatigue, relationship or caution, and the prompt asks the character to give that reason. The prompt includes mood, confidence, trust and resentment, plus up to five other numeric attributes that differ most from their catalog defaults. It also includes nonempty ambitions, likes and dislikes. A dialogue cue may influence wording without appearing explicitly in a reply.
-
-See [attributes.py](../../characters/attributes.py) for defaults and weights, [personalities.py](../../characters/personalities.py) for the base vote, [world.py](../../world.py) for saved state and event effects, and [check_model.py](../../models/check_model.py) for dialogue generation.
+See [attributes.py](../../characters/attributes.py) for defaults and weights, [personalities.py](../../characters/personalities.py) for the base vote, and [world.py](../../world.py) for saved state and event effects.
