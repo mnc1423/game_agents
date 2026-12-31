@@ -11,7 +11,7 @@ from actions import questing
 from actions import celebrating, market, scarcity, watching, weather
 from . import absence, attack, celebrations, goals, plans, quests, shortage, theft, visitors
 from .events import Event, Observation, phrase
-from .memory import DAY, PASSING, ago, episodes, memory_text
+from .memory import DAY, ago, episodes, memory_text
 from .perception import move, save, tell
 
 GOAL_WORDS = "my goal|spell|record|by heart|every part|great stone|save up|saved up|stock"

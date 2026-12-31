@@ -153,6 +153,10 @@ def run(path, data, mind=None):
         return result
 
 
+SIM = ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves", "/sim/compare")
+PAGES = ("/simulation", "/compare", "/knowledge", "/why", "/graph", "/scenarios")
+
+
 class Handler(BaseHTTPRequestHandler):
     def reply(self, data, status=200, mime=None):
         page = isinstance(data, bytes)
@@ -164,6 +168,13 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def body(self, limit):
+        """The JSON that came with the request."""
+        size = int(self.headers.get("Content-Length", 0))
+        if not 0 < size <= limit:
+            raise ValueError
+        return json.loads(self.rfile.read(size))
+
     def do_GET(self):
         if art := re.fullmatch(r"/art/([a-z0-9-]+)\.png", self.path):
             folder = PAGE.parent.with_name("art")
@@ -173,17 +184,11 @@ class Handler(BaseHTTPRequestHandler):
             return self.reply(image.read_bytes(), mime="image/png")
         if self.path in ("/scene.js", "/effects.js", "/places.js", "/stage.js", "/words.js"):
             return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
-        if self.path == "/simulation":
-            return self.reply(PAGE.with_name("simulation.html").read_bytes())
+        if self.path in PAGES:
+            return self.reply(PAGE.with_name(self.path[1:]+".html").read_bytes())
         if self.path == "/sim":
             with closing(sqlite3.connect(world.DB)) as db:
                 return self.reply(activities.overview(db))
-        if self.path == "/compare":
-            return self.reply(PAGE.with_name("compare.html").read_bytes())
-        if self.path == "/knowledge":
-            return self.reply(PAGE.with_name("knowledge.html").read_bytes())
-        if self.path == "/why":
-            return self.reply(PAGE.with_name("why.html").read_bytes())
         if self.path.startswith("/why/") and self.path[5:] in world.PROFILES:
             with closing(sqlite3.connect(world.DB)) as db:
                 return self.reply(why.recent(db, self.path[5:]))
@@ -191,12 +196,8 @@ class Handler(BaseHTTPRequestHandler):
             with closing(sqlite3.connect(world.DB)) as db:
                 db.execute("BEGIN")
                 return self.reply(mindmap.everything(db))
-        if self.path == "/graph":
-            return self.reply(PAGE.with_name("graph.html").read_bytes())
         if self.path == "/world":
             return self.reply(world.snapshot())
-        if self.path == "/scenarios":
-            return self.reply(PAGE.with_name("scenarios.html").read_bytes())
         if self.path == "/suite":
             return self.reply(suite())
         if self.path == "/":
@@ -214,10 +215,7 @@ class Handler(BaseHTTPRequestHandler):
     def speak(self):
         db = None
         try:
-            size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 2048:
-                raise ValueError
-            data = json.loads(self.rfile.read(size))
+            data = self.body(2048)
             group, values = data["group"], data["values"]
             chatting = data.get("talk") is True
             if chatting:
@@ -285,10 +283,7 @@ class Handler(BaseHTTPRequestHandler):
     def ask(self):
         """One character of the saved game answers a question from their own notes. Nothing is saved."""
         try:
-            size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 2048:
-                raise ValueError
-            data = json.loads(self.rfile.read(size))
+            data = self.body(2048)
             actor, question = data["actor"], data["question"]
             if actor not in world.PROFILES or not isinstance(question, str) or not 1 <= len(question.strip()) <= 200:
                 raise ValueError
@@ -319,10 +314,7 @@ class Handler(BaseHTTPRequestHandler):
     def why(self):
         """Ask the model a saved question again, with or without one fact. Nothing is saved."""
         try:
-            size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 4096:
-                raise ValueError
-            data = json.loads(self.rfile.read(size))
+            data = self.body(4096)
             number, part, before = data["id"], data.get("part"), data.get("before")
             if type(number) is not int or not isinstance(part, str | None):
                 raise ValueError
@@ -350,68 +342,55 @@ class Handler(BaseHTTPRequestHandler):
             lock.release()
         self.reply(dict(picks=picks) | (why.verdict(choice, before, picks) if part is not None else {}))
 
-    def do_POST(self):
-        if self.path == "/why/test" and self.headers.get("Content-Type") == "application/json":
-            return self.why()
-        if self.path in ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves", "/sim/compare"):
-            try:
-                size = int(self.headers.get("Content-Length", 0))
-                if self.headers.get("Content-Type") != "application/json" or not 0 < size <= 4096:
-                    raise ValueError
-                data = json.loads(self.rfile.read(size))
-                if not isinstance(data, dict):
-                    raise ValueError
-            except ValueError:
-                return self.reply({"error": "Expected a JSON object up to 4096 bytes."}, 400)
-            try:
-                return self.reply(simulate(self.path, data))
-            except ValueError as exc:
-                return self.reply({"error": str(exc)}, 400)
-        if self.path == "/unload" and self.headers.get("Content-Type") == "application/json":
-            if not lock.acquire(False):
-                return self.reply({"error": "Wait for the current reply before unloading."}, 409)
-            try:
-                runner.stop()
-                return self.reply({"unloaded": True})
-            finally:
-                lock.release()
-        if self.path in ("/world", "/votes") and self.headers.get("Content-Type") == "application/json":
-            try:
-                size = int(self.headers.get("Content-Length", 0))
-                if not 0 < size <= 4096:
-                    raise ValueError
-                data = json.loads(self.rfile.read(size))
-                if self.path == "/world":
-                    return self.reply(world.snapshot(change=data))
-                fatigue = data["fatigue"]
-                if type(fatigue) is not int or not 0 <= fatigue <= 100:
-                    raise ValueError
-                state = world.snapshot()
-                return self.reply(world.votes(state, fatigue, data["mission"], data["actor"], data["target"], seed=state["seed"]))
-            except world.StaleState:
-                return self.reply({"error": "World changed. Reload before editing."}, 409)
-            except (ValueError, KeyError, TypeError):
-                return self.reply({"error": "Invalid character, action or value."}, 400)
-        if self.path == "/preview" and self.headers.get("Content-Type") == "application/json":
-            try:
-                size = int(self.headers.get("Content-Length", 0))
-                if not 0 < size <= 512:
-                    raise ValueError
-                data = json.loads(self.rfile.read(size))
-                return self.reply(evaluate(data["group"], data["values"]))
-            except (ValueError, KeyError, TypeError):
-                return self.reply({"error": "Invalid preview inputs"}, 400)
-        if self.path == "/speak" and self.headers.get("Content-Type") == "application/json":
-            return self.speak()
-        if self.path == "/ask" and self.headers.get("Content-Type") == "application/json":
-            return self.ask()
-        if self.path != "/decide" or self.headers.get("Content-Type") != "application/json":
-            return self.send_error(400)
+    def sim(self):
         try:
-            size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= 512:
+            if self.headers.get("Content-Type") != "application/json" or not isinstance(data := self.body(4096), dict):
                 raise ValueError
-            data = json.loads(self.rfile.read(size))
+        except ValueError:
+            return self.reply({"error": "Expected a JSON object up to 4096 bytes."}, 400)
+        try:
+            self.reply(simulate(self.path, data))
+        except ValueError as exc:
+            self.reply({"error": str(exc)}, 400)
+
+    def unload(self):
+        if not lock.acquire(False):
+            return self.reply({"error": "Wait for the current reply before unloading."}, 409)
+        try:
+            runner.stop()
+            self.reply({"unloaded": True})
+        finally:
+            lock.release()
+
+    def world(self):
+        self.changed(lambda data: world.snapshot(change=data))
+
+    def votes(self):
+        def count(data):
+            if type(data["fatigue"]) is not int or not 0 <= data["fatigue"] <= 100:
+                raise ValueError
+            state = world.snapshot()
+            return world.votes(state, data["fatigue"], data["mission"], data["actor"], data["target"], seed=state["seed"])
+        self.changed(count)
+
+    def changed(self, work):
+        try:
+            self.reply(work(self.body(4096)))
+        except world.StaleState:
+            self.reply({"error": "World changed. Reload before editing."}, 409)
+        except (ValueError, KeyError, TypeError):
+            self.reply({"error": "Invalid character, action or value."}, 400)
+
+    def preview(self):
+        try:
+            data = self.body(512)
+            self.reply(evaluate(data["group"], data["values"]))
+        except (ValueError, KeyError, TypeError):
+            self.reply({"error": "Invalid preview inputs"}, 400)
+
+    def decide(self):
+        try:
+            data = self.body(512)
             fatigue = data["fatigue"]
             mission = data.get("mission", "patrol")
             if mission not in MISSIONS:
@@ -457,6 +436,15 @@ class Handler(BaseHTTPRequestHandler):
         finally:
             lock.release()
         self.reply(result)
+
+    POSTS = {"/why/test": why, "/unload": unload, "/world": world, "/votes": votes, "/preview": preview, "/speak": speak, "/ask": ask, "/decide": decide}
+
+    def do_POST(self):
+        if self.path in SIM:
+            return self.sim()
+        if self.path not in self.POSTS or self.headers.get("Content-Type") != "application/json":
+            return self.send_error(400)
+        self.POSTS[self.path](self)
 
 
 if __name__ == "__main__":

@@ -7,9 +7,9 @@ from pathlib import Path
 
 import mindmap
 import world
-from actions import food, market, money
+from actions import food, market
 from characters.speech import context
-from lab.awareness import NAMES, START, change, stage
+from lab.awareness import START, change, stage
 from models import agent
 from simulation import activities as sim, happenings, social
 from simulation.knowledge import news, share

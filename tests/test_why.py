@@ -1,5 +1,4 @@
 """Decisions are saved with what led to them, and can be asked again without one fact."""
-import json
 import unittest
 from unittest.mock import patch
 

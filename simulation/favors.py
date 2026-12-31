@@ -6,10 +6,10 @@ from actions import market, money, potion, sickness, weather
 from motivation.goals import GOALS
 from motivation.utility import regard
 from .apologies import grievance
-from .events import Event, Observation
+from .events import Event
 from .helping import occupied, refusals
 from .memory import DAY, ago
-from .perception import nearby, perspective, record, save
+from .perception import nearby, perspective, record
 
 LOAN = 8
 # Someone with this many coins has enough for a meal or a dose of medicine.

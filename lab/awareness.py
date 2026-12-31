@@ -9,7 +9,7 @@ import world
 from actions import defending, market, money, questing, searching
 from actions import sleeping
 from motivation.goals import GOALS, HOUR
-from simulation import absence, activities as sim, attack, companions, distance, favors, goals, happenings, letters, plans, quests, shortage, social, theft, visitors
+from simulation import absence, activities as sim, attack, distance, favors, goals, happenings, letters, plans, quests, shortage, social, theft, visitors
 from simulation.events import Event, Observation
 from simulation.knowledge import share
 from simulation.memory import impressions, memory_text, recall, warmth

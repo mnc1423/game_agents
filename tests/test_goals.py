@@ -2,13 +2,12 @@ import sqlite3
 import unittest
 from unittest.mock import patch
 
-from actions import attempting, exploring
+from actions import exploring
 from characters.speech import context
 from lab.awareness import START, change, stage
 from models import agent
 from motivation.goals import GOALS, HOUR, PAUSE, STALLED, chance
 from simulation import activities as sim, goals, happenings
-from simulation.events import Event
 from simulation.knowledge import news
 from simulation.memory import memory_text, recall
 from simulation.perception import perspective

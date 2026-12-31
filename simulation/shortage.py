@@ -1,7 +1,7 @@
 """A food shortage, and what each NPC knows of it. They learn of poor harvests by gathering and of prices by visiting town."""
 import json
 
-from actions import food, market, scarcity
+from actions import food, scarcity
 from .events import Observation
 
 # Each belief lasts until the opposite is seen or heard.

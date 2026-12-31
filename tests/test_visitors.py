@@ -1,4 +1,3 @@
-import json
 import sqlite3
 import tempfile
 import unittest
@@ -8,7 +7,7 @@ from pathlib import Path
 import world
 from actions import visiting
 from characters.speech import context
-from lab.awareness import NAMES, START, change, stage
+from lab.awareness import START, change, stage
 from models import agent
 from simulation import activities as sim, happenings, visitors
 from simulation.knowledge import news, share

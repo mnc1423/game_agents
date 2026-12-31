@@ -2,7 +2,7 @@
 
 Writes camp-day, camp-night and camp-depth to art/places.
 """
-import math, os, sys
+import math, os
 import numpy as np
 from PIL import Image
 from concurrent.futures import ProcessPoolExecutor

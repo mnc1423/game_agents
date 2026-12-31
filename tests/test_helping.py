@@ -8,7 +8,7 @@ from simulation import activities as sim
 from simulation.helping import helpable
 from simulation.memory import impressions, memory_text, recall, warmth
 from simulation.perception import perspective
-from simulation.talking import chat, partners
+from simulation.talking import partners
 
 TABLES = ("characters", "relations", "events", "observations", "meta", "journal")
 

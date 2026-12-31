@@ -6,7 +6,7 @@ from unittest.mock import patch
 from models import agent
 import dashboard
 from characters import prompts
-from lab.awareness import change, situation_saves, stage, state_saves
+from lab.awareness import change, situation_saves, stage
 from simulation import activities as sim
 from simulation.perception import nearby
 
