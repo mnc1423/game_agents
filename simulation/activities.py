@@ -600,7 +600,7 @@ def overview(db) -> dict:
                db.execute("SELECT key,value FROM meta WHERE key GLOB 'choice:*'")}
     current = {}
     reasons = {}
-    chatting = set()
+    chatting = {}
     for actor, kind, event_id, *_ in pending:
         choice = choices.get(actor, {})
         if choice.get("event_id") == event_id and choice.get("say"):
@@ -615,7 +615,8 @@ def overview(db) -> dict:
         bubble = json.loads(value)
         if minute-bubble["minute"] < 10:
             current[key[5:]] = bubble["say"]
-            chatting.add(key[5:])
+            # Saves from before this was kept do not say with whom.
+            chatting[key[5:]] = bubble.get("other") or True
             if "reason" in bubble:
                 reasons[key[5:]] = bubble["reason"]
     fields = ("coins", "trinkets", "bandages", "medicine", "potions", "illness", "grief", "fear", "hunger", "fatigue", "energy", "sleepiness", "stress", "pain", "confidence",
@@ -627,7 +628,7 @@ def overview(db) -> dict:
         speech = current.get(name) or line(name, "idle", None, f"{name}:{minute // 1440 + 1}")
         characters.append(dict(name=name, line=speech, location=view.location,
                                memories=[memory_text(name, e) for e in recall(db, name, minute, 3)],
-                               activity=busy.get(name), chatting=name in chatting, options=list(scores),
+                               activity=busy.get(name), chatting=chatting.get(name), options=list(scores),
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
                                             **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, potion.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND)}) if view.location != lost.PLACE else

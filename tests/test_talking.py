@@ -62,7 +62,7 @@ class Talking(unittest.TestCase):
             self.assertEqual(" said: " in memory_text(n, e), bool(words))
         self.assertFalse(recall(db, "Ranger", START))
         self.assertEqual(sim.overview(db)["characters"][0]["line"], "HelloHelloHello")
-        self.assertEqual([c["name"] for c in sim.overview(db)["characters"] if c["chatting"]], ["Wizard", "Knight"])
+        self.assertEqual({c["name"]: c["chatting"] for c in sim.overview(db)["characters"] if c["chatting"]}, {"Wizard": "Knight", "Knight": "Wizard"})
         self.minute(10)
         self.assertNotEqual(sim.overview(db)["characters"][0]["line"], "HelloHelloHello")
         self.assertFalse(any(c["chatting"] for c in sim.overview(db)["characters"]))

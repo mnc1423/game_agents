@@ -398,7 +398,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
                 save(db, witness, Observation(key, minute, "seen", "talked", actor, other, place,
                                               f"{actor} talked with {other}"))
     for name, partner in ((actor, other), (other, actor)):
-        bubble = dict(minute=minute, say=last[name]["say"])
+        bubble = dict(minute=minute, say=last[name]["say"], other=partner)
         if apology:
             bubble["reason"] = outcome
         db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("talk:"+name, json.dumps(bubble)))

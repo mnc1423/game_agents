@@ -52,6 +52,11 @@ def simulate(path, data):
         lock.release()
 
 
+def bubbles(db):
+    """The last chat of everyone, as kept in the save."""
+    return dict(db.execute("SELECT key,value FROM meta WHERE key GLOB 'talk:*'"))
+
+
 def run(path, data, mind=None):
     if path == "/sim/compare":
         if set(data) != {"change", "days", "rolls"}:
@@ -133,6 +138,7 @@ def run(path, data, mind=None):
                 raise ValueError("No pending event.")
         else:
             target = clock.minute + minutes
+        before = bubbles(db)
         if minutes is None and activities.autonomous(db):
             finished = ()
             while not finished:
@@ -142,6 +148,8 @@ def run(path, data, mind=None):
             finished = activities.advance(db, target, mind)
         result = activities.overview(db)
         result["finished"] = [dict(actor=e.actor, kind=e.kind, minute=e.minute, place=e.location) for e in finished]
+        # Chats are over at once, so the page also learns of those that a long step passed by.
+        result["talked"] = {key[5:]: json.loads(value).get("other") for key, value in bubbles(db).items() if before.get(key) != value}
         return result
 
 

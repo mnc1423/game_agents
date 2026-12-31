@@ -25,6 +25,8 @@ Details are under [Next session](#next-session).
    - [ ] **Other movements** — Sitting seen from behind, fighting, casting, shooting and lying down, for all four.
 3. [x] **Fix what went wrong in the Qwen run** — Medicine for hunger, lost while very hungry, very hungry but busy, and going on patrol sick. Errands need a longer run.
 4. [x] **Finish the camp** — Festival look and live motion. The whole-town view is no longer shown.
+   - [x] **Strolling and talking** — Idle characters stroll, and those who talk or help walk up to and face each other. Checked with half a day of Qwen decisions.
+   - [ ] **Shadows on furniture** — The shadow of someone behind a table falls on top of it.
 5. [ ] **Tidy the code** — Split `chat`, test the camp page, shorten this list.
 
 ## Feelings that beat good sense

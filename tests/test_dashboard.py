@@ -167,6 +167,26 @@ class Simulation(unittest.TestCase):
             self.assertEqual(response.headers.get_content_type(), "text/javascript")
             self.assertIn(inside, response.read())
 
+    def test_chats_during_a_long_step(self):
+        def chat(db, name, minute, other):
+            with db:
+                db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("talk:"+name, json.dumps(dict(minute=minute, say="Hello", other=other))))
+
+        with closing(sqlite3.connect(world.DB)) as db:
+            chat(db, "Cleric", 0, "Ranger")
+        advance = dashboard.activities.advance
+
+        def talking(db, target, mind):
+            chat(db, "Wizard", 20, "Knight")
+            chat(db, "Knight", 20, "Wizard")
+            return advance(db, target, mind)
+
+        with patch.object(dashboard.activities, "advance", talking):
+            state = self.request("/sim/advance", dict(minutes=60))[1]
+        self.assertEqual(state["talked"], {"Wizard": "Knight", "Knight": "Wizard"})
+        self.assertFalse(any(c["chatting"] for c in state["characters"]))
+        self.assertEqual(self.request("/sim/advance", dict(minutes=60))[1]["talked"], {})
+
     def test_page_and_state(self):
         status, page = self.request("/simulation")
         self.assertEqual(status, 200)

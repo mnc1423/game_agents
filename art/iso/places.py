@@ -483,7 +483,8 @@ def floor(s, side, water=None):
     """Where nobody can walk: everything that stands between the shins and the shoulders of a person"""
     x, y = np.meshgrid(np.arange(side) + .5, np.arange(side) + .5, indexing='ij')
     taken = np.zeros((side, side), bool)
-    for z in (2.5, 5, 9, 14):
+    # 7 and 8 are the heights of the table tops.
+    for z in (2.5, 5, 7, 8, 9, 14):
         spots = np.stack([x, y, np.full(x.shape, z)], -1)
         for shape in s.shapes:
             if shape['shadow']:
