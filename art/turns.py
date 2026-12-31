@@ -233,6 +233,15 @@ def drape(sheet, n):
     sheet[TALL * 2 - long:, :WIDE] = 0
 
 
+def lounge(name):
+    """One picture: sitting on a log, a hand beside the hip. lounge.png shows all four like that, two in a row."""
+    n = list(POSES).index(name)
+    whole = np.pad(next(steps(ROOT / "nb3" / "lounge.png", 1152 / 168, grid=(1, 1))), ((8, 8), (0, 0), (0, 0)))
+    cell = clean(whole[n // 2 * 63 + 5:n // 2 * 63 + 5 + TALL, n % 2 * 84 + 6:n % 2 * 84 + 6 + WIDE])
+    down = FOOT - np.argwhere(cell[..., 3])[:, 0].max()
+    return finish(np.roll(cell, down, 0).astype(np.uint8))
+
+
 def bed(name):
     """Twelve steps of going to sleep. The bedroll stays where the sleeping pose has it.
 
@@ -384,9 +393,9 @@ def build(name):
 
 
 if __name__ == "__main__":
-    kind, make, names = {"poses": ("poses", poses, POSES), "bed": ("bed", bed, POSES), "moves": ("moves", moves, POSES), "fight": ("fight", fight, HEROES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
+    kind, make, names = {"poses": ("poses", poses, POSES), "lounge": ("lounge", lounge, POSES), "bed": ("bed", bed, POSES), "moves": ("moves", moves, POSES), "fight": ("fight", fight, HEROES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
     if sys.argv[-1] not in names:
-        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses|bed|moves " + "|".join(POSES) + "\n       python art/turns.py fight " + "|".join(HEROES))
+        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses|lounge|bed|moves " + "|".join(POSES) + "\n       python art/turns.py fight " + "|".join(HEROES))
     target = ROOT / "characters" / f"{sys.argv[-1]}-{kind}.png"
     make(sys.argv[-1]).save(target, optimize=True)
     print(target)

@@ -34,6 +34,7 @@ const EATING=['eat','dine','fed','bought','take medicine','tended','nursed']
 const FIGHT=[0,0,0,0,0,1,2,2,3,4,5,5,6,7]
 // How the calm ones breathe: head and shoulders sink by a dot, or the blanket rises. Every breath takes about three seconds.
 // How far clothes hang towards the viewer, over the seat of whoever sits with their back to us.
+const LOUNGE=['rest','comforted']
 const LAP=16,SHIN=[42,46,6]
 const CALM={sleep:[38,20,34,31,-1],sit:[0,4,72,35,1],read:[0,4,72,35,1],'sit away':[0,4,72,35,1],care:[0,4,72,37,1],gather:[0,4,72,39,1],work:[0,4,72,33,1]}
 // Going to sleep in a -bed picture, as [from how many milliseconds,step]. 0 and 1 yawn, 2 and 3 kneel, 4 and 5 sit and rub an eye, 6 to 10 lie down, 11 is asleep.
@@ -87,7 +88,7 @@ function poseFor(doing,row,bite,seated=true){
  // Whoever sits on a log looks at what everyone faces: into the fire, or at the training.
  return back&&seated?'sit away':EATING.includes(doing)&&bite?'eat':'sit'
 }
-for(const name of [...TURNING,...Object.values(FOES)])for(const kind of TURNING.includes(name)?['-turns','-poses','-fight','-bed','-moves']:['-turns','-fight']){
+for(const name of [...TURNING,...Object.values(FOES)])for(const kind of TURNING.includes(name)?['-turns','-poses','-lounge','-fight','-bed','-moves']:['-turns','-fight']){
  const image=new Image();image.onload=()=>{STAGE_ART[name+kind]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+kind+'.png'
 }
 const stageArt=part=>STAGE_ART[stageName+part]
@@ -308,6 +309,8 @@ function paintCamper(ctx,name,one,now){
   drawn=walks||stageName==='guestroom'||one.stands?null:poseFor(doing,way,!still.matches&&time%2600>1500,!!one.seat)
   if(drawn?.startsWith('fight')){const at=still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length];hit=at===4||at===5;if(STAGE_ART[name+'-fight'])image=cutOut(name+'-fight',drawn==='fight'?0:1,at,way>4)}
   else if(drawn&&STAGE_ART[name+'-poses']){image=cutOut(name+'-poses',...POSE[drawn],asleep||sits?flip:way>4,!still.matches&&Math.sin(time/500)>.2?CALM[drawn]:null);tucked=asleep;over=drawn==='sit away'&&STAGE.logs?4:0;if(drawn==='sit away'){lap=LAP;shin=flip?-1:1}}
+  // Whoever rests on a log or a bench has room for a hand beside them.
+  if(drawn==='sit'&&LOUNGE.includes(doing)&&STAGE.outside&&one.seat>1&&STAGE_ART[name+'-lounge']){image=cutOut(name+'-lounge',0,0,flip,!still.matches&&Math.sin(time/500)>.2?CALM.sit:null)}
   if(STAGE_ART[name+'-moves']&&stageName!=='guestroom'&&!walks){
    // The second step, about half of the time.
    const again=drawn==='sit'&&BREAD.includes(doing)?'eat':drawn!=='eat'&&drawn
