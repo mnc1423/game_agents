@@ -34,7 +34,7 @@ const EATING=['eat','dine','fed','bought','take medicine','tended','nursed']
 const FIGHT=[0,0,0,0,0,1,2,2,3,4,5,5,6,7]
 // How the calm ones breathe: head and shoulders sink by a dot, or the blanket rises. Every breath takes about three seconds.
 // How far clothes hang towards the viewer, over the seat of whoever sits with their back to us.
-const LAP=16
+const LAP=16,SHIN=[42,46,6]
 const CALM={sleep:[38,20,34,31,-1],sit:[0,4,72,35,1],read:[0,4,72,35,1],'sit away':[0,4,72,35,1],care:[0,4,72,37,1],gather:[0,4,72,39,1],work:[0,4,72,33,1]}
 // Going to sleep in a -bed picture, as [from how many milliseconds,step]. 0 and 1 yawn, 2 and 3 kneel, 4 and 5 sit and rub an eye, 6 to 10 lie down, 11 is asleep.
 // They get up the other way round, without the yawn, and faster during an attack.
@@ -205,7 +205,7 @@ function paintTucked(ctx,image,name){
  return [X+4,Y+8,18]
 }
 // Someone or something standing at a place, hidden where a thing of the camp is nearer, and lit by the fire at night.
-function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0,hop=0,sink=0,lap=0}={}){
+function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0,hop=0,sink=0,lap=0,shin=0}={}){
  const {width:W,height:H,data}=readDots(image)
  const [X,Y]=onStage(at).map(Math.round),foot=STEP*(.61237*(at[0]+at[1]+lap)+.5*(at[2]||0))
  stageSpare||=document.createElement('canvas');stageSpare.width=W;stageSpare.height=H
@@ -218,7 +218,9 @@ function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0,hop=0,sink=0,l
   if(!data[i+3])continue
   const px=left+x,py=top+y
   if(!inView(px,py,1,1))continue
-  if(px>=0&&px<STAGE.wide&&py>=0&&py<STAGE.tall&&ground[py*STAGE.wide+px]>foot+(H-1-y)*.41+4)continue
+  // The lower leg hangs down on the far side of the seat. shin: 1 to the right, -1 to the left.
+  const near=shin&&y>=SHIN[1]&&(shin>0?x:W-1-x)>=SHIN[0]?foot-STEP*.61237*(lap+SHIN[2]):foot
+  if(px>=0&&px<STAGE.wide&&py>=0&&py<STAGE.tall&&ground[py*STAGE.wide+px]>near+(H-1-y)*.41+4)continue
   const o=4*(y*W+x);for(let c=0;c<3;c++)page.data[o+c]=data[i+c]*light[c];page.data[o+3]=255
  }
  spare.putImageData(page,0,0)
@@ -297,14 +299,15 @@ function paintCamper(ctx,name,one,now){
  let flip=walks?one.flip:raid?false:look[0]-look[1]<one.at[0]-one.at[1]
  // Whoever staggers, falls or cheers does so where they are, and only then goes on.
  const act=STAGE_ART[name+'-moves']&&stageName!=='guestroom'?acting(one,now):null
- let tucked=false,over=0,lap=one.lap||0,hop=0,hit,spell=null,left=false
+ let tucked=false,over=0,lap=one.lap||0,shin=0,drawn=null,hop=0,hit,spell=null,left=false
  if(STAGE_ART[name+'-turns']){
   const row=walks?one.row??0:sits||asleep?(flip?7:1):facing(one.at,look)
   const column=walks?Math.floor(time/TURN.step)%8:sits?TURN.sit:asleep||pose==='-rest'?TURN.blink:strikes?0:TURN.stand[row]
   image=cutOut(name+'-turns',row,column)
-  const way=facing(one.at,look),drawn=walks||stageName==='guestroom'||one.stands?null:poseFor(doing,way,!still.matches&&time%2600>1500,!!one.seat)
+  const way=facing(one.at,look)
+  drawn=walks||stageName==='guestroom'||one.stands?null:poseFor(doing,way,!still.matches&&time%2600>1500,!!one.seat)
   if(drawn?.startsWith('fight')){const at=still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length];hit=at===4||at===5;if(STAGE_ART[name+'-fight'])image=cutOut(name+'-fight',drawn==='fight'?0:1,at,way>4)}
-  else if(drawn&&STAGE_ART[name+'-poses']){image=cutOut(name+'-poses',...POSE[drawn],asleep||sits?flip:way>4,!still.matches&&Math.sin(time/500)>.2?CALM[drawn]:null);tucked=asleep;over=drawn==='sit away'&&STAGE.logs?4:0;if(drawn==='sit away')lap=LAP}
+  else if(drawn&&STAGE_ART[name+'-poses']){image=cutOut(name+'-poses',...POSE[drawn],asleep||sits?flip:way>4,!still.matches&&Math.sin(time/500)>.2?CALM[drawn]:null);tucked=asleep;over=drawn==='sit away'&&STAGE.logs?4:0;if(drawn==='sit away'){lap=LAP;shin=flip?-1:1}}
   if(STAGE_ART[name+'-moves']&&stageName!=='guestroom'&&!walks){
    // The second step, about half of the time.
    const again=drawn==='sit'&&BREAD.includes(doing)?'eat':drawn!=='eat'&&drawn
@@ -325,7 +328,7 @@ function paintCamper(ctx,name,one,now){
  playSpell(one,still.matches?null:spell,time,{flip:left,image,lift})
  const feet=onStage([one.at[0]-over,one.at[1]-over]).map(Math.round)
  paintSpell(ctx,one,'back',...spell==='burst'?onStage(RAIDED[0]).map(Math.round):feet)
- const [x,y,high]=asleep&&stageName==='guestroom'?paintTucked(ctx,image,name):paintStanding(ctx,image,tucked?[one.at[0]+5,one.at[1]+5]:[one.at[0]+shake-over,one.at[1]-shake-over],{flip,flat:tucked,lift,lap:sits&&!act?lap:0,hop,sink:doing==='swim'?19+Math.round(Math.sin(time/500)):0})
+ const [x,y,high]=asleep&&stageName==='guestroom'?paintTucked(ctx,image,name):paintStanding(ctx,image,tucked?[one.at[0]+5,one.at[1]+5]:[one.at[0]+shake-over,one.at[1]-shake-over],{flip,flat:tucked,lift,lap:sits&&!act?lap:0,shin:sits&&!act?shin:0,hop,sink:doing==='swim'?19+Math.round(Math.sin(time/500)):0})
  if(spell==='burst')bursts.push(one)
  else paintSpell(ctx,one,'front',...feet)
  // Someone lying on the ground is not as high as their picture.

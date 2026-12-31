@@ -222,7 +222,7 @@ def poses(name):
 
 
 def drape(sheet, n):
-    """Clothes that hang over the seat, for whoever sits with their back to us. drape.png shows all four like that, two in a row."""
+    """Clothes that hang over the seat and a leg on its far side, for whoever sits with their back to us. drape.png shows all four like that, two in a row."""
     whole = next(steps(ROOT / "nb3" / "drape.png", 1152 / 168, grid=(1, 1)))
     cell = clean(np.pad(whole, ((8, 8), (0, 0), (0, 0)))[n // 2 * 63:n // 2 * 63 + TALL, n % 2 * 84 + 6:n % 2 * 84 + 6 + WIDE])
     # The picture above the seat stays as it is.
