@@ -8,9 +8,9 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 
 ## Pictures
 
-- [ ] **Other movements** — Sitting seen from behind, fighting, casting, shooting, praying and lying down, for all four.
-- [ ] **Awkward pictures that need drawings** — Lying down, eating with food in hand, and a sitting Cleric with the finer lines of her standing pictures. The rest of what GPT found is fixed in code.
+- [ ] **Other movements** — Falling when badly hurt, cheering, drinking a potion, and real steps for eating, gathering and bandaging, which only breathe so far.
 - [ ] **Paint the other places** — Tavern (`inn`, 11 tiles), guest room (6), market (10), library, training ground and forest (11 each). Start with the tavern, to see how a room turns out.
+- [ ] **Effects from pixelfx** — [pixelfx](https://github.com/patch-gg/pixelfx) (MIT, plain JavaScript without dependencies) has 244 effects in dots: healing, slashes, spells, hits, smoke, weather. Try healing, a sword cut and a spell first. They are drawn from the side for a figure 38 dots tall, and ours are about 50, seen from above at an angle, so rings on the ground need a look.
 - [ ] **Close-up views still missing** — Deep forest, river, waterfall, old quarry, old mine, ruins and old road.
 
 ## Behavior

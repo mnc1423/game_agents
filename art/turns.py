@@ -3,7 +3,10 @@
     python art/turns.py cleric
 
 Reads art/nb3/<name>/raw/walk_{S,SE,E,NE,N}.png (two rows of four steps on magenta) and writes
-art/characters/<name>-turns.png. Needs Pillow and NumPy. The pictures are not in the repository.
+art/characters/<name>-turns.png. With `poses` before the name it makes art/characters/<name>-poses.png from poses.png and
+more.png in the same folder instead. First row: asleep, sitting, eating, reading, ready to act and acting. Second row:
+sitting, ready and acting seen from behind, then caring, gathering and working. With `fight` it makes
+art/characters/<name>-fight.png from fight_front.png and fight_back.png, eight steps each. Needs Pillow and NumPy. The pictures are not in the repository.
 """
 from pathlib import Path
 import sys
@@ -49,6 +52,15 @@ HEROES = {
         "N": dict(dot=GPT, stand=1, bob=34),
     },
 }
+
+# Where the middle of the body is in each of the six poses of the two pictures, in dots from the left of its part.
+POSES = {
+    "wizard": ((24, 27, 27, 28, 28, 21), (26, 23, 21, 28, 27, 23)),
+    "knight": ((24, 27, 27, 27, 27, 19), (26, 24, 23, 27, 26, 25)),
+    "cleric": ((24, 28, 28, 28, 27, 25), (24, 21, 22, 26, 27, 25)),
+    "ranger": ((24, 26, 26, 26, 23, 24), (26, 24, 25, 27, 26, 25)),
+}
+PARTS = (0, 53, 104, 160)  # where the three columns begin
 
 
 # The star Gemini puts on its pictures: half its height for every column from the middle.
@@ -98,15 +110,16 @@ def scale(a, grow):
     return out
 
 
-def steps(path, dot, inner=None):
-    """Eight drawings with one pixel per dot, without the magenta. inner: which part of a dot counts, from its two ends."""
+def steps(path, dot, inner=None, grid=(2, 4)):
+    """The drawings with one pixel per dot, without the magenta. inner: which part of a dot counts, from its two ends."""
     a = np.array(Image.open(path).convert("RGB")).astype(float)
     if a.shape[1] == 1152:
         a = unstar(a)
-    high, wide = a.shape[0] // 2, a.shape[1] // 4
+    rows, columns = grid
+    high, wide = a.shape[0] // rows, a.shape[1] // columns
     first, last = inner or (dot * .22 + .5, 1 - dot * .22)
-    for n in range(8):
-        b = a[n // 4 * high:(n // 4 + 1) * high, n % 4 * wide:(n % 4 + 1) * wide]
+    for n in range(rows * columns):
+        b = a[n // columns * high:(n // columns + 1) * high, n % columns * wide:(n % columns + 1) * wide]
         out = np.zeros((round(high / dot), round(wide / dot), 4), np.uint8)
         for y in range(out.shape[0]):
             for x in range(out.shape[1]):
@@ -120,12 +133,14 @@ def around(mask):
     return np.logical_or.reduce([np.roll(mask, s, (0, 1)) for s in ((0, 1), (1, 0), (0, -1), (-1, 0))])
 
 
-def clean(c):
-    """Removes magenta rims and draws one closed dark line around the figure."""
+def clean(c, reds=False):
+    """Removes magenta rims and draws one closed dark line around the figure. reds: keep dark red inside, such as a book."""
     c = c.astype(int)
     r, g, b = c[..., 0], c[..., 1], c[..., 2]
     pink = (c[..., 3] > 0) & (np.minimum(r, b) - g > 22) & ~((r > 110) & (b < r * .42))
     outside = c[..., 3] == 0
+    if reds:
+        pink &= around(around(outside)) | (b > r * .6)
     c[pink & (around(outside) | (g < 60) & (r > 150))] = 0
     rest = pink & (c[..., 3] > 0)
     c[rest] = (*INK, 255)
@@ -180,6 +195,78 @@ def shut(cell, eyes):
     return cell
 
 
+def poses(name):
+    """Two rows of six poses, each with its middle in the middle of a cell and its lowest dot on the ground."""
+    pictures = [next(steps(ROOT / "nb3" / name / "raw" / f"{kind}.png", GPT, grid=(1, 1))) for kind in ("poses", "more")]
+    sheet = np.zeros((TALL * 2, WIDE * 6, 4), np.uint8)
+    for n, middle in enumerate(sum(POSES[name], ())):
+        whole, (row, column) = pictures[n // 6], divmod(n % 6, 3)
+        # The upper three end well above the row below, where a sword or a light may reach up.
+        cell = clean(np.pad(whole[row * 60:row * 60 + (60 if row else 56), PARTS[column]:PARTS[column + 1]], ((3, 3), (3, 3), (0, 0))), reds=True)
+        down = n // 6 * TALL + FOOT - np.argwhere(cell[..., 3])[:, 0].max()
+        right = n % 6 * WIDE + WIDE // 2 - middle - 3
+        if n == 6:  # behind the log
+            cell[FOOT - 9 - down % TALL:] = 0
+        for y, x in np.argwhere(cell[..., 3]):
+            sheet[y + down, x + right] = cell[y, x]
+    return finish(sheet)
+
+
+def slots(whole):
+    """Cuts eight steps out of a picture. A sword may reach into the next part, so whatever hangs together stays together.
+
+    Sparks and trails go to the figure they are nearest to."""
+    solid, seen, pieces = whole[..., 3] > 0, np.zeros(whole.shape[:2], bool), []
+    for start in map(tuple, np.argwhere(solid)):
+        if seen[start]:
+            continue
+        seen[start], piece = True, [start]
+        for y, x in piece:
+            for near in ((y + j, x + i) for j in (-1, 0, 1) for i in (-1, 0, 1)):
+                if 0 <= near[0] < 120 and 0 <= near[1] < 160 and solid[near] and not seen[near]:
+                    seen[near] = True
+                    piece.append(near)
+        if len(piece) > 2:
+            pieces.append(np.array(piece))
+    pieces.sort(key=len, reverse=True)
+    figures = sorted(pieces[:8], key=lambda piece: (piece[:, 0].mean() // 60, piece[:, 1].mean()))
+    far = lambda piece, figure: np.abs(piece[:, None] - figure[None]).max(2).min()
+    cells = [np.zeros_like(whole) for _ in figures]
+    for piece in pieces:
+        nearest = min(range(8), key=lambda n: far(piece, figures[n]))
+        cells[nearest][tuple(piece.T)] = whole[tuple(piece.T)]
+    return cells
+
+
+def fight(name):
+    """Two rows of eight steps, from the front and from behind. The foot at the back stays where it is."""
+    sheet = np.zeros((TALL * 2, WIDE * 8, 4), np.uint8)
+    for row, side in enumerate(("front", "back")):
+        cells = slots(next(steps(ROOT / "nb3" / name / "raw" / f"fight_{side}.png", GPT, grid=(1, 1))))
+        cells = [clean(np.pad(cell, ((3, 3), (3, 3), (0, 0))), reds=True) for cell in cells]
+        spots = [np.argwhere(cell[..., 3]) for cell in cells]
+        # A blade may point lower than the feet, so the ground is where most steps of a row of the picture end.
+        ground = [int(np.median([s[:, 0].max() for s in spots[n // 4 * 4:n // 4 * 4 + 4]])) for n in range(8)]
+        heel = [s[(s[:, 0] > g - 5) & (s[:, 0] <= g)][:, 1].min() for s, g in zip(spots, ground)]
+        first = spots[0]
+        middle = int(np.median(first[first[:, 0] < first[:, 0].min() + 30][:, 1])) - heel[0]
+        for n, cell in enumerate(cells):
+            for y, x in spots[n]:
+                j, i = y - ground[n] + FOOT, x - heel[n] - middle + WIDE // 2
+                if 0 <= j < TALL and 0 <= i < WIDE:
+                    sheet[row * TALL + j, n * WIDE + i] = cell[y, x]
+    return finish(sheet)
+
+
+def finish(sheet):
+    """Brings a sheet down to 64 colors."""
+    solid = sheet[..., 3] > 0
+    palette = Image.fromarray(sheet[solid][None, :, :3]).quantize(64, method=Image.Quantize.MAXCOVERAGE, kmeans=2, dither=0)
+    dots = np.array(Image.fromarray(sheet[..., :3]).quantize(palette=palette, dither=0).convert("RGB"))
+    dots[~solid] = 0
+    return Image.fromarray(np.dstack([dots, sheet[..., 3]]))
+
+
 def build(name):
     missing = [way for way in ORDER[:5] if way not in HEROES[name]]
     if missing:
@@ -213,8 +300,9 @@ def build(name):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2 or sys.argv[1] not in HEROES:
-        sys.exit("Usage: python art/turns.py " + "|".join(HEROES))
-    target = ROOT / "characters" / f"{sys.argv[1]}-turns.png"
-    build(sys.argv[1]).save(target, optimize=True)
+    kind, make, names = {"poses": ("poses", poses, POSES), "fight": ("fight", fight, POSES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
+    if sys.argv[-1] not in names:
+        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses|fight " + "|".join(POSES))
+    target = ROOT / "characters" / f"{sys.argv[-1]}-{kind}.png"
+    make(sys.argv[-1]).save(target, optimize=True)
     print(target)

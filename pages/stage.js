@@ -26,8 +26,24 @@ let ground=null,floor=null,stageSpare=null
 for(const name of Object.keys(STAGES).flatMap(n=>[n+'-day',n+'-night',n+'-depth'])){
  const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'
 }
-for(const name of TURNING){
- const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'-turns.png'
+// The drawings of a -poses picture as [row,column]. They face the right and are mirrored for the left. Those with "away" are seen from behind.
+const POSE={sleep:[0,0],sit:[0,1],eat:[0,2],read:[0,3],'sit away':[1,0],care:[1,3],gather:[1,4],work:[1,5]}
+const POSED={sleep:'sleep',study:'read',tend:'care',nurse:'care',gather:'gather',work:'work',feed:'work',defend:'fight',train:'fight',attempt:'fight',quest:'fight'}
+const EATING=['eat','dine','fed','bought','take medicine','drink potion','tended','nursed']
+// The eight steps of a fight in a -fight picture (row 0 from the front, row 1 from behind), a tenth of a second each. On guard they wait a little.
+const FIGHT=[0,0,0,0,0,1,2,2,3,4,5,5,6,7]
+// How the calm ones breathe: head and shoulders sink by a dot, or the blanket rises. Every breath takes about three seconds.
+const CALM={sleep:[38,20,34,31,-1],sit:[0,4,72,35,1],read:[0,4,72,35,1],'sit away':[0,4,72,35,1],care:[0,4,72,37,1],gather:[0,4,72,39,1],work:[0,4,72,33,1]}
+// Which pose shows what someone does while facing a row of a -turns picture. None for whoever walks, hides or just stands.
+function poseFor(doing,row,bite){
+ const back=row>2&&row<6,does=POSED[doing]
+ if(does)return does==='fight'&&back?'fight away':does
+ if(!SITTING.includes(doing)||HIDING.includes(doing))return null
+ // Around the fire they look into it, but whoever eats turns to us, so that the food shows.
+ return EATING.includes(doing)?bite?'eat':'sit':back&&stageName==='camp'?'sit away':'sit'
+}
+for(const name of TURNING)for(const kind of ['-turns','-poses','-fight']){
+ const image=new Image();image.onload=()=>{STAGE_ART[name+kind]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+kind+'.png'
 }
 const stageArt=part=>STAGE_ART[stageName+part]
 const onStage=([x,y,z=0])=>[STAGE.wide/2+STEP*(x-y),STAGE.top+STEP*(x+y)/2-2.51*z]
@@ -43,18 +59,15 @@ function readGround(){
 }
 // Which row of a -turns picture faces from one place on the ground to another.
 const facing=([ax,ay],[bx,by])=>(Math.round(Math.atan2(bx-ax-by+ay,bx-ax+by-ay)/(Math.PI/4))+8)%8
-// One drawing out of a -turns picture. Someone lying down is cut out without the empty space around them.
-function turnedArt(name,row,column,lying){
- const key=[name,row,column,lying].join()
+// One drawing out of a -turns or a -poses picture, mirrored if need be. breath: [left,top,wide,tall,down], a part that is one dot lower or higher.
+function cutOut(name,row,column,flip=false,breath=null){
+ const key=[name,row,column,flip,breath].join()
  if(!turned.has(key)){
-  let page=document.createElement('canvas'),left=0,top=TURN.top,wide=TURN.wide,tall=TURN.foot-TURN.top
-  const cut=()=>{page.width=wide;page.height=tall;const ctx=page.getContext('2d',{willReadFrequently:true});ctx.drawImage(STAGE_ART[name],-column*TURN.wide-left,-row*TURN.tall-top);return ctx}
-  const ctx=cut()
-  if(lying){
-   const {data}=ctx.getImageData(0,0,wide,tall),xs=[],ys=[]
-   for(let i=0;i<wide*tall;i++)if(data[4*i+3]){xs.push(i%wide);ys.push(Math.floor(i/wide))}
-   left=Math.min(...xs);wide=Math.max(...xs)-left+1;top+=Math.min(...ys);tall=Math.max(...ys)-Math.min(...ys)+1;cut()
-  }
+  const page=document.createElement('canvas');page.width=TURN.wide;page.height=TURN.foot-TURN.top
+  const ctx=page.getContext('2d',{willReadFrequently:true})
+  if(flip){ctx.translate(TURN.wide,0);ctx.scale(-1,1)}
+  ctx.drawImage(STAGE_ART[name],-column*TURN.wide,-row*TURN.tall-TURN.top)
+  if(breath){const [x,y,w,h,down]=breath,part=()=>ctx.drawImage(STAGE_ART[name],column*TURN.wide+x,row*TURN.tall+y,w,h,x,y-TURN.top+down,w,h);if(down>0)ctx.clearRect(x,y-TURN.top,w,h);part()}
   turned.set(key,page)
  }
  return turned.get(key)
@@ -87,26 +100,26 @@ function paintTucked(ctx,image){
  return [X+4,Y+8,18]
 }
 // Someone or something standing at a place, hidden where a thing of the camp is nearer, and lit by the fire at night.
-function paintStanding(ctx,image,at,{flip=false,lying=false,lift=0}={}){
- const from=readDots(image),{width:w,height:h,data}=from,W=lying?h:w,H=lying?w:h
+function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0}={}){
+ const {width:W,height:H,data}=readDots(image)
  const [X,Y]=onStage(at).map(Math.round),foot=STEP*(.61237*(at[0]+at[1])+.5*(at[2]||0))
  stageSpare||=document.createElement('canvas');stageSpare.width=W;stageSpare.height=H
  const spare=stageSpare.getContext('2d'),page=spare.createImageData(W,H)
  const light=lightAt(at)
  const left=X-Math.floor(W/2),top=Y-H+1-lift
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-  const i=lying?4*((flip?W-1-x:x)*w+(w-1-y)):4*(y*w+(flip?w-1-x:x))
+  const i=4*(y*W+(flip?W-1-x:x))
   if(!data[i+3])continue
   const px=left+x,py=top+y
   if(px>=0&&px<STAGE.wide&&py>=0&&py<STAGE.tall&&ground[py*STAGE.wide+px]>foot+(H-1-y)*.41+4)continue
   const o=4*(y*W+x);for(let c=0;c<3;c++)page.data[o+c]=data[i+c]*light[c];page.data[o+3]=255
  }
  spare.putImageData(page,0,0)
- // The shadow lies on the floor, so whatever stands in front of the floor covers it.
- const wide=Math.round(lying?W*.45:Math.min(13,W*.36)),high=lying?6:4,below=lying?Y-5:Y
+ // The shadow lies on the floor, so whatever stands in front of the floor covers it. A bed on the ground has none.
+ const wide=flat?0:Math.round(Math.min(13,W*.36)),high=4
  ctx.fillStyle='#0b0e1755'
- for(let j=-high;j<=high;j++)for(let i=-wide;i<=wide;i++){
-  const px=X+i,py=below+j
+ if(!flat)for(let j=-high;j<=high;j++)for(let i=-wide;i<=wide;i++){
+  const px=X+i,py=Y+j
   if((i/wide)**2+(j/high)**2>1||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||ground[py*STAGE.wide+px]>foot+.61237*2*j/STEP+2.5)continue
   ctx.fillRect(px,py,1,1)
  }
@@ -172,21 +185,28 @@ function paintCamper(ctx,name,one,now){
  // Between two walks they face the fire or what they work on, and in an attack the way the attackers come from.
  const mate=!walks&&campers[one.mate],look=one.halts&&one.way[0]?one.way[0]:raid?RAIDED[0]:mate&&!mate.gone?mate.at:one.look||HEARTH
  let flip=walks?one.flip:raid?false:look[0]-look[1]<one.at[0]-one.at[1]
- if(STAGE_ART[name]){
+ let tucked=false,over=0,hit
+ if(STAGE_ART[name+'-turns']){
   const row=walks?one.row??0:sits||asleep?(flip?7:1):facing(one.at,look)
   const column=walks?Math.floor(time/TURN.step)%8:sits?TURN.sit:asleep||pose==='-rest'?TURN.blink:strikes?0:TURN.stand[row]
-  image=turnedArt(name,row,column,asleep);flip=false
+  image=cutOut(name+'-turns',row,column)
+  const way=facing(one.at,look),drawn=walks||stageName==='guestroom'?null:poseFor(doing,way,!still.matches&&time%2600>1500)
+  if(drawn?.startsWith('fight')){const at=still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length];hit=at===4||at===5;if(STAGE_ART[name+'-fight'])image=cutOut(name+'-fight',drawn==='fight'?0:1,at,way>4)}
+  else if(drawn&&STAGE_ART[name+'-poses']){image=cutOut(name+'-poses',...POSE[drawn],asleep||sits?flip:way>4,!still.matches&&Math.sin(time/500)>.2?CALM[drawn]:null);tucked=asleep;over=drawn==='sit away'?4:0}
+  flip=false
  }
  const breath=!walks&&!asleep&&!strikes&&!still.matches&&Math.sin(time/600)>.4?1:0
  // The frightened tremble.
  const shake=!walks&&sits&&HIDING.includes(doing)&&!still.matches&&Math.floor(time/90)%2?.25:0
- const [x,y,tall]=asleep&&stageName==='guestroom'?paintTucked(ctx,image):paintStanding(ctx,image,[one.at[0]+shake,one.at[1]-shake],{flip,lying:asleep,lift:sits?one.seat:0})
+ const [x,y,high]=asleep&&stageName==='guestroom'?paintTucked(ctx,image):paintStanding(ctx,image,tucked?[one.at[0]+5,one.at[1]+5]:[one.at[0]+shake-over,one.at[1]-shake-over],{flip,flat:tucked,lift:sits&&!over?one.seat:0})
+ // Someone lying on the ground is not as high as their picture.
+ const tall=high-(tucked?14:0)
  // A sign that would cover someone further back moves aside.
  const behind=Object.values(campers).filter(o=>o!==one&&!o.gone).map(o=>onStage(o.at)).find(([i,j])=>Math.abs(i-x)<18&&j<y&&y-tall-10<j&&y-tall-2>j-48)
  const aside=behind?(behind[0]>x?-1:1)*(20-Math.abs(behind[0]-x)):0
  if(doing&&doing!=='walk'){ctx.save();ctx.translate(x+aside,y-tall-54-breath);paintIcon(ctx,doing,0);ctx.restore()}
  // Steps of an hour or more pass over a chat, and it takes a moment to get there. It shows once they stand together.
- paintSigns(ctx,{...one.person,bubble:bubbleFor(one,x,y,tall),chatting:mate?one.talks&&!mate.walks:one.person.chatting&&!one.mate},doing,x,y,tall,time)
+ paintSigns(ctx,{...one.person,bubble:bubbleFor(one,x,y,tall),chatting:mate?one.talks&&!mate.walks:one.person.chatting&&!one.mate},doing,x,y,tall,time,hit)
 }
 // The way over the floor from one place to another, around everything that stands there. For whom: around the others too, if there is room.
 function route(from,to,one=null){

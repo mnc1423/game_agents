@@ -87,6 +87,12 @@ const CASES={
   for(const a of spots)for(const b of spots){let from=a;for(const to of route(a,b)){for(let t=0;t<=1;t+=.02){const x=from[0]+(to[0]-from[0])*t,y=from[1]+(to[1]-from[1])*t;if(blocked.some(([i,j,k,l])=>x>i&&x<k&&y>j&&y<l))hit.push([Math.round(x),Math.round(y)].join())}from=to}}
   return [...new Set(hit)]
  },
+ poses(){
+  // Row 1 faces the lower right, row 3 the upper right.
+  start();return {sleep:poseFor('sleep',1),train:poseFor('train',1),behind:poseFor('train',3),rest:poseFor('rest',1),fire:poseFor('rest',3),
+   eat:poseFor('eat',3,true),chew:poseFor('eat',3,false),study:poseFor('study',1),hide:poseFor('hide behind',1),idle:poseFor(undefined,1)??null,
+   drawn:Object.values(POSED).every(p=>p==='fight'||POSE[p])}
+ },
  bubbles(){
   const idle={activity:null},talk=n=>({...idle,chatting:n}),all={Wizard:talk('Knight'),Knight:talk('Wizard'),Cleric:talk('Ranger'),Ranger:talk('Cleric')}
   start({Wizard:idle,Knight:idle,Cleric:idle,Ranger:idle});showState(ctx,state(all));walk()
@@ -203,6 +209,11 @@ class Stage(unittest.TestCase):
 
     def test_walk_around_what_stands_there(self):
         self.assertEqual(self.result("solid"), [])
+
+    def test_a_pose_for_what_they_do(self):
+        self.assertEqual(self.result("poses"), {
+            "sleep": "sleep", "train": "fight", "behind": "fight away", "rest": "sit", "fire": "sit away", "eat": "eat", "chew": "sit",
+            "study": "read", "hide": None, "idle": None, "drawn": True})
 
     def test_no_bubble_covers_someone_else(self):
         self.assertEqual(self.result("bubbles"), [])
