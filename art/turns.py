@@ -6,7 +6,8 @@ Reads art/nb3/<name>/raw/walk_{S,SE,E,NE,N}.png (two rows of four steps on magen
 art/characters/<name>-turns.png. With `poses` before the name it makes art/characters/<name>-poses.png from poses.png and
 more.png in the same folder instead. First row: asleep, sitting, eating, reading, ready to act and acting. Second row:
 sitting, ready and acting seen from behind, then caring, gathering and working. With `fight` it makes
-art/characters/<name>-fight.png from fight_front.png and fight_back.png, eight steps each. Needs Pillow and NumPy. The pictures are not in the repository.
+art/characters/<name>-fight.png from fight_front.png and fight_back.png, eight steps each. With `bed`
+it makes art/characters/<name>-bed.png from bed.png and between.png: twelve steps of going to sleep, after `poses`. Needs Pillow and NumPy. The pictures are not in the repository.
 """
 from pathlib import Path
 import sys
@@ -217,6 +218,29 @@ def poses(name):
     return finish(sheet)
 
 
+def bed(name):
+    """Twelve steps of going to sleep. The bedroll stays where the sleeping pose has it.
+
+    bed.png has the main ones: yawning, kneeling, sitting, leaning back, lying, asleep. between.png has the one before each of them."""
+    asleep = np.array(Image.open(ROOT / "characters" / f"{name}-poses.png").convert("RGBA"))[:TALL, :WIDE]
+    corner = lambda dots: (dots[:, 0].max(), int(np.median(dots[dots[:, 0] == dots[:, 0].max()][:, 1])))
+    low, middle = corner(np.argwhere(asleep[..., 3]))
+    sheet = np.zeros((TALL, WIDE * 12, 4), np.uint8)
+    for later, kind in enumerate(("between", "bed")):
+        path = ROOT / "nb3" / name / "raw" / f"{kind}.png"
+        whole = next(steps(path, Image.open(path).width / 160, grid=(1, 1)))
+        for n in range(6):
+            row, column = divmod(n, 3)
+            cell = clean(np.pad(whole[row * 60:row * 60 + 60, PARTS[column]:PARTS[column + 1]], ((3, 3), (3, 3), (0, 0))), reds=True)
+            dots = np.argwhere(cell[..., 3])
+            foot, across = corner(dots)
+            down, right = (FOOT - foot, WIDE // 2 - round(dots[:, 1].mean())) if n == 0 else (low - foot, middle - across)
+            for y, x in dots:
+                if 0 <= y + down < TALL and 0 <= x + right < WIDE:
+                    sheet[y + down, (2 * n + later) * WIDE + x + right] = cell[y, x]
+    return finish(sheet)
+
+
 def slots(whole):
     """Cuts eight steps out of a picture. A sword may reach into the next part, so whatever hangs together stays together.
 
@@ -306,9 +330,9 @@ def build(name):
 
 
 if __name__ == "__main__":
-    kind, make, names = {"poses": ("poses", poses, POSES), "fight": ("fight", fight, HEROES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
+    kind, make, names = {"poses": ("poses", poses, POSES), "bed": ("bed", bed, POSES), "fight": ("fight", fight, HEROES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
     if sys.argv[-1] not in names:
-        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses " + "|".join(POSES) + "\n       python art/turns.py fight " + "|".join(HEROES))
+        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses|bed " + "|".join(POSES) + "\n       python art/turns.py fight " + "|".join(HEROES))
     target = ROOT / "characters" / f"{sys.argv[-1]}-{kind}.png"
     make(sys.argv[-1]).save(target, optimize=True)
     print(target)

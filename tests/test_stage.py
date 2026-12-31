@@ -108,6 +108,13 @@ const CASES={
   for(let i=0;i<700;i++){clock+=45;paintStage(clock);foes.forEach((f,k)=>{if(f.runs)rows.add(f.row);if(i>150){if(!floor.free(...f.at))off++;foes.slice(k+1).forEach(g=>near=Math.min(near,apart(f.at,g.at)))}})}
   const there=foes.length;showState(ctx,state());clock+=45;paintStage(clock);return {calm,first:Math.min(...first),near,off,ways:rows.size,there,after:foes.length}
  },
+ bedtime(){
+  // To bed step by step, up again the other way round, and already asleep for whoever opens the page at night.
+  const asleep=Object.fromEntries(['Wizard','Knight','Cleric','Ranger'].map(n=>[n,{activity:{kind:'sleep'}}])),one=()=>campers.knight
+  const seen=(n,changes)=>{showState(ctx,state(changes));const steps=[];for(let i=0;i<n;i++){clock+=45;paintStage(clock);const s=one().bed==null?-1:bedStep(one(),clock);if(steps.at(-1)!==s)steps.push(s)}return steps}
+  start();const down=seen(500,asleep),up=seen(500),stands=one().bed==null
+  start(asleep);return {down,up,stands,first:bedStep(one(),clock)}
+ },
  light(){
   // At the fire it is brighter and warmer than at the edge of the camp, and shadows point away from the flames.
   start();const day=lightAt([70,90]);showState(ctx,{...state(),dark:true})
@@ -257,6 +264,14 @@ class Stage(unittest.TestCase):
         self.assertGreater(found["first"], 125)
         self.assertGreater(found["near"], 6)
         self.assertGreater(found["ways"], 2)
+
+    def test_goes_to_bed_step_by_step_and_gets_up_again(self):
+        found = self.result("bedtime")
+        down = [step for step in found["down"] if step >= 0]
+        self.assertEqual((down[0], down[-1], sorted(set(down))), (0, 11, list(range(12))))
+        self.assertEqual(found["up"][:5], [10, 9, 8, 7, 6])
+        self.assertTrue(found["stands"])
+        self.assertEqual(found["first"], 11)
 
     def test_firelight_and_shadows_at_night(self):
         found = self.result("light")
