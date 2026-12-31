@@ -87,18 +87,17 @@ def scale(a, grow):
     return out
 
 
-def steps(path, dot):
-    """Eight drawings with one pixel per dot, without the magenta."""
+def steps(path, dot, inner=None):
+    """Eight drawings with one pixel per dot, without the magenta. inner: which part of a dot counts, from its two ends."""
     a = unstar(np.array(Image.open(path).convert("RGB")).astype(float))
     high, wide = a.shape[0] // 2, a.shape[1] // 4
-    edge = dot * .22
+    first, last = inner or (dot * .22 + .5, 1 - dot * .22)
     for n in range(8):
         b = a[n // 4 * high:(n // 4 + 1) * high, n % 4 * wide:(n % 4 + 1) * wide]
         out = np.zeros((round(high / dot), round(wide / dot), 4), np.uint8)
         for y in range(out.shape[0]):
             for x in range(out.shape[1]):
-                r, g, bl = np.median(b[int(y * dot + edge + .5):int((y + 1) * dot - edge + 1),
-                                       int(x * dot + edge + .5):int((x + 1) * dot - edge + 1)].reshape(-1, 3), 0)
+                r, g, bl = np.median(b[int(y * dot + first):int((y + 1) * dot + last), int(x * dot + first):int((x + 1) * dot + last)].reshape(-1, 3), 0)
                 if not (r > 150 and bl > 140 and g < min(r, bl) - 60):
                     out[y, x] = (r, g, bl, 255)
         yield out
