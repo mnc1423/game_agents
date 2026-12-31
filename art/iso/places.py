@@ -251,29 +251,43 @@ INN = [('bar', bar, 66, 37), ('barrel', lambda s, x, y, n: barrel(s, x, y, 35), 
        *[('stool', lambda s, x, y, n: stool(s, x, y, 36, 6), x, 50) for x in (74, 88, 102)],
        *[(('table', 'table-bread')[i % 2], laid_table, x, y) for i, (x, y) in enumerate(TABLES)],
        *[('stool', lambda s, x, y, n: stool(s, x, y, 55 + n % 3), x + math.cos(a + i) * 13.5, y + math.sin(a + i) * 13.5) for i, (x, y) in enumerate(TABLES) for a in (.6, 2.4, 4.4)],
+       *[('stool', lambda s, x, y, n: stool(s, x, y, 68, 6), x, y) for x, y in ((24, 82), (31, 91), (25, 102), (37, 84))],
        ('lamp', lambda s, x, y, n: lamp(s, x, y, 34, 64, 10), 66, 84)]
 
 
 def guestroom(s, side):
     room(s, side, 36)
-    # the bed, its head at the left wall
-    s.box((3, 12, 0), (36, 34, 5), 'wood', 20); s.box((4, 13, 5), (35, 33, 7.5), 'canvas', 21); s.box((15, 12.4, 5), (35.6, 33.6, 8.4), 'blue', 22)
-    s.box((1, 12, 0), (3.4, 34, 14), 'wood', 20); s.ball((9, 23, 8.6), (3.4, 6.5, 1.9), 'canvas', 23); s.box((34.6, 12, 0), (36, 34, 8), 'wood', 20)
-    # a bedside table with a candle, a chest, a wardrobe
-    crate(s, 3, 38, 0, 8, 8, 24); s.post((7, 42, 8), .6, 2.6, 'canvas', 25); s.ball((7, 42, 11.4), (.6, .6, 1), 'gold', 26, glow=True, shadow=False)
-    s.box((40, 15, 0), (50, 31, 7), 'wood', 27, look=lambda q, w, n: (np.where(np.abs(np.abs(q[..., 1]) - .6) < .09, 'iron', 'wood'), 0)); s.box((39.6, 14.6, 7), (50.4, 31.4, 9.4), 'bark', 28)
+    # the wardrobe
     s.box((56, 0, 0), (78, 9, 30), 'wood', 29, look=lambda q, w, n: (np.where((n[..., 1] > .5) & (np.abs(q[..., 0]) < .03), 'dark', 'wood'), np.where((n[..., 1] > .5) & (np.abs(np.maximum(np.abs(np.abs(q[..., 0]) - .5) * 2, np.abs(q[..., 2])) - .8) < .06), -.4, 0)))
     s.ball((65.4, 9.4, 14), .6, 'gold', 30); s.ball((68.6, 9.4, 14), .6, 'gold', 30)
-    # a table to write at below the window
-    s.box((2, 56, 8), (15, 76, 9.4), 'wood', 31)
-    for x in (3, 12.4):
-        for y in (57, 73.4):
-            s.box((x, y, 0), (x + 1.6, y + 1.6, 8), 'wood', 32)
-    s.box((5, 60, 9.4), (10, 66, 9.9), 'canvas', 33); s.post((8, 71, 9.4), 1.3, 3, 'blue', 34); s.ball((8, 71, 13.6), (1.6, 1.6, 1.4), 'red', 35)
-    stool(s, 21, 66, 36)
     rug(s, 40, 38, 68, 62, 'red', 37)
     window(s, 0, 24, 15, 18, 15, 38); window(s, 1, 57, 15, 18, 15, 38)
     return [((7, 42, 14), 95, 2.0)]
+
+
+def bed(s, x, y, n):
+    """Its head is at the left wall."""
+    s.box((x, y, 0), (x + 33, y + 22, 5), 'wood', 20); s.box((x + 1, y + 1, 5), (x + 32, y + 21, 7.5), 'canvas', 21); s.box((x + 12, y + .4, 5), (x + 32.6, y + 21.6, 8.4), 'blue', 22)
+    s.box((x - 2, y, 0), (x + .4, y + 22, 14), 'wood', 20); s.ball((x + 6, y + 11, 8.6), (3.4, 6.5, 1.9), 'canvas', 23); s.box((x + 31.6, y, 0), (x + 33, y + 22, 8), 'wood', 20)
+
+
+def nightstand(s, x, y, n):
+    crate(s, x, y, 0, 8, 8, 24); s.post((x + 4, y + 4, 8), .6, 2.6, 'canvas', 25); s.ball((x + 4, y + 4, 11.4), (.6, .6, 1), 'gold', 26, glow=True, shadow=False)
+
+
+def chest(s, x, y, n):
+    s.box((x, y, 0), (x + 10, y + 16, 7), 'wood', 27, look=lambda q, w, n: (np.where(np.abs(np.abs(q[..., 1]) - .6) < .09, 'iron', 'wood'), 0)); s.box((x - .4, y - .4, 7), (x + 10.4, y + 16.4, 9.4), 'bark', 28)
+
+
+def desk(s, x, y, n):
+    s.box((x, y, 8), (x + 13, y + 20, 9.4), 'wood', 31)
+    for i in (1, 10.4):
+        for j in (1, 17.4):
+            s.box((x + i, y + j, 0), (x + i + 1.6, y + j + 1.6, 8), 'wood', 32)
+    s.box((x + 3, y + 4, 9.4), (x + 8, y + 10, 9.9), 'canvas', 33); s.post((x + 6, y + 15, 9.4), 1.3, 3, 'blue', 34); s.ball((x + 6, y + 15, 13.6), (1.6, 1.6, 1.4), 'red', 35)
+
+
+GUESTROOM = [('bed', bed, 3, 12), ('nightstand', nightstand, 3, 38), ('chest', chest, 40, 15), ('desk', desk, 2, 56), ('stool', lambda s, x, y, n: stool(s, x, y, 36, 6), 21, 66)]
 
 
 def market(s, side):
@@ -312,39 +326,55 @@ def market(s, side):
             s.ball((x + 1 + i * 2.6, 38, 11), 1.5, ('red', 'leaf', 'purple')[i % 3], 28)
     s.box((55.4, 36, 25), (56.6, 46, 26), 'iron', 29); s.box((55.6, 38, 18), (56.4, 45.5, 24.5), 'wood', 30, look=lambda q, w, n: (np.where(np.hypot(q[..., 1], q[..., 2]) < .5, 'red', 'wood'), 0))
     s.box((40, 37, 0), (55, 41, 1.4), 'stone', 31)
-    # a stall with food and one with remedies
-    def food(x, y, z):
-        for i in range(4):
-            c = ('red', 'leaf', 'gold', 'red')[i]
-            s.box((x + 1 + i * 7, y + 1, z), (x + 7 + i * 7, y + 7, z + 1.6), 'wood', 40)
-            for j in range(6):
-                s.ball((x + 2.3 + i * 7 + (j % 3) * 1.7, y + 2.6 + (j // 3) * 2.6, z + 2.3), 1.15, c, 41 + i)
-    def cures(x, y, z):
-        for i in range(10):
-            bottle(s, x + 2.5 + i * 2.5, y + 3 + (i % 2) * 2.4, z, ('red', 'purple', 'leaf', 'blue')[i % 4], 46 + i % 2, 1.15)
-        for i in range(3):
-            s.add('post', (x + 5 + i * 4, y + 6.6, z + 1), (1, 1, 1.5), 'canvas', 48, axes=np.stack([[0, 1, 0], [0, 0, 1], [1, 0, 0]], 1).astype(float))
-    stall(s, 88, 14, 30, 'red', 50, food)
-    stall(s, 12, 62, 28, 'purple', 56, cures)
-    # the well
-    ring = lambda q, w, n: ('stone', np.where((np.abs(w[..., 2] / 3.4 % 1 - .5) > .4) | (np.abs(np.arctan2(q[..., 1], q[..., 0]) * 2.2 % 1 - .5) > .42), -.28, 0))
-    s.post((78, 78, 0), 9, 8, 'stone', 64, look=ring); s.post((78, 78, 7.6), 6.8, .7, 'water', 65)
-    for i in (-1, 1):
-        s.box((77, 78 + i * 8.5 - .8, 0), (79, 78 + i * 8.5 + .8, 22), 'wood', 66)
-    s.box((76, 68, 21), (80, 88, 23), 'wood', 67); s.limb((78, 78, 21), (78, 78, 13), .25, .25, 'canvas', 68); s.post((78, 78, 10), 1.8, 3, 'wood', 69)
-    lamppost(s, 58, 60, 70); lamppost(s, 112, 58, 70)
-    crate(s, 109, 68, 0, 9, 8, 72); barrel(s, 117, 83, 73); crate(s, 14, 90, 0, 8, 7, 74); barrel(s, 27, 92, 75)
-    for i in range(3):
-        s.ball((40 + i * 5, 100 + (i % 2) * 4, 2.6), (3.4, 3, 3.2), 'canvas', 76 + i); s.ball((40 + i * 5, 100 + (i % 2) * 4, 6), (1, 1, 1), 'hay', 76 + i)
-    s.box((82, 108, 4), (102, 113, 5.4), 'wood', 80)
-    for x in (84, 98):
-        s.box((x, 108.6, 0), (x + 2, 112.4, 4), 'wood', 81)
     n = 100
     for x, y, tall in ((9, 9, 48), (6, 40, 40)):
         oak(s, x, y, tall * .86, n); n += 10
     for x, y, r in ((84, 6, 5), (120, 8, 4), (6, 58, 4), (118, 118, 4), (60, 118, 4)):
         bush(s, x, y, r, n); n += 1
     return [((58, 60, 24), 75, 1.8), ((112, 58, 24), 75, 1.8), ((48, 44, 16), 45, .9)]
+
+
+def food_stall(s, x, y, n):
+    def wares(x, y, z):
+        for i in range(4):
+            c = ('red', 'leaf', 'gold', 'red')[i]
+            s.box((x + 1 + i * 7, y + 1, z), (x + 7 + i * 7, y + 7, z + 1.6), 'wood', 40)
+            for j in range(6):
+                s.ball((x + 2.3 + i * 7 + (j % 3) * 1.7, y + 2.6 + (j // 3) * 2.6, z + 2.3), 1.15, c, 41 + i)
+    stall(s, x, y, 30, 'red', 50, wares)
+
+
+def cures_stall(s, x, y, n):
+    def wares(x, y, z):
+        for i in range(10):
+            bottle(s, x + 2.5 + i * 2.5, y + 3 + (i % 2) * 2.4, z, ('red', 'purple', 'leaf', 'blue')[i % 4], 46 + i % 2, 1.15)
+        for i in range(3):
+            s.add('post', (x + 5 + i * 4, y + 6.6, z + 1), (1, 1, 1.5), 'canvas', 48, axes=np.stack([[0, 1, 0], [0, 0, 1], [1, 0, 0]], 1).astype(float))
+    stall(s, x, y, 28, 'purple', 56, wares)
+
+
+def well(s, x, y, n):
+    ring = lambda q, w, n: ('stone', np.where((np.abs(w[..., 2] / 3.4 % 1 - .5) > .4) | (np.abs(np.arctan2(q[..., 1], q[..., 0]) * 2.2 % 1 - .5) > .42), -.28, 0))
+    s.post((x, y, 0), 9, 8, 'stone', 64, look=ring); s.post((x, y, 7.6), 6.8, .7, 'water', 65)
+    for i in (-1, 1):
+        s.box((x - 1, y + i * 8.5 - .8, 0), (x + 1, y + i * 8.5 + .8, 22), 'wood', 66)
+    s.box((x - 2, y - 10, 21), (x + 2, y + 10, 23), 'wood', 67); s.limb((x, y, 21), (x, y, 13), .25, .25, 'canvas', 68); s.post((x, y, 10), 1.8, 3, 'wood', 69)
+
+
+def sacks(s, x, y, n):
+    for i in range(3):
+        s.ball((x + i * 5, y + (i % 2) * 4, 2.6), (3.4, 3, 3.2), 'canvas', 76 + i); s.ball((x + i * 5, y + (i % 2) * 4, 6), (1, 1, 1), 'hay', 76 + i)
+
+
+def bench(s, x, y, n):
+    s.box((x, y, 4), (x + 20, y + 5, 5.4), 'wood', 80)
+    for i in (2, 16):
+        s.box((x + i, y + .6, 0), (x + i + 2, y + 4.4, 4), 'wood', 81)
+
+
+MARKET = [('stall-food', food_stall, 88, 14), ('stall-cures', cures_stall, 12, 62), ('well', well, 78, 78), *[('lamppost', lambda s, x, y, n: lamppost(s, x, y, 70), x, y) for x, y in ((58, 60), (112, 58))],
+          ('crate', lambda s, x, y, n: crate(s, x, y, 0, 9, 8, 72), 109, 68), ('crate', lambda s, x, y, n: crate(s, x, y, 0, 9, 8, 74), 13, 89), ('barrel', lambda s, x, y, n: barrel(s, x, y, 73), 117, 83),
+          ('barrel', lambda s, x, y, n: barrel(s, x, y, 75), 27, 92), ('sacks', sacks, 40, 100), ('bench', bench, 82, 108)]
 
 
 def library(s, side):
@@ -359,38 +389,56 @@ def library(s, side):
         u = (i + 1) / 8
         s.limb((13 - 6 * u, 22, 33 * u), (13 - 6 * u, 28, 33 * u), .45, .45, 'wood', 25)
     rug(s, 40, 40, 90, 86, 'blue', 26)
-    # the long table with a lamp, open books and piles
-    s.box((48, 54, 7), (82, 70, 8.4), 'wood', 30, look=lambda q, w, n: ('wood', np.where(np.abs(w[..., 1] / 4 % 1 - .5) > .44, -.25, .05)))
-    for x in (50, 79):
-        for y in (55.5, 67):
-            s.box((x, y, 0), (x + 1.8, y + 1.8, 7), 'wood', 31)
-    def book(x, y, z, colour, part, open_=False):
-        if open_:
-            s.box((x, y, z), (x + 7, y + 5, z + .6), colour, part)
-            s.box((x + .4, y + .4, z + .6), (x + 6.6, y + 4.6, z + 1.2), 'canvas', part + 1, look=lambda q, w, n: ('canvas', np.where((np.abs(q[..., 0]) < .07) | (np.abs(w[..., 1] / 1.1 % 1 - .5) > .38), -.3, .1)))
-        else:
-            s.box((x, y, z), (x + 5.4, y + 4, z + 1.5), colour, part, look=lambda q, w, n: (np.where((np.abs(n[..., 2]) < .5) & (np.abs(q[..., 2]) < .6) & (n[..., 1] > .5), 'canvas', colour), 0))
-    book(52, 60, 8.4, 'red', 32, True); book(70, 58, 8.4, 'leaf', 32, True)
-    for i, c in enumerate(('blue', 'red', 'gold', 'purple')):
-        book(61 + (i % 2) * .7, 64 - (i % 2) * .5, 8.4 + i * 1.5, c, 34 + i)
-    s.post((70, 55.5, 8.4), 1.7, .8, 'gold', 38); s.post((70, 55.5, 8.4), .5, 5, 'gold', 38); s.ball((70, 55.5, 14), (1.7, 1.7, 2), 'gold', 39, glow=True, shadow=False)
-    def chair(x, y, back):
-        s.box((x, y, 4), (x + 6, y + 6, 5), 'wood', 40)
-        for i in (0, 5):
-            for j in (0, 5):
-                s.box((x + i, y + j, 0), (x + i + 1, y + j + 1, 4), 'wood', 40)
-        s.box((x, y + back * 5, 5), (x + 6, y + back * 5 + 1, 13), 'red', 41)
-    for x in (54, 70):
-        chair(x, 45, 0); chair(x, 73, 1)
-    # a globe, a reading chair by the window and piles on the floor
-    s.post((100, 26, 0), 2.6, 1, 'wood', 44); s.post((100, 26, 0), .7, 7, 'wood', 44)
-    s.ball((100, 26, 11), 4.4, 'blue', 45, look=lambda q, w, n: (np.where(noise(q[..., 0] * 3 + 9, q[..., 2] * 3 + q[..., 1] * 2 + 5, 1.) > .56, 'leaf', 'blue'), 0))
-    s.box((12, 58, 0), (24, 70, 5.5), 'red', 46); s.box((12, 58, 0), (15, 70, 14), 'red', 47); s.box((12, 56, 0), (24, 58.5, 8.5), 'red', 48); s.box((12, 69.5, 0), (24, 72, 8.5), 'red', 48)
-    for k, (x, y) in enumerate(((24, 92), (31, 96), (104, 44), (28, 14))):
-        for i in range(3 + k % 3):
-            book(x + chance(i, k), y + chance(k, i), i * 1.5, ('leaf', 'red', 'blue', 'gold', 'purple')[(i + k) % 5], 50 + i)
-    lamp(s, 65, 62, 34, 58, 8); lamp(s, 27, 100, 30, 58, 12)
     return [((70, 57, 17), 85, 1.8), ((27, 100, 27), 65, 1.3)]
+
+
+def book(s, x, y, z, colour, part, open_=False):
+    if open_:
+        s.box((x, y, z), (x + 7, y + 5, z + .6), colour, part)
+        s.box((x + .4, y + .4, z + .6), (x + 6.6, y + 4.6, z + 1.2), 'canvas', part + 1, look=lambda q, w, n: ('canvas', np.where((np.abs(q[..., 0]) < .07) | (np.abs(w[..., 1] / 1.1 % 1 - .5) > .38), -.3, .1)))
+    else:
+        s.box((x, y, z), (x + 5.4, y + 4, z + 1.5), colour, part, look=lambda q, w, n: (np.where((np.abs(n[..., 2]) < .5) & (np.abs(q[..., 2]) < .6) & (n[..., 1] > .5), 'canvas', colour), 0))
+
+
+def long_table(s, x, y, n):
+    """With a lamp, open books and a pile"""
+    s.box((x, y, 7), (x + 34, y + 16, 8.4), 'wood', 30, look=lambda q, w, n: ('wood', np.where(np.abs(w[..., 1] / 4 % 1 - .5) > .44, -.25, .05)))
+    for i in (2, 31):
+        for j in (1.5, 13):
+            s.box((x + i, y + j, 0), (x + i + 1.8, y + j + 1.8, 7), 'wood', 31)
+    book(s, x + 4, y + 6, 8.4, 'red', 32, True); book(s, x + 22, y + 4, 8.4, 'leaf', 32, True)
+    for i, c in enumerate(('blue', 'red', 'gold', 'purple')):
+        book(s, x + 13 + (i % 2) * .7, y + 10 - (i % 2) * .5, 8.4 + i * 1.5, c, 34 + i)
+    s.post((x + 22, y + 1.5, 8.4), 1.7, .8, 'gold', 38); s.post((x + 22, y + 1.5, 8.4), .5, 5, 'gold', 38); s.ball((x + 22, y + 1.5, 14), (1.7, 1.7, 2), 'gold', 39, glow=True, shadow=False)
+
+
+def chair(s, x, y, back):
+    s.box((x, y, 4), (x + 6, y + 6, 5), 'wood', 40)
+    for i in (0, 5):
+        for j in (0, 5):
+            s.box((x + i, y + j, 0), (x + i + 1, y + j + 1, 4), 'wood', 40)
+    s.box((x, y + back * 5, 5), (x + 6, y + back * 5 + 1, 13), 'red', 41)
+
+
+def globe(s, x, y, n):
+    s.post((x, y, 0), 2.6, 1, 'wood', 44); s.post((x, y, 0), .7, 7, 'wood', 44)
+    s.ball((x, y, 11), 4.4, 'blue', 45, look=lambda q, w, n: (np.where(noise(q[..., 0] * 3 + 9, q[..., 2] * 3 + q[..., 1] * 2 + 5, 1.) > .56, 'leaf', 'blue'), 0))
+
+
+def armchair(s, x, y, n):
+    s.box((x, y + 2, 0), (x + 12, y + 14, 5.5), 'red', 46); s.box((x, y + 2, 0), (x + 3, y + 14, 14), 'red', 47); s.box((x, y, 0), (x + 12, y + 2.5, 8.5), 'red', 48); s.box((x, y + 13.5, 0), (x + 12, y + 16, 8.5), 'red', 48)
+
+
+def pile(k):
+    def books(s, x, y, n):
+        for i in range(3 + k % 3):
+            book(s, x + chance(i, k), y + chance(k, i), i * 1.5, ('leaf', 'red', 'blue', 'gold', 'purple')[(i + k) % 5], 50 + i)
+    return books
+
+
+LIBRARY = [('long-table', long_table, 48, 54), *[('chair-front', lambda s, x, y, n: chair(s, x, y, 1), x, 73) for x in (54, 70)], *[('chair-back', lambda s, x, y, n: chair(s, x, y, 0), x, 45) for x in (54, 70)],
+           ('globe', globe, 100, 26), ('armchair', armchair, 12, 56), *[(f'books-{k + 1}', pile(k), x, y) for k, x, y in ((0, 24, 92), (1, 31, 96), (2, 104, 44), (0, 28, 14))],
+           ('lamp', lambda s, x, y, n: lamp(s, x, y, 32, 58, 10), 27, 100), ('stool', lambda s, x, y, n: stool(s, x, y, 60, 6), 38, 92)]
 
 
 def training(s, side):
@@ -486,7 +534,7 @@ def forest(s, side):
 
 
 PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172))
-THINGS = dict(inn=INN)
+THINGS = dict(inn=INN, guestroom=GUESTROOM, market=MARKET, library=LIBRARY)
 INDOORS = ('inn', 'guestroom', 'library')
 
 

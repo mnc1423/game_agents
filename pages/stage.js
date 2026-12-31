@@ -264,7 +264,7 @@ function paintCamper(ctx,name,one,now){
   image=cutOut(name+'-turns',row,column)
   const way=facing(one.at,look),drawn=walks||stageName==='guestroom'?null:poseFor(doing,way,!still.matches&&time%2600>1500,!!one.seat)
   if(drawn?.startsWith('fight')){const at=still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length];hit=at===4||at===5;if(STAGE_ART[name+'-fight'])image=cutOut(name+'-fight',drawn==='fight'?0:1,at,way>4)}
-  else if(drawn&&STAGE_ART[name+'-poses']){image=cutOut(name+'-poses',...POSE[drawn],asleep||sits?flip:way>4,!still.matches&&Math.sin(time/500)>.2?CALM[drawn]:null);tucked=asleep;over=drawn==='sit away'?4:0}
+  else if(drawn&&STAGE_ART[name+'-poses']){image=cutOut(name+'-poses',...POSE[drawn],asleep||sits?flip:way>4,!still.matches&&Math.sin(time/500)>.2?CALM[drawn]:null);tucked=asleep;over=drawn==='sit away'&&STAGE.logs?4:0}
   // Into bed, or out of it.
   if(lying>=0){image=cutOut(name+'-bed',0,lying,one.bedFlip??=flip,lying===11&&!still.matches&&Math.sin(time/500)>.2?CALM.sleep:null);tucked=lying>1;over=0}
   else one.bedFlip=null
