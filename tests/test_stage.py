@@ -114,6 +114,17 @@ const CASES={
   const [fire,edge]=[lightAt([74,92]),lightAt([20,136])],[{to}]=shadowsOf([74,92])
   return {day,fire,edge,to}
  },
+ reach(){
+  // Everyone can walk from the door to every place, around whatever stands there.
+  const bad=[]
+  for(const [name,stage] of Object.entries(STAGES)){
+   if(name==='guestroom')continue
+   campers={};painter=null;const s={...state(),characters:[]};changeStage(name,s);if(!floor){bad.push(name+' has no floor');continue}
+   for(const [group,spots] of Object.entries(stage.spots))for(const spot of spots){const goal=spot.up?.[0]||spot;let from=stage.entry[0]
+    for(const to of route(from,goal)){for(let t=0;t<=1;t+=.02){const x=from[0]+(to[0]-from[0])*t,y=from[1]+(to[1]-from[1])*t;if(Math.hypot(x-goal[0],y-goal[1])>12&&Math.hypot(x-stage.entry[0][0],y-stage.entry[0][1])>5&&!floor.free(Math.floor(x),Math.floor(y))){bad.push(name+' '+group+' '+goal);t=2}}from=to}}
+  }
+  start();return [...new Set(bad)]
+ },
  bubbles(){
   const idle={activity:null},talk=n=>({...idle,chatting:n}),all={Wizard:talk('Knight'),Knight:talk('Wizard'),Cleric:talk('Ranger'),Ranger:talk('Cleric')}
   start({Wizard:idle,Knight:idle,Cleric:idle,Ranger:idle});showState(ctx,state(all));walk()
@@ -253,6 +264,9 @@ class Stage(unittest.TestCase):
         self.assertGreater(found["fire"][0], found["edge"][0] + .2)
         self.assertGreater(found["fire"][0], found["fire"][2])
         self.assertGreater(found["to"][1], .95)
+
+    def test_every_place_can_be_reached(self):
+        self.assertEqual(self.result("reach"), [])
 
     def test_no_bubble_covers_someone_else(self):
         self.assertEqual(self.result("bubbles"), [])

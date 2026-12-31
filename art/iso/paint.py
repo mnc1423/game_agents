@@ -1,4 +1,13 @@
-"""Paint a finished stage over with Nano Banana, one tile at a time. Needs Pillow and NumPy.
+"""Paint a finished stage over. Needs Pillow and NumPy.
+
+The whole stage in one picture, which GPT does well and in one style:
+
+    python art/iso/paint.py card NAME FOLDER     write the stage as it has to be painted, and its furniture on magenta, to FOLDER
+    python art/iso/paint.py whole NAME PICTURE   lay the painting on the stage, dot by dot, and keep it in art/painted
+    python art/iso/paint.py things NAME PICTURE  the same for the furniture: art/painted/things
+Then run camp.py or places.py again, which adds the light.
+
+Or one tile at a time with Nano Banana:
 
     python art/iso/paint.py setup FOLDER    make a folder with the stages, this script (as next.py) and CLAUDE.md, the rules for the browser session
     python art/iso/paint.py finish FOLDER NAME   keep a finished painting in art/painted; then run camp.py or places.py again
@@ -10,7 +19,7 @@ the depth pictures of the stages stay in use, so a picture that does not fit its
 """
 import json, os, shutil, sys
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WIDE, TALL, BIG = 256, 144, (1344, 756)
@@ -357,6 +366,145 @@ def furnish(name, room, near, part, pieces, ground):
     return picture, near
 
 
+CARD = (608, 456)     # dots of a card with a whole stage, 4:3
+SHEET = (160, 120)    # dots of a card with furniture
+
+
+def onto(name):
+    """The stage without furniture, and where it lies on its card"""
+    from places import scene
+    layout = scene(name, 'room')[0]
+    return layout, (CARD[0] - layout.shape[1]) // 2, (CARD[1] - layout.shape[0]) // 2
+
+
+def kinds(name):
+    """Every kind of furniture once: its shape, cut out, and where its foot stands on which sheet"""
+    from places import THINGS, scene
+    out, x, y, tall, sheet = {}, 4, 2, 0, 1
+    for n, (kind, *_) in enumerate(THINGS.get(name, ())):
+        if kind in out:
+            continue
+        picture, _, part = scene(name, n)
+        rows, cols = np.nonzero(part)
+        cut = picture[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
+        # A little room above, because a painted flame or mug may be higher than its shape.
+        high, wide = cut.shape[0] + 8, cut.shape[1] + 8
+        if x + wide > SHEET[0]:
+            x, y, tall = 4, y + tall, 0
+        if y + high > SHEET[1]:
+            x, y, tall, sheet = 4, 2, 0, sheet + 1
+        out[kind] = cut, sheet, x, y + 8
+        x, tall = x + wide, max(tall, high)
+    return out
+
+
+def card(name, folder):
+    layout, left, top = onto(name)
+    page = Image.new('RGB', CARD, BACK)
+    page.paste(Image.fromarray(layout), (left, top), Image.fromarray(layout))
+    page.resize((CARD[0] * 3, CARD[1] * 3), Image.NEAREST).save(os.path.join(folder, f'{name}.png'))
+    sheets = {}
+    for cut, sheet, x, y in kinds(name).values():
+        page = sheets.setdefault(sheet, Image.new('RGB', SHEET, (255, 0, 255)))
+        page.paste(Image.fromarray(cut), (x, y), Image.fromarray(cut))
+    for sheet, page in sheets.items():
+        page.resize((SHEET[0] * 9, SHEET[1] * 9), Image.NEAREST).save(os.path.join(folder, f'{name}-things-{sheet}.png'))
+
+
+def dots(big, size, scale, dx, dy):
+    """One colour per dot of a card: the middle of what the painting has there. scale: picture pixels per dot"""
+    out = np.zeros((size[1], size[0], 3), np.float32)
+    tall, wide = big.shape[:2]
+    span = lambda i, shift, end: slice(int(np.clip(round((i + .15) * scale + shift), 0, end - 1)), int(np.clip(round((i + .85) * scale + shift), 1, end)))
+    for j in range(size[1]):
+        row = big[span(j, dy, tall)]
+        for i in range(size[0]):
+            out[j, i] = np.median(row[:, span(i, dx, wide)].reshape(-1, 3), 0)
+    return out
+
+
+def whole(name, path):
+    """Finds how the painting lies on the stage, up to a few pixels and a hundredth of its size, and takes it over"""
+    layout, left, top = onto(name)
+    solid = layout[..., 3] > 0
+    big = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    guide, mask = np.full((CARD[1], CARD[0], 3), BACK, np.float32), np.zeros((CARD[1], CARD[0]), bool)
+    mask[top:top + solid.shape[0], left:left + solid.shape[1]] = solid
+    guide[mask] = layout[solid][:, :3]
+    # Compared a little out of focus, because the painting has far more small things in it than the stage.
+    calm = lambda a: edges(np.asarray(Image.fromarray(a.astype(np.uint8)).filter(ImageFilter.GaussianBlur(1.5))))
+    want, first, soft = calm(guide), big.shape[1] / CARD[0], Image.open(path).convert('RGB')
+
+    def like(scale, dx, dy):
+        cut = soft.transform(CARD, Image.AFFINE, (scale, 0, dx, 0, scale, dy), Image.BILINEAR)
+        return float(np.corrcoef(want[mask], calm(np.asarray(cut))[mask])[0, 1])
+    best = max((like(first * s, dx, dy), first * s, dx, dy) for s in (.99, .995, 1, 1.005, 1.01) for dx in range(-9, 10, 2) for dy in range(-9, 10, 2))
+    for step in (1, .5):
+        _, scale, x, y = best
+        best = max(best, *((like(scale * s, x + i * step, y + j * step), scale * s, x + i * step, y + j * step) for s in (.998, 1, 1.002) for i in (-1, 0, 1) for j in (-1, 0, 1)))
+    print('likeness %.2f, %.3f pixels per dot, moved by %.1f, %.1f' % best)
+    if best[0] < FIT:
+        sys.exit('Things are not where they are on the stage. Ask for the picture again.')
+    painted = dots(big, CARD, *best[1:])[top:top + solid.shape[0], left:left + solid.shape[1]]
+    # Where the painting ends a little earlier than the stage, the nearest dot of it goes on.
+    empty = np.abs(painted - BACK).max(-1) < 26
+    empty |= np.abs(painted - np.median(big[:20], (0, 1))).max(-1) < 26
+    for _ in range(6):
+        for shift in ((0, 1), (1, 0), (0, -1), (-1, 0)):
+            here = empty & solid & ~np.roll(empty, shift, (0, 1))
+            painted[here] = np.roll(painted, shift, (0, 1))[here]
+            empty &= ~here
+    rim = solid & np.logical_or.reduce([np.roll(~solid, d, (0, 1)) for d in ((0, 1), (1, 0), (0, -1), (-1, 0))])
+    painted[rim] = 46, 26, 24
+    keep(np.dstack([np.clip(painted, 0, 255).astype(np.uint8), solid * np.uint8(255)]), f'{name}.png')
+
+
+def keep(picture, name):
+    picture = picture.copy()
+    picture[picture[..., 3] == 0] = 0
+    path = os.path.join(HERE, '..', 'painted', name)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    Image.fromarray(picture).save(path, optimize=True)
+
+
+def alone(solid):
+    """Only the largest piece that hangs together, not the rim of a neighbour"""
+    left, best = np.pad(solid, 1), None
+    while left.any():
+        piece = np.zeros_like(left)
+        piece[tuple(np.argwhere(left)[0])] = True
+        while True:
+            wide = np.logical_or.reduce([np.roll(piece, (y, x), (0, 1)) for y in (-1, 0, 1) for x in (-1, 0, 1)]) & left
+            if (wide == piece).all():
+                break
+            piece = wide
+        left &= ~piece
+        if best is None or piece.sum() > best.sum():
+            best = piece
+    return best[1:-1, 1:-1]
+
+
+def things(name, path, sheet=1):
+    """Cuts the furniture out of its painting"""
+    big = np.asarray(Image.open(path).convert('RGB')).astype(np.float32)
+    page = dots(big, SHEET, big.shape[1] / SHEET[0], 0, 0)
+    pink = np.minimum(page[..., 0], page[..., 2]) - page[..., 1]
+    solid = pink < 60
+    for kind, (cut, on, x, y) in kinds(name).items():
+        if on != sheet:
+            continue
+        # Everything that is nearer to this thing than to its neighbours: its place on the card and a little around it.
+        box = np.s_[max(0, y - 8):y + cut.shape[0] + 7, max(0, x - 4):x + cut.shape[1] + 4]
+        mine = alone(solid[box])
+        rows, cols = np.nonzero(mine)
+        inside = np.s_[rows.min():rows.max() + 1, cols.min():cols.max() + 1]
+        own, colour = mine[inside], page[box][inside].copy()
+        # A dot with a pink shine at the rim takes the dark of the outline.
+        colour[own & (pink[box][inside] > 18)] = (46, 26, 24)
+        keep(np.dstack([colour.astype(np.uint8), own * np.uint8(255)]), f'things/{kind}.png')
+        print(kind, own.shape, 'instead of', cut.shape[:2])
+
+
 def finish(home, name):
     painting = Painting(home, name)
     if painting.state['done'] < len(painting.plan):
@@ -395,6 +543,12 @@ def setup(home):
 def main(args):
     if args[:1] == ['setup'] and len(args) == 2:
         return setup(args[1])
+    if args[:1] == ['card'] and len(args) == 3 and args[1] in STAGES:
+        return card(*args[1:])
+    if args[:1] == ['whole'] and len(args) == 3 and args[1] in STAGES:
+        return whole(*args[1:])
+    if args[:1] == ['things'] and len(args) in (3, 4) and args[1] in STAGES:
+        return things(args[1], args[2], int(args[3]) if args[3:] else 1)
     if args[:1] == ['finish'] and len(args) == 3 and args[2] in STAGES:
         return finish(*args[1:])
     if not os.path.isdir(os.path.join(HERE, 'work')) or args and args[0] not in STAGES:
