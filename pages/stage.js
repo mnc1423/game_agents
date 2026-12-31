@@ -2,7 +2,7 @@
 const PARTY=['wizard','knight','cleric','ranger'],still=matchMedia('(prefers-reduced-motion: reduce)')
 let view={},painter=null,lastFrame=0
 const FOES={wolves:'wolf',bandits:'bandit'}
-const extra=[...PARTY.flatMap(n=>[1,2,3,4].map(i=>n+'-walk-'+i).concat(n+'-sit')),'bandit','bandit-walk-1','bandit-walk-2','bandit-walk-3','bandit-walk-4','wolf','traveler']
+const extra=[...PARTY.flatMap(n=>[1,2,3,4].map(i=>n+'-walk-'+i).concat(n+'-sit')),'bandit','wolf','traveler']
 // Someone without these pictures stands or hops instead.
 for(const name of extra){const image=new Image();image.onload=()=>{art[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'}
 const BUSY=['train','attempt','defend','prepare defenses','repair bridge','work','quest']
@@ -39,14 +39,14 @@ const HEALING=['tended','nursed','drink potion','take medicine']
 const spellOf=(name,doing,drawn)=>HEALING.includes(doing)?'heal':!drawn?.startsWith('fight')?null:name==='knight'?'slash':name==='wizard'&&doing==='defend'&&view.foes?'burst':null
 const bursts=[]
 // Which pose shows what someone does while facing a row of a -turns picture. None for whoever walks, hides or just stands.
-function poseFor(doing,row,bite){
+function poseFor(doing,row,bite,seated=true){
  const back=row>2&&row<6,does=POSED[doing]
  if(does)return does==='fight'&&back?'fight away':does
  if(!SITTING.includes(doing)||HIDING.includes(doing))return null
- // Around the fire everyone looks into it.
- return back&&stageName==='camp'?'sit away':EATING.includes(doing)&&bite?'eat':'sit'
+ // Whoever sits on a log looks at what everyone faces: into the fire, or at the training.
+ return back&&seated?'sit away':EATING.includes(doing)&&bite?'eat':'sit'
 }
-for(const name of TURNING)for(const kind of ['-turns','-poses','-fight']){
+for(const name of [...TURNING,...Object.values(FOES)])for(const kind of TURNING.includes(name)?['-turns','-poses','-fight']:['-turns','-fight']){
  const image=new Image();image.onload=()=>{STAGE_ART[name+kind]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+kind+'.png'
 }
 const stageArt=part=>STAGE_ART[stageName+part]
@@ -194,7 +194,7 @@ function paintCamper(ctx,name,one,now){
   const row=walks?one.row??0:sits||asleep?(flip?7:1):facing(one.at,look)
   const column=walks?Math.floor(time/TURN.step)%8:sits?TURN.sit:asleep||pose==='-rest'?TURN.blink:strikes?0:TURN.stand[row]
   image=cutOut(name+'-turns',row,column)
-  const way=facing(one.at,look),drawn=walks||stageName==='guestroom'?null:poseFor(doing,way,!still.matches&&time%2600>1500)
+  const way=facing(one.at,look),drawn=walks||stageName==='guestroom'?null:poseFor(doing,way,!still.matches&&time%2600>1500,!!one.seat)
   if(drawn?.startsWith('fight')){const at=still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length];hit=at===4||at===5;if(STAGE_ART[name+'-fight'])image=cutOut(name+'-fight',drawn==='fight'?0:1,at,way>4)}
   else if(drawn&&STAGE_ART[name+'-poses']){image=cutOut(name+'-poses',...POSE[drawn],asleep||sits?flip:way>4,!still.matches&&Math.sin(time/500)>.2?CALM[drawn]:null);tucked=asleep;over=drawn==='sit away'?4:0}
   flip=false;left=way>4;spell=spellOf(name,doing,drawn)
@@ -239,6 +239,36 @@ function route(from,to,one=null){
  const way=[];let at=0
  while(at<cells.length-1){let far=at+1;for(let i=cells.length-1;i>at;i--)if(clear(cells[at],cells[i])){far=i;break}way.push([cells[far]%n+.5,Math.floor(cells[far]/n)+.5]);at=far}
  return [...way,to]
+}
+// Attackers. Each runs in from the path to a place in front of the party, fights whoever is nearest, and changes places now and then.
+let foes=[],foesOn=null
+const AROUND=[[0,0],[-3,3],[3,-3],[-3,-3],[3,3]]
+function comeIn(now){
+ view.stageSince??=now;foesOn=view.stageSince
+ foes=RAIDED.map((spot,i)=>({spot,at:still.matches?spot:[137+3*(i%2),100+6*i-3*(i%2)],to:spot,wait:now+260*i,turn:0,row:4}))
+}
+function moveFoe(foe,i,now){
+ const past=Math.min(100,now-(foe.seen??now));foe.seen=now;foe.runs=false
+ if(still.matches||now<foe.wait)return
+ const far=apart(foe.at,foe.to)
+ if(far>.3){
+  // A wolf is faster than a bandit.
+  const go=Math.min(far,past*(view.foes==='wolf'?.021:.015)),next=[0,1].map(k=>foe.at[k]+(foe.to[k]-foe.at[k])*go/far)
+  if(foes.some(o=>o!==foe&&apart(o.at,next)<ROOM&&apart(o.at,next)<apart(o.at,foe.at))){foe.to=foe.at;return}
+  foe.row=facing(foe.at,foe.to);foe.at=next;foe.runs=true;foe.next=now+2600+900*chance(++foe.turn*5+i)
+ }else if(now>(foe.next??0)){
+  const [a,b]=AROUND[Math.floor(chance(++foe.turn*3+i*11)*5)];if(floor?.free(foe.spot[0]+a,foe.spot[1]+b))foe.to=[foe.spot[0]+a,foe.spot[1]+b];foe.next=now+2600
+ }
+}
+function paintFoe(ctx,foe,i,now){
+ const name=view.foes,time=still.matches?0:now+i*430
+ if(!STAGE_ART[name+'-turns']){if(art[name]?.naturalWidth)paintStanding(ctx,art[name],foe.at,{flip:true});return}
+ if(now<foe.wait&&!still.matches)return
+ const near=Object.values(campers).filter(o=>!o.gone&&!(o.wait>now)).sort((a,b)=>apart(a.at,foe.at)-apart(b.at,foe.at))[0]
+ const row=foe.runs?foe.row:facing(foe.at,near?.at||HEARTH),back=row>2&&row<6
+ const image=foe.runs?cutOut(name+'-turns',row,Math.floor(time/(name==='wolf'?70:TURN.step))%8)
+  :STAGE_ART[name+'-fight']?cutOut(name+'-fight',back?1:0,still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length],row>4):cutOut(name+'-turns',row,8)
+ paintStanding(ctx,image,foe.at)
 }
 // Strings of colored lamps during a festival.
 function paintLanterns(ctx,now){
@@ -293,12 +323,8 @@ function paintStage(now){
   stroll(name,one,now)
   drawn.push([one.at,()=>paintCamper(ctx,name,one,now)])
  }
- if(view.foes&&stageName==='camp')RAIDED.forEach((at,i)=>{
-  const time=still.matches?0:now,image=art[view.foes+(view.foes==='bandit'?'-walk-'+(1+Math.floor(time/140+i)%4):'')]||art[view.foes]
-  if(!image?.naturalWidth)return
-  const come=still.matches?0:Math.max(0,1-(now-(view.stageSince??=now))/1600),spot=[at[0]+come*16+Math.sin(time/300+i*2)*1.5,at[1]+come*10]
-  drawn.push([spot,()=>paintStanding(ctx,image,spot,{flip:true})])
- })
+ if(view.foes&&stageName==='camp'){if(foesOn!==view.stageSince||!foes.length)comeIn(now);foes.forEach((foe,i)=>{moveFoe(foe,i,now);drawn.push([foe.at,()=>paintFoe(ctx,foe,i,now)])})}
+ else foes=[]
  for(const [,paint] of drawn.sort((a,b)=>a[0][0]+a[0][1]-b[0][0]-b[0][1]))paint()
  // A spell among the attackers is in front of them all.
  for(const one of bursts.splice(0))paintSpell(ctx,one,'front',...onStage(RAIDED[0]).map(Math.round))

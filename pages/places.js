@@ -5,7 +5,7 @@
 // spots: by activity, or else 'any', one for each of wizard, knight, cleric and ranger. Whoever sits takes one of 'rest' if there
 // is none for what they do. A third number is how many dots they sit above the ground.
 const upstairs=door=>({up:[[9.5,67,0],[9.5,18,26],[9.5,10,26],[door,10,26],[door,3,26]],gone:true})
-const RAIDED=[[119,102],[128,93],[108,114],[132,107]]
+const RAIDED=[[118,98],[131,84],[106,112],[126,114]]
 const STAGES={
  // The painted camp has no floor plan in its picture. What stands there is listed here instead, as [x,y,x,y] from corner to corner.
  camp:{label:'Camp',place:'camp',wide:600,tall:462,top:134,look:[74,74],warm:[[74,74,190]],outside:true,fireflies:true,rockets:true,entry:[[136,82]],

@@ -101,6 +101,13 @@ const CASES={
   showState(ctx,state());walk();for(let i=0;i<5;i++){clock+=45;paintStage(clock)}
   return {seen:[...seen].sort(),after:PARTY.filter(n=>campers[n].spell)}
  },
+ raid(){
+  // They run in from the path, spread out, and turn to whoever is nearest. Later they are gone.
+  start();const calm=foes.length;showState(ctx,{...state(),attack:'raid',foe:'wolves'})
+  clock+=45;paintStage(clock);const first=foes.map(f=>f.at[0]);let near=1e9,off=0;const rows=new Set()
+  for(let i=0;i<700;i++){clock+=45;paintStage(clock);foes.forEach((f,k)=>{if(f.runs)rows.add(f.row);if(i>150){if(!floor.free(...f.at))off++;foes.slice(k+1).forEach(g=>near=Math.min(near,apart(f.at,g.at)))}})}
+  const there=foes.length;showState(ctx,state());clock+=45;paintStage(clock);return {calm,first:Math.min(...first),near,off,ways:rows.size,there,after:foes.length}
+ },
  bubbles(){
   const idle={activity:null},talk=n=>({...idle,chatting:n}),all={Wizard:talk('Knight'),Knight:talk('Wizard'),Cleric:talk('Ranger'),Ranger:talk('Cleric')}
   start({Wizard:idle,Knight:idle,Cleric:idle,Ranger:idle});showState(ctx,state(all));walk()
@@ -226,6 +233,13 @@ class Stage(unittest.TestCase):
 
     def test_healing_and_sword_cuts_play_and_stop(self):
         self.assertEqual(self.result("spells"), {"seen": ["knight slash", "wizard heal"], "after": []})
+
+    def test_attackers_run_in_and_spread_out(self):
+        found = self.result("raid")
+        self.assertEqual((found["calm"], found["there"], found["after"], found["off"]), (0, 4, 0, 0))
+        self.assertGreater(found["first"], 125)
+        self.assertGreater(found["near"], 6)
+        self.assertGreater(found["ways"], 2)
 
     def test_no_bubble_covers_someone_else(self):
         self.assertEqual(self.result("bubbles"), [])

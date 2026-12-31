@@ -27,6 +27,7 @@ LOW = (0, 1, 4, 5)  # steps with the legs apart, when head and body come down by
 # plain: rows at the back of the hood without the crease that looked like a smile.
 # stand: the step used for standing, as in TURN.stand of pages/stage.js. eyes: for each open eye in that step its first
 # row, its columns and a dot of skin.
+# whole: the middle of the whole figure goes into the middle of a cell instead of the head, for whoever walks on four legs.
 # again: a step drawn with the wrong foot in front, and the one that takes its place.
 GPT = 1448 / 160  # GPT's pictures have no star and are 160 dots wide
 HEROES = {
@@ -51,7 +52,11 @@ HEROES = {
         "NE": dict(dot=GPT, stand=1),
         "N": dict(dot=GPT, stand=1, bob=34),
     },
+    # Attackers. They only walk and fight.
+    "bandit": {way: dict(dot=GPT, stand=2) for way in ORDER[:5]},
+    "wolf": {way: dict(dot=1448 / 200, stand=1, whole=True) for way in ORDER[:5]},
 }
+HEROES["wolf"]["S"]["grow"] = .86
 
 # Where the middle of the body is in each of the six poses of the two pictures, in dots from the left of its part.
 POSES = {
@@ -161,7 +166,7 @@ def place(drawings, look):
     drawings = [clean(np.pad(d, ((3, 3), (3, 3), (0, 0)))) for d in drawings]
     foot = max(np.argwhere(d[..., 3])[:, 0].max() for d in drawings)
     tops = [np.argwhere(d[..., 3])[:, 0].min() for d in drawings]
-    middle = np.median([np.argwhere(d[t:t + 3, :, 3])[:, 1].mean() for d, t in zip(drawings, tops)])
+    middle = np.median([np.ptp(x := np.argwhere(d[..., 3])[:, 1]) / 2 + x.min() if "whole" in look else np.argwhere(d[t:t + 3, :, 3])[:, 1].mean() for d, t in zip(drawings, tops)])
     cells, heads = [], []
     for n, d in enumerate(drawings):
         cell = np.zeros((TALL, WIDE, 4), int)
@@ -223,13 +228,13 @@ def slots(whole):
         seen[start], piece = True, [start]
         for y, x in piece:
             for near in ((y + j, x + i) for j in (-1, 0, 1) for i in (-1, 0, 1)):
-                if 0 <= near[0] < 120 and 0 <= near[1] < 160 and solid[near] and not seen[near]:
+                if 0 <= near[0] < solid.shape[0] and 0 <= near[1] < solid.shape[1] and solid[near] and not seen[near]:
                     seen[near] = True
                     piece.append(near)
         if len(piece) > 2:
             pieces.append(np.array(piece))
     pieces.sort(key=len, reverse=True)
-    figures = sorted(pieces[:8], key=lambda piece: (piece[:, 0].mean() // 60, piece[:, 1].mean()))
+    figures = sorted(pieces[:8], key=lambda piece: (piece[:, 0].mean() // (solid.shape[0] / 2), piece[:, 1].mean()))
     far = lambda piece, figure: np.abs(piece[:, None] - figure[None]).max(2).min()
     cells = [np.zeros_like(whole) for _ in figures]
     for piece in pieces:
@@ -239,17 +244,17 @@ def slots(whole):
 
 
 def fight(name):
-    """Two rows of eight steps, from the front and from behind. The foot at the back stays where it is."""
+    """Two rows of eight steps, from the front and from behind. The foot at the back stays where it is, and of a wolf the tail."""
     sheet = np.zeros((TALL * 2, WIDE * 8, 4), np.uint8)
     for row, side in enumerate(("front", "back")):
-        cells = slots(next(steps(ROOT / "nb3" / name / "raw" / f"fight_{side}.png", GPT, grid=(1, 1))))
+        cells = slots(next(steps(ROOT / "nb3" / name / "raw" / f"fight_{side}.png", HEROES[name]["SE"]["dot"] if name == "wolf" else GPT, grid=(1, 1))))
         cells = [clean(np.pad(cell, ((3, 3), (3, 3), (0, 0))), reds=True) for cell in cells]
         spots = [np.argwhere(cell[..., 3]) for cell in cells]
         # A blade may point lower than the feet, so the ground is where most steps of a row of the picture end.
         ground = [int(np.median([s[:, 0].max() for s in spots[n // 4 * 4:n // 4 * 4 + 4]])) for n in range(8)]
-        heel = [s[(s[:, 0] > g - 5) & (s[:, 0] <= g)][:, 1].min() for s, g in zip(spots, ground)]
+        heel = [s[(s[:, 0] > g - 5) & (s[:, 0] <= g) | (name == "wolf")][:, 1].min() for s, g in zip(spots, ground)]
         first = spots[0]
-        middle = int(np.median(first[first[:, 0] < first[:, 0].min() + 30][:, 1])) - heel[0]
+        middle = int(np.median(first[:, 1] if name == "wolf" else first[first[:, 0] < first[:, 0].min() + 30][:, 1])) - heel[0]
         for n, cell in enumerate(cells):
             for y, x in spots[n]:
                 j, i = y - ground[n] + FOOT, x - heel[n] - middle + WIDE // 2
@@ -280,10 +285,11 @@ def build(name):
             drawings = [scale(d, look["grow"]) for d in drawings]
         cells = list(place(drawings, look))
         rows[way] = cells + [shut(cells[look["stand"]], look.get("eyes", ()))]
-    sit = np.array(Image.open(ROOT / "characters" / f"{name}-sit.png").convert("RGBA"))
-    spot = np.argwhere(sit[..., 3])
-    sit = scale(np.pad(sit[spot[:, 0].min():], ((1, 1), (1, 1), (0, 0))), 1.12)
-    rows["SE"].append(next(place([sit], {})))
+    if (seated := ROOT / "characters" / f"{name}-sit.png").exists():
+        sit = np.array(Image.open(seated).convert("RGBA"))
+        spot = np.argwhere(sit[..., 3])
+        sit = scale(np.pad(sit[spot[:, 0].min():], ((1, 1), (1, 1), (0, 0))), 1.12)
+        rows["SE"].append(next(place([sit], {})))
     for way, other in MIRROR.items():
         rows[way] = [cell[:, ::-1] for cell in rows[other]]
     colors = np.concatenate([c[c[..., 3] > 0][:, :3] for way in ORDER[:5] for c in rows[way]]).astype(np.uint8)
@@ -300,9 +306,9 @@ def build(name):
 
 
 if __name__ == "__main__":
-    kind, make, names = {"poses": ("poses", poses, POSES), "fight": ("fight", fight, POSES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
+    kind, make, names = {"poses": ("poses", poses, POSES), "fight": ("fight", fight, HEROES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
     if sys.argv[-1] not in names:
-        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses|fight " + "|".join(POSES))
+        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses " + "|".join(POSES) + "\n       python art/turns.py fight " + "|".join(HEROES))
     target = ROOT / "characters" / f"{sys.argv[-1]}-{kind}.png"
     make(sys.argv[-1]).save(target, optimize=True)
     print(target)

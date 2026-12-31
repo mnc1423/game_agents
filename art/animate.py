@@ -19,7 +19,6 @@ FIGURES = {
                    gap=(20, 14, 28), hem=0, loose=[(37, 43, 0, 35)], fold=(35, 39)),
     "ranger": dict(size=(31, 41), legs=[[(31, 36, 9, 14), (37, 40, 8, 14)], [(31, 36, 16, 21), (37, 40, 16, 23)]],
                    gap=(20, 14, 28), hem=33, loose=[(31, 37, 0, 6)], fold=(32, 35)),
-    "bandit": dict(legs=2),
 }
 # For each picture: how far the left and the right foot are forward and lifted, and how high the body is.
 STEPS = [((2, 0), (-2, 0), 0), ((0, 0), (0, 3), 1), ((-2, 0), (2, 0), 0), ((0, 3), (0, 0), 1)]
@@ -121,6 +120,5 @@ if __name__ == "__main__":
             figure = guess(image)
         for number, page in enumerate(walk(image, figure), 1):
             page.save(HERE / f"{name}-walk-{number}.png")
-        if name != "bandit":
-            sit(image, figure).save(HERE / f"{name}-sit.png")
+        sit(image, figure).save(HERE / f"{name}-sit.png")
         print(name, "done")
