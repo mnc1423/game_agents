@@ -3,7 +3,7 @@ import unittest
 from actions import strain
 from lab.awareness import stage
 from models.agent import options
-from simulation import activities as sim
+from simulation import activities as sim, quests
 from simulation.perception import perspective
 
 
@@ -43,6 +43,14 @@ class Strain(unittest.TestCase):
     def test_never_fatal(self):
         for health, lost in ((16, -1), (15, 0), (5, 0)):
             self.assertEqual(strain.effects(dict(health=health), "train")["health"], lost)
+
+    def test_goals_and_quests(self):
+        self.assertEqual(strain.effects(dict(health=40), "attempt", "training ground"), strain.LABOR)
+        self.assertEqual(strain.effects(dict(health=40), "attempt", "library"), {})
+        self.assertEqual(strain.effects(dict(health=40), "explore"), strain.LABOR)
+        self.assertEqual(strain.effects(dict(health=40), "quest"), strain.TRAINING)
+        self.assertIn("With your wounds this also costs you about 10 of your 40 health", quests.condition(self.save(health=40), "Knight"))
+        self.assertNotIn("wounds", quests.condition(self.save(health=80), "Knight"))
 
     def test_light_things_are_free(self):
         self.assertEqual(strain.effects(dict(health=20), "study"), {})

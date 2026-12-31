@@ -152,7 +152,7 @@ def wear(profile, event, end):
     if event.kind == "rest" and event.minute-started > sleeping.BREAK_MINUTES:
         effects = resting.LEGACY_EFFECTS
     # Those who are badly hurt pay for hard work with their health.
-    extra = strain.effects(profile, event.kind)
+    extra = strain.effects(profile, event.kind, event.location)
     effects = effects | {key: effects.get(key, 0) + delta for key, delta in extra.items()}
     for key, delta in effects.items():
         old = profile[key]

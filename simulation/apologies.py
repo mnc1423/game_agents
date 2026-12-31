@@ -12,9 +12,12 @@ REASONS = dict(betrayed="betraying {}", struck="slapping {}", accused="wrongly a
                unpaid="not paying {} back in time", deserted="running away and leaving {} behind during the attack")
 # Resentment lost per day once every grievance is settled.
 HEALING = 2
+# How much guilt weighs without a model at first, and how long until time alone has eased it.
+GUILT, GUILT_LASTS = 60, 5*DAY
+WEIGHS = 10
 ANSWERS = dict(accept="accepted the apology", time="asked for time", refuse="refused the apology")
 REPLIES = [verb+":apology" for verb in ANSWERS]
-AMENDS = dict(aided="helped", repaid="paid back", errand="ran an errand for", gift="gave a present to", confessed="returned stolen coins to", respected="gave the space they asked for to")
+AMENDS = dict(aided="helped", repaid="paid back", errand="ran an errand for", gift="gave a present to", gave="gave coins to", confessed="returned stolen coins to", respected="gave the space they asked for to")
 
 
 def grievance(db, victim, speaker, amount):
@@ -68,8 +71,8 @@ def incidents(db, speaker, listener, minute):
     pending, promises = {}, {}
     rows = db.execute("""
         SELECT id,event_id,minute,kind,fact FROM observations WHERE observer=? AND source='self' AND minute<=?
-        AND ((subject=? AND other=? AND kind IN ('betrayed','struck','accused','repair','gift','aided','errand','repaid'))
-          OR (subject=? AND other=? AND kind NOT IN ('betrayed','struck','accused','repair','gift','aided','errand','repaid')))
+        AND ((subject=? AND other=? AND kind IN ('betrayed','struck','accused','repair','gift','gave','aided','errand','repaid'))
+          OR (subject=? AND other=? AND kind NOT IN ('betrayed','struck','accused','repair','gift','gave','aided','errand','repaid')))
         ORDER BY minute,id""", (speaker, minute, listener, speaker, speaker, listener))
     for oid, key, when, kind, fact in rows:
         if kind == "promised":
@@ -109,11 +112,17 @@ def incidents(db, speaker, listener, minute):
             stolen = key.removeprefix("answer:")
             occurred = int(stolen) if kind == "confessed" and stolen.isdigit() else when
             pending[oid] = Incident(oid, kind, occurred)
-        if kind in ("gift", "aided", "errand", "repaid", "respected") or kept or (kind == "confessed" and "gave" in fact):
+        if kind in ("gift", "gave", "aided", "errand", "repaid", "respected") or kept or (kind == "confessed" and "gave" in fact):
             for item in pending.values():
                 if item:
                     item.amends.append((when, AMENDS.get(kind, "kept a promise to")))
     return [item for item in pending.values() if item][-count:]
+
+
+def guilt(a, items, minute):
+    """How heavily the worst unsettled wrong weighs on whoever did it. Time and every amends ease it, pride shuts it out."""
+    conscience = max(0, min(1, (a["duty"] + a["compassion"] - .5*a["pride"])/100))
+    return max((round(GUILT*conscience*max(0, 1-(minute-i.when)/GUILT_LASTS) / 2**len(i.amends)) for i in items), default=0)
 
 
 def available(db, speaker, listener, minute):

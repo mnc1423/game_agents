@@ -5,7 +5,8 @@ import json
 from actions import market, money, potion, sickness, weather
 from motivation.goals import GOALS
 from motivation.utility import regard
-from .apologies import grievance
+from .apologies import grievance, guilt, incidents
+from .clock import Clock
 from .events import Event
 from .helping import occupied, refusals
 from .memory import DAY, ago
@@ -27,7 +28,9 @@ UNPAID = 10
 GOODS = {"medicine": ("a dose of medicine", market.MEDICINE), "bandages": ("a roll of bandages", market.BANDAGES), "potions": ("a healing potion", market.POTION)}
 # What someone can bring up, and the subject the other then has to answer.
 MOVES = {"errand": "errand", "borrow": "loan", "delay": "delay", "remind": "debt"}
-ACTS = ("deliver", "repay", "forgive")
+ACTS = ("deliver", "repay", "forgive", "atone")
+# What someone can press on a person they have wronged, once a day: the price of a meal.
+ATONES = money.PRICE
 
 
 @contextmanager
@@ -157,7 +160,7 @@ def replies(db, speaker, listener, asked, minute):
 
 def acts(db, actor):
     """What can be handed over, paid or let go without a conversation, by person."""
-    found, mine = {}, profile(db, actor)
+    found, mine, minute = {}, profile(db, actor), Clock(db).minute
     for other in around(db, actor):
         for errand in errands(db, actor, other):
             if mine[errand["item"]]:
@@ -168,7 +171,16 @@ def acts(db, actor):
         for debt in debts(db, creditor=actor, debtor=other)[:1]:
             if debt["late"]:
                 found["forgive@"+other] = f"tell {other} that they need not pay back the {money.count(debt['amount'])}"
+        if can_atone(db, actor, other, mine["coins"], minute):
+            found["atone@"+other] = (f"give {other} {money.count(ATONES)} to keep, after what you did to them. You would have {mine['coins']-ATONES} left. "
+                                     f"A meal at the inn costs {money.PRICE}")
     return found
+
+
+def can_atone(db, actor, other, coins, minute):
+    """Only for a wrong that is still unsettled between them."""
+    return coins >= ATONES and bool(incidents(db, actor, other, minute)) and not db.execute(
+        "SELECT 1 FROM observations WHERE observer=? AND kind='gave' AND subject=? AND other=? AND minute>?", (actor, other, actor, minute-DAY)).fetchone()
 
 
 def price(item):
@@ -186,6 +198,12 @@ def act(db, actor, other, verb, item, minute, place):
         remember(db, "errand", other, actor, minute, place)
         warm(db, other, actor, trust=4, friendship=3)
         return f"give {other} {GOODS[item][0]} as agreed"
+    if verb == "atone":
+        shift(db, actor, "coins", -ATONES)
+        shift(db, other, "coins", ATONES)
+        remember(db, "gave", other, actor, minute, place)
+        warm(db, other, actor, trust=2, friendship=2)
+        return f"give {other} {money.count(ATONES)} to keep"
     if verb == "repay":
         return pay(db, debts(db, actor, other)[0], minute, place)
     return let_go(db, debts(db, other, actor)[0], minute, place)
@@ -371,6 +389,7 @@ def scores(db, view):
             spare = 0 if debt["due"]-minute <= DAY or a["coins"]-debt["amount"] >= 2*POOR else -80
         yield choice, (dict(promise=70, duty=.3*a["duty"]) if verb.startswith("deliver") else
                        dict(owed=45, duty=.4*a["duty"], spare=spare) if verb == "repay" else
+                       dict(guilt=guilt(a, incidents(db, view.actor, other, minute), minute), wealth=-.2*a["wealth"]) if verb == "atone" else
                        dict(care=.5*a["compassion"], company=.3*bond, wealth=-.3*a["wealth"]))
     for other in around(db, view.actor):
         bond = view.relationships[other]
@@ -392,7 +411,8 @@ def scores(db, view):
 
 def reason(choice, other):
     return dict(errand=f"{other} could get it for me.", borrow="I am out of coins.", delay="I cannot pay yet.", remind=f"{other} still owes me.",
-                deliver=f"I promised {other}.", repay=f"I owe {other}.", forgive=f"{other} needs the coins more than I do.")[choice.partition(":")[0]]
+                deliver=f"I promised {other}.", repay=f"I owe {other}.", forgive=f"{other} needs the coins more than I do.",
+                atone=f"I keep thinking of what I did to {other}.")[choice.partition(":")[0]]
 
 
 def answer(view, other, choices, roll):

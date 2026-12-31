@@ -3,7 +3,7 @@ from contextlib import contextmanager
 import json
 
 import world
-from actions import food, lost, money, weather
+from actions import food, lost, money, strain, weather
 from actions.questing import EXTRA, DANGER, KIND, LEAST, LEAVES, MINUTES, MOST, MOVE, NOTICE, OPEN, INN, QUESTS, blocked, odds
 from motivation.utility import regard
 from . import fear
@@ -309,6 +309,8 @@ def condition(db, actor):
         text += " You are sick. That makes you weaker and success less likely, and illness only passes while you sleep or rest, not on the way."
     if a["hunger"] >= food.VISIBLE:
         text += f" You are hungry, and nobody eats on the way. It would be {MINUTES//60} hours until you can."
+    if worn := strain.fact(a, KIND):
+        text += worn.removeprefix(".") + "."
     return text
 
 

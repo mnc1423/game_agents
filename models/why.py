@@ -38,6 +38,7 @@ TOPICS = [
     ("festival", "Festival", SITUATION, r"\bfestival\b", None),
     ("letter", "Letter from home", SITUATION, r"letter from home|^You do not know why \w+ looks", None),
     ("danger", "Danger", SITUATION, r"are attacking|tracks|camp's defenses|\braid", None),
+    ("dread", "Fear of a place", SITUATION, r"^The thought of being|^You have (not )?been back", None),
     ("theft", "Theft", SITUATION, r"\bstol|suspect|^You asked \w+ about it|stranger", None),
     ("shortage", "Food shortage", SITUATION, r"very little food left|^Food at the market|agreed to eat camp food only", None),
     ("visitor", "Traveler and work on offer", SITUATION, r"^A traveler|^Work is on offer|^You need someone to agree|trinket", None),

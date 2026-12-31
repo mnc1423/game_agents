@@ -87,7 +87,9 @@ Being wounded in an attack, on a quest or lost in the forest frightens people. T
 
 Everyone starts a new game with 2 healing potions, and the market sells more for 8 coins. A potion takes 10 minutes and heals up to 30 health, also in the middle of an attack or lost in the forest. It can also be drunk by someone who is not hurt. The model is told that it would heal nothing, and still decides for itself. Someone very afraid (60 or more) within a day of being badly hurt is not so sure: their notes say that their heart is racing, that they can still feel the wound and that they cannot tell if it has really closed. In tests with Qwen3.5 9B, a terrified but healed Wizard drank a pointless potion within an hour in 7 of 16 tries, a calm one never, and a frightened Knight went training every time. Others who are there see it and may talk about it. Saves from before this start without potions.
 
-**Overdoing it.** Below 50 health, two hours of training also cost 10 health and add 15 pain and 10 more fatigue. Gathering, working, searching for someone, repairing the bridge and preparing defenses cost 4 health and add 6 pain and 5 more fatigue. It never brings anyone below 15 health. Stopping early costs less. A model reads this beside the choice as a fact, and may still choose it. Without a model, it lowers the score.
+**Overdoing it.** Below 50 health, two hours of training or a quest also cost 10 health and add 15 pain and 10 more fatigue. Gathering, working, exploring, searching for someone, lifting the great stone, running the course, repairing the bridge and preparing defenses cost 4 health and add 6 pain and 5 more fatigue. It never brings anyone below 15 health. Stopping early costs less. A model reads this beside the choice as a fact, and may still choose it. Without a model, it lowers the score.
+
+**Fear of a place.** Whoever got lost in the forest or was badly hurt somewhere other than camp stays afraid of that place for four days: the cautious more, the brave less. The whole forest counts as one place. It fades with time, and halves every time they go back and nothing happens. Nobody is kept away. A model reads when and how it happened, whether they have been back, and beside each choice that leads there that this is the place. Without a model, it lowers the score. Only they themselves know of it.
 
 The pictures show a health bar above anyone who is hurt or drinking a potion, and above everyone during an attack.
 
@@ -104,6 +106,8 @@ Without a model, strong fear alone is enough to drink a potion, to go and buy on
 - **Refuse** means another try takes a day and some amends since the refusal. Helping, giving a present, returning coins or keeping a promise counts. Each incident gets at most three tries.
 
 Without a model, duty, compassion and friendship favor apologizing after a few hours. Pride holds people back. Forgivingness, hurt, time and amends decide the answer.
+
+**Guilt.** Whoever wronged someone and has not been forgiven can also give them 4 coins to keep, once a day, even their last ones. A model reads what would be left and what a meal costs. It counts as making amends, but does not settle anything: only an accepted apology does. Notes say that what they did still weighs on them: longer for the dutiful and compassionate, less for the proud. Guilt fades over five days and halves with every amends. Without a model, it is weighed against how much they care about wealth.
 
 **Keeping away.** **Start a quarrel** makes two characters in the same place argue until one slaps the other. **Slapped by** in the relationship editor does the same for a chosen pair. After a slap, a betrayal, a false accusation or another serious hurt, the one who was hurt can decide to keep away from the other.
 

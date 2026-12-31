@@ -209,6 +209,8 @@ def context(db, actor, partner=None):
     away += attack.described(db, actor, a, minute)
     if not sleeping_now:
         away += fear.described(db, view)
+    if not lost.is_lost(view):
+        away += fear.haunted(a, minute)
     away += theft.described(db, actor, minute)
     if lost.is_lost(view):
         since = absence.missing(db).get("since", minute)
@@ -243,7 +245,10 @@ def context(db, actor, partner=None):
     recalled = recall(db, actor, minute, 6, lambda e: near(e, around))
     memories = [memory_text(actor, e) for e in recalled]
     for name in ([partner] if partner else view.relationships):
-        memories.extend(item.facts(name, minute) for item in apologies.incidents(db, actor, name, minute))
+        wrongs = apologies.incidents(db, actor, name, minute)
+        memories.extend(item.facts(name, minute) for item in wrongs)
+        if apologies.guilt(a, wrongs, minute) >= apologies.WEIGHS:
+            memories.append(f"What you did to {name} still weighs on you.")
     patterns = impressions(db, actor, minute)
     known = {m.subject for m in view.memories} | patterns.keys() | {n for e in recalled for n in (e.subject, e.other)}
     bonds = [bond_text(n, view.relationships[n], happened) for n in PROFILES if n in known and n != actor]

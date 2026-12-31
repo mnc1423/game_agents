@@ -78,7 +78,7 @@ def wording(kind, a):
         text = text.replace("{test}", GOALS[goal["key"]].test)
         if serves(goal, kind):
             text += ". Counts toward your goal" + (", but only half as much while you are very hungry" if kind in ("study", "train") and a["hunger"] >= food.DRAIN_FROM else "")
-    text += strain.fact(a, kind)
+    text += strain.fact(a, kind, GOALS[a["goal"]["key"]].place if a.get("goal") else None)
     if (plan := a.get("plan")) and plan["kind"] == kind:
         text += f". You planned this for this {plan['text'].rsplit(' ', 1)[1]}"
     if kind in a.get("errands", ()):

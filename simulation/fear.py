@@ -1,7 +1,7 @@
 """Being hurt frightens people, and the fright outlasts the wound."""
 import json
 
-from actions import lost, potion, weather
+from actions import dread, exploring, lost, potion, questing, searching, weather
 from motivation.utility import regard
 from .events import Event, Observation
 
@@ -43,6 +43,45 @@ def shaken(db, name, a, minute):
     return a["fear"] >= SHAKEN and bool(db.execute(
         "SELECT 1 FROM observations WHERE observer=? AND subject=? AND kind='mauled' AND minute BETWEEN ? AND ?",
         (name, name, minute-1440, minute)).fetchone())
+
+
+def places(db, name, a, minute):
+    """Where they were badly hurt or lost in the last days, except at camp, which is home."""
+    found = {}
+    for place, when, kind, fact in db.execute("""
+            SELECT place,minute,kind,fact FROM observations WHERE observer=? AND subject=? AND kind IN ('mauled','lost')
+            AND place<>'camp' AND minute BETWEEN ? AND ? ORDER BY minute,id""", (name, name, minute-dread.LASTS, minute)):
+        found[dread.area(place)] = dict(when=when, lost=kind == "lost" or place == lost.PLACE, how=fact.partition(" got badly hurt ")[2])
+    for place, scare in list(found.items()):
+        # Going back without being hurt again takes some of the fear away. A quest counts by where it led.
+        scare["visits"] = sum(dread.area(where) == place for where, in db.execute("""
+            SELECT location FROM events WHERE actor=? AND done=1 AND minute>? AND minute<=? AND kind IN ('gather','train','study','work','dine',?,?,?)""",
+            (name, scare["when"], minute, exploring.KIND, searching.KIND, questing.KIND)))
+        if not (heavy := dread.weight(nerve(a), minute-scare["when"], scare["visits"])):
+            del found[place]
+        scare["weight"] = heavy
+    return found
+
+
+def haunted(a, minute):
+    """The same in words, for their notes."""
+    from .events import at
+    from .memory import ago
+    found = []
+    for place, scare in a.get("dread", {}).items():
+        what = "you got lost there and were hurt" if scare["lost"] else f"you were badly hurt {scare['how']}"
+        been = scare["visits"]
+        since = "You have not been back since" if not been else f"You have been back {'once' if been == 1 else f'{been} times'} since, and nothing happened"
+        found.append(f"The thought of being {at(place)} frightens you, because {what} {ago(minute-scare['when'])}. {since}.")
+    return found
+
+
+def scene(a, place, minute):
+    """The same beside a choice that leads there."""
+    from .memory import ago
+    if not (scare := dread.at(a, place)):
+        return ""
+    return f". This is where you {'got lost and were hurt' if scare['lost'] else 'were badly hurt'} {ago(minute-scare['when'])}"
 
 
 def shields(db, view):

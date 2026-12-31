@@ -73,7 +73,7 @@ def options(db, actor):
                 continue
             when = able.attributes.get("searched", {}).get(action.place) if kind == searching.KIND else None
             looked = f". Already searched {ago(view.minute-when)}, nobody was found" if when is not None else ""
-            found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.wording(kind, able.attributes)}{looked}{company(view, action.place)}", kind, action.place)
+            found[f"{kind}@{action.place}"] = (f"{kind} {at(action.place)}, {prompts.wording(kind, able.attributes)}{looked}{fear.scene(able.attributes, action.place, view.minute)}{company(view, action.place)}", kind, action.place)
     if not busy and not lost.is_lost(view):
         found["wait"] = (prompts.WORDING["wait"].format(place=at(view.location)) + company(view, view.location), None, view.location)
     goal = view.attributes.get("goal")
@@ -226,7 +226,7 @@ def meaning(choice, other, opening, known, a={}):
                     "later": f"say you will go to the festival with {other} when it opens",
                     "refuse": f"say no to going to the festival with {other} and keep talking",
                     "leave": f"say no to going to the festival with {other} and end the talk"}[verb]
-        together = f"{phrase(kind)} together {at(place)}, {prompts.wording(kind, a)}{a.get('around', {}).get(place, '')}"
+        together = f"{phrase(kind)} together {at(place)}, {prompts.wording(kind, a)}{fear.scene(a, place, a['minute']) if 'minute' in a else ''}{a.get('around', {}).get(place, '')}"
         return {"invite": f"ask {other} to come and {together}",
                 "accept": f"say yes, stop what you are doing and go now to {together}",
                 "later": f"say you will {phrase(kind)} together later, but not now",

@@ -194,6 +194,8 @@ def perspective(db, actor):
     from . import companions, distance, favors, fear, plans, quests
     if fear.shaken(db, actor, attrs, minute):
         attrs["shaken"] = True
+    if scares := fear.places(db, actor, attrs, minute):
+        attrs["dread"] = scares
     attrs.update(quests.senses(db, actor, minute))
     if liking := companions.opinions(db, actor, minute):
         attrs["liking"] = liking

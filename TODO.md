@@ -17,7 +17,6 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 ## Behavior
 
 - [ ] **Errands hardly happen** — In two new three-day Qwen runs they were possible in 18 of 511 decisions and asked for once. Ranger refused. In staged tries, those who said yes bought the medicine in 6 of 8 and delivered it in 7 of 8. So the asking is rare, not the carrying out. Look at how often the chance comes up.
-- [ ] **Quests and goals while badly hurt** — Training and hard work below 50 health cost health and add pain and fatigue. Quests and attempts at a goal do not yet.
 
 ## Feelings that beat good sense
 
@@ -28,14 +27,14 @@ People do things that make no sense when a feeling is strong. The rule for all o
 | Fear after a bad wound | Drink potions at full health | Built. With Qwen, Wizard did it in 7 of 16 tries and Knight in none |
 | Fear after a bad wound | Hide behind a friend, as in the reference video | Built. With Qwen, Wizard did it in 13 of 16 tries after an attack |
 | Fear after a bad wound | Hide although the attack is over, or refuse to sleep alone | Hiding in peace, sleeping near someone |
-| Fear of a place | Stay out of the forest where they got lost, even when hungry | Fear tied to a place |
+| Fear of a place | Stay out of the forest where they got lost, even when hungry | Built. With Qwen, hungry characters went there in 0 of 48 tries, and in 5 of 48 without the memory. Few went either way |
 | Having starved | Eat when full, or hide food from the others | Eating when not hungry, a private store |
 | Having been robbed | Count their coins again and again, or accuse someone without proof | Checking belongings, accusing on a feeling |
 | Grief | Stay in bed, forget to eat, or work without a break | Grief that dulls hunger, or work while exhausted |
 | Anger | Start a quarrel, or train until they get hurt | Partly built: training below 50 health costs health and adds pain. Not tied to anger yet |
 | Wounded pride | Try again at once after failing, or refuse help while badly hurt | Trying again while tired or hurt |
 | Shame | Avoid the friend they let down instead of saying sorry | Keeping away out of shame |
-| Guilt | Give away coins they need themselves | Small gifts of coins after hurting someone |
+| Guilt | Give away coins they need themselves | Built. With Qwen, nobody gave coins in 48 tries. Cleric apologized at once, Knight went training. To try next: after a refused apology |
 | Jealousy | Turn down a friend who spent the day with someone else | Seeing it as a slight |
 | Loneliness | Agree to something dangerous only for the company | Nothing, only needs testing |
 | Gratitude | Follow the one who saved them, even into danger | Nothing, only needs testing |
