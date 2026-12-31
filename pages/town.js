@@ -122,7 +122,7 @@ function paintTown(now){
  paintSky(ctx,view,still.matches?0:now)
  paintBars(ctx)
 }
-// Either the camp from close up (camp.js) or the whole neighborhood.
+// Either one place from close up (stage.js) or the whole neighborhood.
 let closeUp=true
 const paintNow=now=>closeUp?paintStage(now):paintTown(now)
 function frame(now){
@@ -148,7 +148,8 @@ function showTown(ctx,state){
  }
  const first=!painter
  painter=ctx
- showCamp(state,first)
+ if(stageName==='guestroom'&&!guests(state).includes(roomOf))roomOf=guests(state)[0]||null
+ showStage(state,first)
  if(still.matches)paintNow(0)
  else if(first)requestAnimationFrame(frame)
 }

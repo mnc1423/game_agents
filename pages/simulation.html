@@ -32,11 +32,13 @@ ul{list-style:none;padding:0;margin:0}
 #camp{position:relative;margin-bottom:16px}
 canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 #look{margin-bottom:8px}
+#away{flex-basis:100%;min-height:1.5em}
 #look button[aria-pressed=true]{border-color:#ffc586;color:#ffc586}
 #voices{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
 #voices > div{background:#10151ef2;padding:6px;border-radius:10px;text-align:center;font:14px/1.3 system-ui}
 #voices q{display:block}
 #voices small{display:block;font-size:11px;letter-spacing:0}
+#voices small button{color:inherit;font:inherit;background:none;border:0;text-decoration:underline dotted;margin:0;min-width:0}
 #voices button{color:#ffc586;font-weight:bold;padding:2px 8px;margin-bottom:3px}
 @media(max-width:960px){
  #voices{display:block}
@@ -51,8 +53,8 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 </header>
 <main>
 <div id="camp">
-<div class="row" id="look"><button data-look="camp" aria-pressed="true">Camp</button><button data-look="town" aria-pressed="false">Whole town</button><small id="away"></small></div>
-<canvas width="1800" height="1386" role="img" aria-label="The party in and around the camp"></canvas>
+<div class="row" id="look"><small id="away"></small></div>
+<canvas width="1800" height="1452" role="img" aria-label="The party in and around the camp"></canvas>
 <div id="voices"></div>
 </div>
 <section>
@@ -100,7 +102,8 @@ canvas{width:100%;display:block;image-rendering:pixelated;border-radius:15px}
 <script src="/backdrop.js"></script>
 <script src="/effects.js"></script>
 <script src="/town.js"></script>
-<script src="/camp.js"></script>
+<script src="/places.js"></script>
+<script src="/stage.js"></script>
 <script>
 const byId = id => document.getElementById(id)
 const buttons = {dine:'Buy meal'}
@@ -167,8 +170,8 @@ function scene(state) {
   const canvas = document.querySelector('canvas')
   const places = ['Wizard','Knight','Cleric','Ranger']
   showTown(canvas.getContext('2d'),state)
-  const away = state.characters.filter(person => person.location !== 'camp').map(person => person.name+': '+person.location)
-  byId('away').textContent = away.length ? 'Away – '+away.join(', ') : 'Everyone is at the camp'
+  shown = state
+  showLooks()
   const voices = byId('voices')
   voices.replaceChildren()
   const labels = []
@@ -178,7 +181,10 @@ function scene(state) {
     labels.push(name+' '+(doingWords[kind] || 'idle')+' ('+person.location+')')
     const bubble = add(voices,'div','')
     const button = add(bubble,'button',name)
-    add(bubble,'small',person.location)
+    const where = add(bubble,'small','')
+    const see = add(where,'button',person.location)
+    see.title = 'Look at this place'
+    see.onclick = () => look(kind === 'sleep' && person.location === 'inn' ? 'guestroom' : Object.keys(STAGES).find(n => STAGES[n].place === person.location) || 'all',name)
     button.onclick = () => byId('card-'+name).focus()
     add(bubble,'q',person.line)
   }
@@ -250,12 +256,37 @@ async function send(path,data) {
 for (const button of document.querySelectorAll('[data-minutes]')) {
   button.onclick = () => request('/sim/advance',{minutes:Number(button.dataset.minutes),...mind()})
 }
-for (const button of document.querySelectorAll('[data-look]')) button.onclick = () => {
-  closeUp = button.dataset.look === 'camp'
-  for (const other of document.querySelectorAll('[data-look]')) other.setAttribute('aria-pressed',other === button)
+// The buttons above the picture: every place with how many are there, and the whole town.
+let shown = null
+for (const [name,label] of [...Object.entries(STAGES).map(([name,stage]) => [name,stage.label]),['all','Whole town']]) {
+  const button = document.createElement('button')
+  button.dataset.look = name
+  button.dataset.label = label
+  button.textContent = label
+  button.onclick = () => look(name)
+  byId('away').before(button)
+}
+function showLooks() {
+  const beds = guests(shown), current = closeUp ? stageName : 'all'
+  for (const button of document.querySelectorAll('[data-look]')) {
+    const name = button.dataset.look
+    const count = name === 'guestroom' ? beds.length : shown.characters.filter(person => person.location === STAGES[name]?.place).length
+    button.textContent = button.dataset.label+(count && name !== 'all' ? ' · '+count : '')
+    button.setAttribute('aria-pressed',name === current)
+  }
+  const outside = shown.characters.filter(person => !Object.values(STAGES).some(stage => stage.place === person.location))
+  byId('away').textContent = current === 'guestroom' ? (roomOf ? roomOf+'’s room'+(beds.length > 1 ? '. Press again for the next room' : '') : 'Nobody sleeps at the inn now') :
+    outside.length && current !== 'all' ? 'Elsewhere – '+outside.map(person => person.name+': '+person.location).join(', ') : ''
+}
+function look(name, who) {
+  if (!shown) return
+  const beds = guests(shown), again = closeUp && stageName === 'guestroom' && name === 'guestroom'
+  closeUp = name !== 'all'
   const canvas = document.querySelector('canvas')
   canvas.width = closeUp ? 1800 : 1440
-  canvas.height = closeUp ? 1386 : 800
+  canvas.height = closeUp ? 1452 : 800
+  if (closeUp) changeStage(name,shown,name === 'guestroom' ? who || beds[again ? (beds.indexOf(roomOf)+1)%beds.length : 0] || null : null)
+  showLooks()
   if (still.matches) paintNow(0)
 }
 byId('next').onclick = () => request('/sim/advance',{to:'next',...mind()})

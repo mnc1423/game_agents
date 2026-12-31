@@ -274,9 +274,13 @@ def scene(mood='night', power=1.):
     return picture, near, part
 
 
-def save_depth(near, path):
+def save_depth(near, path, floor=None):
+    """Red and green hold how near a dot is. Blue holds the floor plan, one dot per step along x and y: 1 free, 2 taken."""
     steps = np.where(near < -1e8, 0, np.clip(np.round((near + 100) * 64), 1, 65535)).astype(int)
-    Image.fromarray(np.stack([steps >> 8, steps & 255, steps * 0], -1).astype(np.uint8)).save(path, optimize=True)
+    plan = steps * 0
+    if floor is not None:
+        plan[:floor.shape[1], :floor.shape[0]] = 1 + floor.T
+    Image.fromarray(np.stack([steps >> 8, steps & 255, plan], -1).astype(np.uint8)).save(path, optimize=True)
 
 
 def main():

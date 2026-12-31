@@ -53,7 +53,7 @@ STAGES = dict(
         ((74, 21, 26), 'the side wall: plaster between dark beams'), ((103, 24, 24), 'the market stall with a red and cream striped awning'), ((103, 22, 9), 'its counter with crates of fruit and vegetables'),
         ((26, 72, 24), 'the market stall with a purple and cream striped awning'), ((26, 72, 9), 'its counter with small bottles of coloured remedies and rolled bandages'),
         ((78, 78, 8), 'the round stone well with water, a wooden frame, a rope and a bucket'), ((58, 60, 20), 'an iron lamp post'), ((112, 58, 20), 'an iron lamp post'),
-        ((104, 43, 6), 'a wooden barrel and a crate'), ((22, 93, 6), 'a wooden barrel and a crate'), ((45, 102, 4), 'three tied cloth sacks of grain'), ((92, 110, 4), 'a simple wooden bench'),
+        ((113, 73, 5), 'a wooden crate'), ((117, 83, 6), 'a wooden barrel with iron bands'), ((22, 93, 6), 'a wooden barrel and a crate'), ((45, 102, 4), 'three tied cloth sacks of grain'), ((92, 110, 4), 'a simple wooden bench'),
         ((9, 20, 28), 'leafy trees: ' + WOODS), ((118, 118, 3), 'a small bush'), ((60, 118, 3), 'a small bush'), ((120, 8, 3), 'a small bush')]),
     library=(122, 'Floor: worn wooden planks with grain and nail heads. Walls: rough plaster between dark beams, wooden panels below.', [
         ((25, 5, 18), 'a tall bookshelf: single book spines of different height and colour, thin gold lines, no writing'), ((91, 5, 18), 'a tall bookshelf: single book spines of different height and colour, no writing'),

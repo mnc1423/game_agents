@@ -163,7 +163,7 @@ class Handler(BaseHTTPRequestHandler):
             if not image:
                 return self.send_error(404)
             return self.reply(image.read_bytes(), mime="image/png")
-        if self.path in ("/scene.js", "/backdrop.js", "/effects.js", "/town.js", "/camp.js", "/words.js"):
+        if self.path in ("/scene.js", "/backdrop.js", "/effects.js", "/town.js", "/places.js", "/stage.js", "/words.js"):
             return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
         if self.path == "/simulation":
             return self.reply(PAGE.with_name("simulation.html").read_bytes())

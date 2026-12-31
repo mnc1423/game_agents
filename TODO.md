@@ -76,7 +76,7 @@ Written on 2026-12-31. The findings come from the three-day Qwen run (four saves
 - [ ] **Split `chat` in `simulation/talking.py`** — One function of about 255 lines. Separate offering, answering and applying.
 - [ ] **Shorten `do_POST` in `dashboard.py`** — About 105 lines. One small function for each address, as a table.
 - [ ] **Unused imports** — Start with `characters/prompts.py`, `lab/awareness.py` and `simulation/quests.py`. Some names are imported for other files, so run the tests after each.
-- [ ] **Test the camp page** — The tests only check that `camp.js` is served. Test at least which way someone faces and that whoever leaves disappears.
+- [ ] **Test the camp page** — The tests only check that `stage.js` is served. Test at least which way someone faces and that whoever leaves disappears.
 - [ ] **Shorten this list** — The older sections on player invitations repeat things that are built or were dropped.
 
 ## Next: talking and helping

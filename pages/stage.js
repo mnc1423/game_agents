@@ -1,0 +1,267 @@
+// One place as a small stage seen at an angle, with everyone who is there. Uses places.js, town.js and effects.js.
+// Every stage is shown at the same size in the middle of a picture of 600 x 484 dots, three canvas pixels each.
+const PAGE={wide:600,tall:484,zoom:3},STEP=2.05
+let stageName='camp',STAGE=STAGES.camp,HEARTH=STAGE.look,roomOf=null
+// Who hides behind someone crouches on their far side, away from the fire or from the attackers.
+const HIDING=['hide','hide behind'],APART=9
+function cover(other,foes){
+ const [x,y]=STAGES.camp.ways[PARTY.indexOf(other)].at(-1),[a,b]=foes?RAIDED[0]:HEARTH,far=Math.hypot(x-a,y-b)
+ return [x+(x-a)/far*APART,y+(y-b)/far*APART]
+}
+const STAGE_ART={}
+let campers={}
+// Heroes who turn to face where they walk. In a -turns picture every row is a direction, clockwise on the sheet from
+// the front: S SE E NE N NW W SW. The columns are eight steps, standing with closed eyes, and sitting (SE and SW only).
+const TURNING=['knight'],TURN={wide:72,tall:70,top:5,foot:60,step:85,stand:[2,3,2,1,1,1,2,3],blink:8,sit:9},turned=new Map()
+let ground=null,floor=null,stageSpare=null
+for(const name of Object.keys(STAGES).flatMap(n=>[n+'-day',n+'-night',n+'-depth'])){
+ const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintNow(0)};image.src='/art/'+name+'.png'
+}
+for(const name of TURNING){
+ const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintNow(0)};image.src='/art/'+name+'-turns.png'
+}
+const stageArt=part=>STAGE_ART[stageName+part]
+const onStage=([x,y,z=0])=>[STAGE.wide/2+STEP*(x-y),STAGE.top+STEP*(x+y)/2-2.51*z]
+// How near every dot of the picture is to the viewer: red and green hold one number together. Blue holds the floor plan,
+// a dot for every step along x and y: 1 is free and 2 is taken. The camp has none.
+function readGround(){
+ const page=document.createElement('canvas');page.width=STAGE.wide;page.height=STAGE.tall
+ const ctx=page.getContext('2d',{willReadFrequently:true});ctx.drawImage(stageArt('-depth'),0,0)
+ const data=ctx.getImageData(0,0,STAGE.wide,STAGE.tall).data
+ ground=new Float32Array(STAGE.wide*STAGE.tall)
+ for(let i=0;i<ground.length;i++){const n=data[4*i]*256+data[4*i+1];ground[i]=n?n/64-100:-1e9}
+ floor=data[2]?{free:(x,y)=>x>=0&&y>=0&&x<STAGE.wide&&y<STAGE.tall&&data[4*(y*STAGE.wide+x)+2]===1}:null
+}
+// Which row of a -turns picture faces from one place on the ground to another.
+const facing=([ax,ay],[bx,by])=>(Math.round(Math.atan2(bx-ax-by+ay,bx-ax+by-ay)/(Math.PI/4))+8)%8
+// One drawing out of a -turns picture. Someone lying down is cut out without the empty space around them.
+function turnedArt(name,row,column,lying){
+ const key=[name,row,column,lying].join()
+ if(!turned.has(key)){
+  let page=document.createElement('canvas'),left=0,top=TURN.top,wide=TURN.wide,tall=TURN.foot-TURN.top
+  const cut=()=>{page.width=wide;page.height=tall;const ctx=page.getContext('2d',{willReadFrequently:true});ctx.drawImage(STAGE_ART[name],-column*TURN.wide-left,-row*TURN.tall-top);return ctx}
+  const ctx=cut()
+  if(lying){
+   const {data}=ctx.getImageData(0,0,wide,tall),xs=[],ys=[]
+   for(let i=0;i<wide*tall;i++)if(data[4*i+3]){xs.push(i%wide);ys.push(Math.floor(i/wide))}
+   left=Math.min(...xs);wide=Math.max(...xs)-left+1;top+=Math.min(...ys);tall=Math.max(...ys)-Math.min(...ys)+1;cut()
+  }
+  turned.set(key,page)
+ }
+ return turned.get(key)
+}
+// The dots of a drawing, read once. Colors change with the light, so each dot is painted by itself.
+const dotsOf=new Map()
+function readDots(image){
+ if(!dotsOf.has(image)){
+  const page=document.createElement('canvas');page.width=image.width;page.height=image.height
+  const ctx=page.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0)
+  dotsOf.set(image,ctx.getImageData(0,0,page.width,page.height))
+ }
+ return dotsOf.get(image)
+}
+// How bright it is at a place at night, near the fire or a lamp and away from them.
+function lightAt([x,y]){
+ const warm=Math.max(0,...STAGE.warm.map(([a,b,reach])=>1-STEP*Math.hypot(x-a,y-b)/reach))
+ return view.night?[.55,.55,.8].map((c,i)=>c*(1-.5*warm)+[.9,.78,.68][i]*warm):[1,1,1]
+}
+// Someone in bed: head and shoulders on the pillow, along the bed, and the blanket over the rest.
+function paintTucked(ctx,image){
+ const {width:w,height:h,data}=readDots(image),[X,Y]=onStage(STAGE.bed).map(Math.round),light=lightAt(STAGE.bed)
+ for(let j=0;j<Math.min(17,h);j++)for(let i=0;i<w;i++){
+  const o=4*(j*w+i);if(!data[o+3])continue
+  ctx.fillStyle=`rgb(${light.map((c,k)=>Math.round(data[o+k]*c))})`;ctx.fillRect(X-9+j,Y+5+(j>>1)+Math.round((w/2-i)*.8),1,1)
+ }
+ return [X+4,Y+8,18]
+}
+// Someone or something standing at a place, hidden where a thing of the camp is nearer, and lit by the fire at night.
+function paintStanding(ctx,image,at,{flip=false,lying=false,lift=0}={}){
+ const from=readDots(image),{width:w,height:h,data}=from,W=lying?h:w,H=lying?w:h
+ const [X,Y]=onStage(at).map(Math.round),foot=STEP*(.61237*(at[0]+at[1])+.5*(at[2]||0))
+ stageSpare||=document.createElement('canvas');stageSpare.width=W;stageSpare.height=H
+ const spare=stageSpare.getContext('2d'),page=spare.createImageData(W,H)
+ const light=lightAt(at)
+ const left=X-Math.floor(W/2),top=Y-H+1-lift
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const i=lying?4*((flip?W-1-x:x)*w+(w-1-y)):4*(y*w+(flip?w-1-x:x))
+  if(!data[i+3])continue
+  const px=left+x,py=top+y
+  if(px>=0&&px<STAGE.wide&&py>=0&&py<STAGE.tall&&ground[py*STAGE.wide+px]>foot+(H-1-y)*.41+4)continue
+  const o=4*(y*W+x);for(let c=0;c<3;c++)page.data[o+c]=data[i+c]*light[c];page.data[o+3]=255
+ }
+ spare.putImageData(page,0,0)
+ ctx.fillStyle='#0b0e1755';ctx.beginPath();ctx.ellipse(X,Y,lying?W*.42:Math.min(13,W*.36),lying?5:4,0,0,7);ctx.fill()
+ ctx.drawImage(stageSpare,left,top)
+ return [X,Y-lift,H]
+}
+function paintCampfire(ctx,now){
+ const [x,y]=onStage(HEARTH).map(Math.round),turn=Math.floor(now/110)
+ for(const [color,wide,tall] of [['#d6481e',13,38],['#ff8a28',10,29],['#ffce54',7,20],['#fff6c8',4,11]]){
+  ctx.fillStyle=color
+  for(let i=-14;i<15;i++){
+   const a=turn*1.05,high=Math.round(tall*Math.max(0,1-Math.pow(Math.abs(i-1.2*Math.sin(a))/wide,1.5))*(.8+.2*Math.sin(i*1.7+a)+.1*Math.sin(i*.9-2*a)))
+   if(high>1)ctx.fillRect(x+i,y-1-high,1,high+3-(Math.abs(i)>>2))
+  }
+ }
+ for(let i=0;i<8;i++){const t=(now/2100+i/8)%1;ctx.globalAlpha=1-t;ctx.fillStyle='#ffc850';ctx.fillRect(Math.round(x+8*Math.sin(i*2.1+t*3)),Math.round(y-20-t*52),1,1)}
+ ctx.globalAlpha=1
+}
+// Walk along the way at an even speed. Returns whether they are still walking.
+function along(one,now){
+ if(!one.way.length)return false
+ one.left??=now;one.from??=one.at
+ const [a,b]=[one.from,one.way[0]],[ax,ay]=onStage(a),[bx,by]=onStage(b)
+ const t=still.matches?1:(now-one.left)/Math.max(1,Math.hypot(bx-ax,2*(by-ay))*22)
+ if(Math.abs(bx-ax)>1)one.flip=bx<ax
+ if(bx!==ax||by!==ay)one.row=facing(a,b)
+ if(t<1){one.at=[0,1,2].map(i=>(a[i]||0)+((b[i]||0)-(a[i]||0))*t);return true}
+ one.at=b;one.way.shift();one.from=null;one.left=null
+ return along(one,now)
+}
+function paintCamper(ctx,name,one,now){
+ const plain=art[name];if(!plain?.naturalWidth)return
+ const raid=stageName==='camp'&&view.foes,time=still.matches?0:now+one.slot*700,walks=one.walks,doing=walks?'walk':one.kind,sits=SITTING.includes(doing)||HIDING.includes(doing)&&!!one.person.activity?.target,asleep=doing==='sleep'
+ const strikes=!still.matches&&BUSY.includes(doing)&&Math.sin(time/260)>.3
+ const pose=asleep?'-rest':walks?'-walk-'+(1+Math.floor(time/120)%4):sits?'-sit':strikes?'-walk-3':!still.matches&&time%3900<130?'-rest':''
+ let image=art[name+pose]?.naturalWidth?art[name+pose]:plain
+ // Between two walks they face the fire or what they work on, and in an attack the way the attackers come from.
+ const look=raid?RAIDED[0]:one.look||HEARTH
+ let flip=walks?one.flip:raid?false:look[0]-look[1]<one.at[0]-one.at[1]
+ if(STAGE_ART[name]){
+  const row=walks?one.row??0:sits||asleep?(flip?7:1):facing(one.at,look)
+  const column=walks?Math.floor(time/TURN.step)%8:sits?TURN.sit:asleep||pose==='-rest'?TURN.blink:strikes?0:TURN.stand[row]
+  image=turnedArt(name,row,column,asleep);flip=false
+ }
+ const breath=!walks&&!asleep&&!strikes&&!still.matches&&Math.sin(time/600)>.4?1:0
+ // The frightened tremble.
+ const shake=!walks&&sits&&HIDING.includes(doing)&&!still.matches&&Math.floor(time/90)%2?.25:0
+ const [x,y,tall]=asleep&&stageName==='guestroom'?paintTucked(ctx,image):paintStanding(ctx,image,[one.at[0]+shake,one.at[1]-shake],{flip,lying:asleep,lift:sits&&name!=='ranger'?4:0})
+ if(doing&&doing!=='walk'){ctx.save();ctx.translate(x,y-tall-54-breath);paintIcon(ctx,doing,0);ctx.restore()}
+ paintSigns(ctx,one.person,doing,x,y,tall,time)
+}
+// The way over the floor from one place to another, around everything that stands there.
+function route(from,to){
+ if(!floor)return [to]
+ const n=160,cell=([x,y])=>[Math.floor(x),Math.floor(y)]
+ // Nobody brushes along the furniture, so what is next to it is taken as well.
+ const open=new Uint8Array(n*n)
+ for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++)open[y*n+x]=[[0,0],[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]].every(([i,j])=>floor.free(x+i,y+j))
+ const nearest=([x,y])=>{let best=-1,far=1e9;for(let i=0;i<n*n;i++)if(open[i]){const d=Math.hypot(i%n-x,Math.floor(i/n)-y);if(d<far){far=d;best=i}}return best}
+ const start=nearest(cell(from)),end=nearest(cell(to)),before=new Int32Array(n*n).fill(-1),queue=[end]
+ if(start<0)return [to]
+ before[end]=end
+ for(let k=0;k<queue.length&&before[start]<0;k++)for(const step of [1,-1,n,-n,n+1,n-1,-n+1,-n-1]){const next=queue[k]+step;if(open[next]&&before[next]<0){before[next]=queue[k];queue.push(next)}}
+ if(before[start]<0)return [to]
+ const cells=[start];while(cells.at(-1)!==end)cells.push(before[cells.at(-1)])
+ // Straight on wherever nothing is in between.
+ const clear=(a,b)=>{const ax=a%n,ay=Math.floor(a/n),bx=b%n,by=Math.floor(b/n),m=2*Math.max(Math.abs(bx-ax),Math.abs(by-ay),1);for(let i=0;i<=m;i++)if(!open[Math.round(ay+(by-ay)*i/m)*n+Math.round(ax+(bx-ax)*i/m)])return false;return true}
+ const way=[];let at=0
+ while(at<cells.length-1){let far=at+1;for(let i=cells.length-1;i>at;i--)if(clear(cells[at],cells[i])){far=i;break}way.push([cells[far]%n+.5,Math.floor(cells[far]/n)+.5]);at=far}
+ return [...way,to]
+}
+// Strings of colored lamps over the market during a festival.
+function paintLanterns(ctx,now){
+ for(const [a,b] of [[[58,60,30],[112,58,30]],[[58,60,30],[26,82,24]],[[112,58,30],[78,88,23]]]){
+  const [ax,ay]=onStage(a),[bx,by]=onStage(b)
+  for(let i=0;i<=60;i++){
+   const t=i/60,x=Math.round(ax+(bx-ax)*t),y=Math.round(ay+(by-ay)*t+52*t*(1-t)+Math.sin(now/900+t*5)*.8)
+   ctx.fillStyle='#2a2440';ctx.fillRect(x,y,1,1)
+   if(i%10===5){const color=['#ffbe54','#e8505b','#94cf67','#8fc7ff'][(i-5)/10%4];if(view.night)glow(ctx,x+1,y+3,9,color,.5);ctx.fillStyle=color;ctx.fillRect(x-1,y+1,4,5);ctx.fillStyle='#fff5cf';ctx.fillRect(x,y+2,1,2)}
+  }
+ }
+}
+function paintStage(now){
+ const ctx=painter,picture=stageArt(view.night?'-night':'-day'),left=(PAGE.wide-STAGE.wide)/2,top=Math.floor((PAGE.tall-STAGE.tall)/2)
+ ctx.setTransform(PAGE.zoom,0,0,PAGE.zoom,0,0);ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,PAGE.wide,PAGE.tall)
+ if(!picture||!stageArt('-depth'))return
+ ctx.translate(left,top)
+ if(!ground)readGround()
+ ctx.drawImage(picture,0,0)
+ const drawn=stageName==='camp'?[[HEARTH,()=>paintCampfire(ctx,still.matches?0:now)]]:[]
+ if(view.guest&&STAGE.guest&&art.traveler?.naturalWidth)drawn.push([STAGE.guest,()=>paintStanding(ctx,art.traveler,STAGE.guest)])
+ for(const name of PARTY){
+  const one=campers[name];if(!one)continue
+  one.walks=along(one,now)
+  // Whoever has left disappears at the end of the path.
+  if(one.leaves&&!one.walks){delete campers[name];continue}
+  // Behind a door upstairs.
+  if(one.gone&&!one.walks)continue
+  drawn.push([one.at,()=>paintCamper(ctx,name,one,now)])
+ }
+ if(view.foes&&stageName==='camp')RAIDED.forEach((at,i)=>{
+  const time=still.matches?0:now,image=art[view.foes+(view.foes==='bandit'?'-walk-'+(1+Math.floor(time/140+i)%4):'')]||art[view.foes]
+  if(!image?.naturalWidth)return
+  const come=still.matches?0:Math.max(0,1-(now-(view.stageSince??=now))/1600),spot=[at[0]+come*16+Math.sin(time/300+i*2)*1.5,at[1]+come*10]
+  drawn.push([spot,()=>paintStanding(ctx,image,spot,{flip:true})])
+ })
+ for(const [,paint] of drawn.sort((a,b)=>a[0][0]+a[0][1]-b[0][0]-b[0][1]))paint()
+ paintBars(ctx)
+ if(STAGE.board&&view.quest?.phase==='open'){const [x,y]=onStage(STAGE.board).map(Math.round),top=y-12+Math.round(still.matches?0:Math.sin(now/350));ctx.fillStyle='#171526';ctx.fillRect(x-2,top-1,5,8);ctx.fillRect(x-2,top+7,5,5);ctx.fillStyle='#ffbe54';ctx.fillRect(x-1,top,3,6);ctx.fillRect(x-1,top+8,3,3)}
+ if(STAGE.festive&&view.festival)paintLanterns(ctx,still.matches?0:now)
+ if(view.weather==='storm'&&STAGE.outside){
+  // Rain only where the stage is.
+  ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#16203a66';ctx.fillRect(0,0,STAGE.wide,STAGE.tall)
+  const fall=still.matches?0:now
+  for(let i=0;i<420;i++){const y=(i*37+fall*.17)%STAGE.tall,x=(i*73+900-y*.35)%STAGE.wide;ctx.fillStyle=i%4?'#a9c3e688':'#d5e4f5bb';ctx.fillRect(Math.round(x),Math.round(y),1,i%4?6:9)}
+  ctx.globalCompositeOperation='source-over'
+ }
+ if(STAGE.fireflies&&view.night&&!view.weather)for(let i=0;i<16;i++){ctx.globalAlpha=still.matches?.6:Math.max(0,Math.sin(now/800+i*1.7));ctx.fillStyle='#d9f28a';ctx.fillRect(Math.round(75+chance(i)*440+Math.sin(now/1700+i)*8),Math.round(225+chance(i+9)*150+Math.cos(now/1300+i)*5),1,1)}
+ ctx.globalAlpha=1
+}
+// Who sleeps at the inn has a room there. The page shows one room at a time.
+const guests=state=>state.characters.filter(p=>p.location==='inn'&&p.activity?.kind==='sleep').map(p=>p.name)
+const isHere=person=>stageName==='guestroom'?person.name===roomOf:person.location===STAGE.place
+// Where someone stays for what they do: a place, a way up to it, and what they look at.
+function spotFor(name,person,state){
+ const slot=PARTY.indexOf(name),{kind,target}=person.activity||{},other=target?.toLowerCase()
+ if(stageName==='camp'){
+  const behind=HIDING.includes(kind)&&campers[other]&&!campers[other].leaves
+  return {key:behind?'behind '+other+!!view.foes:'seat',at:behind?cover(other,state.attack==='raid'):STAGE.ways[slot].at(-1)}
+ }
+ if(stageName==='guestroom')return {key:'bed',at:STAGE.bedside}
+ const group=SPOT_OF[kind]||kind,key=STAGE.spots[group]?group:'any',spot=STAGE.spots[key][slot],look=STAGE.looks?.[key]
+ return {key,look:Array.isArray(look?.[0])?look[slot]:look,...(spot.up?{...spot,at:spot.up.at(-1)}:{at:spot})}
+}
+// Down from upstairs if they are there, over the floor, and up again if the spot is there.
+function wayTo(one,spot){
+ const way=[]
+ let from=one.at
+ if(one.up&&from[2]>0){
+  const near=one.up.reduce((best,p,i)=>Math.hypot(...p.map((c,k)=>c-from[k]))<Math.hypot(...one.up[best].map((c,k)=>c-from[k]))?i:best,0)
+  way.push(...one.up.slice(0,near+1).reverse());from=way.at(-1)
+ }
+ if(spot.up)return [...way,...route(from,spot.up[0]),...spot.up.slice(1)]
+ return [...way,...route(from,spot.at)]
+}
+// Bring everyone who is here in, and let the others walk out. At first sight everyone is already in place.
+function showStage(state,first){
+ if(first)campers={}
+ if(!ground&&stageArt('-depth'))readGround()
+ const [door]=STAGE.entry,quick=first||still.matches
+ for(const person of state.characters){
+  const name=person.name.toLowerCase(),slot=PARTY.indexOf(name),here=isHere(person)
+  let one=campers[name]
+  if(!here){
+   if(one&&quick)delete campers[name]
+   else if(one&&!one.leaves){
+    // Whoever has gone upstairs and left since then comes down first.
+    const way=STAGE.ways?[...STAGE.ways[slot].slice(0,-1).reverse(),...STAGE.entry.toReversed()]:wayTo(one,{at:door})
+    Object.assign(one,{leaves:true,gone:false,key:null,way,from:null,left:null})
+   }
+   if(campers[name])Object.assign(campers[name],{slot,person,kind:person.activity?.kind})
+   continue
+  }
+  const spot=spotFor(name,person,state),comes=!one
+  if(comes)one=campers[name]={at:door,way:[]}
+  if(comes||one.leaves||one.key!==spot.key){
+   const way=quick?[]:comes&&STAGE.ways?[...STAGE.entry.slice(1),...STAGE.ways[slot],...(spot.key==='seat'?[]:[spot.at])]:wayTo(one,spot)
+   Object.assign(one,{way,from:null,left:null},quick?{at:spot.at}:{})
+  }
+  Object.assign(one,{leaves:false,gone:!!spot.gone,up:spot.up||(one.at[2]>0?one.up:null),key:spot.key,look:spot.look,slot,person,kind:person.activity?.kind})
+ }
+}
+// Look at another place, or at the room of another guest.
+function changeStage(name,state,room=null){
+ stageName=name;STAGE=STAGES[name];HEARTH=STAGE.look;roomOf=room;ground=floor=null
+ showStage(state,true)
+}

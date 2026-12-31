@@ -321,7 +321,7 @@ def market(s, side):
         s.box((77, 78 + i * 8.5 - .8, 0), (79, 78 + i * 8.5 + .8, 22), 'wood', 66)
     s.box((76, 68, 21), (80, 88, 23), 'wood', 67); s.limb((78, 78, 21), (78, 78, 13), .25, .25, 'canvas', 68); s.post((78, 78, 10), 1.8, 3, 'wood', 69)
     lamppost(s, 58, 60, 70); lamppost(s, 112, 58, 70)
-    crate(s, 104, 40, 0, 9, 8, 72); barrel(s, 96, 42, 73); crate(s, 14, 90, 0, 8, 7, 74); barrel(s, 27, 92, 75)
+    crate(s, 109, 68, 0, 9, 8, 72); barrel(s, 117, 83, 73); crate(s, 14, 90, 0, 8, 7, 74); barrel(s, 27, 92, 75)
     for i in range(3):
         s.ball((40 + i * 5, 100 + (i % 2) * 4, 2.6), (3.4, 3, 3.2), 'canvas', 76 + i); s.ball((40 + i * 5, 100 + (i % 2) * 4, 6), (1, 1, 1), 'hay', 76 + i)
     s.box((82, 108, 4), (102, 113, 5.4), 'wood', 80)
@@ -424,8 +424,16 @@ def training(s, side):
     return [((112, 84, 27), 110, .9, 0)]
 
 
+def stream(x):
+    return 96 + 9 * np.sin(x / 19) + 3 * np.sin(x / 7)
+
+
+def brook(x, y):
+    """The water, except for the stepping stones"""
+    return (np.abs(y - stream(x)) < 7) & (np.abs(x - 82.5) > 3)
+
+
 def forest(s, side):
-    stream = lambda x: 96 + 9 * np.sin(x / 19) + 3 * np.sin(x / 7)
     def top(x, y):
         off = y - stream(x)
         bank = (np.abs(off) < 9.5) & (np.abs(off) >= 7)
@@ -469,6 +477,20 @@ PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(marke
 INDOORS = ('inn', 'guestroom', 'library')
 
 
+def floor(s, side, water=None):
+    """Where nobody can walk: everything that stands between the shins and the shoulders of a person"""
+    x, y = np.meshgrid(np.arange(side) + .5, np.arange(side) + .5, indexing='ij')
+    taken = np.zeros((side, side), bool)
+    for z in (2.5, 5, 9, 14):
+        spots = np.stack([x, y, np.full(x.shape, z)], -1)
+        for shape in s.shapes:
+            if shape['shadow']:
+                q = (spots - shape['at']) @ shape['axes'] / shape['size']
+                flat = np.hypot(q[..., 0], q[..., 1])
+                taken |= dict(box=np.abs(q).max(-1), ball=np.linalg.norm(q, axis=-1), post=np.maximum(flat, np.abs(q[..., 2])))[shape['kind']] < 1
+    return taken | water(x, y) if water else taken
+
+
 def scene(name, mood):
     """side: how far the ground reaches. head: dots kept free above its back corner."""
     build, side, head = PLACES[name]
@@ -476,6 +498,7 @@ def scene(name, mood):
     tall = int(head + side * K + 13 * 2.51 + 16)
     s = Stage(wide, tall, (wide // 2, head))
     lights = build(s, side)
+    plan = floor(s, side, brook if name == 'forest' else None)
     for shape in s.shapes:
         shape['at'], shape['size'] = shape['at'] * K, shape['size'] * K
         if shape['look']:
@@ -486,17 +509,17 @@ def scene(name, mood):
     picture, near, part = s.draw(colours, glow, steps=(.20, .50, .90), **(NIGHT if night else DAY))
     if name not in INDOORS:
         details(picture, part, seed=len(name))
-    return picture, near
+    return picture, near, plan
 
 
 def make(job):
     from PIL import Image
     name, mood = job
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'places')
-    picture, near = scene(name, mood)
+    picture, near, plan = scene(name, mood)
     Image.fromarray(picture).save(os.path.join(out, f'{name}-{mood}.png'), optimize=True)
     if mood == 'day':
-        save_depth(near, os.path.join(out, f'{name}-depth.png'))
+        save_depth(near, os.path.join(out, f'{name}-depth.png'), plan)
     return name, mood, picture.shape
 
 
