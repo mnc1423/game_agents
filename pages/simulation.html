@@ -184,7 +184,7 @@ function scene(state) {
     const where = add(bubble,'small','')
     const see = add(where,'button',person.location)
     see.title = 'Look at this place'
-    see.onclick = () => look(kind === 'sleep' && person.location === 'inn' ? 'guestroom' : Object.keys(STAGES).find(n => STAGES[n].place === person.location) || 'all',name)
+    see.onclick = () => look(kind === 'sleep' && person.location === 'inn' ? 'guestroom' : Object.keys(STAGES).find(n => STAGES[n].place === person.location) || stageName,name)
     button.onclick = () => byId('card-'+name).focus()
     add(bubble,'q',person.line)
   }
@@ -258,7 +258,7 @@ for (const button of document.querySelectorAll('[data-minutes]')) {
 }
 // The buttons above the picture: every place with how many are there, and the whole town.
 let shown = null
-for (const [name,label] of [...Object.entries(STAGES).map(([name,stage]) => [name,stage.label]),['all','Whole town']]) {
+for (const [name,label] of Object.entries(STAGES).map(([name,stage]) => [name,stage.label])) {
   const button = document.createElement('button')
   button.dataset.look = name
   button.dataset.label = label
@@ -267,25 +267,21 @@ for (const [name,label] of [...Object.entries(STAGES).map(([name,stage]) => [nam
   byId('away').before(button)
 }
 function showLooks() {
-  const beds = guests(shown), current = closeUp ? stageName : 'all'
+  const beds = guests(shown), current = stageName
   for (const button of document.querySelectorAll('[data-look]')) {
     const name = button.dataset.look
     const count = name === 'guestroom' ? beds.length : shown.characters.filter(person => person.location === STAGES[name]?.place).length
-    button.textContent = button.dataset.label+(count && name !== 'all' ? ' · '+count : '')
+    button.textContent = button.dataset.label+(count ? ' · '+count : '')
     button.setAttribute('aria-pressed',name === current)
   }
   const outside = shown.characters.filter(person => !Object.values(STAGES).some(stage => stage.place === person.location))
   byId('away').textContent = current === 'guestroom' ? (roomOf ? roomOf+'’s room'+(beds.length > 1 ? '. Press again for the next room' : '') : 'Nobody sleeps at the inn now') :
-    outside.length && current !== 'all' ? 'Elsewhere – '+outside.map(person => person.name+': '+person.location).join(', ') : ''
+    outside.length ? 'Elsewhere – '+outside.map(person => person.name+': '+person.location).join(', ') : ''
 }
 function look(name, who) {
   if (!shown) return
-  const beds = guests(shown), again = closeUp && stageName === 'guestroom' && name === 'guestroom'
-  closeUp = name !== 'all'
-  const canvas = document.querySelector('canvas')
-  canvas.width = closeUp ? 1800 : 1440
-  canvas.height = closeUp ? 1452 : 800
-  if (closeUp) changeStage(name,shown,name === 'guestroom' ? who || beds[again ? (beds.indexOf(roomOf)+1)%beds.length : 0] || null : null)
+  const beds = guests(shown), again = stageName === 'guestroom' && name === 'guestroom'
+  changeStage(name,shown,name === 'guestroom' ? who || beds[again ? (beds.indexOf(roomOf)+1)%beds.length : 0] || null : null)
   showLooks()
   if (still.matches) paintNow(0)
 }

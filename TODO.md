@@ -24,7 +24,7 @@ Details are under [Next session](#next-session).
    - [ ] **Mage and Ranger in eight directions** — Four-sided pictures are done for both, and the Mage’s S and SE. Missing: Mage E, NE, N and Ranger S, SE, E, NE, N. Prompts and references are in `art/nb3/wizard` and `art/nb3/ranger`, which are not in the repository. Gemini’s free limit is about 12 pictures at a time.
    - [ ] **Other movements** — Sitting seen from behind, fighting, casting, shooting and lying down, for all four.
 3. [x] **Fix what went wrong in the Qwen run** — Medicine for hunger, lost while very hungry, very hungry but busy, and going on patrol sick. Errands need a longer run.
-4. [ ] **Finish the camp** — Festival look, live motion, and the new Knight in the whole-town view.
+4. [x] **Finish the camp** — Festival look and live motion. The whole-town view is no longer shown.
 5. [ ] **Tidy the code** — Split `chat`, test the camp page, shorten this list.
 
 ## Feelings that beat good sense
@@ -82,9 +82,10 @@ Written on 2026-12-31. The findings come from the three-day Qwen run (four saves
 - [ ] **Paint the other places** — Tavern (`inn`, 11 tiles), guest room (6), market (10), library, training ground and forest (11 each). Start with the tavern, to see how a room turns out.
 - [ ] **Close-up views still missing** — Deep forest, river, waterfall, old quarry, old mine, ruins and old road.
 - [ ] **Bring the other heroes to the Knight's size** — They are 41 to 46 dots tall, he is 51. The eight-direction pictures will fix this.
-- [ ] **Whole town** — It still shows the Knight's old drawing.
-- [ ] **Watch the camp move** — Only still pictures were checked. Look at walking speed, sliding feet and bandits in the camp.
-- [ ] **Festival look in the camp** — Lanterns and fireworks only show in the whole-town view.
+- [x] **Whole town** — Taken off the page. Only the close-up places are shown.
+- [ ] **Remove the code of the whole-town view** — `paintTown` and what only it uses in `pages/town.js`, `pages/backdrop.js` and `pages/effects.js`.
+- [x] **Watch the camp move** — The walking speed fits the steps of the Knight and the Cleric. One bandit stood inside a bush and was moved.
+- [x] **Festival look in the camp** — Lanterns by day and night, fireworks behind the trees at night, neither in a storm.
 - [ ] **Put the script for `knight-turns.png` into `art`** — `art/turns.py` makes the Cleric’s. The Knight’s script is still outside the project, so his picture cannot be made again from here.
 
 **Behavior to fix**

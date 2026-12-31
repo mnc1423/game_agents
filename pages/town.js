@@ -122,9 +122,8 @@ function paintTown(now){
  paintSky(ctx,view,still.matches?0:now)
  paintBars(ctx)
 }
-// Either one place from close up (stage.js) or the whole neighborhood.
-let closeUp=true
-const paintNow=now=>closeUp?paintStage(now):paintTown(now)
+// The page shows one place from close up (stage.js). The whole neighborhood is no longer shown.
+const paintNow=now=>paintStage(now)
 function frame(now){
  // About 20 pictures a second are enough for this art. The browser pauses this while the page is hidden.
  if(now-lastFrame>45){lastFrame=now;paintNow(now)}

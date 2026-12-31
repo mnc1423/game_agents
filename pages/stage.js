@@ -159,15 +159,32 @@ function route(from,to){
  while(at<cells.length-1){let far=at+1;for(let i=cells.length-1;i>at;i--)if(clear(cells[at],cells[i])){far=i;break}way.push([cells[far]%n+.5,Math.floor(cells[far]/n)+.5]);at=far}
  return [...way,to]
 }
-// Strings of colored lamps over the market during a festival.
+// Strings of colored lamps during a festival.
 function paintLanterns(ctx,now){
- for(const [a,b] of [[[58,60,30],[112,58,30]],[[58,60,30],[26,82,24]],[[112,58,30],[78,88,23]]]){
+ for(const [a,b,sag] of STAGE.strings){
   const [ax,ay]=onStage(a),[bx,by]=onStage(b)
   for(let i=0;i<=60;i++){
-   const t=i/60,x=Math.round(ax+(bx-ax)*t),y=Math.round(ay+(by-ay)*t+52*t*(1-t)+Math.sin(now/900+t*5)*.8)
+   const t=i/60,x=Math.round(ax+(bx-ax)*t),y=Math.round(ay+(by-ay)*t+sag*t*(1-t)+Math.sin(now/900+t*5)*.8)
    ctx.fillStyle='#2a2440';ctx.fillRect(x,y,1,1)
    if(i%10===5){const color=['#ffbe54','#e8505b','#94cf67','#8fc7ff'][(i-5)/10%4];if(view.night)glow(ctx,x+1,y+3,9,color,.5);ctx.fillStyle=color;ctx.fillRect(x-1,y+1,4,5);ctx.fillStyle='#fff5cf';ctx.fillRect(x,y+2,1,2)}
   }
+ }
+}
+// The fireworks of the festival in town, seen from here: far away, behind the trees, on both sides of the camp.
+const ROCKETS=[[95,95],[505,110],[185,50],[425,52],[45,165],[560,185]],SPARKS=['#ffbe54','#e8505b','#94cf67','#8fc7ff','#c9a2ff']
+function paintRockets(ctx,now){
+ for(let j=0;j<3;j++){
+  const at=now/3300+j/3,t=still.matches?.6:at%1,turn=still.matches?j:Math.floor(at)*3+j,[a,b]=ROCKETS[turn*5%6]
+  const x=a+(chance(turn)-.5)*36,y=b+(chance(turn+5)-.5)*26,color=SPARKS[turn%5]
+  if(t<.3){ctx.fillStyle='#fff5cf';ctx.fillRect(Math.round(x),Math.round(240-(240-y)*t/.3),1,5);continue}
+  const s=(t-.3)/.7
+  if(s<.5)glow(ctx,x,y,34,color,.35*(1-2*s))
+  ctx.globalAlpha=1-s*s
+  for(let i=0;i<40;i++){
+   const angle=i/40*6.283,far=[30,21,12][i%3]*Math.sqrt(s)
+   for(const [back,ink] of [[0,i%3===2?'#fff5cf':color],[3,color]]){ctx.fillStyle=ink;ctx.fillRect(Math.round(x+Math.cos(angle)*Math.max(0,far-back)),Math.round(y+Math.sin(angle)*Math.max(0,far-back)+s*s*16),back?1:2,back?1:2)}
+  }
+  ctx.globalAlpha=1
  }
 }
 function paintStage(now){
@@ -176,6 +193,8 @@ function paintStage(now){
  if(!picture||!stageArt('-depth'))return
  ctx.translate(left,top)
  if(!ground)readGround()
+ const party=view.festival&&view.weather!=='storm'
+ if(party&&view.night&&STAGE.rockets)paintRockets(ctx,now)
  ctx.drawImage(picture,0,0)
  const drawn=stageName==='camp'?[[HEARTH,()=>paintCampfire(ctx,still.matches?0:now)]]:[]
  if(view.guest&&STAGE.guest&&art.traveler?.naturalWidth)drawn.push([STAGE.guest,()=>paintStanding(ctx,art.traveler,STAGE.guest)])
@@ -197,7 +216,7 @@ function paintStage(now){
  for(const [,paint] of drawn.sort((a,b)=>a[0][0]+a[0][1]-b[0][0]-b[0][1]))paint()
  paintBars(ctx)
  if(STAGE.board&&view.quest?.phase==='open'){const [x,y]=onStage(STAGE.board).map(Math.round),top=y-12+Math.round(still.matches?0:Math.sin(now/350));ctx.fillStyle='#171526';ctx.fillRect(x-2,top-1,5,8);ctx.fillRect(x-2,top+7,5,5);ctx.fillStyle='#ffbe54';ctx.fillRect(x-1,top,3,6);ctx.fillRect(x-1,top+8,3,3)}
- if(STAGE.festive&&view.festival)paintLanterns(ctx,still.matches?0:now)
+ if(party&&STAGE.strings)paintLanterns(ctx,still.matches?0:now)
  if(view.weather==='storm'&&STAGE.outside){
   // Rain only where the stage is.
   ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#16203a66';ctx.fillRect(0,0,STAGE.wide,STAGE.tall)
