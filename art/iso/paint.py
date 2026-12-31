@@ -1,6 +1,6 @@
 """Paint a finished stage over with Nano Banana, one tile at a time. Needs Pillow and NumPy.
 
-    python art/iso/paint.py setup FOLDER    copy the stages and this script (as next.py) into a shared folder
+    python art/iso/paint.py setup FOLDER    make a folder with the stages, this script (as next.py) and CLAUDE.md, the rules for the browser session
     python art/iso/paint.py finish FOLDER NAME   keep a finished painting in art/painted; then run camp.py or places.py again
     python FOLDER/next.py [NAME]            check the last picture, take it over, write the next job; NAME starts a stage
 
@@ -370,7 +370,17 @@ def setup(home):
             continue
         shutil.copyfile(os.path.join(HERE, '..', 'places', f'{name}-day.png'), os.path.join(folder, 'layout.png'))
         print(name, len(Painting(home, name).plan), 'tiles')
-    shutil.copyfile(os.path.abspath(__file__), os.path.join(home, 'next.py'))
+    os.makedirs(os.path.join(home, 'jobs'), exist_ok=True)
+    Image.open(os.path.join(HERE, '..', 'painted', 'style.png')).resize(BIG, Image.NEAREST).save(os.path.join(home, 'work', 'style.png'))
+    script = os.path.join(os.path.abspath(home), 'next.py')
+    shutil.copyfile(os.path.abspath(__file__), script)
+    linux = os.environ.get('WSL_DISTRO_NAME')            # a browser session on Windows reaches this Python through WSL
+    command = f'MSYS_NO_PATHCONV=1 wsl -d {linux} -- "{sys.executable}" "{script}"' if linux else f'"{sys.executable}" "{script}"'
+    with open(os.path.join(HERE, 'painting-jobs.md'), encoding='utf-8') as f, open(os.path.join(home, 'CLAUDE.md'), 'w', encoding='utf-8') as out:
+        out.write(f.read().replace('COMMAND', command))
+    if not os.path.exists(os.path.join(home, 'log.md')):
+        with open(os.path.join(home, 'log.md'), 'w') as f:
+            f.write('# Log\n')
 
 
 def main(args):

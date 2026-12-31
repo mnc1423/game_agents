@@ -19,7 +19,7 @@ Checked against the code on 2026-12-31. Details are in the sections below.
 
 Details are under [Next session](#next-session).
 
-1. [ ] **See the pixel scene craft look** — Install Blender, run the river mill unchanged, then build one of our places the same way and compare it with the camp.
+1. [x] **Paint the camp** — Done with Nano Banana over our own 3D layout, without Blender. See [Continue on another computer](#continue-on-another-computer).
 2. [ ] **Eight directions for the Cleric** — Prepare her kit, then clean the five pictures and put her in the camp. Mage and Ranger follow.
 3. [ ] **Fix what went wrong in the Qwen run** — Medicine for hunger, lost while very hungry, very hungry but busy, hardly any errands, and going on patrol sick.
 4. [ ] **Finish the camp** — Festival look, live motion, and the new Knight in the whole-town view.
@@ -47,16 +47,38 @@ People do things that make no sense when a feeling is strong. The rule for all o
 | Gratitude | Follow the one who saved them, even into danger | Nothing, only needs testing |
 | Joy | Spend all their coins at the festival | Things to buy there |
 
+## Continue on another computer
+
+Written on 2026-12-31.
+
+**What git does not carry:** your save `campfire.sqlite3`, the model files, `backups`, the Qwen runs in `.runtime`, and Claude's memory and skills. Copy the save if you want to go on with the same game.
+
+**How we work**
+
+- One simple commit for each finished step, not one for each file. The user pushes. Claude never does.
+- Work happens on the branch `npc-actions` and goes into `main` after the user says yes.
+- Before a commit, run all tests: `python3 -m unittest discover tests`.
+
+**Painting a place**
+
+1. `pip install pillow numpy`, then `python3 art/iso/paint.py setup FOLDER`. The folder must be reachable for a Claude session that can use the browser. On Windows with WSL that is a folder under `/mnt/c`. Places that are already painted are left out.
+2. In that folder, tell the browser session: *Read CLAUDE.md, then start the scene `inn` and do the jobs until it is finished.* It asks Nano Banana for one tile after another. `next.py` checks each one and writes the next job.
+3. `python3 art/iso/paint.py finish FOLDER inn`, then `python3 art/iso/places.py inn`. This makes the day and night pictures.
+4. Look at them on the simulation page, run the tests and commit.
+
+Do not change the layout of a place in `art/iso` while it is being painted or afterwards. The painting has to fit it dot for dot.
+
+The painting method comes from the skill set [nb3-pixel-craft](https://github.com/cayden970207/nb3-pixel-craft). The steps above do not need it installed. Characters with eight directions do.
+
 ## Next session
 
 Written on 2026-12-31. The findings come from the three-day Qwen run (four saves in `.runtime/qwen-three-days`) and a look through the code.
 
 **Background and drawings**
 
-- [ ] **Try nb3-pixel-scene-craft on the background** — See how it looks next to the current camp before changing anything.
-   - [ ] Pick a way. The 3D starter scene needs Blender 5.2, which is not installed, and no image model. Painting over our camp model needs about 9 Nano Banana pictures for 640 × 360, plus repairs.
-   - [ ] Make one place, compare it with the camp at the same size, then decide.
-   - [ ] Keep what the game needs: day and night, the depth picture, and 51-dot heroes at the right scale.
+- [x] **Paint the camp** — 11 tiles, day and night, in the game.
+- [ ] **Paint the other places** — Tavern (`inn`, 11 tiles), guest room (6), market (10), library, training ground and forest (11 each). Start with the tavern, to see how a room turns out.
+- [ ] **Close-up views still missing** — Deep forest, river, waterfall, old quarry, old mine, ruins and old road.
 - [ ] **Bring the other heroes to the Knight's size** — They are 41 to 46 dots tall, he is 51. The eight-direction pictures will fix this.
 - [ ] **Whole town** — It still shows the Knight's old drawing.
 - [ ] **Watch the camp move** — Only still pictures were checked. Look at walking speed, sliding feet and bandits in the camp.
