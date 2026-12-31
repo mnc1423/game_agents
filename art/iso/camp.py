@@ -245,9 +245,10 @@ DAY = dict(tint=np.array([1., 1., 1.]), base=.20, sun=.70)
 def details(picture, part, seed=3):
     """grass blades, flowers and mushrooms, dot by dot, in the light that lies there"""
     rng = np.random.default_rng(seed)
+    tall, wide = part.shape
     grass = lambda x, y: part[y, x] == GROUND and picture[y, x, 1] > picture[y, x, 0] * 1.02
     for _ in range(10000):
-        x, y = int(rng.integers(3, WIDE - 3)), int(rng.integers(4, TALL - 4))
+        x, y = int(rng.integers(3, wide - 3)), int(rng.integers(4, tall - 4))
         if not all(grass(x + i, y + j) for i in (-1, 0, 1) for j in (-1, 0, 1)):
             continue
         here = picture[y, x, :3].astype(float)
@@ -273,6 +274,11 @@ def scene(mood='night', power=1.):
     return picture, near, part
 
 
+def save_depth(near, path):
+    steps = np.where(near < -1e8, 0, np.clip(np.round((near + 100) * 64), 1, 65535)).astype(int)
+    Image.fromarray(np.stack([steps >> 8, steps & 255, steps * 0], -1).astype(np.uint8)).save(path, optimize=True)
+
+
 def main():
     """The place by day and by night, and how near every dot is, so that people can stand behind things"""
     out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'places')
@@ -280,9 +286,7 @@ def main():
         picture, near, _ = scene(mood)
         Image.fromarray(picture).save(os.path.join(out, f'camp-{mood}.png'), optimize=True)
         if mood == 'day':
-            steps = np.where(near < -1e8, 0, np.clip(np.round((near + 100) * 64), 1, 65535)).astype(int)
-            depth = np.stack([steps >> 8, steps & 255, steps * 0], -1).astype(np.uint8)
-            Image.fromarray(depth).save(os.path.join(out, 'camp-depth.png'), optimize=True)
+            save_depth(near, os.path.join(out, 'camp-depth.png'))
 
 
 if __name__ == '__main__':

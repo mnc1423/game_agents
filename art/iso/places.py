@@ -1,0 +1,508 @@
+"""The other places of the simulation as small stages, built like the camp. Needs Pillow and NumPy: python art/iso/places.py [NAME ...]
+
+Writes NAME-day, NAME-night and NAME-depth to art/places. A person is about 20 tall in these measures.
+"""
+import math, os, sys
+import numpy as np
+from concurrent.futures import ProcessPoolExecutor
+from camp import COLOURS, DAY, GROUND, EARTH, K, NIGHT, barrel, bush, chance, crate, details, log, noise, oak, pine, save_depth
+from dots import Stage, ramp
+
+COLOURS = COLOURS | {k: ramp(v) for k, v in dict(
+    plaster='#5a4038 #9a7a60 #c8a884 #e4ccA4 #f6e6c4', beam='#24161a #42282a #5c3a30 #7a5040 #98694c', floor='#3a2226 #6a4030 #8a563a #a86e48 #c68c5c',
+    cobble='#3a3644 #6a6674 #8a8690 #a8a4a8 #c8c4c0', water='#1c3a5c #2c6088 #3f86ac #64b0cc #b4e4ec', purple='#2a1c44 #4a3270 #6c4c98 #9270bc #bc9cdc',
+    hay='#5c4020 #9a7430 #c89c44 #e4c064 #f8e09c', glass='#28405c #4c7ca0 #7cb0cc #b0dce8 #e4f8fc', roof='#3c1c2c #6c2c38 #94423e #b85c48 #d87e5c').items()}
+
+
+# ---- ground and walls
+
+def land(s, side, top, seed=0):
+    """A block of ground. top(x, y) names the surface and shifts its tone."""
+    def look(q, w, n):
+        x, y = w[..., 0], w[..., 1]
+        up, layer = n[..., 2] > .5, w[..., 2] + 2 * noise(x + y, x - y, 6)
+        colour, shift = top(x, y)
+        pebble = noise(x + y * 1.7, w[..., 2] * 2.3, 3.2)
+        return (np.where(up, colour, np.where(layer > -2.2, 'grass', 'earth')),
+                np.where(up, shift, np.where(layer < -8, -.12, 0) + np.where(pebble > .8, .3, 0)))
+    s.box((0, 0, -13), (side, side, 0), 'grass', GROUND, look=look)
+    s.box((3, 3, -18), (side - 9, side - 9, -13), 'earth', EARTH)
+
+
+def planks(x, y):
+    row = np.floor(y / 5)
+    seam = (np.abs(y / 5 % 1 - .5) > .43) | (np.abs((x + row * 17) / 31 % 1 - .5) > .485)
+    return np.full(x.shape, 'floor', object), np.where(seam, -.45, (np.sin(row * 12.9) * .5) * .22)
+
+
+def paving(x, y, size=7):
+    row = np.floor(y / size)
+    a, b = np.abs(y / size % 1 - .5), np.abs((x + (row % 2) * size / 2) / size % 1 - .5)
+    tone = np.sin(row * 78.2 + np.floor((x + (row % 2) * size / 2) / size) * 37.7)
+    return np.full(x.shape, 'cobble', object), np.where((a > .43) | (b > .43), -.42, tone * .14)
+
+
+def room(s, side, tall, colour='plaster', base='beam'):
+    """A wooden floor and the two walls at the back, open towards the viewer."""
+    def bottom(q, w, n):
+        c, d = planks(w[..., 0], w[..., 1])
+        return np.where(n[..., 2] > .5, c, 'beam'), np.where(n[..., 2] > .5, d, np.where(w[..., 2] < -4, -.15, .1))
+    s.box((0, 0, -7), (side, side, 0), 'floor', 3, look=bottom)
+    def wall(axis):
+        def look(q, w, n):
+            along, z = w[..., axis], w[..., 2]
+            post = np.abs(along / 23 % 1 - .5) > .44
+            rail = (z > tall - 2.6) | (np.abs(z - 11) < 1.1)
+            low = z < 10
+            seam = np.abs(along / 4 % 1 - .5) > .42
+            inside = n[..., 1 - axis] > .5
+            return (np.where(~inside, 'beam', np.where(post | rail, 'beam', np.where(low, base, colour))),
+                    np.where(~inside, 0, np.where(post | rail, .16, np.where(low, np.where(seam, -.3, 0), (noise(along, z, 5) - .5) * .05))))
+        return look
+    s.box((-3, -3, -7), (side, 0, tall), colour, 4, look=wall(0))
+    s.box((-3, 0, -7), (0, side, tall), colour, 5, look=wall(1))
+
+
+def window(s, axis, at, z, wide, tall, part):
+    """In a back wall. axis 0: in the wall along x."""
+    def look(q, w, n):
+        a, b = q[..., axis], q[..., 2]
+        frame = (np.abs(a) > .8) | (np.abs(b) > .84) | (np.abs(a) < .1) | (np.abs(b) < .1)
+        return np.where(frame, 'wood', 'glass'), np.where(frame, 0, (a + b > .4) * .3 - .05)
+    a = (at, -.4, z) if axis == 0 else (-.4, at, z)
+    b = (at + wide, .9, z + tall) if axis == 0 else (.9, at + wide, z + tall)
+    s.box(a, b, 'glass', part, look=look)
+
+
+# ---- things
+
+def table(s, x, y, r, part, tall=8):
+    s.post((x, y, 0), 1.3, tall - 1, 'bark', part)
+    s.post((x, y, 0), 3.2, .9, 'bark', part)
+    s.post((x, y, tall - 1.2), r, 1.4, 'wood', part, look=lambda q, w, n: ('wood', np.where(n[..., 2] > .9, np.where(np.abs(w[..., 0] / 3 % 1 - .5) > .42, -.25, .06), -.1)))
+
+
+def stool(s, x, y, part, tall=4.8):
+    s.post((x, y, 0), 2.0, tall - 1, 'bark', part)
+    s.post((x, y, tall - 1), 3.0, 1.2, 'wood', part)
+
+
+def mug(s, x, y, z, part):
+    s.post((x, y, z), .9, 2, 'wood', part)
+    s.ball((x, y, z + 2.1), (.9, .9, .5), 'canvas', part)
+
+
+def bottle(s, x, y, z, colour, part, big=1.):
+    s.post((x, y, z), .85 * big, 2.2 * big, colour, part)
+    s.post((x, y, z + 2.2 * big), .38 * big, 1.3 * big, colour, part)
+
+
+def lamp(s, x, y, z, part, cord=0):
+    if cord:
+        s.limb((x, y, z), (x, y, z + cord), .2, .2, 'dark', part, shadow=False)
+    s.ball((x, y, z), (1.7, 1.7, 1.9), 'gold', part + 1, glow=True, shadow=False)
+    s.post((x, y, z + 1.6), 2.1, .8, 'iron', part, shadow=False)
+
+
+def shelf(s, axis, at, long, tall, depth, part, books=True, seed=0, off=0):
+    """A shelf against a back wall or `off` before it, with books or bottles and jars."""
+    rows = max(2, round(tall / 7.5))
+    def look(q, w, n):
+        along, z = w[..., axis] - at, w[..., 2]
+        front = n[..., 1 - axis] > .5
+        level = z / tall * rows
+        row, high = np.floor(level), level % 1
+        frame = (high < .13) | (high > .985) | (along < 1) | (along > long - 1) | (np.abs(along / 14 % 1 - .5) > .47)
+        cell = np.floor(along / (1.35 if books else 3.4))
+        pick = (np.sin(cell * 12.99 + row * 78.23 + seed) * 43758.5) % 1
+        top = .55 + (.36 if books else .2) * ((pick * 7.3) % 1)
+        colours = np.array(['red', 'blue', 'leaf', 'gold', 'purple', 'bark'], object)[np.minimum(5, (pick * 6).astype(int))]
+        gap = (pick > .93) | (high > top) | (~np.full(pick.shape, books) & (np.abs(along / 3.4 % 1 - .5) > np.where(high > .52, .1, .3)))
+        inner = np.where(gap, 'dark', colours)
+        tone = np.where(gap, -.1, np.where(np.abs(high - top * .7) < .05, .35, 0) + np.where(np.abs(along / 1.35 % 1 - .5) > .38, -.2, 0) * books)
+        return np.where(front & ~frame, inner, 'wood'), np.where(front & ~frame, tone, .04)
+    a, b = ((at, off, 0), (at + long, off + depth, tall)) if axis == 0 else ((off, at, 0), (off + depth, at + long, tall))
+    s.box(a, b, 'wood', part, look=look)
+
+
+def rug(s, x0, y0, x1, y1, colour, part):
+    def look(q, w, n):
+        edge = np.maximum(np.abs(q[..., 0]), np.abs(q[..., 1]))
+        diamond = (np.abs(q[..., 0]) + np.abs(q[..., 1])) % .5
+        return np.where((edge > .92) | ((edge > .74) & (edge < .82)), 'gold', colour), np.where(diamond < .12, .25, 0)
+    s.box((x0, y0, 0), (x1, y1, .5), colour, part, look=look)
+
+
+def fence(s, a, b, part, tall=10):
+    a, b = np.array(a, float), np.array(b, float)
+    n = max(1, round(np.linalg.norm(b - a) / 13))
+    for i in range(n + 1):
+        x, y = a + (b - a) * i / n
+        s.box((x - 1, y - 1, 0), (x + 1, y + 1, tall + 1.5 * chance(i, part)), 'wood', part)
+    for z in (tall * .4, tall * .8):
+        lo, hi = np.minimum(a, b) - .4, np.maximum(a, b) + .4
+        s.box((*lo, z), (*hi, z + 1.6), 'wood', part + 1)
+
+
+def lamppost(s, x, y, part):
+    s.post((x, y, 0), 2.2, 2, 'iron', part)
+    s.post((x, y, 0), .8, 25, 'iron', part)
+    s.box((x - 1.7, y - 1.7, 25), (x + 1.7, y + 1.7, 29.5), 'gold', part + 1, glow=True, shadow=False)
+    s.box((x - 2.3, y - 2.3, 29.5), (x + 2.3, y + 2.3, 30.8), 'iron', part, shadow=False)
+
+
+def stall(s, x, y, long, colour, part, wares):
+    """A counter under a striped roof, open towards y."""
+    deep = 13
+    for i in (0, long):
+        for j in (0, deep):
+            s.box((x + i - .7, y + j - .7, 0), (x + i + .7, y + j + .7, 25 - j * .35), 'wood', part)
+    crate_look = lambda q, w, n: ('wood', np.where(n[..., 2] > .5, .1, np.where(np.abs(w[..., 0] / 4 % 1 - .5) > .42, -.35, -.05)))
+    s.box((x, y + 5, 0), (x + long, y + deep, 8.5), 'wood', part + 1, look=crate_look)
+    slope = np.array([0, deep + 7, -6.5]); slope = slope / np.linalg.norm(slope)
+    axes = np.stack([[1, 0, 0], slope, np.cross([1, 0, 0], slope)], 1)
+    s.add('box', (x + long / 2, y + deep / 2 + 1.5, 24), (long / 2 + 2, (deep + 7) / 2 + .6, .5), 'canvas', part + 2, axes=axes,
+          look=lambda q, w, n: (np.where(np.floor((w[..., 0] - x) / 4.5) % 2 == 0, colour, 'canvas'), np.where(q[..., 1] > .9, -.15, 0)))
+    wares(x, y + 5, 8.5)
+
+
+# ---- the places
+
+def inn(s, side):
+    """The common room, and above the bar a gallery with the doors of the guest rooms"""
+    up, deep, tall = 26, 18, 56
+    room(s, side, tall)
+    lights = [((8, 86, 9), 150, 1.2, .15), ((66, 84, 32), 95, .7, 0), ((54, 6, 44), 60, .6, 0), ((86, 6, 44), 60, .6, 0)]
+    # the lower back wall with the gallery on top
+    def lower(q, w, n):
+        x, z = w[..., 0], w[..., 2]
+        beam = (np.abs(x / 23 % 1 - .5) > .44) | (z > up - 3) | (np.abs(z - 11) < 1.1)
+        top = n[..., 2] > .5
+        c, d = planks(x, w[..., 1])
+        return (np.where(top, c, np.where(beam | (z < 10), 'beam', 'plaster')),
+                np.where(top, d + .08, np.where(beam, .16, np.where(z < 10, np.where(np.abs(x / 4 % 1 - .5) > .42, -.3, 0), (noise(x, z, 5) - .5) * .05))))
+    s.box((0, 0, 0), (side, deep, up), 'plaster', 6, look=lower)
+    door = lambda q, w, n: (np.where((np.abs(q[..., 0]) > .84) | (q[..., 2] > .9), 'beam', 'wood'), np.where(np.abs(w[..., 0] / 3 % 1 - .5) > .42, -.35, -.05))
+    for i, x in enumerate((30, 62, 94)):
+        s.box((x, 0, up), (x + 14, 1.4, up + 23), 'wood', 10, look=door)
+        s.ball((x + 11, 1.9, up + 10), .8, 'gold', 11)
+        s.box((x + 1, 1, up), (x + 13, 7, up + .5), ('red', 'blue', 'leaf')[i], 12)
+    for x in (53, 85, 116):
+        s.box((x - .8, 0, up + 13), (x + .8, 2, up + 14.5), 'iron', 13); s.ball((x, 2.4, up + 16), (1.2, 1.2, 1.8), 'gold', 14, glow=True, shadow=False)
+    for x in np.linspace(21, side - 1, 14):
+        s.box((x - .5, deep - 1.6, up), (x + .5, deep - .6, up + 8), 'wood', 15)
+    s.box((20, deep - 2, up + 8), (side, deep, up + 9.6), 'wood', 16)
+    # the stairs, wide enough for two, up to the gallery
+    long, count = 48, 10
+    tread = lambda q, w, n: (np.where((n[..., 2] > .5) & (np.abs(q[..., 0]) < .52), 'red', 'wood'), np.where(n[..., 2] > .5, .12, np.where(n[..., 0] > .5, np.where(np.abs(w[..., 1] / 4 % 1 - .5) > .42, -.4, -.12), -.2)))
+    for i in range(count):
+        s.box((0, deep + i * long / count, 0), (19, deep + (i + 1) * long / count, up - i * up / count), 'wood', 17 + i % 2, look=tread)
+    for i in range(0, count + 1, 2):
+        y, z = deep + i * long / count, up - i * up / count
+        s.box((17.8, y - .7, z), (19.2, y + .7, z + 9), 'wood', 19)
+    s.limb((18.5, deep, up + 9), (18.5, deep + long, 9), .9, .9, 'wood', 16)
+    s.ball((18.5, deep + long, 10), 1.5, 'gold', 11)
+    # the fireplace in the left wall
+    stone = lambda q, w, n: ('stone', np.where((np.abs(w[..., 2] / 4 % 1 - .5) > .4) | (np.abs((w[..., 1] + np.floor(w[..., 2] / 4) * 2.7) / 6 % 1 - .5) > .44), -.3, 0))
+    s.box((0, 73, 0), (9, 78, 18), 'stone', 20, look=stone); s.box((0, 94, 0), (9, 99, 18), 'stone', 20, look=stone)
+    s.box((0, 72, 17), (10.5, 100, 21), 'wood', 21)
+    s.box((0, 77, 21), (6, 95, tall), 'stone', 22, look=stone)
+    s.box((0, 78, 0), (1.5, 94, 17), 'dark', 23)
+    s.box((0, 78, 0), (10, 94, 1), 'stone', 23)
+    log(s, (5, 80.5, 2.4), (5, 91.5, 2.4), 1.6, 24)
+    for y, h in ((83, 2.6), (86.2, 3.6), (89.4, 2.4)):
+        s.ball((5, y, 3 + h), (1.6, h * .7, h * 1.4), 'ember', 25, glow=True, shadow=False)
+    for y, c in ((76, 'gold'), (82, 'red'), (96, 'blue')):
+        bottle(s, 8, y, 21, c, 26, 1.1)
+    # the bar below the gallery
+    shelf(s, 0, 70, 42, 21, 4, 30, books=False, seed=3, off=deep)
+    bar = lambda q, w, n: (np.where(n[..., 2] > .5, 'wood', 'beam'), np.where(n[..., 2] > .5, .1, np.where(np.abs(w[..., 0] / 6 % 1 - .5) > .42, -.25, .12)))
+    s.box((66, 37, 0), (114, 44, 10), 'wood', 31, look=bar)
+    for x, y in ((74, 40), (80, 41.5), (107, 40)):
+        mug(s, x, y, 10, 32)
+    s.post((96, 40, 10), 3, .8, 'stone', 33); s.ball((96, 40, 11.5), (2, 2, 1.2), 'hay', 34)
+    barrel(s, 58, 26, 35)
+    for x in (74, 88, 102):
+        stool(s, x, 50, 36, 6)
+    # the board with notices beside the stairs
+    s.box((26, deep, 5), (48, deep + 1.4, 21), 'wood', 40)
+    for i, (x, z, a, b) in enumerate(((28.5, 12, 6, 7), (36, 13.5, 5, 5.5), (42, 11, 4.4, 8), (36, 7, 5, 5), (29, 6.6, 5, 4))):
+        s.box((x, deep + 1.4, z), (x + a, deep + 1.9, z + b), 'canvas', 41 + i % 2, look=lambda q, w, n: ('canvas', np.where(np.abs(w[..., 2] / 1.5 % 1 - .5) > .36, -.3, .1)))
+    # tables
+    for i, (x, y) in enumerate(((46, 62), (92, 74), (56, 102), (100, 108))):
+        table(s, x, y, 8.5, 50 + i)
+        for j, a in enumerate((.6, 2.4, 4.4)):
+            stool(s, x + math.cos(a + i) * 13.5, y + math.sin(a + i) * 13.5, 55 + j)
+        mug(s, x + 3, y - 3, 8.2, 58); mug(s, x - 3, y + 2, 8.2, 58)
+        s.post((x + 2, y + 4, 8.2), 2, .5, 'stone', 59)
+        s.post((x - .5, y - .5, 8.2), .5, 2, 'canvas', 60); s.ball((x - .5, y - .5, 11), (.5, .5, .9), 'gold', 61, glow=True, shadow=False)
+    rug(s, 14, 74, 26, 98, 'red', 62)
+    barrel(s, 9, 112, 63); lamp(s, 66, 84, 34, 64, 10)
+    window(s, 1, 40, 32, 18, 15, 66); window(s, 1, 103, 28, 16, 15, 66)
+    return lights
+
+
+def guestroom(s, side):
+    room(s, side, 36)
+    # the bed, its head at the left wall
+    s.box((3, 12, 0), (36, 34, 5), 'wood', 20); s.box((4, 13, 5), (35, 33, 7.5), 'canvas', 21); s.box((15, 12.4, 5), (35.6, 33.6, 8.4), 'blue', 22)
+    s.box((1, 12, 0), (3.4, 34, 14), 'wood', 20); s.ball((9, 23, 8.6), (3.4, 6.5, 1.9), 'canvas', 23); s.box((34.6, 12, 0), (36, 34, 8), 'wood', 20)
+    # a bedside table with a candle, a chest, a wardrobe
+    crate(s, 3, 38, 0, 8, 8, 24); s.post((7, 42, 8), .6, 2.6, 'canvas', 25); s.ball((7, 42, 11.4), (.6, .6, 1), 'gold', 26, glow=True, shadow=False)
+    s.box((40, 15, 0), (50, 31, 7), 'wood', 27, look=lambda q, w, n: (np.where(np.abs(np.abs(q[..., 1]) - .6) < .09, 'iron', 'wood'), 0)); s.box((39.6, 14.6, 7), (50.4, 31.4, 9.4), 'bark', 28)
+    s.box((56, 0, 0), (78, 9, 30), 'wood', 29, look=lambda q, w, n: (np.where((n[..., 1] > .5) & (np.abs(q[..., 0]) < .03), 'dark', 'wood'), np.where((n[..., 1] > .5) & (np.abs(np.maximum(np.abs(np.abs(q[..., 0]) - .5) * 2, np.abs(q[..., 2])) - .8) < .06), -.4, 0)))
+    s.ball((65.4, 9.4, 14), .6, 'gold', 30); s.ball((68.6, 9.4, 14), .6, 'gold', 30)
+    # a table to write at below the window
+    s.box((2, 56, 8), (15, 76, 9.4), 'wood', 31)
+    for x in (3, 12.4):
+        for y in (57, 73.4):
+            s.box((x, y, 0), (x + 1.6, y + 1.6, 8), 'wood', 32)
+    s.box((5, 60, 9.4), (10, 66, 9.9), 'canvas', 33); s.post((8, 71, 9.4), 1.3, 3, 'blue', 34); s.ball((8, 71, 13.6), (1.6, 1.6, 1.4), 'red', 35)
+    stool(s, 21, 66, 36)
+    rug(s, 40, 38, 68, 62, 'red', 37)
+    window(s, 0, 24, 15, 18, 15, 38); window(s, 1, 57, 15, 18, 15, 38)
+    return [((7, 42, 14), 110, 1.1, .1)]
+
+
+def market(s, side):
+    def top(x, y):
+        c, d = paving(x, y)
+        wild = noise(x, y, 9) + .35 * noise(x + 40, y, 3) + np.maximum(0, np.maximum(8 - x, 8 - y)) * .05
+        return np.where(wild > 1.0, 'grass', c), np.where(wild > 1.0, 0, d)
+    land(s, side, top)
+    # the shop: a house at the back with a door, a window and a sign
+    def front(axis):
+        def look(q, w, n):
+            a, z = w[..., axis], w[..., 2]
+            beam = (np.abs(a / 17 % 1 - .5) > .45) | (np.abs(z - 27) < 1.1) | (z > 41)
+            return np.where(z < 5, 'stone', np.where(beam, 'beam', 'plaster')), (noise(a, z, 5) - .5) * .06
+        return look
+    def house(q, w, n):
+        a, b = front(0)(q, w, n), front(1)(q, w, n)
+        side_ = np.abs(n[..., 1]) > .5
+        return np.where(side_, a[0], b[0]), np.where(side_, a[1], b[1])
+    s.box((22, 6, 0), (74, 36, 43), 'plaster', 20, look=house)
+    def gable(q, w, n):
+        inside = 15.5 * (1 - (w[..., 2] - 43) / 16.5) - np.abs(w[..., 1] - 21)
+        return np.where(inside < 0, None, np.where((inside < 2) | (np.abs(w[..., 1] - 21) < .9), 'beam', 'plaster')), 0
+    tiles = lambda q, w, n: ('roof', np.where((np.abs(q[..., 1] * 5 % 1 - .5) > .38) | (np.abs((w[..., 0] + np.floor(q[..., 1] * 5) * 2) / 4 % 1 - .5) > .44), -.6, -.1))
+    for way, middle, high, half in ((-1, 7.6, 53.4, 10.6), (1, 9.8, 51.5, 13.6)):
+        d = np.array([0, way * 19., -17.]); d = d / np.linalg.norm(d)
+        axes = np.stack([[1, 0, 0], d, np.cross([1, 0, 0], d) * way], 1)
+        s.add('box', (48, 21 + way * middle, high), (27.4, half, .9), 'roof', 21 + (way > 0), axes=axes, look=tiles)
+    s.box((74, 6, 43), (75, 36, 60), 'plaster', 23, look=gable)
+    s.box((42, 35.5, 0), (53, 37, 22), 'wood', 24, look=lambda q, w, n: ('leaf', np.where(np.abs(w[..., 0] / 3.6 % 1 - .5) > .42, -.3, 0)))
+    s.ball((51, 37.4, 11), .7, 'gold', 25)
+    for x in (26, 58):
+        s.box((x, 35.6, 10), (x + 12, 36.9, 22), 'glass', 26, look=lambda q, w, n: (np.where((np.abs(q[..., 0]) > .82) | (np.abs(q[..., 2]) > .84) | (np.abs(q[..., 0]) < .09), 'wood', 'glass'), (q[..., 0] + q[..., 2] > .3) * .25))
+        s.box((x - 1, 36.6, 7), (x + 13, 39.4, 10), 'wood', 27)
+        for i in range(5):
+            s.ball((x + 1 + i * 2.6, 38, 11), 1.5, ('red', 'leaf', 'purple')[i % 3], 28)
+    s.box((55.4, 36, 25), (56.6, 46, 26), 'iron', 29); s.box((55.6, 38, 18), (56.4, 45.5, 24.5), 'wood', 30, look=lambda q, w, n: (np.where(np.hypot(q[..., 1], q[..., 2]) < .5, 'red', 'wood'), 0))
+    s.box((40, 37, 0), (55, 41, 1.4), 'stone', 31)
+    # a stall with food and one with remedies
+    def food(x, y, z):
+        for i in range(4):
+            c = ('red', 'leaf', 'gold', 'red')[i]
+            s.box((x + 1 + i * 7, y + 1, z), (x + 7 + i * 7, y + 7, z + 1.6), 'wood', 40)
+            for j in range(6):
+                s.ball((x + 2.3 + i * 7 + (j % 3) * 1.7, y + 2.6 + (j // 3) * 2.6, z + 2.3), 1.15, c, 41 + i)
+    def cures(x, y, z):
+        for i in range(10):
+            bottle(s, x + 2.5 + i * 2.5, y + 3 + (i % 2) * 2.4, z, ('red', 'purple', 'leaf', 'blue')[i % 4], 46 + i % 2, 1.15)
+        for i in range(3):
+            s.add('post', (x + 5 + i * 4, y + 6.6, z + 1), (1, 1, 1.5), 'canvas', 48, axes=np.stack([[0, 1, 0], [0, 0, 1], [1, 0, 0]], 1).astype(float))
+    stall(s, 88, 14, 30, 'red', 50, food)
+    stall(s, 12, 62, 28, 'purple', 56, cures)
+    # the well
+    ring = lambda q, w, n: ('stone', np.where((np.abs(w[..., 2] / 3.4 % 1 - .5) > .4) | (np.abs(np.arctan2(q[..., 1], q[..., 0]) * 2.2 % 1 - .5) > .42), -.28, 0))
+    s.post((78, 78, 0), 9, 8, 'stone', 64, look=ring); s.post((78, 78, 7.6), 6.8, .7, 'water', 65)
+    for i in (-1, 1):
+        s.box((77, 78 + i * 8.5 - .8, 0), (79, 78 + i * 8.5 + .8, 22), 'wood', 66)
+    s.box((76, 68, 21), (80, 88, 23), 'wood', 67); s.limb((78, 78, 21), (78, 78, 13), .25, .25, 'canvas', 68); s.post((78, 78, 10), 1.8, 3, 'wood', 69)
+    lamppost(s, 58, 60, 70); lamppost(s, 112, 58, 70)
+    crate(s, 104, 40, 0, 9, 8, 72); barrel(s, 96, 42, 73); crate(s, 14, 90, 0, 8, 7, 74); barrel(s, 27, 92, 75)
+    for i in range(3):
+        s.ball((40 + i * 5, 100 + (i % 2) * 4, 2.6), (3.4, 3, 3.2), 'canvas', 76 + i); s.ball((40 + i * 5, 100 + (i % 2) * 4, 6), (1, 1, 1), 'hay', 76 + i)
+    s.box((82, 108, 4), (102, 113, 5.4), 'wood', 80)
+    for x in (84, 98):
+        s.box((x, 108.6, 0), (x + 2, 112.4, 4), 'wood', 81)
+    n = 100
+    for x, y, tall in ((9, 9, 48), (6, 40, 40)):
+        oak(s, x, y, tall * .86, n); n += 10
+    for x, y, r in ((84, 6, 5), (120, 8, 4), (6, 58, 4), (118, 118, 4), (60, 118, 4)):
+        bush(s, x, y, r, n); n += 1
+    return [((58, 60, 27), 95, .8, 0), ((112, 58, 27), 95, .8, 0), ((48, 44, 16), 60, .6, 0)]
+
+
+def library(s, side):
+    room(s, side, 42)
+    shelf(s, 0, 4, 42, 34, 6, 20, seed=1); shelf(s, 0, 72, 38, 34, 6, 21, seed=5)
+    shelf(s, 1, 8, 40, 34, 6, 22, seed=9); shelf(s, 1, 76, 34, 34, 6, 23, seed=13)
+    window(s, 0, 49, 13, 20, 22, 24); window(s, 1, 52, 13, 20, 22, 24)
+    # a ladder
+    for y in (22, 28):
+        s.limb((13, y, 0), (7, y, 33), .6, .6, 'wood', 25)
+    for i in range(7):
+        u = (i + 1) / 8
+        s.limb((13 - 6 * u, 22, 33 * u), (13 - 6 * u, 28, 33 * u), .45, .45, 'wood', 25)
+    rug(s, 40, 40, 90, 86, 'blue', 26)
+    # the long table with a lamp, open books and piles
+    s.box((48, 54, 7), (82, 70, 8.4), 'wood', 30, look=lambda q, w, n: ('wood', np.where(np.abs(w[..., 1] / 4 % 1 - .5) > .44, -.25, .05)))
+    for x in (50, 79):
+        for y in (55.5, 67):
+            s.box((x, y, 0), (x + 1.8, y + 1.8, 7), 'wood', 31)
+    def book(x, y, z, colour, part, open_=False):
+        if open_:
+            s.box((x, y, z), (x + 7, y + 5, z + .6), colour, part)
+            s.box((x + .4, y + .4, z + .6), (x + 6.6, y + 4.6, z + 1.2), 'canvas', part + 1, look=lambda q, w, n: ('canvas', np.where((np.abs(q[..., 0]) < .07) | (np.abs(w[..., 1] / 1.1 % 1 - .5) > .38), -.3, .1)))
+        else:
+            s.box((x, y, z), (x + 5.4, y + 4, z + 1.5), colour, part, look=lambda q, w, n: (np.where((np.abs(n[..., 2]) < .5) & (np.abs(q[..., 2]) < .6) & (n[..., 1] > .5), 'canvas', colour), 0))
+    book(52, 60, 8.4, 'red', 32, True); book(70, 58, 8.4, 'leaf', 32, True)
+    for i, c in enumerate(('blue', 'red', 'gold', 'purple')):
+        book(61 + (i % 2) * .7, 64 - (i % 2) * .5, 8.4 + i * 1.5, c, 34 + i)
+    s.post((64, 58, 8.4), 1.7, .8, 'gold', 38); s.post((64, 58, 8.4), .5, 5, 'gold', 38); s.ball((64, 58, 14), (1.7, 1.7, 2), 'gold', 39, glow=True, shadow=False)
+    def chair(x, y, back):
+        s.box((x, y, 4), (x + 6, y + 6, 5), 'wood', 40)
+        for i in (0, 5):
+            for j in (0, 5):
+                s.box((x + i, y + j, 0), (x + i + 1, y + j + 1, 4), 'wood', 40)
+        s.box((x, y + back * 5, 5), (x + 6, y + back * 5 + 1, 13), 'red', 41)
+    for x in (54, 70):
+        chair(x, 45, 0); chair(x, 73, 1)
+    # a globe, a reading chair by the window and piles on the floor
+    s.post((100, 26, 0), 2.6, 1, 'wood', 44); s.post((100, 26, 0), .7, 7, 'wood', 44)
+    s.ball((100, 26, 11), 4.4, 'blue', 45, look=lambda q, w, n: (np.where(noise(q[..., 0] * 3 + 9, q[..., 2] * 3 + q[..., 1] * 2 + 5, 1.) > .56, 'leaf', 'blue'), 0))
+    s.box((12, 58, 0), (24, 70, 5.5), 'red', 46); s.box((12, 58, 0), (15, 70, 14), 'red', 47); s.box((12, 56, 0), (24, 58.5, 8.5), 'red', 48); s.box((12, 69.5, 0), (24, 72, 8.5), 'red', 48)
+    for k, (x, y) in enumerate(((24, 92), (31, 96), (104, 44), (28, 14))):
+        for i in range(3 + k % 3):
+            book(x + chance(i, k), y + chance(k, i), i * 1.5, ('leaf', 'red', 'blue', 'gold', 'purple')[(i + k) % 5], 50 + i)
+    lamp(s, 65, 62, 34, 58, 8); lamp(s, 27, 100, 30, 58, 12)
+    return [((64, 60, 16), 130, 1.0, .1), ((27, 100, 28), 90, .7, .1)]
+
+
+def training(s, side):
+    def top(x, y):
+        ring = np.hypot(x - 66, y - 66) + (noise(x, y, 7) - .5) * 7
+        line = np.abs(np.hypot(x - 66, y - 66) - 25) < .9
+        way = (np.abs(y - 72 - 4 * np.sin(x / 15)) < 7 + noise(x, y, 5) * 3) & (x > 70)
+        return np.where((ring < 42) | way, np.where(line, 'canvas', 'path'), 'grass'), np.where(line, -.25, (noise(x, y, 11) - .5) * .3)
+    land(s, side, top)
+    fence(s, (16, 13), (122, 13), 20); fence(s, (13, 16), (13, 122), 22)
+    def dummy(x, y, part):
+        s.post((x, y, 0), 1.1, 11, 'wood', part)
+        s.ball((x, y, 13), (4, 4, 5.4), 'hay', part + 1, look=lambda q, w, n: (np.where(np.abs(q[..., 2] - .1) < .14, 'red', 'hay'), (noise(w[..., 0] * 2, w[..., 2], 1.3) - .5) * .5))
+        s.ball((x, y, 21), 2.9, 'canvas', part + 2)
+        s.limb((x - 6, y + 6, 15), (x + 6, y - 6, 15), .9, .9, 'wood', part + 3)
+        s.post((x, y, 0), 4, 1, 'bark', part)
+    dummy(48, 32, 30); dummy(72, 28, 30)
+    def target(x, y, part):
+        for i in (-4, 4):
+            s.limb((x - 2, y + i, 0), (x + 1, y + i * .3, 19), .7, .7, 'wood', part)
+        s.add('post', (x + 2, y, 13), (7, 7, 1.2), 'hay', part + 1, axes=np.stack([[0, 1, 0], [-.2, 0, .98], [.98, 0, .2]], 1),
+              look=lambda q, w, n: ((lambda r: np.where(r < .2, 'gold', np.where(r < .48, 'red', np.where(r < .76, 'canvas', 'blue'))))(np.hypot(q[..., 0], q[..., 1])), 0))
+        s.limb((x + 3, y + 1, 14), (x + 8, y + 1.6, 15), .25, .25, 'wood', part + 2)
+    target(24, 48, 36); target(24, 74, 36); target(24, 100, 36)
+    # a rack with swords, spears and a shield
+    s.box((90, 21, 0), (92, 23, 14), 'wood', 40); s.box((112, 21, 0), (114, 23, 14), 'wood', 40); s.box((89, 21, 11), (115, 23, 13), 'wood', 41)
+    for i in range(5):
+        x = 94 + i * 4
+        s.limb((x, 25, 1), (x, 22.6, 17 + (i % 2) * 5), .5, .4, 'iron' if i % 2 == 0 else 'wood', 42)
+        s.box((x - 1.4, 23.6, 4.4), (x + 1.4, 25, 5.2), 'gold', 43) if i % 2 == 0 else s.ball((x, 22.4, 23), (.8, .8, 2), 'stone', 43)
+    for x, y in ((112, 50), (121, 55), (116, 52)):
+        z = 0 if (x, y) != (116, 52) else 7
+        s.box((x - 5, y - 3.5, z), (x + 5, y + 3.5, z + 7), 'hay', 46 + (z > 0), look=lambda q, w, n: (np.where(np.abs(np.abs(q[..., 0]) - .5) < .07, 'red', 'hay'), (noise(w[..., 0] * 1.5, w[..., 2] + w[..., 1], 1.2) - .5) * .5))
+    log(s, (52, 108, 3), (76, 108, 3), 3.4, 50)
+    barrel(s, 46, 121, 51); s.post((46, 121, 12.4), 4.2, .4, 'water', 52)
+    lamppost(s, 112, 84, 54)
+    n = 100
+    for kind, x, y, tall in (('pine', 6, 5, 56), ('oak', 24, 5, 40), ('pine', 48, 5, 46), ('pine', 66, 4, 52), ('oak', 88, 5, 38), ('pine', 110, 5, 46), ('pine', 5, 26, 48), ('oak', 6, 60, 38), ('pine', 5, 86, 48), ('pine', 5, 112, 42)):
+        (pine if kind == 'pine' else oak)(s, x, y, tall * .86, n); n += 10
+    for x, y, r in ((118, 118, 5), (108, 124, 4), (20, 124, 4), (124, 34, 4)):
+        bush(s, x, y, r, n); n += 1
+    s.ball((92, 118, 1), (4.4, 3.6, 3.4), 'stone', n)
+    return [((112, 84, 27), 110, .9, 0)]
+
+
+def forest(s, side):
+    stream = lambda x: 96 + 9 * np.sin(x / 19) + 3 * np.sin(x / 7)
+    def top(x, y):
+        off = y - stream(x)
+        bank = (np.abs(off) < 9.5) & (np.abs(off) >= 7)
+        way = np.abs(y - 58 - 7 * np.sin(x / 14)) + (noise(x + 50, y, 5) - .5) * 6 < 6
+        colour = np.where(np.abs(off) < 7, 'water', np.where(bank, 'stone', np.where(way, 'path', 'grass')))
+        ripple = noise(x * .6 + 30, y * 2.2, 2.4)
+        return colour, np.where(np.abs(off) < 7, np.where(ripple > .78, .35, (np.abs(off) > 5.4) * .2 - .05), (noise(x, y, 9) - .5) * .32)
+    land(s, side, top)
+    n = 100
+    for kind, x, y, tall in (('pine', 9, 8, 74), ('pine', 24, 6, 62), ('oak', 40, 9, 54), ('pine', 56, 5, 66), ('pine', 72, 9, 72), ('oak', 90, 8, 50), ('pine', 106, 6, 62), ('pine', 121, 10, 54),
+                             ('pine', 7, 25, 64), ('oak', 9, 44, 52), ('pine', 6, 76, 60), ('pine', 14, 118, 46), ('oak', 40, 36, 44), ('pine', 86, 30, 50)):
+        (pine if kind == 'pine' else oak)(s, x, y, tall * .86, n); n += 10
+    # berries, mushrooms, a hollow log: what there is to gather
+    for x, y, r in ((64, 34, 6), (26, 66, 6), (108, 34, 6), (72, 76, 5)):
+        bush(s, x, y, r, n)
+        for i in range(9):
+            a = i * 2.4
+            s.ball((x + math.cos(a) * r * .9, y + math.sin(a) * r * .9 + 1.5, r * (.5 + .1 * (i % 6))), .8, 'red', n + 1, shadow=False)
+        n += 2
+    log(s, (46, 74, 3.6), (64, 80, 3.6), 4.2, n); n += 1
+    for x, y, h in ((44, 80, 2.6), (47.5, 82, 1.8), (41, 78, 1.6), (96, 48, 2.4), (99, 50, 1.6), (30, 84, 2)):
+        s.post((x, y, 0), .7, h, 'canvas', n)
+        s.ball((x, y, h), (2, 2, 1.3), 'red', n + 1, look=lambda q, w, m: (np.where(q[..., 2] < -.1, None, np.where(noise(q[..., 0] * 3 + 9, q[..., 1] * 3 + 5, 1.) > .72, 'canvas', 'red')), .1))
+    n += 2
+    s.post((94, 70, 0), 4.6, 5, 'bark', n, look=lambda q, w, m: (np.where(m[..., 2] > .9, 'wood', 'bark'), np.where((m[..., 2] > .9) & (np.abs(np.hypot(q[..., 0], q[..., 1]) - .5) < .15), -.2, 0)))
+    s.post((94, 70, 5), 3, 2.6, 'hay', n + 1); s.ball((94, 70, 8), (2.6, 2.6, 1.3), 'red', n + 2)            # a full basket
+    n += 3
+    for i in range(4):
+        x = 82 + (i % 2) * 1.5
+        s.ball((x, stream(np.array(float(x))) - 6 + i * 4, .2), (2.2, 1.5, 1.2), 'stone', n)
+    for x, y, r in ((36, 102, 4), (112, 108, 4.4), (118, 104, 3), (60, 116, 3)):
+        s.ball((x, y, r * .3), (r * 1.2, r, r * .9), 'stone', n + 1)
+    for i, (x, y) in enumerate(((54, 50), (20, 90), (80, 52), (118, 62), (92, 116), (50, 120), (28, 50), (110, 80), (70, 116))):
+        for k in range(8):
+            a = k * .8 + i
+            s.limb((x, y, 0), (x + math.cos(a) * 4.4, y + math.sin(a) * 4.4, 4 + chance(i, k) * 2), .5, .25, 'leaf', n + 2 + k % 2, shadow=False)
+    return [((66, 62, 30), 150, .25, 0)]
+
+
+PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172))
+INDOORS = ('inn', 'guestroom', 'library')
+
+
+def scene(name, mood):
+    """side: how far the ground reaches. head: dots kept free above its back corner."""
+    build, side, head = PLACES[name]
+    wide = 2 * int(math.ceil(side * K) + 13)
+    tall = int(head + side * K + 13 * 2.51 + 16)
+    s = Stage(wide, tall, (wide // 2, head))
+    lights = build(s, side)
+    for shape in s.shapes:
+        shape['at'], shape['size'] = shape['at'] * K, shape['size'] * K
+        if shape['look']:
+            shape['look'] = lambda q, w, n, look=shape['look']: look(q, w / K, n)
+    night = mood == 'night'
+    glow = [(tuple(v * K for v in at), reach * K / 1.4, power if night else day, (1.0, .62, .18)) for at, reach, power, day in lights]
+    colours = {k: v for k, v in COLOURS.items()}
+    picture, near, part = s.draw(colours, glow, steps=(.20, .50, .90), **(NIGHT if night else DAY))
+    if name not in INDOORS:
+        details(picture, part, seed=len(name))
+    return picture, near
+
+
+def make(job):
+    from PIL import Image
+    name, mood = job
+    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'places')
+    picture, near = scene(name, mood)
+    Image.fromarray(picture).save(os.path.join(out, f'{name}-{mood}.png'), optimize=True)
+    if mood == 'day':
+        save_depth(near, os.path.join(out, f'{name}-depth.png'))
+    return name, mood, picture.shape
+
+
+if __name__ == '__main__':
+    names = [n for n in sys.argv[1:] if n in PLACES] or list(PLACES)
+    moods = [m for m in ('day', 'night') if m in sys.argv[1:]] or ['day', 'night']
+    with ProcessPoolExecutor(5) as pool:
+        for done in pool.map(make, [(n, m) for n in names for m in moods]):
+            print(*done)
