@@ -182,8 +182,10 @@ class Handler(BaseHTTPRequestHandler):
             if not image:
                 return self.send_error(404)
             return self.reply(image.read_bytes(), mime="image/png")
-        if self.path in ("/scene.js", "/effects.js", "/places.js", "/stage.js", "/words.js"):
+        if self.path in ("/scene.js", "/effects.js", "/spells.js", "/places.js", "/stage.js", "/words.js"):
             return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
+        if re.fullmatch(r"/pixelfx/[a-z]+(/[a-z]+)?/[a-z_][a-z0-9-]*\.js", self.path) and (file := PAGE.with_name("pixelfx") / self.path[9:]).is_file():
+            return self.reply(file.read_bytes(), mime="text/javascript")
         if self.path in PAGES:
             return self.reply(PAGE.with_name(self.path[1:]+".html").read_bytes())
         if self.path == "/sim":

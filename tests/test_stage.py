@@ -16,7 +16,7 @@ CHROME = next((path for name in ("google-chrome", "chromium", "chromium-browser"
               str(WINDOWS) if WINDOWS.is_file() and shutil.which("cmd.exe") else None)
 
 PAGE = """<!DOCTYPE html><canvas width=1800 height=1452></canvas><pre id=result>nothing</pre>
-<script src=/words.js></script><script src=/scene.js></script><script src=/effects.js></script>
+<script src=/words.js></script><script src=/scene.js></script><script src=/effects.js></script><script src=/spells.js></script>
 <script src=/places.js></script><script src=/stage.js></script>
 <script>
 // The tests move the time forward themselves.
@@ -90,8 +90,16 @@ const CASES={
  poses(){
   // Row 1 faces the lower right, row 3 the upper right.
   start();return {sleep:poseFor('sleep',1),train:poseFor('train',1),behind:poseFor('train',3),rest:poseFor('rest',1),fire:poseFor('rest',3),
-   eat:poseFor('eat',3,true),chew:poseFor('eat',3,false),study:poseFor('study',1),hide:poseFor('hide behind',1),idle:poseFor(undefined,1)??null,
+   eat:poseFor('eat',1,true),chew:poseFor('eat',1,false),across:poseFor('eat',3,true),study:poseFor('study',1),hide:poseFor('hide behind',1),idle:poseFor(undefined,1)??null,
    drawn:Object.values(POSED).every(p=>p==='fight'||POSE[p])}
+ },
+ spells(){
+  // The Knight trains for a while, then rests. The Wizard is cared for.
+  const cared={Wizard:{activity:{kind:'tended'}},Knight:{activity:{kind:'train'}}},seen=new Set();start(cared)
+  const look=()=>PARTY.forEach(n=>campers[n].spell&&seen.add(n+' '+campers[n].spell.name))
+  for(let i=0;i<120;i++){clock+=45;paintStage(clock);look()}
+  showState(ctx,state());walk();for(let i=0;i<5;i++){clock+=45;paintStage(clock)}
+  return {seen:[...seen].sort(),after:PARTY.filter(n=>campers[n].spell)}
  },
  bubbles(){
   const idle={activity:null},talk=n=>({...idle,chatting:n}),all={Wizard:talk('Knight'),Knight:talk('Wizard'),Cleric:talk('Ranger'),Ranger:talk('Cleric')}
@@ -112,7 +120,8 @@ const CASES={
   return near
  }
 }
-addEventListener('load',()=>{
+addEventListener('load',async()=>{
+ await spellsReady
  for(const [name,run] of Object.entries(CASES))try{found[name]=run()}catch(e){found[name]={error:e.stack}}
  result.textContent='RESULT'+btoa(JSON.stringify(found))+'END'
 })
@@ -154,7 +163,7 @@ class Stage(unittest.TestCase):
                 tries += 1
                 with tempfile.TemporaryDirectory(dir=profile_folder(), ignore_cleanup_errors=True) as folder:
                     page = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+windows(folder),
-                                           "--dump-dom", f"http://127.0.0.1:{server.server_port}/test"],
+                                           "--virtual-time-budget=20000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/test"],
                                           capture_output=True, text=True, errors="replace", timeout=60).stdout
         finally:
             server.shutdown()
@@ -212,8 +221,11 @@ class Stage(unittest.TestCase):
 
     def test_a_pose_for_what_they_do(self):
         self.assertEqual(self.result("poses"), {
-            "sleep": "sleep", "train": "fight", "behind": "fight away", "rest": "sit", "fire": "sit away", "eat": "eat", "chew": "sit",
+            "sleep": "sleep", "train": "fight", "behind": "fight away", "rest": "sit", "fire": "sit away", "eat": "eat", "chew": "sit", "across": "sit away",
             "study": "read", "hide": None, "idle": None, "drawn": True})
+
+    def test_healing_and_sword_cuts_play_and_stop(self):
+        self.assertEqual(self.result("spells"), {"seen": ["knight slash", "wizard heal"], "after": []})
 
     def test_no_bubble_covers_someone_else(self):
         self.assertEqual(self.result("bubbles"), [])

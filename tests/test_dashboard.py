@@ -154,7 +154,11 @@ class Simulation(unittest.TestCase):
         made = [name.lower()+pose for name in world.PROFILES for pose in [*poses, "-sit"]]
         for name in [*made, "bandit", *("bandit"+pose for pose in poses), "traveler", "wolf", *(name.lower()+kind for name in world.PROFILES for kind in ("-turns", "-poses", "-fight")), *(f"{place}-{kind}" for place in ("camp", "inn", "guestroom", "market", "library", "training", "forest") for kind in ("day", "night", "depth"))]:
             self.assertEqual(get(f"/art/{name}.png")[0], 200, name)
-        for path in ("/art/nobody.png", "/art/../world.png", "/art/..%2fworld.png", "/art/"):
+        # The effects of pixelfx are modules, which a browser only runs as JavaScript.
+        for path in ("/spells.js", "/pixelfx/core/index.js", "/pixelfx/fx/holy/_lib.js", "/pixelfx/fx/holy/heal.js", "/pixelfx/fx/melee/sword-slash.js", "/pixelfx/fx/arcane/mana-burst.js"):
+            status, kind, _ = get(path)
+            self.assertEqual((status, kind.split(";")[0]), (200, "text/javascript"), path)
+        for path in ("/art/nobody.png", "/art/../world.png", "/art/..%2fworld.png", "/art/", "/pixelfx/../stage.js", "/pixelfx/LICENSE", "/pixelfx/core/nothing.js"):
             self.assertEqual(get(path)[0], 404)
 
     def test_scene(self):

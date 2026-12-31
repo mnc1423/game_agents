@@ -34,13 +34,17 @@ const EATING=['eat','dine','fed','bought','take medicine','drink potion','tended
 const FIGHT=[0,0,0,0,0,1,2,2,3,4,5,5,6,7]
 // How the calm ones breathe: head and shoulders sink by a dot, or the blanket rises. Every breath takes about three seconds.
 const CALM={sleep:[38,20,34,31,-1],sit:[0,4,72,35,1],read:[0,4,72,35,1],'sit away':[0,4,72,35,1],care:[0,4,72,37,1],gather:[0,4,72,39,1],work:[0,4,72,33,1]}
+// Who casts what: the Knight cuts, the Mage's light bursts among attackers, and whoever is cared for heals.
+const HEALING=['tended','nursed','drink potion','take medicine']
+const spellOf=(name,doing,drawn)=>HEALING.includes(doing)?'heal':!drawn?.startsWith('fight')?null:name==='knight'?'slash':name==='wizard'&&doing==='defend'&&view.foes?'burst':null
+const bursts=[]
 // Which pose shows what someone does while facing a row of a -turns picture. None for whoever walks, hides or just stands.
 function poseFor(doing,row,bite){
  const back=row>2&&row<6,does=POSED[doing]
  if(does)return does==='fight'&&back?'fight away':does
  if(!SITTING.includes(doing)||HIDING.includes(doing))return null
- // Around the fire they look into it, but whoever eats turns to us, so that the food shows.
- return EATING.includes(doing)?bite?'eat':'sit':back&&stageName==='camp'?'sit away':'sit'
+ // Around the fire everyone looks into it.
+ return back&&stageName==='camp'?'sit away':EATING.includes(doing)&&bite?'eat':'sit'
 }
 for(const name of TURNING)for(const kind of ['-turns','-poses','-fight']){
  const image=new Image();image.onload=()=>{STAGE_ART[name+kind]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+kind+'.png'
@@ -185,7 +189,7 @@ function paintCamper(ctx,name,one,now){
  // Between two walks they face the fire or what they work on, and in an attack the way the attackers come from.
  const mate=!walks&&campers[one.mate],look=one.halts&&one.way[0]?one.way[0]:raid?RAIDED[0]:mate&&!mate.gone?mate.at:one.look||HEARTH
  let flip=walks?one.flip:raid?false:look[0]-look[1]<one.at[0]-one.at[1]
- let tucked=false,over=0,hit
+ let tucked=false,over=0,hit,spell=null,left=false
  if(STAGE_ART[name+'-turns']){
   const row=walks?one.row??0:sits||asleep?(flip?7:1):facing(one.at,look)
   const column=walks?Math.floor(time/TURN.step)%8:sits?TURN.sit:asleep||pose==='-rest'?TURN.blink:strikes?0:TURN.stand[row]
@@ -193,12 +197,18 @@ function paintCamper(ctx,name,one,now){
   const way=facing(one.at,look),drawn=walks||stageName==='guestroom'?null:poseFor(doing,way,!still.matches&&time%2600>1500)
   if(drawn?.startsWith('fight')){const at=still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length];hit=at===4||at===5;if(STAGE_ART[name+'-fight'])image=cutOut(name+'-fight',drawn==='fight'?0:1,at,way>4)}
   else if(drawn&&STAGE_ART[name+'-poses']){image=cutOut(name+'-poses',...POSE[drawn],asleep||sits?flip:way>4,!still.matches&&Math.sin(time/500)>.2?CALM[drawn]:null);tucked=asleep;over=drawn==='sit away'?4:0}
-  flip=false
+  flip=false;left=way>4;spell=spellOf(name,doing,drawn)
  }
  const breath=!walks&&!asleep&&!strikes&&!still.matches&&Math.sin(time/600)>.4?1:0
  // The frightened tremble.
  const shake=!walks&&sits&&HIDING.includes(doing)&&!still.matches&&Math.floor(time/90)%2?.25:0
- const [x,y,high]=asleep&&stageName==='guestroom'?paintTucked(ctx,image):paintStanding(ctx,image,tucked?[one.at[0]+5,one.at[1]+5]:[one.at[0]+shake-over,one.at[1]-shake-over],{flip,flat:tucked,lift:sits&&!over?one.seat:0})
+ const lift=sits&&!over?one.seat||0:0
+ playSpell(one,still.matches?null:spell,time,{flip:left,image,lift})
+ const feet=onStage([one.at[0]-over,one.at[1]-over]).map(Math.round)
+ paintSpell(ctx,one,'back',...spell==='burst'?onStage(RAIDED[0]).map(Math.round):feet)
+ const [x,y,high]=asleep&&stageName==='guestroom'?paintTucked(ctx,image):paintStanding(ctx,image,tucked?[one.at[0]+5,one.at[1]+5]:[one.at[0]+shake-over,one.at[1]-shake-over],{flip,flat:tucked,lift})
+ if(spell==='burst')bursts.push(one)
+ else paintSpell(ctx,one,'front',...feet)
  // Someone lying on the ground is not as high as their picture.
  const tall=high-(tucked?14:0)
  // A sign that would cover someone further back moves aside.
@@ -290,6 +300,8 @@ function paintStage(now){
   drawn.push([spot,()=>paintStanding(ctx,image,spot,{flip:true})])
  })
  for(const [,paint] of drawn.sort((a,b)=>a[0][0]+a[0][1]-b[0][0]-b[0][1]))paint()
+ // A spell among the attackers is in front of them all.
+ for(const one of bursts.splice(0))paintSpell(ctx,one,'front',...onStage(RAIDED[0]).map(Math.round))
  paintBars(ctx)
  if(STAGE.board&&view.quest?.phase==='open'){const [x,y]=onStage(STAGE.board).map(Math.round),top=y-12+Math.round(still.matches?0:Math.sin(now/350));ctx.fillStyle='#171526';ctx.fillRect(x-2,top-1,5,8);ctx.fillRect(x-2,top+7,5,5);ctx.fillStyle='#ffbe54';ctx.fillRect(x-1,top,3,6);ctx.fillRect(x-1,top+8,3,3)}
  if(party&&STAGE.strings)paintLanterns(ctx,still.matches?0:now)
