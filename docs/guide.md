@@ -286,6 +286,19 @@ The choices on offer stay the same, and what was said in a chat cannot be remove
 
 It takes the kept decisions of a save, which is only read, and fresh ones from the Scenario Lab. Each decision the model makes the same way at least 6 of 8 times is asked again without one fact at a time. It is also asked once more with nothing removed, which shows how much changes by chance. The report compares state, situation and memory, and whether the reasons name the facts that mattered. It can take an hour. A stopped run carries on where it was. Use `--report` to read the results again, and `python -m models.check_model` for the model IDs.
 
+With Qwen3.5-9B, 33 of 82 decisions were steady enough to test:
+
+| Removed | Clearly changed the choice |
+|---|---|
+| Nothing, only asked again | 0 of 33 |
+| A fact about their state | 26 of 146 (18%) |
+| A fact about the situation | 8 of 128 (6%) |
+| A memory, or a thought about someone | 1 of 89 (1%) |
+
+- **The goal** mattered most: 13 of 33. Hunger and tiredness mattered in about one of five cases, coins in 1 of 33.
+- **Reasons rarely tell.** Naming was checked for 24 facts that clearly changed a choice. The reason named 7 of them.
+- **Memory** hardly mattered in these everyday choices. In the invoice case below it decided everything, so this depends on the decision.
+
 ### How varied the days are
 
 `lab/days.py` plays some days on a copy of your save, or on a new game with `--fresh`, and reports the hours each character spent on every activity, the longest run of the same one, and the share of study and training. Only finished activities count. With a model ID that model decides, otherwise the scores do:
