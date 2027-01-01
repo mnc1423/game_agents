@@ -25,6 +25,12 @@ KINDS = {
     "refused": (20, -1, "{b} did not want to talk to {a}", ("You keep turning {person} away", "{person} keeps turning you away")),
     "eat": (20, 1, "{a} ate with {b}", "You often eat with {person}"),
     "gather": (20, 1, "{a} gathered food with {b}", "You often gather food with {person}"),
+    "mine": (20, 1, "{a} worked with {b} in the old mine", "You often work with {person} in the mine"),
+    "chapter": (70, 0, "{fact}", None),
+    "shifts": (60, 0, "{fact}", None),
+    "delivery": (60, 0, "{fact}", None),
+    "thanks": (60, 0, "{fact}", None),
+    "reproach": (60, -1, "{fact}", None),
     "work": (20, 1, "{a} worked with {b}", "You often work with {person}"),
     "dine": (20, 1, "{a} ate at the inn with {b}", "You often eat at the inn with {person}"),
     "train": (20, 1, "{a} trained with {b}", "You often train with {person}"),
@@ -112,7 +118,7 @@ KINDS = {
     "together": (10, 1, "{a} spent time with {b}", "You spend more time with {person} than with anyone else"),
 }
 # Passing facts, stated elsewhere while they matter.
-PASSING = ("starved", "quest", "questgone", "plan", "space", "clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
+PASSING = ("starved", "shifts", "delivery", "quest", "questgone", "plan", "space", "clouds", "soldout", "absent", "searched", "scarce", "plenty", "dear", "cheap", "spoiled", "stolen", "suspect", "tracks", "traveler", "sold", "job", "jobgone", "festival")
 FORGOTTEN = 5
 FAINT = 20
 DAY = 1440

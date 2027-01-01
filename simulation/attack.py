@@ -33,7 +33,7 @@ def notice(db, name, minute):
     if asleep(db, name):
         return
     if attack.get("phase") == "tracks" and location(db, name) == "forest" and save(db, name, Observation(
-            f"tracks:{attack['id']}", minute, "seen", "tracks", "", "", "forest", tracks(attack["foe"]))):
+            f"tracks:{attack['id']}", minute, "seen", "tracks", "", "", "forest", tracks(attack["foe"]) + attack.get("cause", ""))):
         reviews.schedule(db, name, "tracks", name, f"You found fresh tracks: {attack['foe']} are heading for camp.")
     if after and minute-after["minute"] < 1440 and location(db, name) == "camp":
         save(db, name, Observation(f"attacked:{after['id']}", after["minute"], "seen", "attacked", "", "", "camp", after["fact"]))

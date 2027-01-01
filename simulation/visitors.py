@@ -28,6 +28,9 @@ def notice(db, name, minute):
     if place != visiting.INN or asleep(db, name):
         return
     guest, job = get(db, "traveler"), get(db, "job")
+    if guest.get("family"):
+        save(db, name, Observation(f"thanks:{guest['id']}", minute, "seen", "thanks", "", "", visiting.INN,
+                                   "a traveler brought food and bandages from the child's family to thank the party"))
     if guest and save(db, name, Observation(f"traveler:{guest['id']}", minute, "seen", "traveler", "", "", visiting.INN,
                                             "a traveler was staying at the inn, with stories and a trinket for sale")):
         reviews.schedule(db, name, "traveler", name, "You noticed a traveler at the inn.")

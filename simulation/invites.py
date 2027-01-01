@@ -1,6 +1,6 @@
 """The innkeeper asks everyone separately about the same party."""
 from actions import lost, money
-from actions.questing import EXTRA, KIND, LEAST, MOST, QUESTS
+from actions.questing import EXTRA, KIND, LEAST, MOST, CHAPTERS
 from motivation.utility import regard
 from . import distance, helping, quests
 from .happenings import people, queue, roll
@@ -96,11 +96,11 @@ def score(db, view, group, choices):
 def answer(db, actor, group, available, mind):
     view = perspective(db, actor)
     choices = options(db, view, group, available)
-    quest = QUESTS[group["kind"]]
+    quest = CHAPTERS[group["kind"]]
     shares = ", ".join(f"{n} {money.count(quests.share(group, n))}" for n in group["members"])
     offer = (f"The innkeeper asked you to {quest.aim}, leaving {quests.leaving(group, view.minute)}. "
              f"The innkeeper stays home and asks everyone separately. You do not know what the others answer. Invited: {quests.names(group['members'])}. Shares: {shares}. "
-             + quests.facts(quest, group["bonus"]) + quests.condition(db, actor))
+             + quests.facts(quest, group["bonus"]) + quests.condition(db, actor) + quests.before(db, group["kind"], actor))
     ask = getattr(mind, "invite", None)
     pick = ask(db, actor, offer, choices) if ask else None
     if pick and pick.get("choice") in choices and pick.get("say") and pick.get("thought"):
@@ -142,7 +142,7 @@ def remember(db, group, answers, previous):
         coins = money.count(quests.share(group, actor))
         words = reply["words"]
         others = quests.names(n for n in group["members"] if n != actor)
-        notes.setdefault(actor, []).append(f"The innkeeper asked you to {QUESTS[group['kind']].aim} with {others} for {coins}. You answered {words}. You said, “{reply['say']}”")
+        notes.setdefault(actor, []).append(f"The innkeeper asked you to {CHAPTERS[group['kind']].aim} with {others} for {coins}.{quests.before(db, group['kind'], actor)} You answered {words}. You said, “{reply['say']}”")
     quests.put(db, notes, "innkeeper")
 
 
@@ -166,7 +166,7 @@ def apply(db, minute, data, agree=False, mind=None):
         quests.put(db, state)
         quests.put(db, group, "party")
         queue(db, "muster", group["leaves"])
-        quests.note(db, minute, f"{quests.names(group['members'])} agreed with the innkeeper to {QUESTS[group['kind']].aim}.")
+        quests.note(db, minute, f"{quests.names(group['members'])} agreed with the innkeeper to {CHAPTERS[group['kind']].aim}.")
         return
     if revision >= LIMIT or set(data) - {"quest", "revision", "members", "bonus", "grant"}:
         raise ValueError("Invalid offer.")

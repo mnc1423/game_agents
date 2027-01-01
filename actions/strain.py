@@ -8,7 +8,7 @@ LOWEST = 15
 TRAINING = dict(health=-10, pain=15, fatigue=10)
 LABOR = dict(health=-4, pain=6, fatigue=5)
 COST = (dict.fromkeys(("train", questing.KIND), TRAINING)
-        | dict.fromkeys(("gather", "work", searching.KIND, exploring.KIND, visiting.JOB, defending.PREPARE), LABOR))
+        | dict.fromkeys(("gather", "work", "mine", searching.KIND, exploring.KIND, visiting.JOB, defending.PREPARE), LABOR))
 # Lifting a stone or running a course is hard work. Casting a spell or reciting a book is not.
 PHYSICAL = "training ground"
 

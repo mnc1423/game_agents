@@ -8,6 +8,7 @@ RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes,
 
 MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion and reduces hunger by {food.EAT_RELIEF}",
              gather=f"collect {food.HARVEST} portions of food in {food.GATHER_MINUTES} minutes and return to camp, tiring",
+             mine="work in the old mine for 2 hours, pays 12 coins, very tiring",
              work=f"serve and clean for {money.WORK_MINUTES // 60} hours, pays {money.count(money.WAGE)}, tiring",
              dine=f"buy a meal and eat it for {food.EAT_MINUTES} minutes, costs {money.count(money.PRICE)} each and reduces hunger by {food.EAT_RELIEF}") | {
     market.FOOD: f"walk to the market and back in {market.TRIP_MINUTES} minutes with up to {market.CARRY[market.FOOD]} portions "

@@ -5,7 +5,7 @@ import world
 from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, healer, helping, leisure, lost, market, medicine, money, potion, questing, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, pull, regard, score
-from . import absence, apologies, attack, celebrations, companions, distance, favors, fear, goals, happenings, plans, quests, reviews, shortage, shouting, social, theft, visitors
+from . import absence, chapters, apologies, attack, celebrations, companions, distance, favors, fear, goals, happenings, plans, quests, reviews, shortage, shouting, social, theft, visitors
 from .clock import Clock, PHYSICAL_INTERVAL
 from .consequences import ACTIVITIES, EFFECTS, ERRANDS, SOLO, apply_once, current, feasible, finish, offered, prospect, wait
 from .helping import complete, known
@@ -643,14 +643,14 @@ def overview(db) -> dict:
                                memories=[memory_text(name, e) for e in recall(db, name, minute, 3)],
                                activity=busy.get(name), chatting=chatting.get(name), options=options,
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
-                                            work=working.blocked(view), dine=dining.blocked(view),
+                                            work=working.blocked(view), mine=ACTIVITIES["mine"].blocked(view), dine=dining.blocked(view),
                                             **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, potion.KIND, healer.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND, *leisure.KINDS)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
                                reason=reasons.get(name), plan=(plans.current(db, name, minute) or {}).get("text"), favorites=companions.favorites(db, name, minute), quest=quests.card(db, name, minute),
                                **{key: attrs[key] for key in fields}))
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
-                market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), traveler=bool(visitors.get(db, "traveler")), festival=visitors.get(db, "festival").get("start"), job=bool(visitors.get(db, "job")), quest=quests.overview(db, minute), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), driven_off=(over := attack.aftermath(db)).get("won") and over["minute"] or None, theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
+                changes=chapters.world(db, minute), market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), traveler=bool(visitors.get(db, "traveler")), festival=visitors.get(db, "festival").get("start"), job=bool(visitors.get(db, "job")), quest=quests.overview(db, minute), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), driven_off=(over := attack.aftermath(db)).get("won") and over["minute"] or None, theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
                 events=happenings.random_events(db), post=references.status(db, minute),
                 next=next((end for _, kind, _, end, _ in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

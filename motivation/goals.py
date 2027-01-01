@@ -71,7 +71,7 @@ def serves(goal, kind):
     if wanted.measure == "food":
         return kind in ("gather", "fish", market.FOOD)
     if wanted.measure == "held":
-        return any(goal["held"][item] < amount and kind in (("work", "repair bridge") if item == "coins" else (SUPPLIES[item],))
+        return any(goal["held"][item] < amount and kind in (("work", "mine", "repair bridge") if item == "coins" else (SUPPLIES[item],))
                    for item, amount in wanted.held.items())
     return kind == wanted.measure
 

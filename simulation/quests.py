@@ -4,7 +4,7 @@ import json
 
 import world
 from actions import food, lost, money, strain, weather
-from actions.questing import EXTRA, DANGER, KIND, LEAST, LEAVES, MINUTES, MOMENTS, MOST, MOVE, NOTICE, OPEN, INN, QUESTS, blocked, odds
+from actions.questing import EXTRA, DANGER, KIND, LEAST, LEAVES, MINUTES, SCENES, MOST, MOVE, NOTICE, OPEN, INN, CHAPTERS, STORIES, blocked, odds
 from motivation.utility import regard
 from . import fear
 from .events import Event, Observation
@@ -39,14 +39,32 @@ def note(db, minute, text, actor="world", other=None):
 
 def post(db, minute, kind=None):
     from .happenings import people, queue, roll
+    stories = get(db, "stories")
+    if all(stories.get(k, {}).get("step") == len(v) for k, v in STORIES.items()):
+        stories = {}
+        put(db, None, "stories")
+    ready = [k for k, chapters in STORIES.items() if stories.get(k, {}).get("step", 0) < len(chapters)
+             and stories.get(k, {}).get("retry", 0) <= minute and (not kind or kind == k)]
+    if not ready:
+        return False
     put(db, None, "innkeeper")
-    kind = kind or list(QUESTS)[roll(db, "quest", minute) % len(QUESTS)]
+    story = ready[roll(db, "quest", minute) % len(ready)]
+    kind = STORIES[story][stories.get(story, {}).get("step", 0)]
     put(db, dict(id=minute, kind=kind, phase="open", asked={}))
     queue(db, "unposted", minute + OPEN)
-    quest = QUESTS[kind]
-    note(db, minute, f"A notice went up at the inn: {quest.pay} coins to {quest.aim}. Danger: {DANGER[quest.danger]}.")
+    quest = CHAPTERS[kind]
+    note(db, minute, f"A notice went up at the inn: {quest.pay} coins to {quest.aim}. Danger: {DANGER[quest.danger]}." + before(db, kind))
     for name in people(db):
         notice(db, name, minute)
+
+
+def before(db, kind, actor=None):
+    last = get(db, "stories").get(next(k for k, path in STORIES.items() if kind in path), {})
+    if last.get("next") != kind:
+        return ""
+    if actor and not db.execute("SELECT 1 FROM observations WHERE observer=? AND event_id=?", (actor, last["key"])).fetchone():
+        return ""
+    return " " + last["fact"] + "."
 
 
 def key_of(quest):
@@ -55,15 +73,19 @@ def key_of(quest):
 
 def notice(db, name, minute):
     """Whoever is awake at the inn reads the notice, or sees that it is gone."""
-    from . import reviews
+    from actions import market
+    from . import chapters, reviews
     from .perception import asleep, save
     place, = db.execute("SELECT json_extract(profile,'$.location') FROM characters WHERE name=?", (name,)).fetchone()
-    if place != INN or asleep(db, name):
+    if place not in (INN, market.PLACE) or asleep(db, name):
+        return
+    chapters.notice(db, name, minute, place)
+    if place != INN:
         return
     now = get(db)
     if now.get("phase") == "open":
-        quest = QUESTS[now["kind"]]
-        if save(db, name, Observation(key_of(now), minute, "seen", "quest", "", "", INN, f"a notice at the inn offered {quest.pay} coins to a party that would {quest.aim}")):
+        quest = CHAPTERS[now["kind"]]
+        if save(db, name, Observation(key_of(now), minute, "seen", "quest", "", "", INN, f"a notice at the inn offered {quest.pay} coins to a party that would {quest.aim}" + before(db, now["kind"], name).rstrip("."))):
             reviews.schedule(db, name, "quest", name, "You noticed a quest on the wall of the inn.")
     if (key := offer(db, name, minute)) and (now.get("phase") != "open" or key != key_of(now)):
         gone(db, name, key, minute)
@@ -105,7 +127,7 @@ def can_ask(db, speaker, listener, minute):
 
 def share(group, name, members=None):
     """An equal part, after what some were promised on top."""
-    pay = QUESTS[group["kind"]].pay + group.get("bonus", 0)
+    pay = CHAPTERS[group["kind"]].pay + group.get("bonus", 0)
     members = members or list(group["members"])
     extra = {n: group["members"].get(n, 0) for n in members}
     return (pay - sum(extra.values())) // len(members) + extra.get(name, 0)
@@ -147,7 +169,7 @@ def settle(db, leader, other, reply, answer, minute, place):
     from .perception import record
     quest, group = get(db), group_for(db, leader, minute)
     quest["asked"][other] = minute
-    aim = QUESTS[quest["kind"]].aim
+    aim = CHAPTERS[quest["kind"]].aim
     if reply == "refuse:quest" or answer == "refuse:terms":
         put(db, quest)
         note(db, minute, f"{other} would not go on the quest with {leader}", other, leader)
@@ -230,7 +252,7 @@ def muster(db, minute, mind=None):
     if group["leader"]:
         for name in group["dropped"]:
             favors.remember(db, "leftbehind", group["leader"], name, minute, "camp")
-    place = QUESTS[quest["kind"]].place
+    place = CHAPTERS[quest["kind"]].place
     for name in coming:
         if busy := current(db, name):
             finish(db, busy, minute, f"stopped {busy.kind} early · setting out on a quest")
@@ -242,7 +264,7 @@ def muster(db, minute, mind=None):
     put(db, group | dict(members={n: group["members"][n] for n in coming}), "party")
     queue(db, "moment", minute + MINUTES//2)
     put(db, quest | dict(phase="out"))
-    note(db, minute, f"{names(coming)} set out to {QUESTS[quest['kind']].aim}" + (f". Not with them: {missing}" if missing else ""))
+    note(db, minute, f"{names(coming)} set out to {CHAPTERS[quest['kind']].aim}" + (f". Not with them: {missing}" if missing else ""))
 
 
 # --- Halfway ---
@@ -266,7 +288,7 @@ def moment(db, minute, mind=None):
     group = party(db)
     if get(db).get("phase") != "out" or "moment" in group or minute != group["leaves"] + MINUTES//2:
         return
-    scenes = MOMENTS[group["kind"]]
+    scenes = SCENES[group["kind"]]
     order = sorted(group["members"], key=lambda n: roll(db, "order", minute, n))
     scene = scenes[roll(db, "moment", minute) % len(scenes)].format(name=order[0])
     note(db, minute, f"Halfway through the quest: {scene}")
@@ -286,7 +308,7 @@ def moment(db, minute, mind=None):
             continue
         for other in back:
             save(db, name, Observation(f"back:{minute}:{other}", minute, "self", "turned", other, name,
-                                       QUESTS[group["kind"]].place, f"{other} turned back halfway through the quest. {scene.rstrip('.')}"))
+                                       CHAPTERS[group["kind"]].place, f"{other} turned back halfway through the quest. {scene.rstrip('.')}"))
     if len(order)-len(back) < LEAST:
         note(db, minute, "Too few people remained. The party headed home without pay.")
 
@@ -310,14 +332,14 @@ def wounds(db, state, members, hurt, choices):
 
 def resolve(db, minute):
     """Decide the outcome once, for everyone who went."""
-    from . import attack
+    from . import attack, chapters
     from .happenings import roll
     from .helping import profile
     from .perception import save
     group, state = party(db), get(db)
     if state.get("phase") != "out":
         return
-    quest, choices = QUESTS[state["kind"]], group.get("choices", {})
+    quest, choices = CHAPTERS[state["kind"]], group.get("choices", {})
     members = [n for n in group["members"] if choices.get(n) != "back"]
     for name in group["members"]:
         if key := offer(db, name, minute):
@@ -325,6 +347,7 @@ def resolve(db, minute):
     put(db, None)
     put(db, None, "party")
     if len(members) < LEAST:
+        chapters.ended(db, minute, state, list(group["members"]), False)
         return
     chance = odds([profile(db, n) for n in members], quest)
     if choices and 0 < chance < 100:
@@ -332,7 +355,7 @@ def resolve(db, minute):
         chance = max(1, min(99, chance + bonus))
     won = roll(db, "outcome", state["id"], minute) % 100 < chance
     kind = "success" if won else "failure"
-    hurt = quest.danger*6 if won else 10 + quest.danger*8
+    hurt = (6*min(2, quest.danger) if won else 10 + 8*min(2, quest.danger)) + 2*max(0, quest.danger-2)
     damage = wounds(db, state, members, hurt, choices)
     graph = world.load(db)
     for name in members:
@@ -350,6 +373,7 @@ def resolve(db, minute):
             db.execute("UPDATE relations SET bond=? WHERE source=? AND target=?", (json.dumps(graph[name][other]), name, other))
             save(db, name, Observation(f"{key_of(state)}:{other}", minute, "self", kind, name, other, quest.place,
                                        f"{name} and {other} {'managed' if won else 'failed'} to {quest.aim}"))
+    chapters.ended(db, minute, state, members, won)
     paid = ", ".join(f"{n} {share(group, n, members)}" for n in members)
     note(db, minute, f"{names(members)} {'managed' if won else 'failed'} to {quest.aim}" + (f" · coins: {paid}" if won else " · no pay"))
     for name in members:
@@ -411,7 +435,7 @@ def plans(db, actor, minute):
     """What they know of an open quest, and of the party they belong to."""
     key, group = offer(db, actor, minute), party(db)
     if group and actor in group["members"]:
-        quest = QUESTS[group["kind"]]
+        quest = CHAPTERS[group["kind"]]
         if get(db).get("phase") == "out":
             text = f"You are out with {names(n for n in group['members'] if n != actor)} to {quest.aim}."
             if "moment" in group:
@@ -421,14 +445,14 @@ def plans(db, actor, minute):
             return [text]
         if group["leader"] is None:
             others = names(n for n in group["members"] if n != actor)
-            return [f"You agreed with the innkeeper to {quest.aim} with {others}, {leaving(group, minute)}. Your share is {money.count(share(group, actor))}. {facts(quest, group['bonus'])} Anyone asleep or too weak for the way cannot come then."]
+            return [f"You agreed with the innkeeper to {quest.aim} with {others}, {leaving(group, minute)}. Your share is {money.count(share(group, actor))}. {facts(quest, group['bonus'])} Anyone asleep or too weak for the way cannot come then." + before(db, group["kind"], actor)]
         with_whom = names(n for n in group["members"] if n != actor and (actor == group["leader"] or n == group["leader"]))
-        return [f"You agreed to set out {leaving(group, minute)} with {with_whom} to {quest.aim}. {facts(quest)} Anyone asleep or too weak for the way cannot come then."]
+        return [f"You agreed to set out {leaving(group, minute)} with {with_whom} to {quest.aim}. {facts(quest)} Anyone asleep or too weak for the way cannot come then." + before(db, group["kind"], actor)]
     if not key:
         return []
     _, posted, kind = key.split(":")
     hours = (int(posted) + OPEN - minute + 59) // 60
-    return [f"The inn has a notice for a quest, open for {hours} more hour{'s'*(hours != 1)}: {QUESTS[kind].aim}. {facts(QUESTS[kind])} Someone has to ask others to come along."]
+    return [f"The inn has a notice for a quest, open for {hours} more hour{'s'*(hours != 1)}: {CHAPTERS[kind].aim}. {facts(CHAPTERS[kind])} Someone has to ask others to come along." + before(db, kind, actor)]
 
 
 def words(db, speaker, other, choice, minute):
@@ -436,7 +460,7 @@ def words(db, speaker, other, choice, minute):
     verb, _, plan = choice.partition(":")
     leader = speaker if choice == MOVE or plan == "terms" else other
     group = group_for(db, leader, minute)
-    quest = QUESTS[group["kind"]]
+    quest = CHAPTERS[group["kind"]]
     if choice == MOVE:
         others = [n for n in group["members"] if n != speaker]
         coins = share(group | dict(members=group["members"] | {other: 0}), other)
@@ -457,11 +481,11 @@ def asked(db, speaker, other, choices, minute):
     if "accept:quest" in choices:
         from .distance import active
         group = group_for(db, other, minute)
-        quest, members = QUESTS[group["kind"]], [*group["members"], speaker]
+        quest, members = CHAPTERS[group["kind"]], [*group["members"], speaker]
         also = names((n for n in group["members"] if n != other), active(db, speaker))
         coins = share(group | dict(members=group["members"] | {speaker: 0}), speaker, members)
         return (f"{other} asked you to come along to {quest.aim}, {leaving(group, minute)}." + (f" {also} already agreed to come." if also else "")
-                + f" With {len(members)} people your share would be {money.count(coins)}. {facts(quest)}{condition(db, speaker)}")
+                + f" With {len(members)} people your share would be {money.count(coins)}. {facts(quest)}{condition(db, speaker)}" + before(db, group["kind"], speaker))
     if "accept:terms" in choices:
         wish = get(db, "terms")["choice"]
         return f"{other} will only come for {money.count(EXTRA)} more than an equal share." if wish == "more:quest" else f"{other} will only come if {wish[8:]} stays home."
@@ -472,14 +496,15 @@ def going(db, actor, coming, missing):
     """What someone knows when the party is about to leave."""
     from .distance import active
     group = party(db)
-    quest = QUESTS[group["kind"]]
+    quest = CHAPTERS[group["kind"]]
     return (f"The party is about to leave to {quest.aim}. Coming: you and {names((n for n in coming if n != actor), active(db, actor))}. "
             + "".join(f"{n}{' was' if why != 'changed their mind' else ''} {why} and stays behind. " for n, why in missing.items())
             + f"With {len(coming)} people your share would be {money.count(share(group, actor, coming))}. {facts(quest, group.get('bonus', 0))}{condition(db, actor)}")
 
 
 def senses(db, actor, minute):
-    found = {}
+    from . import chapters
+    found = chapters.known(db, actor, minute)
     if offer(db, actor, minute):
         found["quest"] = True
     return found
@@ -490,7 +515,7 @@ def card(db, actor, minute):
     group = party(db)
     if not group or actor not in group["members"] or get(db).get("phase") == "out":
         return None
-    return f"Sets out {leaving(group, minute)} with {names(n for n in group['members'] if n != actor)} to {QUESTS[group['kind']].aim}"
+    return f"Sets out {leaving(group, minute)} with {names(n for n in group['members'] if n != actor)} to {CHAPTERS[group['kind']].aim}"
 
 
 def returning(group, actor):
@@ -503,13 +528,14 @@ def overview(db, minute):
     state, group = get(db), party(db)
     if not state:
         return None
-    quest = QUESTS[state["kind"]]
+    quest = CHAPTERS[state["kind"]]
     text = (f"{names(group['members'])} are out to {quest.aim}." if state["phase"] == "out" else
             f"The inn has a quest for {money.count(quest.pay + group.get('bonus', 0))}: {quest.aim}. Danger: {DANGER[quest.danger]}."
             + (f" {names(group['members'])} set out {leaving(group, minute)}." if group else ""))
     if "moment" in group:
         text += " " + group["moment"] + " " + " ".join(f"{n} {action(c)}." for n, c in group["choices"].items())
     from .invites import panel
+    text += before(db, state["kind"])
     return dict(kind=state["kind"], phase=state["phase"], place=quest.place, text=text, invite=panel(db, state, group, minute))
 
 
@@ -517,10 +543,10 @@ def overview(db, minute):
 
 def want(view, group, people):
     """How much this quest appeals to them, with this many people."""
-    a, quest = view.attributes, QUESTS[group["kind"]]
+    a, quest = view.attributes, CHAPTERS[group["kind"]]
     coins = (quest.pay + group.get("bonus", 0) - sum(group["members"].values())) // people + group["members"].get(view.actor, 0)
     return dict(cause=.6*a[quest.value], interest=.2*a["adventure"] + .2*a["courage"], pay=min(35, .8*coins), confidence=.3*(a["confidence"]-50),
-                danger=-quest.danger*(6 + .5*a["caution"]), numbers=6*(people-2), tired=-.4*a["fatigue"] - .4*(100-a["health"]))
+                danger=-min(2, quest.danger)*(6 + .5*a["caution"]), numbers=6*(people-2), tired=-.4*a["fatigue"] - .4*(100-a["health"]))
 
 
 def scores(db, view):
@@ -531,7 +557,7 @@ def scores(db, view):
             group = group_for(db, view.actor, view.minute)
             people = len(group["members"]) + 1
             # Two can go. More make it safer, which matters when it is dangerous.
-            need = 15 if people == 2 else 12*QUESTS[group["kind"]].danger - 20
+            need = 15 if people == 2 else 12*CHAPTERS[group["kind"]].danger - 20
             yield f"{MOVE}@{other}", dict(want(view, group, people), company=.22*regard(view.relationships[other]), need=need)
 
 

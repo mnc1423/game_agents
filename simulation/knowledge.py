@@ -9,7 +9,7 @@ from actions.defending import WARNING
 from actions.visiting import OPEN, STAYS
 from actions import questing
 from actions import celebrating, market, scarcity, watching, weather
-from . import absence, attack, celebrations, goals, plans, quests, shortage, theft, visitors
+from . import absence, attack, celebrations, chapters, goals, plans, quests, shortage, theft, visitors
 from .events import Event, Observation, phrase
 from .memory import DAY, ago, episodes, memory_text
 from .perception import move, save, tell
@@ -29,6 +29,7 @@ NEWSWORTHY = {"shortshift": "shift|work.*early", "betrayed": "betray", "struck":
               "cheap": "price|cost|coin", "spoiled": "spoil|rot",
               "plan": r"(plan|going|will|'ll|head).*(afternoon|evening)|(afternoon|evening).*(plan|going|will|'ll|head)",
               "aim": GOAL_WORDS, "achieved": GOAL_WORDS, "fellshort": "fail", "gaveup": "g(i|a)ve(n)? up",
+              "chapter": "quest|road|ruins|mine|wolves|bandits|child|vault|tunnel|miners", "shifts": "mine|shift", "delivery": "market|stock|traders", "thanks": "family|supplies", "reproach": "letter|family|child",
               "quest": "quest|notice", "questgone": "quest", "pulled": "quest", "leftbehind": "quest",
               "forgot": "errand|forgot|never", "lent": "lent|loan|borrow|owe", "gave": "gave|coins", "repaid": "paid", "unpaid": "paid|owe|debt", "forgave": "debt|owe",
               "mauled": "hurt|wound|died", "wasted": "potion",
@@ -127,6 +128,8 @@ def fresh(db, actor, minute):
     limits["festival"] = PROMISE_LASTS + DAY if celebrations.expected(db, actor, minute) is not None else -1
     limits |= dict(traveler=STAYS if "traveler" in believed else -1, sold=-1, job=OPEN if "job" in believed else -1,
                    jobgone=DAY if "job" not in believed else -1)
+    offers = chapters.known(db, actor, minute)
+    limits.update(shifts=4*DAY if "mine" in offers else -1, delivery=3*DAY if "delivery" in offers else -1, thanks=STAYS, reproach=4*DAY)
     known = quests.offer(db, actor, minute)
     limits |= dict(quest=questing.OPEN if known else -1, questgone=-1 if known else DAY)
     return limits | dict(spoiled=DAY, clouds=minute-sky["since"] if sky.get("phase") == "clouds" and place not in weather.OUTDOORS else -1,

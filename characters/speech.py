@@ -11,7 +11,7 @@ from simulation.consequences import SOLO
 from simulation.events import at
 from simulation.helping import profile, remembered
 from simulation.knowledge import near, promises
-from simulation import absence, ahead, apologies, attack, celebrations, companions, distance, favors, fear, goals, invitations, letters, noticing, plans, quests, shortage, shouting, theft, visitors
+from simulation import absence, chapters, ahead, apologies, attack, celebrations, companions, distance, favors, fear, goals, invitations, letters, noticing, plans, quests, shortage, shouting, theft, visitors
 from simulation.memory import KINDS, ago, episodes, impressions, memory_text, recall, retold
 from simulation.perception import asleep, nearby, perspective
 from world import EVENTS, PROFILES
@@ -34,7 +34,7 @@ STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | dict.fromkeys
 # Minutes a feeling is still put down to what caused it. Fear lasts longer than the others.
 LASTS = dict(fear=3*1440)
 DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food",
-             work="working", dine="eating a bought meal") | {
+             work="working", mine="working in the old mine", dine="eating a bought meal") | {
     market.FOOD: "on a trip to buy food", market.BANDAGES: "on a trip to buy bandages",
     market.MEDICINE: "on a trip to buy medicine", medicine.KIND: "taking medicine",
     market.POTION: "on a trip to buy a healing potion", potion.KIND: "drinking a healing potion",
@@ -116,7 +116,7 @@ def today(db, actor, minute):
         else:
             done.append(item)
     verbs = dict(rest="rested", study="studied", train="trained", eat="ate", gather="gathered food",
-                 work="worked at the inn", dine="ate at the inn", idle="stood around doing nothing") | {
+                 work="worked at the inn", mine="worked in the old mine", dine="ate at the inn", idle="stood around doing nothing") | {
         market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages",
         market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited", market.POTION: "went to town to buy a healing potion",
         visiting.MEET: "listened to the traveler", visiting.TRINKET: "bought a trinket", visiting.JOB: "repaired the bridge", questing.KIND: "were out on a quest", celebrating.KIND: "went to the festival",
@@ -271,6 +271,7 @@ def context(db, actor, partner=None):
         "Goal": goals.described(a, minute),
         "Plan": plans.described(db, actor, minute),
         "Quest": quests.described(db, actor, minute),
+        "What changed": chapters.notes(db, actor, minute),
         "Outlook": outlook or ["steady"],
         "Feelings": feelings or ["calm"],
         "Body": body or ["rested and well"],

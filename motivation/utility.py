@@ -17,9 +17,9 @@ BORED_WEIGHT = .5
 # The pull of doing what they had planned for this part of the day.
 PLANNED = 15
 # Shared activities they can come to like more with one person than another. A meal is a meal, at camp or at the inn.
-SAME = dict(study="study", train="train", gather="gather", work="work", eat="eat", dine="eat", rest="rest") | {watching.KIND: "keep watch"} | {kind: kind for kind in leisure.KINDS}
+SAME = dict(study="study", train="train", gather="gather", work="work", mine="mine", eat="eat", dine="eat", rest="rest") | {watching.KIND: "keep watch"} | {kind: kind for kind in leisure.KINDS}
 # How much more an activity appeals when it serves their own goal. Buying supplies or work needs a stronger pull than a habit.
-GOAL_BONUS = {"study": 10, "train": 10, "fish": 10, "make music": 10, "explore": 0} | dict.fromkeys(("gather", market.FOOD, "work"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
+GOAL_BONUS = {"study": 10, "train": 10, "fish": 10, "make music": 10, "explore": 0} | dict.fromkeys(("gather", market.FOOD, "work", "mine"), 15) | {market.BANDAGES: 40, market.MEDICINE: 60}
 
 
 @dataclass(frozen=True)
@@ -262,7 +262,7 @@ def music(a):
 
 
 # What draws an NPC to each activity. Every activity needs its own entry.
-APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
+APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, mine=lambda a: dict(work(a), pay=9), dine=dine) | {
     market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
     market.POTION: buy_potion, potion.KIND: drink_potion, healer.KIND: see_healer,
     visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair, celebrating.KIND: celebrate, exploring.KIND: explore, attempting.KIND: attempt,
@@ -318,7 +318,7 @@ def score(view, action, recent) -> Score:
     if sleeping.night(view.minute):
         if kind == "sleep":
             parts["night"] = sleeping.NIGHT_BONUS
-        elif kind in ("train", "study", "gather", "work", searching.KIND, visiting.MEET, visiting.TRINKET, visiting.JOB, exploring.KIND, attempting.KIND):
+        elif kind in ("train", "study", "gather", "work", "mine", searching.KIND, visiting.MEET, visiting.TRINKET, visiting.JOB, exploring.KIND, attempting.KIND):
             parts["night"] = -sleeping.NIGHT_COST
     elif kind == "sleep" and sleeping.dark(view.minute):
         parts["evening"] = sleeping.DUSK_BONUS

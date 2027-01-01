@@ -15,7 +15,7 @@ LEAST, MOST = 2, 4
 # What someone can ask for on top of an equal share.
 EXTRA = 6
 EFFECTS = {"fatigue": 35, "energy": -35, "loneliness": -10}
-DANGER = ("low", "medium", "high")
+DANGER = ("low", "medium", "high", "very high", "severe")
 
 
 @dataclass(frozen=True)
@@ -40,6 +40,29 @@ MOMENTS = {
 }
 
 
+STORIES = {"road": ("road", "hideout", "wagon"),
+           "ruins": ("ruins", "relic", "vault"),
+           "mine": ("mine", "tunnel", "rescue")}
+
+CHAPTERS = QUESTS | {
+    "hideout": Quest("find the bandits' hideout on the old road", "old road", 52, 1, "duty"),
+    "wagon": Quest("guard the traders' wagon on the way to town", "old road", 80, 2, "duty"),
+    "relic": Quest("bring back the stone the child saw under the ruins", "ruins", 76, 2, "compassion"),
+    "vault": Quest("seal the broken vault under the ruins", "ruins", 110, 3, "compassion"),
+    "tunnel": Quest("drain the flooded tunnel in the old mine", "old mine", 120, 3, "pride"),
+    "rescue": Quest("rescue the miners trapped beyond the tunnel", "old mine", 140, 4, "pride"),
+}
+
+SCENES = MOMENTS | {
+    "hideout": ("The trail splits at a dry stream.", "A lookout spots {name} among the trees."),
+    "wagon": ("An arrow hits the wagon wheel.", "The horses bolt as {name} crosses the bridge."),
+    "relic": ("The stone is wedged under a pillar.", "A stair breaks under {name}."),
+    "vault": ("The hinges tear loose from the vault door.", "Cold water rises around {name}."),
+    "tunnel": ("A timber snaps above {name}.", "Water bursts through the dam."),
+    "rescue": ("The miners fall silent behind the rubble.", "The rope ladder breaks below {name}."),
+}
+
+
 def blocked(a):
     """Why someone cannot set out."""
     if a.get("illness", 0) >= sickness.WEAK:
@@ -57,4 +80,4 @@ def strength(a, quest):
 
 def odds(party, quest):
     """The chance in a hundred that they succeed."""
-    return round(max(5, min(95, 50 + 1.2*(sum(strength(a, quest) for a in party) - 45 - 28*quest.danger))))
+    return round(max(5, min(95, 50 + 1.2*(sum(strength(a, quest) for a in party) - 45 - 28*min(2, quest.danger) - 5*max(0, quest.danger-2)))))

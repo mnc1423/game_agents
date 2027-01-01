@@ -80,7 +80,6 @@ Each idea is a hard choice in the game and the same choice at a company. The wor
 | **Secrets** | Everyone has something in their past that only they know. Whom do they tell? | A colleague from another team asks about something confidential | Both |
 | **Something to build together** | The camp wants a wall, a garden or a sickroom. Who gives coins and work, and who only enjoys it? | Teams share the cost of a tool that all of them use | Both |
 | **Learning a craft** | Do the urgent work yourself, or let a beginner have a turn? Without that choice everyone would only ask the same person | Giving a trainee a customer's job | Both |
-| **Quests change the world** | What a party achieves or fails to do has consequences for everyone and leads to a next chapter | No close match | Game |
 
 ## The player's part
 

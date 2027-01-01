@@ -147,7 +147,8 @@ def trigger(db, kind, mind=None):
     if kind == "quest":
         if quests.get(db):
             raise ValueError("There already is a quest.")
-        quests.post(db, Clock(db).minute)
+        if quests.post(db, Clock(db).minute) is False:
+            raise ValueError("No story is ready for a notice yet.")
         return
     if kind == "festival":
         if visitors.get(db, "festival"):
@@ -374,8 +375,8 @@ def forget(db, minute):
     db.execute("DELETE FROM meta WHERE key='theft'")
 
 
-def arrive(db, minute):
-    visitors.put(db, "traveler", dict(id=minute, tale=roll(db, "tale", minute) % len(visiting.TALES)))
+def arrive(db, minute, family=False):
+    visitors.put(db, "traveler", dict(id=minute, family=family, tale=roll(db, "tale", minute) % len(visiting.TALES)))
     queue(db, "leaves", minute + visiting.STAYS)
     journal(db, minute, "A traveler took a room at the inn.")
     for name in people(db):
@@ -390,11 +391,11 @@ def post(db, minute):
         visitors.notice(db, name, minute)
 
 
-def approach(db, minute):
+def approach(db, minute, foe=None, cause=""):
     """Something is on its way to camp. Only the forest shows it."""
-    foe = defending.FOES[roll(db, "foe", minute) % len(defending.FOES)]
+    foe = foe or defending.FOES[roll(db, "foe", minute) % len(defending.FOES)]
     strength = defending.WEAKEST + roll(db, "strength", minute) % (defending.STRONGEST-defending.WEAKEST+1)
-    attack.put(db, dict(id=minute, phase="tracks", foe=foe, strength=strength, prepared=0))
+    attack.put(db, dict(id=minute, phase="tracks", foe=foe, strength=strength, prepared=0, cause=cause))
     queue(db, "raid", minute + defending.WARNING)
     journal(db, minute, f"{foe.capitalize()} are on their way to camp. Their tracks are in the forest.")
     for name in people(db):
@@ -413,7 +414,7 @@ def spoil(db, minute):
     left = market.stock(db, minute)
     db.execute("INSERT OR REPLACE INTO meta VALUES ('shortage',?)", (json.dumps(dict(since=minute)),))
     db.execute("INSERT OR REPLACE INTO meta VALUES ('market',?)", (json.dumps(dict(
-        day=market.day(minute), left=left | {market.FOOD: min(left[market.FOOD], scarcity.STOCK)})),))
+        day=market.day(minute), extra=market.deliveries(db), left=left | {market.FOOD: min(left[market.FOOD], scarcity.STOCK)})),))
     queue(db, "harvest", minute + scarcity.DAYS*1440)
     journal(db, minute, f"A food shortage began. {lost_food} portion{'s' * (lost_food != 1)} of camp food spoiled.")
     for name in people(db) if lost_food else ():
@@ -556,6 +557,10 @@ def happen(db, event, mind=None):
     if event.kind == "expires":
         if visitors.expire(db, event.minute):
             journal(db, event.minute, "The offer to repair the bridge ended.")
+        return ()
+    if event.kind == "pursuit":
+        from . import chapters
+        chapters.pursuit(db, event.minute)
         return ()
     if event.kind == "tracks":
         if not (attack.now(db) or absence.missing(db) or weather.now(db)):

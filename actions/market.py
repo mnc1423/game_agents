@@ -48,7 +48,20 @@ def stock(db, minute):
     row = db.execute("SELECT value FROM meta WHERE key='market'").fetchone()
     saved = json.loads(row[0]) if row else {}
     full = STOCK | ({FOOD: scarcity.STOCK} if short(db) else {})
-    return full | (saved["left"] if saved.get("day") == day(minute) else {})
+    if saved.get("day") != day(minute):
+        saved = {}
+    left = full | saved.get("left", {})
+    until = deliveries(db)
+    if minute < until and saved.get("extra") != until:
+        return {k: n+CARRY[k] for k, n in left.items()}
+    if minute >= until and saved.get("extra"):
+        return {k: max(0, n-CARRY[k]) for k, n in left.items()}
+    return left
+
+
+def deliveries(db):
+    row = db.execute("SELECT value FROM meta WHERE key='deliveries'").fetchone()
+    return int(row[0]) if row else 0
 
 
 def sold_out(kind, minute):
@@ -59,6 +72,7 @@ def sold_out(kind, minute):
 def purchase(db, profile, kind, minute):
     """Buy as much as they can carry, pay for and store. Return how much, and how much is left."""
     left = stock(db, minute)
+    until = deliveries(db)
     room = food.CAPACITY-food.stock(db) if kind == FOOD else MOST-profile[GOODS[kind]]
     cost = price(db, kind)
     amount = max(0, min(CARRY[kind], profile["coins"]//cost, left[kind], room))
@@ -68,7 +82,7 @@ def purchase(db, profile, kind, minute):
         food.store(db, amount)
     else:
         profile[GOODS[kind]] += amount
-    db.execute("INSERT OR REPLACE INTO meta VALUES ('market',?)", (json.dumps(dict(day=day(minute), left=left)),))
+    db.execute("INSERT OR REPLACE INTO meta VALUES ('market',?)", (json.dumps(dict(day=day(minute), left=left, extra=until if minute < until else 0)),))
     return amount, left[kind]
 
 

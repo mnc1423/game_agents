@@ -12,7 +12,7 @@ from .events import Event, Observation
 from .perception import nearby, perspective, save
 
 ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": training, "eat": eating, "gather": gathering,
-              "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages,
+              "work": working, "mine": working.Mine(), "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages,
               market.MEDICINE: shopping.medicine, medicine.KIND: medicine, market.POTION: shopping.potion, potion.KIND: potion, searching.KIND: searching, watching.KIND: watching,
               defending.PREPARE: defending.prepare, celebrating.KIND: celebrating,
               exploring.KIND: exploring, attempting.KIND: attempting, healer.KIND: healer} | visiting.KINDS | leisure.KINDS | lost.KINDS | defending.RESPONSES
@@ -31,7 +31,8 @@ def offered(view):
     # A potion is always at hand, as long as the attack leaves time to drink it.
     if special and (not raid or raid["ends"]-view.minute > potion.MINUTES):
         special = special | {potion.KIND: potion}
-    return special or {kind: module for kind, module in ACTIVITIES.items() if kind not in lost.KINDS | defending.RESPONSES}
+    return special or {kind: module for kind, module in ACTIVITIES.items() if kind not in lost.KINDS | defending.RESPONSES
+                       and (kind != "mine" or view.attributes.get("mine", 0) > view.minute)}
 
 
 def wait(db, view, length=MOTIVATION_INTERVAL):
@@ -60,7 +61,7 @@ def apply_once(db: Connection, event: Event) -> bool:
         return True
 
     done = {"sleep": "woke up", "eat": "ate at camp", "gather": "gathered food in the forest",
-            "work": "worked at the inn", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}",
+            "work": "worked at the inn", "mine": "worked in the old mine", "dine": f"bought a meal at the inn for {money.count(money.PRICE)}",
             market.FOOD: "went to the market for food", market.BANDAGES: "went to the market for bandages",
             market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine",
             market.POTION: "went to the market for a healing potion", potion.KIND: "drank a healing potion",
@@ -112,9 +113,10 @@ def finish(db, event, end, description, *, helping_person=None):
             shortage.learn(db, event.actor, end, "scarce", event.location)
     if event.kind == leisure.FISH and end >= event.minute:
         changes.append(f"camp food +{food.store(db, leisure.CATCH)}")
-    if event.kind == "work":
+    if event.kind in ("work", "mine"):
         from . import references
-        wage = references.wage(db, event, end, money.earned(elapsed), before, helping_person)
+        wage = (references.wage(db, event, end, money.earned(elapsed), before, helping_person) if event.kind == "work"
+                else working.SHIFT * elapsed // money.WORK_MINUTES)
         profile["coins"] += wage
         changes.append(f"coins +{wage}")
     if event.kind in market.GOODS and end >= event.minute:

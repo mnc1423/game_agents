@@ -6,6 +6,8 @@ const momentKinds = [
   ['Camp is under attack', /^(Wolves|Bandits) attacked the camp!|^The camp is under attack!/, 'camp'],
   ['Someone is missing', /^\w+ (went for a walk, .*got lost .*forest\.|is lost in the deep forest\.)/, 'deep forest'],
   ['Found', /^\w+ (was found by |got back to camp alone after |was rescued by |is no longer missing\.)/],
+  ['A story ends', /^The story of .* is complete/],
+  ['The mine opens', /^The old mine opened/, 'old mine'],
   ['The party returns', /^[\w ,]+ (managed|failed) to .* · (coins:|no pay)/],
   ['An attack is coming', /^(Wolves|Bandits) are .* to camp\.|^Tracks lead toward camp\./, 'forest'],
   ['A betrayal', /^\w+ (was betrayed by|betrayed) \w+/],

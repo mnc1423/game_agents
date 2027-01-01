@@ -180,6 +180,14 @@ Without a model, characters plan what appeals to them most, and lean towards doi
 - **An opinion** takes two times, counts recent times more, and fades after three weeks without doing it together again. A favorite must be clearly ahead of everyone else, and shows on the card. The other person may feel differently.
 - **What it changes:** a model reads it in the character’s notes. Without a model, it makes them more or less likely to accept or suggest something, and can tip a close choice of where to go. A wish to keep away is always stronger.
 
+**Quests change the world.** The road, ruins and mine each have three chapters. A win moves that story on. After a defeat the same chapter can return two days later. An ignored notice has no effect. The stories start again together after all three end. World shows each chapter and how long each change lasts.
+
+- The road brings extra market goods for three days. A defeat can bring bandits to camp.
+- The child's family sends a traveler with supplies or a letter of reproach to one party member.
+- The old mine offers four days of work. A two-hour shift pays 12 coins and takes 20 energy. A defeat can bring wolves to camp.
+
+The party remembers the outcome. Others can see extra goods in town, read about shifts at the inn or find tracks in the forest. They can also hear the news in a chat.
+
 **Quests.** **Post a quest** puts a notice up at the inn for four days. Random events can do it too. Only those who go to the inn read it, and everyone else has to be told.
 
 | Quest | Pay for all | Danger | Appeals to |
