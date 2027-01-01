@@ -81,7 +81,7 @@ Results of other models go to a folder of their own in `docs/experiments`. Only 
 
 Characters form parties for quests themselves, with pay, danger and terms. You can invite them as the innkeeper, who stays home. The full design is in the [first plan](docs/first-plan.md).
 
-- [ ] **Help two characters make up** — Hear both sides in private chats, encourage an apology and pass it on.
+- [ ] **Help two characters make up** — Hear both sides in private chats, encourage an apology and pass it on. Each of them can ask for something definite to put it right, such as taking over a missed shift, so that there is something to negotiate.
 - [ ] **Answer for a character you control** — When someone offers help or a gift, you choose.
 - [ ] **Campfire page** — All four talk there the way they do in the simulation. It still uses the older dialogue for Wizard and Knight.
 
