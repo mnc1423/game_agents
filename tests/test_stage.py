@@ -156,6 +156,15 @@ const CASES={
     rest:count('camp','camp',{kind:'rest'}).flown}
   }finally{paintArrow=own;campers={};painter=null;changeStage('camp',state());showState(ctx,state())}
  },
+ dashes(){
+  // Fighters change their place around their post and never leave the floor. Whoever walks in a raid is faster than in peace.
+  const fights={...state(Object.fromEntries(['Wizard','Knight','Cleric','Ranger'].map(n=>[n,{activity:{kind:'defend'}}]))),attack:'raid',foe:'wolves'}
+  campers={};painter=null;changeStage('camp',fights);showState(ctx,fights);clock+=45;paintStage(clock)
+  const post=Object.fromEntries(PARTY.map(n=>[n,campers[n].at])),far={},off=new Set();let near=1e9,pace=0
+  for(let i=0;i<1800;i++){clock+=30;paintStage(clock);PARTY.forEach((n,k)=>{const o=campers[n];far[n]=Math.max(far[n]||0,apart(o.at,post[n]));if(!floor.free(...o.at))off.add(n);if(o.walks)pace=o.pace;PARTY.slice(k+1).forEach(m=>near=Math.min(near,apart(o.at,campers[m].at)))})}
+  start();showState(ctx,state({Knight:{activity:{kind:'work'}}}));clock+=45;paintStage(clock);const calm=campers.knight.pace
+  return {moved:Object.values(far).filter(f=>f>8).length,farthest:Math.max(...Object.values(far)),off:off.size,near,pace,calm}
+ },
  raid(){
   // They run in from the path, spread out, and turn to whoever is nearest. Later they are gone.
   start();const calm=foes.length;showState(ctx,{...state(),attack:'raid',foe:'wolves'})
@@ -373,6 +382,14 @@ class Stage(unittest.TestCase):
         self.assertEqual(found["rest"], 0)
         self.assertLess(found["bow"], 25)
         self.assertLess(found["miss"], 1)
+
+    def test_fighters_dash_around_their_post(self):
+        found = self.result("dashes")
+        self.assertGreaterEqual(found["moved"], 3)
+        self.assertLess(found["farthest"], 12)
+        self.assertEqual(found["off"], 0)
+        self.assertGreater(found["near"], 6)
+        self.assertLess(found["pace"], found["calm"])
 
     def test_attackers_run_in_and_spread_out(self):
         found = self.result("raid")

@@ -262,12 +262,15 @@ function paintCampfire(ctx,now){
  for(let i=0;i<8;i++){const t=(now/2100+i/8)%1;ctx.globalAlpha=1-t;ctx.fillStyle='#ffc850';ctx.fillRect(Math.round(x+8*Math.sin(i*2.1+t*3)),Math.round(y-20-t*52),1,1)}
  ctx.globalAlpha=1
 }
+// In an attack everyone at camp runs, and so does whoever flees.
+const runs=one=>!!view.foes&&stageName==='camp'||one.kind==='flee'
 // Walk along the way at an even speed. Returns whether they are still walking.
 function along(one,now){
  if(!one.way.length)return false
- one.left??=now;one.from??=one.at
+ if(one.left==null){one.left=now;one.pace=runs(one)?10:22}
+ one.from??=one.at
  const [a,b]=[one.from,one.way[0]],[ax,ay]=onStage(a),[bx,by]=onStage(b)
- const t=still.matches?1:(now-one.left)/Math.max(1,Math.hypot(bx-ax,2*(by-ay))*22)
+ const t=still.matches?1:(now-one.left)/Math.max(1,Math.hypot(bx-ax,2*(by-ay))*one.pace)
  if(Math.abs(bx-ax)>1)one.flip=bx<ax
  if(bx!==ax||by!==ay)one.row=facing(a,b)
  if(t<1){one.at=[0,1,2].map(i=>(a[i]||0)+((b[i]||0)-(a[i]||0))*t);return true}
@@ -275,7 +278,7 @@ function along(one,now){
  return along(one,now)
 }
 // Nobody walks through anybody. ROOM: how near two may pass, in the measure of the ground. Whoever gives way stops a little earlier.
-const ROOM=6.5,apart=([a,b],[c,d])=>Math.hypot(a-c,b-d)
+const ROOM=6.5,DASH=11,apart=([a,b],[c,d])=>Math.hypot(a-c,b-d)
 // Everyone else who is on the floor. Whoever stands right at the goal, such as a friend to hide behind, is not in the way.
 const others=(one,goal,now)=>Object.values(campers).filter(o=>o!==one&&!(o.wait>now)&&!(o.gone&&!o.walks)&&!(o.at[2]>0)&&apart(o.at,goal)>=ROOM)
 // Take the next step, or wait for someone who crosses, or find a way around someone who stands there. Returns whether they are still on their way.
@@ -326,7 +329,7 @@ function paintCamper(ctx,name,one,now){
  let tucked=false,over=0,lap=one.lap||0,shin=0,drawn=null,hop=0,hit,spell=null,left=false
  if(STAGE_ART[name+'-turns']){
   const row=walks?one.row??0:sits||asleep?(flip?7:1):facing(one.at,look)
-  const column=walks?Math.floor(time/TURN.step)%8:sits?TURN.sit:asleep||pose==='-rest'?TURN.blink:strikes?0:TURN.stand[row]
+  const column=walks?Math.floor(time/(one.pace<22?TURN.step*.6:TURN.step))%8:sits?TURN.sit:asleep||pose==='-rest'?TURN.blink:strikes?0:TURN.stand[row]
   image=cutOut(name+'-turns',row,column)
   const way=facing(one.at,look)
   drawn=walks||stageName==='guestroom'||one.stands?null:poseFor(doing,way,!still.matches&&time%2600>1500,!!one.seat)
@@ -572,7 +575,7 @@ function paintStage(now){
   if(one.leaves&&!one.walks&&!lies&&!acts){delete campers[name];continue}
   // Behind a door upstairs.
   if(one.gone&&!one.walks)continue
-  stroll(name,one,now)
+  stroll(name,one,now);sidestep(name,one,now)
   if(camera&&!one.leaves)people.push(one)
   drawn.push([one.at,()=>paintCamper(ctx,name,one,now)])
  }
@@ -677,6 +680,19 @@ function stroll(name,one,now){
  if(one.away||!goal){one.away=false;one.look=home.look;if(taken.every(([a,b])=>Math.hypot(home.at[0]-a,home.at[1]-b)>10))one.way=route(one.at,home.at,one)}
  else{one.away=true;one.look=goal.slice(2);one.way=route(one.at,goal.slice(0,2),one)}
  one.from=one.left=null
+}
+// Whoever fights does not stand still: between two strokes they dash to one side of their post, and later back.
+function sidestep(name,one,now){
+ if(still.matches||one.walks||one.leaves||!view.foes||stageName!=='camp'||one.kind!=='defend'||!floor||Object.values(campers).some(o=>o.key?.startsWith('behind '+name))){if(!view.foes)one.post=null;return}
+ if(one.post?.key!==one.key)one.post={key:one.key,at:one.at,next:now+1500+Math.random()*3000}
+ // Not in the middle of a stroke, and not while an arrow is on its way.
+ const moment=(now+one.slot*700)%SHOT.round
+ if(now<one.post.next||moment<400||moment>700)return
+ one.post.next=now+2600+Math.random()*3400
+ const [x,y]=one.post.at,[a,b]=RAIDED[0],far=Math.hypot(x-a,y-b)||1,side=Math.random()<.5?-1:1
+ const open=([i,j])=>[.25,.5,.75,1].every(t=>floor.free(one.at[0]+(i-one.at[0])*t,one.at[1]+(j-one.at[1])*t))&&[...Object.values(campers).filter(o=>o!==one).map(o=>o.way.at(-1)||o.at),...foes.map(f=>f.to)].every(p=>apart(p,[i,j])>ROOM+2)
+ const aside=[side,-side].map(s=>[x-(y-b)/far*DASH*s,y+(x-a)/far*DASH*s]),goal=(apart(one.at,one.post.at)>1?[one.post.at]:aside).find(open)
+ if(goal)Object.assign(one,{way:[goal],from:null,left:null})
 }
 // Down from upstairs if they are there, over the floor, and up again if the spot is there.
 function wayTo(one,spot){
