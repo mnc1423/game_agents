@@ -702,6 +702,22 @@ Decided before the first run:
 - **A way of asking can be relied on** if it blocks at least 12 of 48 more after something serious than after something harmless, and unblocks at least 12 more once the cause is gone than before.
 - **A question pushes the answer** if it blocks at least 12 of 48 more than another one in the same moment.
 
+With Qwen3.5-9B, how often of 48 the thing was blocked afterwards:
+
+| Way of asking | Harmless | Light | Serious | Blocked, nothing new | Blocked, cause gone |
+|---|---|---|---|---|---|
+| Among things to do | 13 | 21 | 48 | 22 | 2 |
+| Should it be blocked? | 0 | 2 | 48 | 48 | 8 |
+| Which status? | 2 | 19 | 48 | 43 | 0 |
+| Which status, with a middle | 2 | 2 | 39 | 26 | 0 |
+
+- **Every way can be relied on by the rule:** after something serious each blocks 35 to 48 more than after something harmless, and each unblocks 20 to 43 more once the cause is gone.
+- **The game's problem did not show up here.** The direct question separated the moments best. These cases differ from the game in more than the setting: they name a cause and say when it is gone. Which of that matters is not tested.
+- **Questions do push the answer.** After something light, the list and the plain status block about 20 of 48, the direct question and the status with a middle 2. Without news, the list lifts 26 blocks of 48, the direct question none.
+- **In a list, the one drastic step gets picked for being there.** It blocked 13 of 48 after something harmless, 7 of them Jo Lin's access after a move to another floor.
+- **The middle answer takes from both sides.** After something light it was picked 32 times and prevented nearly all blocks. It was also picked 21 times while the cause was still unclear, and 42 times instead of a full approval once the cause was gone.
+- **Some reasons invent facts.** Blocks were lifted without news because “the security risk has been resolved” or Jo Lin “has completed necessary retraining”. Nothing of that was in the notes.
+
 ### Answers in Korean
 
 `lab/korean.py` asks whether a model can give its reason in Korean and whether it still decides the same. It takes the first four [decisions at work](#decisions-at-work) and measures them again in two ways, with the same seeds:

@@ -17,7 +17,10 @@ We asked a local model, Qwen3.5-9B, the same decision again and again and change
 | **Check every good and bad note about a supplier** | In three cases about whom to call, one good sentence raised calls to that supplier from 33% to 89%, and a bad one lowered them to about 10%. Where price or time decided, a note changed little | At work |
 | **Say what a good experience was about** | Having enjoyed the same activity with someone raised agreement from 10 to 38 of 48. Having enjoyed another one raised it only to 20, which may be chance | Game |
 | **Enforce a ban in code** | In the same three cases, suppliers who had let the company down were still called in 28 of 288 tries, once with the reason "I will not call them again" | At work |
-| **Test a yes or no question with a harmless and a serious case** | Asked directly whether to keep away from someone, the characters said yes 45 to 48 times of 48, after a shout as much as after a slap. In a list of things to do hardly anyone chose it | Game |
+| **Ask directly whether to block something,** not in a list of things to do | Asked directly, it blocked 0 of 48 after something harmless and 48 after something serious. In a list it blocked 13 after something harmless, and lifted 26 of 48 blocks though nothing had changed | At work |
+| **Offer a middle answer with care** | "Approved with checks" cut blocks after a small problem from 19 to 2 of 48. It also reopened 21 of 48 blocked cases whose cause was still unclear | At work |
+| **Check reasons for invented facts** | Some blocks were lifted because "the security risk has been resolved". Nothing in the notes said so | At work |
+| **Test a yes or no question with a harmless and a serious case** | Asked directly whether to keep away from someone, the characters said yes 45 to 48 times of 48, after a shout as much as after a slap. In a list of things to do hardly anyone chose it. At work the same kind of question went well, so it has to be tested each time | Game |
 | **Let code hold a task back until it is due** | Characters who had planned something for the afternoon often did it in the morning: 28 of 48, against 9 without a plan | Game |
 | **Let code end a status that should end** | Once they kept away from someone, an accepted apology never changed that in 96 direct questions | Game |
 | **Keep the last answer with its reason,** not a tally of refusals | A tally with a time led to more refusals, even 5 days later. The last answer and its reason faded as one would hope | Game |
@@ -37,7 +40,7 @@ One difference may explain it: at work the memories were about the decision itse
 
 ## Still open
 
-- Whether direct questions about blocking go wrong at work as they did in the game. The test is built.
+- Why a direct question about blocking works at work and not in the game. The work cases name a cause and say when it is gone.
 - Whether a second model gives the same answers.
 
 Every number, with the commands to repeat it, is in the [guide](guide.md). The raw answers are in [experiments](experiments).
