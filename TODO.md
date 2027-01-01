@@ -40,10 +40,7 @@ Checks for every step, repeated each time:
 
 ### Checks with Qwen
 
-- [ ] **Keeping away with Qwen** — Needs the GPU:
-   - [ ] After a slap, do characters keep away, ask for space or carry on, and do they give the right reason?
-   - [ ] Do they turn down an invitation to a place where that person was last seen?
-   - [ ] Do they ever decide that it is over?
+- [ ] **Starting and ending to keep away** — Needs the GPU. The model never chose to start it in 96 moments and ended it in 4 of 192, perhaps because it competes with things to do. Ask it beside the choice instead, and test again.
 - [ ] **Others' plans with Qwen** — Needs the GPU:
    - [ ] Do characters plan something, give a fitting reason and carry it out? *On the last day 10 of 11 plans were carried out. The reasons still need reading.*
    - [ ] Do they tell others about it, and do others use it when they choose or answer an invitation?

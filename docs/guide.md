@@ -445,6 +445,31 @@ Below the rule, and worth another test:
 
 For decisions at work this means that a note about a bad experience with a supplier can bring that supplier to mind more often instead of ruling them out.
 
+### Who keeps away from whom
+
+`lab/keeping.py` puts everyone into moments after a slap, next to the same moment without it, 48 times each:
+
+```bash
+.venv/bin/python -m lab.keeping MODEL_ID
+```
+
+A difference of at least 25 points out of 100 counts, as above.
+
+| Moment | Result of 48 | Counts |
+|---|---|---|
+| Slapped an hour ago, that person is here | Talks with them 11 times instead of 30. Shouts at them 11 times and asks them for space 8 times, both impossible without a slap | Yes |
+| Slapped an hour ago, that person is at the library | Goes there 8 times instead of 25, and trains 39 times instead of 19 | Yes |
+| Invited by someone else to the library, that person is there | Says yes 3 times after a slap and 7 while keeping away, instead of 10 | No |
+| The same, but that person is at the inn | Says yes 11 and 13 times, instead of 13 | No |
+| Keeping away since yesterday, that person is here | Talks with them 8 times, 11 after being left alone as asked, 20 an hour after an apology, 11 two days after one | Only the fresh apology |
+
+- **They avoid the person without ever deciding to.** "Keep away from now on" was possible in all 96 moments after a slap and was never chosen. They leave, train, shout or ask for space instead.
+- **Part of it is anger, not avoidance.** Training lets off anger, and many reasons say so. This test cannot separate the two.
+- **They know why, but it hardly decides an invitation.** 24 of 48 thoughts named the person when they were at the library, 7 when they were at the inn. Yes was already rare without a slap, so there was little room to fall.
+- **They hardly ever end it.** "Stop keeping away" was chosen once in 48 tries in each of the four cases, even after an accepted apology. Some talk with the person again and still count as keeping away.
+
+For decisions at work this suggests not to rely on the model to set or clear a lasting status, such as a blocked supplier. It acts on what the notes say at that moment and leaves the status as it was.
+
 ### Decisions at work
 
 The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:
