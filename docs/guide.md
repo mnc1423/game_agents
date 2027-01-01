@@ -715,6 +715,7 @@ With Qwen3.5-9B, how often of 48 the thing was blocked afterwards:
 - **The game's problem did not show up here.** The direct question separated the moments best. These cases differ from the game in more than the setting: they name a cause and say when it is gone. Which of that matters is not tested.
 - **Questions do push the answer.** After something light, the list and the plain status block about 20 of 48, the direct question and the status with a middle 2. Without news, the list lifts 26 blocks of 48, the direct question none.
 - **In a list, the one drastic step gets picked for being there.** It blocked 13 of 48 after something harmless, 7 of them Jo Lin's access after a move to another floor.
+- **It may have missed an option.** In about half of the 26 early lifts the reason says that something has to be checked first, such as “only after verifying she has completed her training”. The list had no such step, and the block was lifted all the same.
 - **The middle answer takes from both sides.** After something light it was picked 32 times and prevented nearly all blocks. It was also picked 21 times while the cause was still unclear, and 42 times instead of a full approval once the cause was gone.
 - **Some reasons invent facts.** Blocks were lifted without news because “the security risk has been resolved” or Jo Lin “has completed necessary retraining”. Nothing of that was in the notes.
 

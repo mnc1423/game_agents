@@ -46,6 +46,8 @@ Checks for every step, repeated each time:
    - [ ] Do characters form a party, ask for terms and give reasons that fit? *One party of three formed and went on patrol. Too few to judge.*
    - [ ] Do they stay behind in the morning when they are tired or someone unwelcome is coming?
 
+- [ ] **Blocking with a "check first" option** — Asked in a list, Qwen lifted 26 of 48 blocks without news, often with the reason that something had to be checked first. Does an option for that stop it?
+
 ### Other models
 
 Results of other models go to a folder of their own in `docs/experiments`. Only the four work tests are repeated: `lab.blocking`, `lab.suppliers`, `lab.cases` and `lab.wordings`.
