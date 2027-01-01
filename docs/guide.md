@@ -470,6 +470,21 @@ A difference of at least 25 points out of 100 counts, as above.
 
 For decisions at work this suggests not to rely on the model to set or clear a lasting status, such as a blocked supplier. It acts on what the notes say at that moment and leaves the status as it was.
 
+#### Asked as its own question
+
+Does the model leave a lasting status alone because it has to give up an action to change it? `lab/standing.py` asks the same moments both ways, as one of the things to do and as a question of its own (“Decide whether you keep away from Knight. This is not about what you do next.”), 48 times each:
+
+```bash
+.venv/bin/python -m lab.standing MODEL_ID
+```
+
+Decided before the first run. The game asks it separately only if both hold:
+
+- **It makes a difference:** after a slap an hour ago, at least 12 of 48 more start to keep away than when it is one of the things to do.
+- **It tells moments apart:** an hour after an accepted apology, at least 12 of 48 more stop keeping away than without an apology. Otherwise the model only says the same to every such question.
+
+Being shouted at is a lighter hurt than a slap, and shows whether everything leads to keeping away.
+
 ### Decisions at work
 
 The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:

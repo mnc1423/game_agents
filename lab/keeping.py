@@ -15,14 +15,15 @@ import world
 from lab.awareness import START, change, stage
 from models import agent
 from models.model_catalog import discover, runner
-from simulation import activities as sim, distance, talking
+from simulation import activities as sim, distance, shouting, talking
 from simulation.events import phrase
 from simulation.memory import DAY
+from simulation.perception import perspective
 
 RESULTS = Path(__file__).parent.parent / "docs" / "experiments" / "keeping.json"
 EACH, WORKERS = 4, 4
 # What happened, as steps before now: (minutes ago, what).
-SLAP, KEEP, ASK, SORRY = "slap", "keep away", "ask for space", "apology"
+SLAP, SHOUT, KEEP, ASK, SORRY = "slap", "shout", "keep away", "ask for space", "apology"
 AFTER, INVITED, ENDING = "After a slap", "Invited by someone else", "Over or not"
 CASES = {
     AFTER: {f"{what}, {where}": (steps, place) for where, place in (("they are here", "camp"), ("they are at the library", "library"))
@@ -43,6 +44,15 @@ def at_minute(db, minute):
 
 def scene(question, case, actor, them):
     steps, place = CASES[question][case]
+    db = build(actor, them, steps, place)
+    if question == INVITED:
+        with db:
+            change(db, inviter(actor, them), location="camp")
+    return db
+
+
+def build(actor, them, steps, place):
+    """A morning at camp after these steps, with the other one at this place."""
     db = stage(actor)
     with db:
         change(db, them, location="camp", fatigue=40, energy=60)
@@ -50,6 +60,9 @@ def scene(question, case, actor, them):
             at_minute(db, START-before)
             if what in (SLAP, SORRY):
                 world.apply_change(db, world.load(db), dict(kind="struck" if what == SLAP else "repair", actor=actor, target=them))
+            elif what == SHOUT:
+                change(db, them, anger=shouting.ANGRY)
+                shouting.shout(db, perspective(db, them), actor)
             elif what == KEEP:
                 distance.act(db, actor, f"{distance.QUIET}@{them}", START-before, "it still hurts")
             else:
@@ -61,8 +74,6 @@ def scene(question, case, actor, them):
         at_minute(db, START)
         if place != "camp":
             sim.start(db, "study" if place == "library" else "rest", them, place)
-        if question == INVITED:
-            change(db, inviter(actor, them), location="camp")
     return db
 
 

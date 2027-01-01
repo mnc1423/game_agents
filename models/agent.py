@@ -331,6 +331,27 @@ def intend(model, db, actor, keys, *, base, token=None, seed=7):
     return dict(choice=reply["choice"], thought=reply["thought"].strip())
 
 
+def stance(model, db, actor, key, *, base, token=None, seed=7):
+    """Whether they keep away from someone from now on, asked on its own instead of among the things to do."""
+    _, opening = notes(db, actor)
+    verb, other = key.split("@")
+    # The IDs mean the same whether it is about starting or ending. Yes and no take turns at coming first.
+    changed, same = ("apart", "together") if verb == distance.QUIET else ("together", "apart")
+    words = {changed: distance.offered(db, perspective(db, actor))[key],
+             same: f"do not keep away from {other}" if verb == distance.QUIET else f"go on keeping away from {other}"}
+    order = sorted(words, key=lambda k: hashlib.sha256(f"{seed}:{actor}:{other}:{k}".encode()).digest())
+    system = (opening + f"Decide whether you keep away from {other}. This is not about what you do next.\n"
+              "choice: the ID of what you pick.\n"
+              "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.")
+    user = "What you can decide:\n" + "\n".join(f"- {k}: {words[k]}" for k in order)
+    schema = dict(type="object", additionalProperties=False, required=["choice", "thought"], properties=dict(
+        choice=dict(type="string", enum=order), thought=dict(type="string", maxLength=220)))
+    reply = request(model, system, user, schema, base, token, seed, .6, 120)
+    if reply["choice"] not in order:
+        raise ValueError("Invalid stance")
+    return dict(choice=reply["choice"], changes=reply["choice"] == changed, thought=reply["thought"].strip())
+
+
 def muster(model, db, actor, coming, missing, *, base, token=None, seed=7):
     """The party is about to leave. Whether this NPC still goes, now that they know who is there."""
     _, opening = notes(db, actor)
