@@ -1,0 +1,41 @@
+# What we learned about letting a model decide
+
+For anyone who wants a language model to make or prepare decisions at work, and has to choose what to tell it.
+
+We asked a local model, Qwen3.5-9B, the same decision again and again and changed one thing at a time: a fact about its own state, a fact about the situation, a memory, or the way of asking. Part of this was done with [made-up decisions at work](guide.md#decisions-at-work), part in the game Campfire, where four characters live their own lives.
+
+**In short:** most facts change nothing, a few change everything, and the model's own reasons do not tell you which. So test a decision before you rely on it, and keep hard limits out of the model's hands.
+
+## What to do, and why
+
+| Do this | Because | Seen |
+|---|---|---|
+| **Test which facts matter** by leaving each one out | Only 12 of 72 facts clearly changed a decision | At work |
+| **Do not take the reason as proof** | A false alarm was named in 71% of the reasons and changed nothing. The time of the next test decided a case and was named once in 48 reasons | At work |
+| **Write down how a past case ended,** not only that it happened | "Cleared three payments under another name" changed nothing. Adding that the name had been verified raised approvals from 3 to 23 or 24 of 24 | At work |
+| **Be careful with memories of fraud** | A note about forged invoices stopped nearly every approval, in any wording, whether 2 weeks or 11 months old. An earlier scam made a bank transfer less certain, but most still went out | At work |
+| **Check every good and bad note about a supplier** | In three cases about whom to call, one good sentence raised calls to that supplier from 33% to 89%, and a bad one lowered them to about 10%. Where price or time decided, a note changed little | At work |
+| **Enforce a ban in code** | In the same three cases, suppliers who had let the company down were still called in 28 of 288 tries, once with the reason "I will not call them again" | At work |
+| **Test a yes or no question with a harmless and a serious case** | Asked directly whether to keep away from someone, the characters said yes 45 to 48 times of 48, after a shout as much as after a slap. In a list of things to do hardly anyone chose it | Game |
+| **Let code end a status that should end** | Once they kept away from someone, an accepted apology never changed that in 96 direct questions | Game |
+| **Keep the last answer with its reason,** not a tally of refusals | A tally with a time led to more refusals, even 5 days later. The last answer and its reason faded as one would hope | Game |
+
+## State, situation or memory?
+
+It depends on the decision. At work 5 memories, 4 facts about the model's own position and 3 about the situation had a clear effect, of 24 each. In the game a character's own state mattered most (18% of the facts), the situation less (6%) and memories hardly (1%).
+
+One difference may explain it: at work the memories were about the decision itself, such as an earlier fraud in front of an unusual invoice. In the game most were about something else. We have not tested that.
+
+## How sure this is
+
+- **One model.** Another one may behave differently. Nothing here has been repeated with a second model.
+- **Made-up cases,** each in one wording. They show what can happen, not how often it does.
+- **Chance was measured.** The same question was asked again unchanged, and what counts as a clear change was fixed before most runs: 10 of 24 tries, or 12 of 48.
+- **Some expectations were wrong.** We expected a bad note to bring a supplier to mind more often, as in the game. It did not.
+
+## Still open
+
+- Whether direct questions about blocking go wrong at work as they did in the game. The test is built.
+- Whether a second model gives the same answers.
+
+Every number, with the commands to repeat it, is in the [guide](guide.md). The raw answers are in [experiments](experiments).

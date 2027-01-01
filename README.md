@@ -68,7 +68,7 @@ The [At work page](http://127.0.0.1:8765/cases) runs the same test on made-up wo
 - **A remembered fraud makes the model careful.** In the two cases that had such a memory, the money went out every time once it was gone.
 - **A good reason is not proof.** The model often named facts that changed nothing, and seldom named some that changed a lot.
 
-These are twelve cases, one model and one wording each. They show what can happen, not how often. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
+[What we learned](docs/findings.md) sums up these and later tests on one page, with advice for real decisions. These are twelve cases, one model and one wording each. They show what can happen, not how often. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
 
 ## How an NPC decides
 
@@ -220,6 +220,7 @@ Each line is a separate decision by the character speaking. They get their own n
 
 ## More docs
 
+- [What we learned about letting a model decide](docs/findings.md), on one page
 - [Guide to the pages and rules](docs/guide.md)
 - [Plans for what comes next](docs/plans.md)
 - [Local models and troubleshooting](docs/models.md)
