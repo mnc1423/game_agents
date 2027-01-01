@@ -12,6 +12,7 @@ import json
 from pathlib import Path
 
 import world
+from lab.asking import steady
 from lab.awareness import START, change, stage
 from models import agent
 from models.model_catalog import discover, runner
@@ -123,7 +124,7 @@ def main():
     try:
         base = runner.endpoint(model, WORKERS)
         with ThreadPoolExecutor(WORKERS) as pool:
-            rows = list(pool.map(partial(once, model.name, base, runner.token), jobs))
+            rows = list(pool.map(partial(steady, partial(once, model.name, base, runner.token)), jobs))
     finally:
         runner.stop()
     found = {}

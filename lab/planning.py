@@ -11,6 +11,7 @@ import json
 from pathlib import Path
 
 import world
+from lab.asking import steady
 from lab.awareness import BONDS, START, change
 from lab.keeping import KEEP, SLAP, WORKERS, build, inviter
 from models import agent
@@ -119,7 +120,7 @@ def main():
     try:
         ask = (model.name, runner.endpoint(model, WORKERS), runner.token)
         with ThreadPoolExecutor(WORKERS) as pool:
-            rows = list(pool.map(partial(once, *ask), decisions))
+            rows = list(pool.map(partial(steady, partial(once, *ask)), decisions))
             spoken = [t for t in pool.map(partial(talk, *ask), talks) if t]
     finally:
         runner.stop()

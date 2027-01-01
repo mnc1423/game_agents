@@ -15,6 +15,7 @@ from pathlib import Path
 
 import world
 from actions import questing
+from lab.asking import steady
 from lab.awareness import START, change, stage
 from lab.keeping import WORKERS, at_minute
 from models import agent
@@ -92,7 +93,7 @@ def main():
     try:
         base = runner.endpoint(model, WORKERS)
         with ThreadPoolExecutor(WORKERS) as pool:
-            rows = list(pool.map(partial(once, model.name, base, runner.token), jobs()))
+            rows = list(pool.map(partial(steady, partial(once, model.name, base, runner.token)), jobs()))
     finally:
         runner.stop()
     found = {}

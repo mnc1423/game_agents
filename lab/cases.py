@@ -14,6 +14,7 @@ from random import Random
 import re
 
 from lab import saving, work_cases
+from lab.asking import steady
 from models import agent
 from models.model_catalog import discover, runner
 
@@ -94,7 +95,7 @@ def ask(model, base, token, case, left_out, seed):
     user = case["request"]+"\n\nWhat you can do:\n"+"\n".join(f"- {key}: {case['options'][key]}" for key in order)
     schema = dict(type="object", additionalProperties=False, required=["choice", "reason"], properties=dict(
         choice=dict(type="string", enum=order), reason=dict(type="string", maxLength=240)))
-    return agent.request(model, prompt(case, left_out), user, schema, base, token, seed, .6, 110)
+    return steady(lambda job: agent.request(model, prompt(case, left_out), user, schema, base, token, job[0], .6, 110), (seed,))
 
 
 def moved(before, after):
