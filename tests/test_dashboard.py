@@ -59,6 +59,17 @@ class Simulation(unittest.TestCase):
         with dashboard.compare_lock:
             self.assertIn("still running", self.request("/sim/compare", dict(change=dict(event="storm"), days=1, rolls=False))[1]["error"])
 
+    def test_first_notice_of_theft(self):
+        from simulation import theft
+        with closing(sqlite3.connect(world.DB)) as db, db:
+            theft.take(db, 0, "Knight", "Wizard", 1)
+            self.assertIsNone(dashboard.overview(db)["noticed_theft"])
+            theft.notice(db, "Wizard", 5)
+            theft.notice(db, "Wizard", 10)
+            found = dashboard.overview(db)["noticed_theft"]
+            self.assertEqual(found["minute"], 5)
+            self.assertIn("stolen from Wizard", found["fact"])
+
     def test_events(self):
         state = self.request("/sim")[1]
         self.assertEqual((state["weather"], state["events"]), (None, False))
@@ -164,7 +175,7 @@ class Simulation(unittest.TestCase):
     def test_scene(self):
         conn = HTTPConnection(*self.server.server_address, timeout=5)
         self.addCleanup(conn.close)
-        for name, inside in (("scene", b"paintIcon"), ("nav", b"Scenario Lab"), ("tree", b"function branch"), ("effects", b"paintSigns"), ("places", b"STAGES"), ("stage", b"showState")):
+        for name, inside in (("scene", b"paintIcon"), ("nav", b"Scenario Lab"), ("tree", b"function branch"), ("effects", b"paintSigns"), ("places", b"STAGES"), ("stage", b"showState"), ("moments", b"pickMoments"), ("sound", b"AudioContext")):
             conn.request("GET", f"/{name}.js")
             response = conn.getresponse()
             self.assertEqual(response.status, 200)

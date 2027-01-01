@@ -19,7 +19,7 @@ CHROME = next((path for name in ("google-chrome", "chromium", "chromium-browser"
 
 PAGE = """<!DOCTYPE html><canvas width=1800 height=1452></canvas><pre id=result>nothing</pre>
 <script src=/words.js></script><script src=/scene.js></script><script src=/effects.js></script><script src=/spells.js></script>
-<script src=/places.js></script><script src=/stage.js></script>
+<script src=/moments.js></script><script src=/places.js></script><script src=/stage.js></script>
 <script>
 // The tests move the time forward themselves.
 let clock=1000;performance.now=()=>clock;window.requestAnimationFrame=()=>0
@@ -32,6 +32,30 @@ const walk=()=>{let n=0;do{clock+=45;paintStage(clock)}while(++n<2700&&Object.va
 const start=changes=>{campers={};painter=null;changeStage('camp',state(changes));showState(ctx,state(changes))}
 const away=(a,b)=>Math.hypot(campers[a].at[0]-campers[b].at[0],campers[a].at[1]-campers[b].at[1])
 const CASES={
+ moments(){
+  const before=state(),after=state({Knight:{health:12}})
+  const notes=['Day 2 00:20 · The festival in town has opened.',
+   'Day 2 00:15 · Wizard to Knight · "Wolves attacked the camp!"',
+   'Day 2 00:10 · Wolves attacked the camp and were driven off. Hurt: Ranger.',
+   'Day 2 00:05 · Wolves attacked the camp!',
+   'Day 1 23:50 · Wizard and Ranger failed to patrol the old road · no pay',
+   'Day 1 23:00 · A storm broke. The forest and the training ground are closed.']
+  after.minute=1460
+  return pickMoments(notes,after,before).map(m=>[m.day,m.at,m.names,m.place])
+ },
+ moreMoments(){
+  const reports = ['Wolves are on their way to camp. Their tracks are in the forest.',
+   'Wizard and Knight set out to patrol the old road', 'Ranger went for a walk, fell and got lost deep in the forest.',
+   'Ranger was found by Knight', 'Knight and Wizard argued, and Wizard slapped Knight.',
+   'Wizard apologized for slapping Knight and Knight accepted the apology',
+   'Halfway through the quest: The floor of the hall gives way under Cleric.',
+   'Wizard and Knight managed to patrol the old road · coins: Wizard 15, Knight 15']
+  const before=state(),after=state({Ranger:{health:15,location:'inn'}})
+  after.noticed_theft={id:'a',minute:600,fact:'one coin was stolen from Knight'}
+  const notes=reports.map(text=>'Day 1 10:00 · '+text)
+  notes.push('Knight was betrayed by Ranger · trust -30')
+  return [pickMoments(notes,after,before).length,pickMoments([],after,after).length]
+ },
  cameraView(){
   const ctx=document.createElement('canvas').getContext('2d')
   const saved={camp:STAGES.camp,selected,clock,painter,latest,view,campers,lens,drag,ground,floor,walkable,hills,stageName,STAGE,HEARTH,roomOf,foes,foesOn}
@@ -255,8 +279,41 @@ addEventListener('load',async()=>{
 </script>"""
 
 
+NARROW = """<!DOCTYPE html><iframe width="320" height="740" src="/simulation"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+function check(){
+ const page = frame.contentWindow, doc = frame.contentDocument
+ if(!doc.querySelector('#party article')) return setTimeout(check,50)
+ const notes = ['Day 2 00:15 · A storm broke.', 'Day 2 00:10 · Wolves attacked the camp!',
+                'Day 2 00:05 · The festival in town has opened.', 'Day 1 23:59 · Wolves attacked the camp!']
+ const before = {minute:1440,journal:[],recent:[],characters:[]}, after = {...before,minute:1460,journal:notes.slice(0,1),recent:notes}
+ page.updateMoments(before,null)
+ page.updateMoments(after,before)
+ page.updateMoments(after,after)
+ const sound = doc.querySelector('#sound')
+ const silent = page.eval('audio === undefined')
+ sound.click()
+ page.setPlaying(true)
+ page.momentCue()
+ const enabled = sound.getAttribute('aria-pressed') === 'true' && page.eval('!!mix')
+ page.setPlaying(false)
+ sound.click()
+ const muted = sound.getAttribute('aria-pressed') === 'false' && !page.soundOn()
+ const banner = doc.querySelector('#moment'), canvas = doc.querySelector('canvas')
+ const fits = banner.clientWidth >= banner.scrollWidth && banner.getBoundingClientRect().bottom <= canvas.getBoundingClientRect().bottom
+ const times = [...doc.querySelectorAll('#recap time')].map(el=>el.textContent)
+ const result = [fits && silent && enabled && muted,doc.querySelector('#report strong').textContent,doc.querySelectorAll('#recap details:not([open])').length,times]
+ document.body.append('CHECK'+JSON.stringify(result)+'END')
+}
+check()
+</script>"""
+
+
 class Handler(dashboard.Handler):
     def do_GET(self):
+        if self.path == "/narrow":
+            return self.reply(NARROW.encode())
         return self.reply(PAGE.encode()) if self.path == "/test" else super().do_GET()
 
     def log_message(self, *_):
@@ -298,6 +355,13 @@ def load(path):
 
 @unittest.skipUnless(CHROME, "needs Chrome")
 class SimulationPage(unittest.TestCase):
+    def test_narrow_highlights(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(world, "DB", Path(folder) / "save.db"):
+            world.init(world.DB)
+            page = load("/narrow")
+        self.assertIn('CHECK[true,"Camp is under attack",1,["00:05","00:10","00:15","23:59"]]END', page[-1500:])
+
+
     def test_shows_everyone_and_the_camera(self):
         # The page and the drawing code share their names, so a clash leaves the page empty.
         with tempfile.TemporaryDirectory() as folder, patch.object(world, "DB", Path(folder) / "save.db"):
@@ -322,6 +386,19 @@ class Stage(unittest.TestCase):
         found = self.found[name]
         self.assertNotIn("error", found, found)
         return found
+
+    def test_moments(self):
+        self.assertEqual(self.result("moments"), [
+            [2, "00:20", ["Knight"], "camp"],
+            [2, "00:10", ["Ranger"], "camp"],
+            [2, "00:05", [], "camp"],
+            [1, "23:50", ["Wizard", "Ranger"], None],
+            [1, "23:00", [], "camp"],
+            [2, "00:20", [], "town"],
+        ])
+
+    def test_more_moments(self):
+        self.assertEqual(self.result("moreMoments"), [11, 0])
 
     def test_camera(self):
         c = self.result("cameraView")

@@ -20,6 +20,14 @@ aside button,aside select,#look button{padding:6px 10px}
 #look{margin-bottom:8px;gap:6px}
 #tabs{gap:6px}
 #tabs button{flex:1 0 auto}
+#picture{position:relative;overflow:hidden;border-radius:14px}
+#moment{position:absolute;top:0;left:0;right:0;background:var(--inner);border-bottom:2px solid var(--gold);max-height:100%;overflow:auto;font-size:16px;padding:9px 14px;overflow-wrap:anywhere}
+#moment strong,#recap time{color:var(--gold)}
+#there{float:right;margin-left:8px}
+#recap{font-size:16px}
+#recap summary{color:var(--gold);padding:6px 0}
+#recap div{margin-bottom:8px}
+#recap img{height:32px;vertical-align:middle;margin-left:6px;image-rendering:pixelated}
 canvas{width:100%;display:block;image-rendering:pixelated;border-radius:14px}
 #world .row{margin-top:12px}
 #world label{gap:8px}
@@ -59,7 +67,8 @@ details .row{margin-top:10px;gap:6px}
  body{height:calc(100vh - 24px);display:flex;flex-direction:column}
  main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(400px,34vw,620px);grid-template-rows:minmax(0,1fr);gap:16px}
  #camp{display:flex;flex-direction:column;min-height:0}
- canvas{flex:1;min-height:0;object-fit:contain}
+ #picture{flex:1;min-height:0}
+ canvas{height:100%;object-fit:contain}
  /* Longer lines leave the picture as large as it was. */
  #voices{height:128px;flex-shrink:0;overflow-y:auto}
  #shelf{flex:1;min-height:0;overflow-y:auto}
@@ -76,7 +85,10 @@ details .row{margin-top:10px;gap:6px}
 <main>
 <div id="camp">
 <div class="row" id="look"><span id="cameraTools" hidden><button id="follow">Follow</button> <span id="pan" style="display:inline-block;touch-action:none;user-select:none;padding:8px;cursor:move">✥ Drag</span></span><small id="away"></small></div>
+<div id="picture">
 <canvas width="1800" height="1452" role="img" aria-label="The party in and around the camp"></canvas>
+<div id="moment" hidden><button id="there">Go there</button><div id="report" role="status" aria-live="polite" aria-atomic="true"></div></div>
+</div>
 <div id="voices"></div>
 </div>
 <aside>
@@ -84,6 +96,7 @@ details .row{margin-top:10px;gap:6px}
 <div class="row">
 <strong id="time">Day 1 · 06:00</strong>
 <button id="play" aria-pressed="false">▶ Play</button>
+<button id="sound" aria-pressed="false">Sound</button>
 <select id="speed" aria-label="Speed"><option value="5">5 min per second</option><option value="15" selected>15 min per second</option><option value="60">1 h per second</option></select>
 </div>
 <div class="row" style="margin-top:8px">
@@ -133,7 +146,7 @@ details .row{margin-top:10px;gap:6px}
 </div>
 <p id="note">You choose activities for now. Changes are saved to your game.</p>
 </section>
-<section id="notes" hidden><h2>Journal</h2><ul id="journal"></ul></section>
+<section id="notes" hidden><h2>The day so far</h2><div id="recap"></div><h2>Journal</h2><ul id="journal"></ul></section>
 </div>
 </aside>
 </main>
@@ -143,6 +156,8 @@ details .row{margin-top:10px;gap:6px}
 <script src="/spells.js"></script>
 <script src="/places.js"></script>
 <script src="/stage.js"></script>
+<script src="/moments.js"></script>
+<script src="/sound.js"></script>
 <script>
 const byId = id => document.getElementById(id)
 const buttons = {dine:'Buy meal'}
@@ -266,7 +281,10 @@ function scene(state) {
   canvas.setAttribute('aria-label','Where everyone is: '+labels.join(', '))
 }
 function render(state) {
+  const before = shown
   scene(state)
+  surroundings()
+  updateMoments(state,before)
   auto.checked = lastAuto = state.autonomous
   byId("note").textContent = (state.autonomous ? "NPCs choose their own activities." : "You choose activities for now.")+" Changes are saved to your game."
   byId('food').textContent = 'Camp food · '+state.food+(state.food === 1 ? ' portion' : ' portions')+' · Market in town · '+state.market.food+' food at '+state.food_price+' coins, '+state.market.bandages+' bandages, '+state.market.medicine+' medicine, '+state.market.potions+' healing potions'
@@ -360,6 +378,7 @@ function look(name, who) {
   const beds = guests(shown), again = stageName === 'guestroom' && name === 'guestroom'
   changeStage(name,shown,name === 'guestroom' ? who || beds[again ? (beds.indexOf(roomOf)+1)%beds.length : 0] || null : null)
   showLooks()
+  surroundings()
   if (still.matches) paintStage(0)
 }
 byId('next').onclick = () => request('/sim/advance',{to:'next',...mind()})
@@ -381,11 +400,20 @@ byId('new').onclick = () => {
   setPlaying(false)
   if (confirm('Start a new game? This resets every character, relationship, edit and journal entry. Your current save is backed up first.')) request('/sim/new',{confirm:true})
 }
+soundButton()
+byId('sound').onclick = () => {
+  localStorage.simSound = localStorage.simSound === 'on' ? 'off' : 'on'
+  soundButton()
+  if (localStorage.simSound === 'on') startSound()
+  else surroundings()
+}
+document.addEventListener('visibilitychange',surroundings)
 let playing = false, pressed = false
 const pause = ms => new Promise(done => setTimeout(done,ms))
 for (const [event,down] of [['pointerdown',true],['pointerup',false],['pointercancel',false]]) addEventListener(event,() => { pressed = down },true)
 function setPlaying(on) {
   playing = on
+  surroundings()
   byId('play').textContent = on ? '❚❚ Pause' : '▶ Play'
   byId('play').setAttribute('aria-pressed',on)
   byId('notice').setAttribute('aria-live',on ? 'off' : 'polite')
@@ -425,6 +453,7 @@ async function play() {
 }
 let loop = null
 byId('play').onclick = async () => {
+  if (!playing && localStorage.simSound === 'on') startSound()
   setPlaying(!playing)
   // After a quick pause and play the first loop may still be waiting. It simply carries on.
   if (playing && !loop) { loop = play(); await loop; loop = null }

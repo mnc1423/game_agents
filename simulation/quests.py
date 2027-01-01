@@ -263,7 +263,7 @@ def moment(db, minute, mind=None):
     scenes = MOMENTS[group["kind"]]
     order = sorted(group["members"], key=lambda n: roll(db, "order", minute, n))
     scene = scenes[roll(db, "moment", minute) % len(scenes)].format(name=order[0])
-    note(db, minute, scene)
+    note(db, minute, f"Halfway through the quest: {scene}")
     choices = {}
     ask = getattr(mind, "moment", None)
     for name in order:

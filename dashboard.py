@@ -65,6 +65,13 @@ def overview(db):
             db.execute("BEGIN")
             return overview(db)
     state = activities.overview(db)
+    # A missing purse may be noticed long after the theft.
+    found = db.execute("""SELECT event_id,MIN(minute),fact FROM observations WHERE kind='stolen' AND source='seen'
+                          GROUP BY event_id ORDER BY MIN(minute) DESC LIMIT 1""").fetchone()
+    state["noticed_theft"] = dict(id=found[0], minute=found[1], fact=found[2]) if found else None
+    # The recap needs all of today and yesterday, the journal on the page only shows the latest entries.
+    first = db.execute("SELECT MIN(rowid) FROM journal WHERE note LIKE ? OR note LIKE ?", [f"Day {state['minute']//1440+n} %" for n in (0, 1)]).fetchone()[0]
+    state["recent"] = [note for note, in db.execute("SELECT note FROM journal WHERE rowid>=? ORDER BY rowid DESC", (first or 0,))]
     for person in state["characters"]:
         person["notes"] = why.now(db, person["name"], person["reason"] or "")
     return state
@@ -223,7 +230,7 @@ class Handler(BaseHTTPRequestHandler):
             if not image:
                 return self.send_error(404)
             return self.reply(image.read_bytes(), mime="image/png")
-        if self.path in ("/scene.js", "/effects.js", "/spells.js", "/places.js", "/stage.js", "/words.js", "/nav.js", "/tree.js"):
+        if self.path in ("/scene.js", "/effects.js", "/spells.js", "/places.js", "/stage.js", "/moments.js", "/sound.js", "/words.js", "/nav.js", "/tree.js"):
             return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
         if re.fullmatch(r"/pixelfx/[a-z]+(/[a-z]+)?/[a-z_][a-z0-9-]*\.js", self.path) and (file := PAGE.with_name("pixelfx") / self.path[9:]).is_file():
             return self.reply(file.read_bytes(), mime="text/javascript")
