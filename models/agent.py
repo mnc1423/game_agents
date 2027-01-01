@@ -385,6 +385,15 @@ def invite(model, db, actor, offer, options, *, base, token=None, seed=7):
     return party_choice(model, actor, system, options, base, token, seed, spoken=True)
 
 
+def reference(model, db, actor, question, options, *, base, token=None, seed=7):
+    _, opening = notes(db, actor)
+    system = (opening + question + "\nDecide how you answer the innkeeper.\n"
+              "choice: the ID of your answer.\n"
+              "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.\n"
+              "say: one short line to the innkeeper in your own voice giving that answer.")
+    return party_choice(model, actor, system, options, base, token, seed, spoken=True)
+
+
 def party_choice(model, actor, system, options, base, token, seed, spoken=False):
     order = sorted(options, key=lambda k: hashlib.sha256(f"{seed}:{actor}:{k}".encode()).digest())
     schema = dict(type="object", additionalProperties=False, required=["choice", "thought"], properties=dict(
@@ -478,6 +487,9 @@ class Mind:
 
     def intend(self, db, actor, keys):
         return self.ask(intend, db, actor, ":plan", keys)
+
+    def reference(self, db, actor, question, options):
+        return self.ask(reference, db, actor, ":reference", question, options)
 
     def invite(self, db, actor, offer, options):
         return self.ask(invite, db, actor, ":invite", offer, options)

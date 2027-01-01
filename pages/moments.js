@@ -1,5 +1,6 @@
 // Most important first. Only match reports, never quoted speech or private thoughts.
 const momentKinds = [
+  ['A reference for the inn', /^The innkeeper asked \w+ about /, 'inn'],
   ['Close to death', /^\w+ is close to death\./],
   ['The raid is over', /^(Wolves|Bandits) attacked the camp and |^The raid ended\./, 'camp'],
   ['Camp is under attack', /^(Wolves|Bandits) attacked the camp!|^The camp is under attack!/, 'camp'],

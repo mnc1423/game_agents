@@ -248,7 +248,7 @@ def talk(db, actor, other, mind, reason, aid=None, invitation=None, review="", a
     for name, partner in ((actor, other), (other, actor)):
         if busy := current(db, name):
             why = review if name == actor and review else f"{joining} {partner}"
-            finish(db, busy, minute, f"stopped {busy.kind} early · {why}")
+            finish(db, busy, minute, f"stopped {busy.kind} early · {why}", helping_person=partner if name == helper else None)
     if kind == visiting.JOB and not visitors.claim(db, actor, other, minute):
         db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)", (actor, other, f"{actor} and {other} found the bridge job already taken."))
         for name in (actor, other) if autonomous(db) else ():
@@ -480,7 +480,7 @@ def react(db, event, mind=None):
     why = "avoiding " + reason["person"] if avoiding else fact
     target = pick["choice"].rpartition("@")[2]
     ended = "stopped " + busy.kind if target == view.location else "left " + place
-    finish(db, busy, minute, f"{ended} early · {why}")
+    finish(db, busy, minute, f"{ended} early · {why}", helping_person=other if kind in helping.AIDS else None)
     if avoiding:
         record(db, Event(event.event_id+":avoid", minute, "avoided", view.actor, view.location, reason["person"]))
     if "winner" in pick:
@@ -548,7 +548,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                 db.execute("UPDATE events SET done=1 WHERE event_id=?", (due[0].event_id,))
                 quests.muster(db, due[0].minute, mind)
             elif due[0].actor == happenings.WORLD:
-                for name in happenings.happen(db, due[0]):
+                for name in happenings.happen(db, due[0], mind):
                     if autonomous(db):
                         choose_next(db, name, mind)
             elif (stock := food.stock(db)) is not None and apply_once(db, due[0]):
@@ -596,6 +596,7 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
 
 
 def overview(db) -> dict:
+    from . import references
     if not db.in_transaction:
         with db:
             db.execute("BEGIN")
@@ -650,6 +651,6 @@ def overview(db) -> dict:
     journal = db.execute("SELECT note FROM journal ORDER BY id DESC LIMIT 25")
     return dict(minute=minute, dark=sleeping.dark(minute), food=food.stock(db), characters=characters, autonomous=autonomous(db),
                 market={market.GOODS[k]: n for k, n in market.stock(db, minute).items()}, weather=weather.now(db).get("phase"), traveler=bool(visitors.get(db, "traveler")), festival=visitors.get(db, "festival").get("start"), job=bool(visitors.get(db, "job")), quest=quests.overview(db, minute), attack=attack.now(db).get("phase"), foe=attack.now(db).get("foe"), driven_off=(over := attack.aftermath(db)).get("won") and over["minute"] or None, theft=happenings.about(db), thieves=happenings.thieves(db), shortage=bool(shortage.now(db)), food_price=market.price(db, market.FOOD), missing=absence.missing(db).get("name"),
-                events=happenings.random_events(db),
+                events=happenings.random_events(db), post=references.status(db, minute),
                 next=next((end for _, kind, _, end, _ in pending if kind in EFFECTS), None),
                 journal=[row[0] for row in journal])

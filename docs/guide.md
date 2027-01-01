@@ -95,6 +95,12 @@ After three days they stop asking around about the theft.
 
 Without a model, courage and duty favor fighting, while caution, fear and wounds favor hiding or running.
 
+### A reference for the inn
+
+The innkeeper sometimes asks for a reference when random events are on. **Ask for a reference** in World starts the same conversation. The innkeeper asks the person who likes the candidate most among those who know of a broken commitment in the past two weeks.
+
+The post lasts five days. The first full shift each day pays 12 coins instead of 8. A full trial shift secures the rest of the post, and leaving it early ends the post. If someone leaves early after getting the post on a reference that left out the incident, the innkeeper tells the person who gave it and stops asking them for two weeks.
+
 ### The healer
 
 A healer in town treats wounds, pain and illness at once, between 06:00 and 18:00 and not in a storm. It takes two and a half hours, costs 12 coins and works once a day for each person.

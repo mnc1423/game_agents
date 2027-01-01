@@ -126,6 +126,7 @@ details .row{margin-top:10px;gap:6px}
 </section>
 <section id="world" hidden>
 <h2>World</h2>
+<div id="post"></div>
 <div id="invitation"></div>
 <p id="food"></p>
 <div class="row">
@@ -136,6 +137,7 @@ details .row{margin-top:10px;gap:6px}
 <button id="theft">Send a thief</button>
 <button id="attack">Attack the camp</button>
 <button id="visitor">Send a visitor</button>
+<button id="reference">Ask for a reference</button>
 <button id="job">Post a job</button>
 <button id="quest">Post a quest</button>
 <button id="festival">Announce a festival</button>
@@ -375,6 +377,7 @@ function render(state) {
   byId('missing').disabled = !!state.missing || state.weather === 'storm'
   byId('shortage').disabled = state.shortage
   byId('theft').disabled = state.theft
+  byId('post').textContent = state.post || ''
   byId('thieves').checked = state.thieves
   byId('attack').disabled = !!state.attack
   byId('visitor').disabled = state.traveler
@@ -471,6 +474,7 @@ byId('shortage').onclick = () => request('/sim/event',{kind:'shortage'})
 byId('theft').onclick = () => request('/sim/event',{kind:'theft'})
 byId('attack').onclick = () => request('/sim/event',{kind:'attack'})
 byId('visitor').onclick = () => request('/sim/event',{kind:'visitor'})
+byId('reference').onclick = () => request('/sim/event',{kind:'reference',...mind()})
 byId('job').onclick = () => request('/sim/event',{kind:'job'})
 byId('quest').onclick = () => request('/sim/event',{kind:'quest'})
 byId('festival').onclick = () => request('/sim/event',{kind:'festival'})

@@ -98,7 +98,7 @@ def feasible(db, actor, *, joint=False):
             if (joint or a.kind not in visiting.JOINT) and (not joint or a.kind not in ("sleep", medicine.KIND, potion.KIND, healer.KIND, visiting.TRINKET, exploring.KIND, attempting.KIND) and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
 
 
-def finish(db, event, end, description):
+def finish(db, event, end, description, *, helping_person=None):
     saved = db.execute("SELECT profile FROM characters WHERE name=?", (event.actor,)).fetchone()
     if not saved:
         raise ValueError("unknown actor")
@@ -113,7 +113,8 @@ def finish(db, event, end, description):
     if event.kind == leisure.FISH and end >= event.minute:
         changes.append(f"camp food +{food.store(db, leisure.CATCH)}")
     if event.kind == "work":
-        wage = money.earned(elapsed)
+        from . import references
+        wage = references.wage(db, event, end, money.earned(elapsed), before, helping_person)
         profile["coins"] += wage
         changes.append(f"coins +{wage}")
     if event.kind in market.GOODS and end >= event.minute:

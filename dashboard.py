@@ -79,9 +79,9 @@ def overview(db):
 
 def simulate(path, data):
     """Run one request. A "mind" is the model that decides for the NPCs."""
-    if path == "/sim/invite" and "mind" in data and not isinstance(data["mind"], str):
+    if path in ("/sim/invite", "/sim/event") and "mind" in data and not isinstance(data["mind"], str):
         raise ValueError("Expected a model name.")
-    key = data.pop("mind", None) if path in ("/sim/auto", "/sim/advance", "/sim/invite") else None
+    key = data.pop("mind", None) if path in ("/sim/auto", "/sim/advance", "/sim/invite", "/sim/event") else None
     if key is None:
         return run(path, data)
     model = discover().get(key) if isinstance(key, str) else None
@@ -170,7 +170,7 @@ def run(path, data, mind=None):
         with advance_lock, closing(sqlite3.connect(world.DB)) as db:
             with db:
                 db.execute("BEGIN IMMEDIATE")
-                happenings.trigger(db, data["kind"])
+                happenings.trigger(db, data["kind"], mind)
             return overview(db)
 
     if path == "/sim/start":

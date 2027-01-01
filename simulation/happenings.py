@@ -42,7 +42,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks','guest','offer','fair','post','notice') AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks','guest','offer','reference','fair','post','notice') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -70,6 +70,8 @@ def daily(db, minute):
         queue(db, kind, minute + 1 + roll(db, "arrival", minute) % (12*60))
     if not quests.get(db) and roll(db, "quests", minute) % QUESTS == 0:
         queue(db, "notice", minute + 1 + roll(db, "notice", minute) % (12*60))
+    if roll(db, "reference", minute) % 7 == 0:
+        queue(db, "reference", minute + 240)
     if roll(db, "tidings", minute) % TIDINGS == 0:
         queue(db, "fair" if roll(db, "tiding", minute) % 2 else "post", minute + 1 + roll(db, "messenger", minute) % (12*60))
 
@@ -113,8 +115,11 @@ def grieving_now(db):
     return any(profile(db, name).get("grief") for name in people(db))
 
 
-def trigger(db, kind):
+def trigger(db, kind, mind=None):
     """Start something now, at the player's request."""
+    if kind == "reference":
+        from . import references
+        return references.ask(db, Clock(db).minute, mind, manual=True)
     if kind == "sickness":
         if anyone_sick(db):
             raise ValueError("Someone is already sick.")
@@ -509,9 +514,13 @@ def look_around(db, event):
     return [name, *others]
 
 
-def happen(db, event):
+def happen(db, event, mind=None):
     """Apply one world event. Return the NPCs it left with nothing to do."""
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if event.kind == "reference":
+        from . import references
+        references.ask(db, event.minute, mind)
+        return ()
     if event.kind in ("guest", "offer"):
         if not visitors.get(db, "traveler" if event.kind == "guest" else "job"):
             (arrive if event.kind == "guest" else post)(db, event.minute)

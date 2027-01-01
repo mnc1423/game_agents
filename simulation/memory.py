@@ -3,6 +3,8 @@ from collections import Counter, defaultdict
 from dataclasses import dataclass
 
 KINDS = {
+    "shortshift": (40, -1, "{fact}", None),
+    "reference": (50, 0, "{fact}", None),
     "betrayed": (90, -1, "{b} betrayed {a}", ("You keep betraying {person}", "{person} keeps betraying you")),
     "struck": (90, -1, "{b} slapped {a}", ("You keep hitting {person}", "{person} keeps hitting you")),
     "shouted": (45, -1, "{b} shouted at {a}", ("You keep shouting at {person}", "{person} keeps shouting at you")),
