@@ -342,8 +342,27 @@ With Qwen3.5-9B, out of 120 decisions for each wording:
 | **All** | **9** | **12** | |
 
 - **The added facts do not help.** The rule, fixed beforehand, was 12 more requests. There were 3 more, so the wording in the game stays.
-- **They talk instead of asking.** Talking was chosen 51 of 120 times with either wording. In 23 of the 31 saved thoughts behind a talk, the speaker hoped for help, advice or supplies, for example to ask the Wizard to buy the medicine. In the game a talk does not buy anything, so the need stays.
+- **They talk instead of asking.** Talking was chosen 51 of 120 times with either wording. In 23 of the 31 saved thoughts behind a talk, the speaker hoped for help, advice or supplies, for example to ask the Wizard to buy the medicine. An errand, a loan or care can also be asked for in the middle of a talk. This test ends before the talk begins. The next one shows what happens in it.
 - The thoughts are the model's own account and only a sample, one in five, sorted by hand.
+
+#### What becomes of those talks
+
+`lab/talks.py` takes the same scenes and lets everyone who decides to talk have the whole talk. Each of the 51 talks was played twice: as it is, and with the fact "nothing is agreed on by words alone" added to the choice to just say something.
+
+```bash
+.venv/bin/python -m lab.talks MODEL_ID
+```
+
+| 51 talks with each wording | As it is | With the fact added |
+|---|---|---|
+| With a real request, mostly an errand | 25 | 28 |
+| Some help agreed on, asked for or offered | 26 | 26 |
+| Neither a request nor help | 14 | 13 |
+
+- **They do ask, only inside the talk.** Half of the talks hold a request that counts in the game, most often for medicine. Counting only what people set out to do misses it.
+- **Help also comes without a request.** In 12 talks the other one offered to treat the wound, or they went to buy medicine together.
+- **Words that change nothing are rare.** One talk ended with a promise to fetch medicine that the game does not know of.
+- **The added fact does not help.** The rule, fixed beforehand, was a request in at least one more talk of five. It was 3 of 51, so the wording stays.
 
 ### How varied the days are
 

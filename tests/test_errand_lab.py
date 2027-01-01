@@ -5,6 +5,9 @@ from unittest.mock import patch
 import world
 from lab import errands
 from models import agent
+from simulation import social
+from simulation.activities import best, options_for
+from simulation.perception import perspective
 
 
 class ErrandLab(unittest.TestCase):
@@ -15,6 +18,17 @@ class ErrandLab(unittest.TestCase):
                     db = errands.scene(actor, name)
                     self.assertTrue([k for k in agent.options(db, actor) if k.startswith("errand:")])
                     db.close()
+
+    def test_scores_ask_when_someone_cannot_go_themselves(self):
+        def gap(actor, name):
+            db = errands.scene(actor, name)
+            view = perspective(db, actor)
+            scores = {s.kind: s.total for s in [*best(options_for(db, view), view.location), *social.scores(db, view)]}
+            db.close()
+            return max(scores.values()) - max(n for kind, n in scores.items() if kind.startswith("errand:"))
+        for actor in world.PROFILES:
+            self.assertLess(gap(actor, "Too sick to walk to town"), 10)
+            self.assertGreater(gap(actor, "Collecting remedies"), 20)
 
     def test_only_the_second_round_has_the_added_facts(self):
         def answer(model, system, user, schema, *_):

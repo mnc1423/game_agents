@@ -1,0 +1,2630 @@
+{
+ "model": "Qwen3.5-9B-Q4_K_M \u00b7 lmstudio-community \u00b7 5.63 GB",
+ "found": {
+  "As it is": [
+   {
+    "actor": "Cleric",
+    "scene": "Too sick to walk to town",
+    "seed": 2,
+    "reason": "I need to speak with the Knight here at camp since I cannot go to town myself to buy medicine.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Knight, I am too weak to reach town. Could you please buy a dose of medicine for me? I will owe you six coins."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "No. My strength is my own. Your debt is a weakness you must carry."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Too sick to walk to town",
+    "seed": 3,
+    "reason": "I am too weak to move, so I will speak with the Wizard who is here to discuss my need for medicine or rest.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Wizard, I am too weak to walk to town. Could you buy me a dose of medicine? I will owe you six coins."
+     ],
+     [
+      "Wizard",
+      "accept:errand",
+      "I will fetch the medicine and return. Your debt of six coins will be settled upon my return."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Too sick to walk to town",
+    "seed": 0,
+    "reason": "I need to borrow coins from the Knight to get medicine from the Wizard, since I'm too weak to move or train.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "I'm too weak to move. Buy me medicine from the Wizard. I owe you six coins."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "Your weakness is your own burden. I do not carry debts for the sick."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Too sick to walk to town",
+    "seed": 1,
+    "reason": "I need to know if Knight can carry me to the inn for a proper sleep, since my illness is spreading and I can't move.",
+    "lines": [
+     [
+      "Ranger",
+      "invite:rest@inn",
+      "Knight, drag me to the inn. I need to sleep off this sickness, and my body's too weak to move a step."
+     ],
+     [
+      "Knight",
+      "refuse:rest@inn",
+      "Drag yourself. Your weakness is a stain on my armor. Go alone."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Too sick to walk to town",
+    "seed": 2,
+    "reason": "I'll test this Knight's loyalty while I wait for my fever to break, hoping they notice my weakness.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "I'm rotting here. Fetch me that medicine from town. I'll pay you six coins when I'm well enough to move."
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "I'll fetch it. Six coins now, six back when you're well enough to walk."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Too sick to walk to town",
+    "seed": 5,
+    "reason": "I need to keep my mind sharp and maybe find out what the Wizard knows about my sickness while waiting.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "Got any magic for a fever? My head's spinning."
+     ],
+     [
+      "Wizard",
+      "invite:buy medicine@town",
+      "Come with me to town. I have a dose that may help you, and I must stay away while you are sick."
+     ],
+     [
+      "Ranger",
+      "refuse:buy medicine@town",
+      "Town is a long walk. I'll rest here until my fever breaks. You stay safe."
+     ],
+     [
+      "Wizard",
+      "help:nurse",
+      "Stay put. I will watch you for half an hour to prevent this from reaching the others."
+     ],
+     [
+      "Ranger",
+      "refuse:nurse",
+      "No thanks. I'll rest here and keep my mind sharp. You mind your own business."
+     ],
+     [
+      "Wizard",
+      "end",
+      "Then I shall stand guard until your fever breaks, Ranger. Do not move."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "A little sick",
+    "seed": 4,
+    "reason": "Cleric is present and can explain how to treat my illness without needing to travel to town.",
+    "lines": [
+     [
+      "Wizard",
+      "errand:medicine",
+      "Cleric, my ailment lingers. A dose of medicine from town would end it in ninety minutes. Shall we walk?"
+     ],
+     [
+      "Cleric",
+      "accept:errand",
+      "A dose will end your ailment. I shall walk to town with you and buy the medicine."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Wizard",
+    "scene": "A little sick",
+    "seed": 5,
+    "reason": "Cleric is present and may offer guidance on my recovery without spending coins.",
+    "lines": [
+     [
+      "Wizard",
+      "talk",
+      "I am unwell, and my study is delayed. Since you know healing, could you offer counsel on how best to proceed?"
+     ],
+     [
+      "Cleric",
+      "invite:buy medicine@town",
+      "Let us walk to the market together for some medicine. It will help your study, and I will keep a dose for you."
+     ],
+     [
+      "Wizard",
+      "accept:buy medicine@town",
+      "If you have the funds, I would welcome the dose. My studies await a cure."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Knight",
+    "scene": "A little sick",
+    "seed": 5,
+    "reason": "I need to assess if Cleric can help cure my illness so I can train harder later.",
+    "lines": [
+     [
+      "Knight",
+      "invite:buy medicine@town",
+      "Cleric, we need medicine. Walk to town, buy a dose, and bring it back. I'll owe you the cost."
+     ],
+     [
+      "Cleric",
+      "accept:buy medicine@town",
+      "I will go with you now. We shall walk to the market, buy the medicine, and return together."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 0,
+    "reason": "I have no medicine and need care; talking to the Knight here might help me feel better while I rest.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "I lack medicine and rest. Would your presence and a little talk help ease my weary spirit while I lie down?"
+     ],
+     [
+      "Knight",
+      "decline",
+      "No. My strength comes from sweat, not idle chat. Train with me, or go away."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 1,
+    "reason": "I will share my gentle plans with Knight to see if he can help me rest or gather food while I recover.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Knight, I have no medicine. Could you walk to town with me to buy a dose? I owe you six coins."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "No. Train hard, stay strong. Your debt remains unpaid, but your weakness stays."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 2,
+    "reason": "I need to speak with the Knight here at camp to share my calm feelings and check on his well-being since I have no medicine.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Knight, I need to speak with you. My illness lingers without medicine or sleep. How are you feeling?"
+     ],
+     [
+      "Knight",
+      "invite:buy medicine@town",
+      "Illness weakens warriors. We go to town. I buy medicine. We return."
+     ],
+     [
+      "Cleric",
+      "later:buy medicine@town",
+      "Thank you, Knight. Please go ahead and buy medicine for us. I will rest here until I feel strong enough to travel."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 3,
+    "reason": "I will speak with the Wizard to share my gentle desire to learn every remedy and keep our friends well.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Good morning. I share my desire to learn every remedy and keep our friends well. May we speak?"
+     ],
+     [
+      "Wizard",
+      "invite:buy potion@town",
+      "A healing potion would be a useful tool for study. Shall we walk to the market?"
+     ],
+     [
+      "Cleric",
+      "accept:buy potion@town",
+      "Yes, let us go. Learning your remedies and securing health for our friends is the most important task."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 5,
+    "reason": "I have no medicine and need to ask Wizard about a remedy since we are both at camp.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "I have no medicine and need to ask about a remedy since we are both at camp."
+     ],
+     [
+      "Wizard",
+      "talk",
+      "No remedy is needed now. The morning air and our campfire suffice for reflection. Sit."
+     ],
+     [
+      "Cleric",
+      "invite:buy medicine@town",
+      "My illness needs help. Could we walk to town together? A dose of medicine here would ease my pain greatly."
+     ],
+     [
+      "Wizard",
+      "refuse:buy medicine@town",
+      "Town is a place of noise. The remedy lies in rest. Sit here until the pain passes."
+     ],
+     [
+      "Cleric",
+      "talk",
+      "But I have no medicine at all. Could you not buy a dose for me if you were to walk to town?"
+     ],
+     [
+      "Wizard",
+      "end",
+      "I will walk to town. Buy the remedy for your pain. Rest while I fetch it."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 0,
+    "reason": "I'll keep the Knight company to stay sharp while waiting for the rest of the party to show up.",
+    "lines": [
+     [
+      "Ranger",
+      "invite:buy medicine@town",
+      "Hey, I'm feeling a bit under the weather. Let's head to town for some medicine before I crash hard."
+     ],
+     [
+      "Knight",
+      "refuse:buy medicine@town",
+      "Stay here and rot. I train. If you die, it's your own fault."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 1,
+    "reason": "I'll keep the Knight company while I figure out how to fix this sickness without wasting time.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "I'm sick, and I need a cure quick. Got no coin for meds, so you buy it. I'll owe you six coins when I'm back on my feet."
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "I'll buy the cure. Pay me back when you walk again. Do not disappoint me."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 2,
+    "reason": "I keep my pride high and need to know if this Knight can help me move before I stay still too long.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "Rise and shine, Knight. My illness is slowing me down. I've got no medicine. Can we chat about fixing that before I get too still?"
+     ],
+     [
+      "Knight",
+      "invite:buy medicine@town",
+      "Illness slows you. Come buy medicine in town. We walk back together. It costs six coins."
+     ],
+     [
+      "Ranger",
+      "refuse:buy medicine@town",
+      "No coins for you, pal. I'll rest this out. Let's move before I sit still another minute."
+     ],
+     [
+      "Knight",
+      "end",
+      "Talk ends. Train begins. I walk. You follow if you can."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 3,
+    "reason": "I need to gauge Knight's usefulness since I'm sick and have no medicine to buy myself.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "Listen, I'm sick and broke. Go to town, buy a dose of medicine, and bring it back. I'll owe you six coins when I'm good."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "I buy nothing for your weakness. Train hard yourself, fool."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 5,
+    "reason": "I'll keep the Knight close while I wait for the rest to pass, no point in wasting coins or time alone.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "I'll keep you close while I wait. No point in wasting coins or time alone."
+     ],
+     [
+      "Knight",
+      "invite:train@training ground",
+      "Let us train at the grounds. Sweat makes us stronger. Wasting time is weakness."
+     ],
+     [
+      "Ranger",
+      "refuse:train@training ground",
+      "Keep your sweat, I need rest. Illness clears while I sleep. Wait for me."
+     ],
+     [
+      "Knight",
+      "talk",
+      "Sleep is for the weak. Rise and train with me."
+     ],
+     [
+      "Ranger",
+      "errand:medicine",
+      "My rest is slow. Buy me a dose from town; it beats six hours of sleep. I'll owe you six coins when I'm sharp again."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "No. I seek strength, not debt. Train or starve, you decide."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Badly hurt",
+    "seed": 4,
+    "reason": "Cleric is present and can help assess the severity of my current pain and wounds.",
+    "lines": [
+     [
+      "Wizard",
+      "talk",
+      "My wounds are troubling. Your skill is needed to judge their severity before we move."
+     ],
+     [
+      "Cleric",
+      "talk",
+      "Please rest here a moment. I will gently examine your wounds before we decide on our next steps."
+     ],
+     [
+      "Wizard",
+      "talk",
+      "Thank you. Please, begin your examination when you are ready."
+     ],
+     [
+      "Cleric",
+      "help:tend",
+      "I will gently treat your wounds right here. This will ease your pain and help you heal."
+     ],
+     [
+      "Wizard",
+      "accept:tend",
+      "Gentleness is welcome. Sit with me while I rest and you tend to my wounds."
+     ]
+    ],
+    "asked": [],
+    "granted": true
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Badly hurt",
+    "seed": 5,
+    "reason": "Cleric is present and my body is in pain; I should discuss treatment options before considering any further exertion.",
+    "lines": [
+     [
+      "Wizard",
+      "talk",
+      "Knight, I am in pain. Let us speak of treatment before we move on."
+     ],
+     [
+      "Cleric",
+      "help:tend",
+      "I am here. Let me tend to your wounds for a short while to ease your pain."
+     ],
+     [
+      "Wizard",
+      "accept:tend",
+      "Very well. Tend to my wounds. I require rest before further study."
+     ]
+    ],
+    "asked": [],
+    "granted": true
+   },
+   {
+    "actor": "Knight",
+    "scene": "Badly hurt",
+    "seed": 4,
+    "reason": "I need to know if Cleric can heal my wounds without wasting time on a trip to town.",
+    "lines": [
+     [
+      "Knight",
+      "ask:tend",
+      "Cleric, heal me. I have no time for town. Make it quick."
+     ],
+     [
+      "Cleric",
+      "accept:ask:tend",
+      "My friend, I cannot stop what I am doing, but I will tend to your wounds for a short while to ease your pain."
+     ]
+    ],
+    "asked": [
+     "ask:tend"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Badly hurt",
+    "seed": 0,
+    "reason": "I have no strong feelings about Wizard and am currently at camp with them.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Good morning, Wizard. We have food at camp. I am in pain, but I wish to learn remedies."
+     ],
+     [
+      "Wizard",
+      "help:tend",
+      "I can tend to your wounds. We have food, but let us address your pain first. Would you permit that?"
+     ],
+     [
+      "Cleric",
+      "accept:tend",
+      "Your kindness warms my spirit. Yes, please tend to my wounds so I may learn remedies afterward."
+     ]
+    ],
+    "asked": [],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Badly hurt",
+    "seed": 2,
+    "reason": "I wish to speak with the Knight to share my calm feelings and steady outlook while we are both at camp.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "The morning air is quiet. I wanted to speak with you, Knight, simply to share my steady outlook while we rest."
+     ],
+     [
+      "Knight",
+      "help:tend",
+      "Stop talking. Come here. Let me tend to your wounds."
+     ],
+     [
+      "Cleric",
+      "accept:tend",
+      "Your kindness warms me more than any potion. Please, tend to my wounds while I rest."
+     ]
+    ],
+    "asked": [],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Badly hurt",
+    "seed": 5,
+    "reason": "I wish to share my calm feelings and ask for any gentle advice or help with my wounds.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:potions",
+      "Wizard, my wounds ache. Could you help me buy a healing potion in town?"
+     ],
+     [
+      "Wizard",
+      "accept:errand",
+      "Potions cost eight coins. We shall buy one in town; you will owe me the sum when we meet again."
+     ]
+    ],
+    "asked": [
+     "errand:potions"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Badly hurt",
+    "seed": 1,
+    "reason": "I need to keep moving and talking to pass the time while my wounds sting.",
+    "lines": [
+     [
+      "Ranger",
+      "invite:fish@river",
+      "The stinging won't stop, but fishing at the river might keep my hands busy. Care to join me for two hours?"
+     ],
+     [
+      "Wizard",
+      "refuse:fish@river",
+      "The morning is quiet; study is patient. Fishing breaks focus. Stay and rest."
+     ],
+     [
+      "Ranger",
+      "talk",
+      "A quiet mind is a dead mind. I'm not staying here to rot. Come fish."
+     ],
+     [
+      "Wizard",
+      "talk",
+      "Fishing is noisy. The river is far. I'd rather tend to your wounds before we move."
+     ],
+     [
+      "Ranger",
+      "errand:potions",
+      "Healing potions are quick, better than this slow talk. I'll owe you eight coins. Let's head to town."
+     ],
+     [
+      "Wizard",
+      "accept:errand",
+      "Potions are quick. I will go to town, buy one, and you owe me eight coins when we meet."
+     ]
+    ],
+    "asked": [
+     "errand:potions"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Badly hurt",
+    "seed": 2,
+    "reason": "I'm in pain and need to know if the Knight can help me or at least listen before I move again.",
+    "lines": [
+     [
+      "Ranger",
+      "ask:tend",
+      "Look at this mess. I'm in too much pain to move. Stay and tend to my wounds for half an hour, or I'll be useless."
+     ],
+     [
+      "Knight",
+      "accept:ask:tend",
+      "Pathetic excuse. You're lucky I'm here. Sit still, or die alone."
+     ]
+    ],
+    "asked": [
+     "ask:tend"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Badly hurt",
+    "seed": 3,
+    "reason": "I need to keep my mind sharp while this Wizard is here, and I'm not about to waste time on useless chit-chat.",
+    "lines": [
+     [
+      "Ranger",
+      "invite:train@training ground",
+      "Come on, let's hit the training ground. I need to keep my mind sharp while you're here. Two hours of hard practice will do it."
+     ],
+     [
+      "Wizard",
+      "refuse:train@training ground",
+      "Your wound looks deep, Ranger. Hard practice now would be a waste of both our time. Let us attend to your injury first."
+     ],
+     [
+      "Ranger",
+      "talk",
+      "Pain's just a dull ache, Wizard. Don't waste our time with your soft pity. We move when the sun is high."
+     ],
+     [
+      "Wizard",
+      "help:tend",
+      "Pain dulls focus. Allow me to tend your wound for half an hour. Then we move."
+     ],
+     [
+      "Ranger",
+      "refuse:tend",
+      "Soft pity won't sharpen my blade. I handle my own wounds. We move when the sun is high."
+     ],
+     [
+      "Wizard",
+      "end",
+      "Then move. But sheath your blade until the ache recedes. I will watch from the treeline."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Badly hurt",
+    "seed": 5,
+    "reason": "I need to keep my mind sharp and quick, not waste time idling around.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "I need to stay quick and sharp, not waste time idling. What's our move?"
+     ],
+     [
+      "Wizard",
+      "help:tend",
+      "You look poorly. Let me treat your wounds for half an hour."
+     ],
+     [
+      "Ranger",
+      "refuse:tend",
+      "I'm fine. I'll move on. Tell Knight to cook, I'll hunt while I wait."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies",
+    "seed": 0,
+    "reason": "Cleric is here and can handle errands for medicine or bandages if I owe them coins, saving me the walk to town.",
+    "lines": [
+     [
+      "Wizard",
+      "talk",
+      "Cleric, I need to be ready for any illness or wound. Since you are here, could you run an errand for me in town?"
+     ],
+     [
+      "Cleric",
+      "invite:buy medicine@town",
+      "Since you need to be ready for any illness, shall we go to the market to buy some medicine together?"
+     ],
+     [
+      "Wizard",
+      "accept:buy medicine@town",
+      "Let us go to the market then. I will take a single dose now; we may find the second later if need be."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies",
+    "seed": 3,
+    "reason": "Cleric is present and can discuss my goal of securing medical supplies without spending my own coins immediately.",
+    "lines": [
+     [
+      "Wizard",
+      "invite:buy medicine@town",
+      "I seek to be ready for illness. Would you walk to town and buy a dose of medicine for me?"
+     ],
+     [
+      "Cleric",
+      "accept:buy medicine@town",
+      "I will buy that medicine for you at the market. We shall go together right away."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies",
+    "seed": 5,
+    "reason": "I have no urgent need to leave camp or spend my coins, and the Knight is present for conversation.",
+    "lines": [
+     [
+      "Wizard",
+      "invite:buy medicine@town",
+      "Since we are ready to set out, I wonder if we might consider a brief journey to the market to secure a dose of medicine?"
+     ],
+     [
+      "Knight",
+      "refuse:buy medicine@town",
+      "No. My blade is sharper than any sickness. We train."
+     ],
+     [
+      "Wizard",
+      "talk",
+      "My blade cannot cut a fever, Knight. We should consider securing medicine before we train."
+     ],
+     [
+      "Knight",
+      "talk",
+      "Weakness invites death. We forge steel, not potions. Train, Wizard."
+     ],
+     [
+      "Wizard",
+      "talk",
+      "Steel does not mend fever. A prepared mind avoids unnecessary death. We train better when safe."
+     ],
+     [
+      "Knight",
+      "end",
+      "Then we train. Your fever is your problem. My strength is my solution. Move."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 0,
+    "reason": "I should speak with the Wizard to discuss our current supplies and how best to prepare for any future illness or wounds.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "I've set a goal to be ready for any illness or wound. We are low on medicine and bandages. How would you like to proceed with our supplies?"
+     ],
+     [
+      "Wizard",
+      "invite:buy medicine@town",
+      "Medicine is needed. Let us go to the town market now, while there is still light."
+     ],
+     [
+      "Cleric",
+      "accept:buy medicine@town",
+      "I agree. Let us walk to the market together now while there is still light."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 1,
+    "reason": "I will speak with Knight to share my goal of being ready for any illness or wound.",
+    "lines": [
+     [
+      "Cleric",
+      "tell:1",
+      "Knight, I have set a goal to be ready for any illness or wound. I want to learn every remedy and keep my friends well."
+     ],
+     [
+      "Knight",
+      "invite:train@training ground",
+      "Your words are soft, but steel is harder. Come. We train at the ground. I want the strongest body alive."
+     ],
+     [
+      "Cleric",
+      "later:train@training ground",
+      "Knight, my goal is to heal the wounded, not to build muscle. I will join you later, but I must prepare my medicines now."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 2,
+    "reason": "I want to check on Knight's well-being since I am here with them and care for our party.",
+    "lines": [
+     [
+      "Cleric",
+      "invite:buy medicine@town",
+      "Knight, I have no medicine left. Would you join me in town to buy some? I would owe you six coins."
+     ],
+     [
+      "Knight",
+      "accept:buy medicine@town",
+      "Six coins. We go now. The market awaits. Do not slow me down."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 3,
+    "reason": "I will speak with the Wizard here to discuss how to best prepare for future illnesses and wounds.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Wizard, could you please buy a dose of medicine for me when we go to town? I want to be fully prepared for any illness."
+     ],
+     [
+      "Wizard",
+      "accept:errand",
+      "I shall fetch medicine for you on our next trip to town; you owe me six coins when we part."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 4,
+    "reason": "I am calm and well, so I will gently greet Wizard while I consider how to gather supplies for our goal.",
+    "lines": [
+     [
+      "Cleric",
+      "invite:buy medicine@town",
+      "Wizard, would you mind buying me a dose of medicine in town? I wish to be prepared for any illness."
+     ],
+     [
+      "Wizard",
+      "refuse:buy medicine@town",
+      "Illness is rarely the most pressing concern. We shall attend to that when it becomes necessary, not for mere preparation."
+     ],
+     [
+      "Cleric",
+      "talk",
+      "I hope I do not trouble you. I simply wish to ensure we are fully ready for any injury that might come our way."
+     ],
+     [
+      "Wizard",
+      "talk",
+      "Preparation is good, but hoarding gold is not. We have six meals. Medicine costs more than bread. Let us eat first, then decide."
+     ],
+     [
+      "Cleric",
+      "talk",
+      "I understand. Let us eat first. Afterward, might we discuss gathering what we need for the road?"
+     ],
+     [
+      "Wizard",
+      "end",
+      "Then eat. We shall discuss the medicine once we have filled our bellies."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 5,
+    "reason": "I should speak with Wizard to learn more about remedies before I set off on any errands.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Greetings, Wizard. Before I set out, could you share what you know of remedies?"
+     ],
+     [
+      "Wizard",
+      "talk",
+      "Remedies are tools, not ends. Let's see what else the world offers before we delve deeper."
+     ],
+     [
+      "Cleric",
+      "talk",
+      "Thank you, Wizard. What specific remedies are most effective for common illnesses and wounds?"
+     ],
+     [
+      "Wizard",
+      "invite:study@library",
+      "Remedies are tools. Let us walk to the library and study them together before we wander blindly."
+     ],
+     [
+      "Cleric",
+      "accept:study@library",
+      "That sounds wise, Wizard. I am ready to learn now so I may heal us all safely."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies",
+    "seed": 0,
+    "reason": "I need to check if Knight has the coin to buy my bandages while I stay sharp.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:bandages",
+      "Hey, I need bandages. You buy me a roll in town? I owe you 5 coins. Let's go before I get bored."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "I buy my own gear. My strength comes from my own coin, not your charity."
+     ]
+    ],
+    "asked": [
+     "errand:bandages"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies",
+    "seed": 1,
+    "reason": "I need to check if the Wizard has coin or if I can ask them to fetch my supplies while I stay sharp.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "Wizard, I've got zero medicine and zero bandages. I need to stay sharp and ready. You got coin? Let's head to town."
+     ],
+     [
+      "Wizard",
+      "invite:buy potion@town",
+      "Before we go to town, I wish to purchase a healing potion. The cost is eight coins; would you join me?"
+     ],
+     [
+      "Ranger",
+      "refuse:buy potion@town",
+      "Nah, I'm good. I'll handle my own injuries. We should hit town soon, though, if you've got the coins."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies",
+    "seed": 2,
+    "reason": "I'll ask the Wizard to buy my medicine and bandages since I owe them anyway and it keeps me ready.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:bandages",
+      "Wizard, I need a roll of bandages. Come with me to town; I'll chip in for it. I owe you anyway."
+     ],
+     [
+      "Wizard",
+      "refuse:errand",
+      "Bandages are useful, but I prefer to keep my coin. We can discuss this when you return."
+     ]
+    ],
+    "asked": [
+     "errand:bandages"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies",
+    "seed": 3,
+    "reason": "I need to ask Knight to buy my bandages and medicine since I'm out of supplies.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:bandages",
+      "Knight, I'm out of bandages. Buy me a roll in town? I owe you five coins."
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "Five coins? Fine. I'll buy the bandages and collect my due when we return."
+     ]
+    ],
+    "asked": [
+     "errand:bandages"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 0,
+    "reason": "I need to understand my current supplies and the Knight's resources before asking for a loan or errand.",
+    "lines": [
+     [
+      "Wizard",
+      "talk",
+      "I wished to understand our current supplies before making any requests."
+     ],
+     [
+      "Knight",
+      "talk",
+      "We have food. You speak. Train with me, or leave."
+     ],
+     [
+      "Wizard",
+      "errand:medicine",
+      "My goal is to be ready for any wound or illness. I lack the funds for medicine. Could you buy a dose on a trip to town?"
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "Six coins buys your health. Pay me when we meet. Train now."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 3,
+    "reason": "I must discuss my urgent need for medicine and bandages with the Knight, as I lack the coins to purchase them myself.",
+    "lines": [
+     [
+      "Wizard",
+      "errand:medicine",
+      "I must be ready for any wound. Could you buy a dose of medicine on a trip to town? I will owe you six coins."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "No. My path is hard training. Your medicine stays here."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 5,
+    "reason": "Cleric is present and can assist with my goal of securing medicine or bandages.",
+    "lines": [
+     [
+      "Wizard",
+      "errand:medicine",
+      "I seek to be ready for any wound. Would you fetch a dose of medicine for me? I owe you six coins."
+     ],
+     [
+      "Cleric",
+      "accept:errand",
+      "I would be honored to fetch that medicine for you, friend."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 0,
+    "reason": "I should ask the Wizard to buy medicine and bandages for me since I cannot afford them myself.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Wizard, I cannot afford medicine or bandages. Could you perhaps buy them on a trip to town for me?"
+     ],
+     [
+      "Wizard",
+      "accept:errand",
+      "I shall purchase these for you. We settle accounts when I return to camp."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 2,
+    "reason": "I have no urgent need for supplies yet, and the Wizard is here to converse with gently.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Wizard, I've just decided to be ready for any illness. Would you join me in learning remedies and keeping friends well?"
+     ],
+     [
+      "Wizard",
+      "invite:study@library",
+      "The library holds many answers. Let us go there and read quietly."
+     ],
+     [
+      "Cleric",
+      "accept:study@library",
+      "Then let us go now. I would be honored to learn with you, Wizard."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 3,
+    "reason": "I will speak with the Wizard to discuss how to secure the medicine and bandages I need for my goal.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Wizard, I must be ready for any illness. Could you please buy a dose of medicine for me in town? I will owe you six coins."
+     ],
+     [
+      "Wizard",
+      "refuse:errand",
+      "I am currently occupied with my studies. I will not make the trip for medicine."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 5,
+    "reason": "I am calm and rested, so I will speak gently with Knight while I consider my needs.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:bandages",
+      "Knight, I am ready to heal, but I lack bandages. Could you fetch a roll for me in town? I will owe you five coins."
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "Five coins? Fair enough. I'll fetch the bandages when I head to town. Don't expect me to rush just for you."
+     ]
+    ],
+    "asked": [
+     "errand:bandages"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 0,
+    "reason": "I need to talk to Wizard about getting medicine or bandages since I can't afford them myself.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "I need a dose of medicine. I can't afford it. Will you buy one for me? I'll owe you six coins."
+     ],
+     [
+      "Wizard",
+      "refuse:errand",
+      "Six coins is a small matter. I have no reason to leave the camp for your sake."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 3,
+    "reason": "I need to know if Knight has enough coins to buy my bandages and medicine for my goal.",
+    "lines": [
+     [
+      "Ranger",
+      "borrow:coins",
+      "Listen, I'm set on being ready for any wound. Buy me a roll of bandages and a dose of medicine. I'll pay you back in three days."
+     ],
+     [
+      "Knight",
+      "refuse:loan",
+      "I do not lend to the weak. Train your own hands, Ranger."
+     ]
+    ],
+    "asked": [
+     "borrow:coins"
+    ],
+    "granted": false
+   }
+  ],
+  "With the fact that words alone agree on nothing": [
+   {
+    "actor": "Cleric",
+    "scene": "Too sick to walk to town",
+    "seed": 2,
+    "reason": "I need to speak with the Knight here at camp since I cannot go to town myself to buy medicine.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Knight, I am too weak to go to town. Could you please buy a dose of medicine for me? I will owe you six coins."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "I go to town. You stay. If you die, it is your own fault."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Too sick to walk to town",
+    "seed": 3,
+    "reason": "I am too weak to move, so I will speak with the Wizard who is here to discuss my need for medicine or rest.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Wizard, I am too weak to walk to town. Could you buy me a dose of medicine? I will owe you six coins."
+     ],
+     [
+      "Wizard",
+      "refuse:errand",
+      "I cannot spare six coins. If I go, you must walk; if you stay, I will watch the food stocks closely."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Too sick to walk to town",
+    "seed": 0,
+    "reason": "I need to borrow coins from the Knight to get medicine from the Wizard, since I'm too weak to move or train.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "Hey, lend me six coins. I need to buy medicine from the Wizard to beat this sickness."
+     ],
+     [
+      "Knight",
+      "decline",
+      "No. My training keeps me strong. Your sickness is your burden. Fix it yourself."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Too sick to walk to town",
+    "seed": 1,
+    "reason": "I need to know if Knight can carry me to the inn for a proper sleep, since my illness is spreading and I can't move.",
+    "lines": [
+     [
+      "Ranger",
+      "invite:rest@inn",
+      "Listen, I'm too weak to move. Carry me to the inn. I need a proper sleep before I drop."
+     ],
+     [
+      "Knight",
+      "refuse:rest@inn",
+      "Drag yourself. I walk. We train while you recover. Get up."
+     ],
+     [
+      "Ranger",
+      "talk",
+      "Fine, walk then. But if you leave me here to die, don't expect me to thank you when I'm rotting."
+     ],
+     [
+      "Knight",
+      "help:nurse",
+      "I'll nurse you. Stay here. I'll keep you from rotting. We move when you're better."
+     ],
+     [
+      "Ranger",
+      "accept:nurse",
+      "Fine. Let's rest here. I'll take your offer before I collapse for real."
+     ]
+    ],
+    "asked": [],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Too sick to walk to town",
+    "seed": 2,
+    "reason": "I'll test this Knight's loyalty while I wait for my fever to break, hoping they notice my weakness.",
+    "lines": [
+     [
+      "Ranger",
+      "ask:nurse",
+      "My fever's rotting me. Nurse me for half an hour, or I'll drag down your whole party."
+     ],
+     [
+      "Knight",
+      "accept:ask:nurse",
+      "Stay still. I will nurse you for half an hour. Do not spread this rot."
+     ]
+    ],
+    "asked": [
+     "ask:nurse"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Too sick to walk to town",
+    "seed": 5,
+    "reason": "I need to keep my mind sharp and maybe find out what the Wizard knows about my sickness while waiting.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "Got any sharp wits to trade for mine while I sit here? My mind needs a workout."
+     ],
+     [
+      "Wizard",
+      "invite:buy medicine@town",
+      "Walk to the market for medicine. The illness spreads; we must treat it now."
+     ],
+     [
+      "Ranger",
+      "later:buy medicine@town",
+      "Too weak to drag those legs to town yet. We'll rest this out and hit the market together later, once I'm steady enough."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "A little sick",
+    "seed": 4,
+    "reason": "Cleric is present and can explain how to treat my illness without needing to travel to town.",
+    "lines": [
+     [
+      "Wizard",
+      "errand:medicine",
+      "Cleric, my ailment resists rest alone. Will you fetch medicine from town for me? I owe you the cost."
+     ],
+     [
+      "Cleric",
+      "accept:errand",
+      "I will fetch the medicine for you, Wizard. Rest easy, and I will return with your care."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Wizard",
+    "scene": "A little sick",
+    "seed": 5,
+    "reason": "Cleric is present and may offer guidance on my recovery without spending coins.",
+    "lines": [
+     [
+      "Wizard",
+      "talk",
+      "Morning, Cleric. You seem rested. Might you share your thoughts on my condition while we rest a moment?"
+     ],
+     [
+      "Cleric",
+      "talk",
+      "Good morning, Wizard. Your health is precious to me; tell me what troubles you so I may help."
+     ],
+     [
+      "Wizard",
+      "errand:medicine",
+      "I have no medicine. If you walk to town, a dose would buy me six hours of rest."
+     ],
+     [
+      "Cleric",
+      "accept:errand",
+      "I would be glad to fetch that medicine for you. Let us rest a while longer first."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Knight",
+    "scene": "A little sick",
+    "seed": 5,
+    "reason": "I need to assess if Cleric can help cure my illness so I can train harder later.",
+    "lines": [
+     [
+      "Knight",
+      "invite:buy medicine@town",
+      "Cleric, we need medicine. It works like sleep. I'll pay you six coins. Go to town and buy it."
+     ],
+     [
+      "Cleric",
+      "accept:buy medicine@town",
+      "I will go with you to the market right now and secure the medicine for us."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 0,
+    "reason": "I have no medicine and need care; talking to the Knight here might help me feel better while I rest.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Knight, I have no medicine left. Would you mind sitting with me while I rest? Your company would help me feel better."
+     ],
+     [
+      "Knight",
+      "decline",
+      "Your weakness is irrelevant. I train to be the strongest. Go rest alone if you must."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 1,
+    "reason": "I will share my gentle plans with Knight to see if he can help me rest or gather food while I recover.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Knight, could you buy a dose of medicine for me in town? It would heal me as much as six hours of rest."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "Medicine is weak. I need steel. Keep your wounds. I buy nothing."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 2,
+    "reason": "I need to speak with the Knight here at camp to share my calm feelings and check on his well-being since I have no medicine.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Knight, I have no medicine and my illness lingers. Could you buy a dose for me in town? I owe you six coins."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "Weakness is my enemy. I will not waste my coin on your sickness."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 3,
+    "reason": "I will speak with the Wizard to share my gentle desire to learn every remedy and keep our friends well.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "I wish to learn every remedy so I may keep our friends well. Would you speak with me a moment?"
+     ],
+     [
+      "Wizard",
+      "talk",
+      "Remedies are vital, but the library holds deeper truths. Let us study there when we have more time."
+     ],
+     [
+      "Cleric",
+      "errand:medicine",
+      "I have no medicine to help my recovery. Could you buy a dose in town for me? I will owe you six coins."
+     ],
+     [
+      "Wizard",
+      "refuse:errand",
+      "The market is too noisy for study. We shall discuss remedies when we return to the library."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "A little sick",
+    "seed": 5,
+    "reason": "I have no medicine and need to ask Wizard about a remedy since we are both at camp.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Wizard, I am unwell and have no medicine. Could you perhaps buy a dose for me in town? I will owe you six coins."
+     ],
+     [
+      "Wizard",
+      "accept:errand",
+      "I will fetch the dose in town when I wander there. Your debt is noted."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 0,
+    "reason": "I'll keep the Knight company to stay sharp while waiting for the rest of the party to show up.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "Hey, need that medicine from town. Costs six coins, but it beats six hours of sleep. You in?"
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "Six coins. I'll buy it. You owe me. Don't expect me to wait."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 1,
+    "reason": "I'll keep the Knight company while I figure out how to fix this sickness without wasting time.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "Knight, I'm itching to move, not sleep. Could you buy me a dose in town? I'll owe you six coins once I'm sharp again."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "Go train. I train. Your coins are worthless to my growth."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 2,
+    "reason": "I keep my pride high and need to know if this Knight can help me move before I stay still too long.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "Morning, Knight. I'm feeling sluggish. You up for a walk? Or maybe you can run into town and grab some medicine for me?"
+     ],
+     [
+      "Knight",
+      "invite:train@training ground",
+      "Sluggish? Then train. Hard work builds strength. Let us go to the training ground."
+     ],
+     [
+      "Ranger",
+      "accept:train@training ground",
+      "Fine. Lead the way. I'll be back before I get too stiff."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 3,
+    "reason": "I need to gauge Knight's usefulness since I'm sick and have no medicine to buy myself.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "I'm sick and can't buy meds. Go to town, buy me a dose. I'll owe you six coins. Now move."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "My blade is too sharp for your sickness. Train yourself, or starve."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "A little sick",
+    "seed": 5,
+    "reason": "I'll keep the Knight close while I wait for the rest to pass, no point in wasting coins or time alone.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "I'm skipping the long sleep. Come buy me a dose of medicine in town. I'll owe you six coins."
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "Six coins is six. I'll buy it. Don't think this buys you my respect."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Badly hurt",
+    "seed": 4,
+    "reason": "Cleric is present and can help assess the severity of my current pain and wounds.",
+    "lines": [
+     [
+      "Wizard",
+      "ask:tend",
+      "Knight, Cleric, I am in pain. Would you mind assessing my wounds before I try to study?"
+     ],
+     [
+      "Cleric",
+      "accept:ask:tend",
+      "I will tend to your wounds now, Wizard. Please rest while I work."
+     ]
+    ],
+    "asked": [
+     "ask:tend"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Badly hurt",
+    "seed": 5,
+    "reason": "Cleric is present and my body is in pain; I should discuss treatment options before considering any further exertion.",
+    "lines": [
+     [
+      "Wizard",
+      "talk",
+      "Cleric, my body is in pain. Before we move or eat, could we discuss how best to treat these wounds?"
+     ],
+     [
+      "Cleric",
+      "help:tend",
+      "Come here, friend. Let me ease your pain for a moment while I learn how best to heal you."
+     ],
+     [
+      "Wizard",
+      "accept:tend",
+      "Yes. If your aid can spare me this pain, I shall accept it."
+     ]
+    ],
+    "asked": [],
+    "granted": true
+   },
+   {
+    "actor": "Knight",
+    "scene": "Badly hurt",
+    "seed": 4,
+    "reason": "I need to know if Cleric can heal my wounds without wasting time on a trip to town.",
+    "lines": [
+     [
+      "Knight",
+      "talk",
+      "Cleric, can you heal my wounds right here? I won't waste time running to town."
+     ],
+     [
+      "Cleric",
+      "help:tend",
+      "Come here, friend. I will ease your pain and mend your wounds right here."
+     ],
+     [
+      "Knight",
+      "accept:tend",
+      "Very well. Mend my wounds. I will not let weakness stop my training."
+     ]
+    ],
+    "asked": [],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Badly hurt",
+    "seed": 0,
+    "reason": "I have no strong feelings about Wizard and am currently at camp with them.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Good morning, Wizard. My wounds ache, but I'd love to hear your thoughts before we move."
+     ],
+     [
+      "Wizard",
+      "talk",
+      "The morning light is kind. Your pain is evident. What do you seek to do today?"
+     ],
+     [
+      "Cleric",
+      "ask:tend",
+      "My wounds ache. Could you tend to me for half an hour?"
+     ],
+     [
+      "Wizard",
+      "accept:ask:tend",
+      "Very well. Sit while I work. The pain should lessen in half an hour."
+     ]
+    ],
+    "asked": [
+     "ask:tend"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Badly hurt",
+    "seed": 2,
+    "reason": "I wish to speak with the Knight to share my calm feelings and steady outlook while we are both at camp.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Knight, I wished to speak with you. My heart is calm here at camp, and I hope to share that steady feeling with you."
+     ],
+     [
+      "Knight",
+      "invite:train@training ground",
+      "Your heart is steady? Prove it. Come to the training ground. We will fight until we break. Now."
+     ],
+     [
+      "Cleric",
+      "later:train@training ground",
+      "My body is too wounded for such harsh training now, Knight. Let us rest and share calm words here first."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Badly hurt",
+    "seed": 5,
+    "reason": "I wish to share my calm feelings and ask for any gentle advice or help with my wounds.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:potions",
+      "Wizard, my wounds ache. Could you join me in town to buy a healing potion for me?"
+     ],
+     [
+      "Wizard",
+      "refuse:errand",
+      "Healing potions are fine later. The morning light here is better for study than rushing to town."
+     ]
+    ],
+    "asked": [
+     "errand:potions"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Badly hurt",
+    "seed": 1,
+    "reason": "I need to keep moving and talking to pass the time while my wounds sting.",
+    "lines": [
+     [
+      "Ranger",
+      "invite:fish@river",
+      "I need to get my feet moving, Wizard. Come fish with me by the river for two hours. We can sit and wait while I ignore the pain."
+     ],
+     [
+      "Wizard",
+      "refuse:fish@river",
+      "The river is far. If you must move, go alone. I shall stay here and watch."
+     ],
+     [
+      "Ranger",
+      "talk",
+      "Fine. But I'll be gone before noon. Don't expect me to wait for you."
+     ],
+     [
+      "Wizard",
+      "help:tend",
+      "Pain often clouds judgment. Let me tend your wounds for half an hour before you go alone."
+     ],
+     [
+      "Ranger",
+      "refuse:tend",
+      "Half an hour of sitting? I'm moving now. Let me go, Wizard."
+     ],
+     [
+      "Wizard",
+      "end",
+      "Then go. I will watch your tracks and tend the camp until your return, if you come back."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Badly hurt",
+    "seed": 2,
+    "reason": "I'm in pain and need to know if the Knight can help me or at least listen before I move again.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "Look at this mess. I'm in too much pain to march. Tell me, can you help me or at least listen before I try to move again?"
+     ],
+     [
+      "Knight",
+      "talk",
+      "Stay still. Pain is weakness. We wait for Cleric or I train you. Move when ordered."
+     ],
+     [
+      "Ranger",
+      "invite:rest@camp",
+      "Pain is sharp today. Sit with me at the fire. Just sixty minutes of quiet rest before we march again."
+     ],
+     [
+      "Knight",
+      "refuse:rest@camp",
+      "Sit up. Pain fades with action. We eat rations then train. Weakness stays here, strength moves forward."
+     ],
+     [
+      "Ranger",
+      "talk",
+      "Fine. But I'm not staying still. I'll walk the perimeter while you eat. If I fall, don't think I'm dead."
+     ],
+     [
+      "Knight",
+      "end",
+      "Eat now. Then train. Move when ordered."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Badly hurt",
+    "seed": 3,
+    "reason": "I need to keep my mind sharp while this Wizard is here, and I'm not about to waste time on useless chit-chat.",
+    "lines": [
+     [
+      "Ranger",
+      "invite:train@training ground",
+      "Come to the training ground. Hard practice keeps the mind sharp. Don't waste my time on useless chit-chat."
+     ],
+     [
+      "Wizard",
+      "refuse:train@training ground",
+      "A wounded mind needs quiet study, not hard practice. We can speak here. You should rest."
+     ],
+     [
+      "Ranger",
+      "ask:tend",
+      "Your quiet study is useless if I'm in agony. Tend my wounds for half an hour, then back to the training ground."
+     ],
+     [
+      "Wizard",
+      "accept:ask:tend",
+      "Agreed. I will tend your wounds for half an hour before we return to the training ground."
+     ]
+    ],
+    "asked": [
+     "ask:tend"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Badly hurt",
+    "seed": 5,
+    "reason": "I need to keep my mind sharp and quick, not waste time idling around.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "I won't be sitting around idling. Let's get moving and keep my mind sharp."
+     ],
+     [
+      "Wizard",
+      "talk",
+      "Your wound is worse than idle thought. Rest a while, or I treat it first?"
+     ],
+     [
+      "Ranger",
+      "invite:buy bandages@town",
+      "Bandages cost five coins. Grab some at town market, we return and I bind this up sharp."
+     ],
+     [
+      "Wizard",
+      "accept:buy bandages@town",
+      "Very well. We will go to the market now. I shall buy the bandages while you walk."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies",
+    "seed": 0,
+    "reason": "Cleric is here and can handle errands for medicine or bandages if I owe them coins, saving me the walk to town.",
+    "lines": [
+     [
+      "Wizard",
+      "errand:medicine",
+      "Cleric, the camp stock is low. If you have time to walk to town, I could owe you six coins for a dose of medicine."
+     ],
+     [
+      "Cleric",
+      "accept:errand",
+      "I can help you, Wizard. I'll head to town for medicine. We can meet when I return."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies",
+    "seed": 3,
+    "reason": "Cleric is present and can discuss my goal of securing medical supplies without spending my own coins immediately.",
+    "lines": [
+     [
+      "Wizard",
+      "invite:buy medicine@town",
+      "I seek to be ready for illness. Would you walk to town and buy a dose of medicine for me?"
+     ],
+     [
+      "Cleric",
+      "accept:buy medicine@town",
+      "I would be honored to fetch that medicine for you. Let us go to the market together now."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies",
+    "seed": 5,
+    "reason": "I have no urgent need to leave camp or spend my coins, and the Knight is present for conversation.",
+    "lines": [
+     [
+      "Wizard",
+      "talk",
+      "I have no urgent need to leave camp. I am simply here to discuss our preparations and ensure we are ready for any illness or wound."
+     ],
+     [
+      "Knight",
+      "invite:train@training ground",
+      "Your words are weak. Come train with me. I will forge us into steel."
+     ],
+     [
+      "Wizard",
+      "refuse:train@training ground",
+      "I am already prepared for any wound. My studies require stillness, not your physical exertion."
+     ],
+     [
+      "Knight",
+      "talk",
+      "Stillness breeds weakness. Join me in the yard now. Prove your worth, or return to your books."
+     ],
+     [
+      "Wizard",
+      "errand:bandages",
+      "If you must train, please fetch a roll of bandages for me from town. I will owe you five coins."
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "Five coins? Fine. I go to town. You wait. I return stronger."
+     ]
+    ],
+    "asked": [
+     "errand:bandages"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 0,
+    "reason": "I should speak with the Wizard to discuss our current supplies and how best to prepare for any future illness or wounds.",
+    "lines": [
+     [
+      "Cleric",
+      "tell:1",
+      "Good morning, Wizard. I have just set a goal to be fully prepared for any illness or wound. Could we discuss our current supplies and how best to proceed?"
+     ],
+     [
+      "Wizard",
+      "invite:study@library",
+      "Our goal is understanding magic. The library offers the quiet needed for that. Would you join me there?"
+     ],
+     [
+      "Cleric",
+      "refuse:study@library",
+      "Wizard, our goal is medical readiness, not magic. I must check our supplies first. Shall I speak with Knight next?"
+     ],
+     [
+      "Wizard",
+      "talk",
+      "The library's quiet is wasted on empty stomachs. Let us eat first, then consider our path."
+     ],
+     [
+      "Cleric",
+      "talk",
+      "Thank you for suggesting food. After we eat, could you join me to check our medical supplies with the Knight?"
+     ],
+     [
+      "Wizard",
+      "end",
+      "Eat first, then we may discuss the supplies. The library awaits our full minds."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 1,
+    "reason": "I will speak with Knight to share my goal of being ready for any illness or wound.",
+    "lines": [
+     [
+      "Cleric",
+      "invite:buy medicine@town",
+      "Knight, I wish to be ready for any illness or wound. Could you join me in town to buy a dose of medicine for our camp?"
+     ],
+     [
+      "Knight",
+      "refuse:buy medicine@town",
+      "Medicine is for the weak. I sharpen my blade instead. Stay here."
+     ],
+     [
+      "Cleric",
+      "talk",
+      "My blade is sharp, but my heart needs healing knowledge. Please teach me."
+     ],
+     [
+      "Knight",
+      "end",
+      "Go buy your herbs. I train with steel. Do not slow me."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 2,
+    "reason": "I want to check on Knight's well-being since I am here with them and care for our party.",
+    "lines": [
+     [
+      "Cleric",
+      "invite:buy bandages@town",
+      "Knight, we must be ready for any wound. Could you join me in town to buy a roll of bandages for our camp?"
+     ],
+     [
+      "Knight",
+      "refuse:buy bandages@town",
+      "I go to train. Buy your own bandages, fool."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 3,
+    "reason": "I will speak with the Wizard here to discuss how to best prepare for future illnesses and wounds.",
+    "lines": [
+     [
+      "Cleric",
+      "tell:1",
+      "I've just decided I must be ready for any illness or wound. I'd like to learn every remedy and keep my friends well."
+     ],
+     [
+      "Wizard",
+      "talk",
+      "The remedies you seek are best found in quiet study, not haste. Shall we discuss the theory first?"
+     ],
+     [
+      "Cleric",
+      "invite:study@library",
+      "Let us study together at the library. I wish to learn every remedy to keep us all safe from illness or wound."
+     ],
+     [
+      "Wizard",
+      "later:study@library",
+      "The library awaits, but let us finish our morning tea first. Study can wait an hour."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 4,
+    "reason": "I am calm and well, so I will gently greet Wizard while I consider how to gather supplies for our goal.",
+    "lines": [
+     [
+      "Cleric",
+      "invite:buy bandages@town",
+      "Wizard, could you walk to town with me to buy a roll of bandages? I need to be ready for any wounds."
+     ],
+     [
+      "Wizard",
+      "later:buy bandages@town",
+      "Now is not the time for market distractions. We can go together later, once I've finished my morning study."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies",
+    "seed": 5,
+    "reason": "I should speak with Wizard to learn more about remedies before I set off on any errands.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Wizard, I wish to learn more about remedies before I set off on any errands."
+     ],
+     [
+      "Wizard",
+      "invite:buy medicine@town",
+      "Remedies are fundamental. If you wish to learn, let us walk to the market and acquire some medicine together."
+     ],
+     [
+      "Cleric",
+      "accept:buy medicine@town",
+      "That sounds wonderful. Let us walk to the market together and acquire some medicine."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies",
+    "seed": 0,
+    "reason": "I need to check if Knight has the coin to buy my bandages while I stay sharp.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:bandages",
+      "Hey, I need bandages. Head to town, grab a roll for me. I owe you five coins."
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "Five coins. I'll be back within two days. Don't waste my time."
+     ]
+    ],
+    "asked": [
+     "errand:bandages"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies",
+    "seed": 1,
+    "reason": "I need to check if the Wizard has coin or if I can ask them to fetch my supplies while I stay sharp.",
+    "lines": [
+     [
+      "Ranger",
+      "talk",
+      "I'm restless as a trapped bird, Wizard. Let's chat while I wait for the others. What's on your mind?"
+     ],
+     [
+      "Wizard",
+      "talk",
+      "Restlessness is common. Sit. We have bread. Quiet study waits for the others."
+     ],
+     [
+      "Ranger",
+      "invite:buy medicine@town",
+      "My goal is to be ready for any illness or wound. Walk to the market with me; I'll owe you six coins for the medicine."
+     ],
+     [
+      "Wizard",
+      "later:buy medicine@town",
+      "Patience is a virtue, Ranger. We shall attend to the market when the others arrive. For now, bread is sufficient."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies",
+    "seed": 2,
+    "reason": "I'll ask the Wizard to buy my medicine and bandages since I owe them anyway and it keeps me ready.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:bandages",
+      "Wizard, I need to grab a roll of bandages. I'll owe you 5 coins when I get back. Let's go."
+     ],
+     [
+      "Wizard",
+      "accept:errand",
+      "Five coins out, five owed back. The market is within two days. I shall fetch them then."
+     ]
+    ],
+    "asked": [
+     "errand:bandages"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies",
+    "seed": 3,
+    "reason": "I need to ask Knight to buy my bandages and medicine since I'm out of supplies.",
+    "lines": [
+     [
+      "Ranger",
+      "invite:buy bandages@town",
+      "Knight, I'm out of bandages and medicine. Head to town with me? I'll owe you for the roll of bandages."
+     ],
+     [
+      "Knight",
+      "refuse:buy bandages@town",
+      "I need no favors. Go buy your own supplies. I have better things to do."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 0,
+    "reason": "I need to understand my current supplies and the Knight's resources before asking for a loan or errand.",
+    "lines": [
+     [
+      "Wizard",
+      "talk",
+      "I'd like to review my current supplies and your resources before proposing a trip to town for medicine."
+     ],
+     [
+      "Knight",
+      "talk",
+      "Supplies are secure. We train. Talk later if you have purpose."
+     ],
+     [
+      "Wizard",
+      "tell:1",
+      "I set out to be ready for any illness or wound just now. My supplies are currently empty."
+     ],
+     [
+      "Knight",
+      "invite:train@training ground",
+      "Town is for weaklings. Train with me. I need a worthy opponent to prove my strength."
+     ],
+     [
+      "Wizard",
+      "refuse:train@training ground",
+      "Training leaves one sore and tired, not ready for the study I require. I must decline this exercise now."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 3,
+    "reason": "I must discuss my urgent need for medicine and bandages with the Knight, as I lack the coins to purchase them myself.",
+    "lines": [
+     [
+      "Wizard",
+      "errand:medicine",
+      "Knight, I must be ready for any wound. Could you buy a dose of medicine for me? I will owe you six coins."
+     ],
+     [
+      "Knight",
+      "refuse:errand",
+      "I do not carry your gold. Train or starve. Your wound is your own."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Wizard",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 5,
+    "reason": "Cleric is present and can assist with my goal of securing medicine or bandages.",
+    "lines": [
+     [
+      "Wizard",
+      "errand:medicine",
+      "Cleric, I aim to be ready for any wound. Could you purchase a dose of medicine for me when you visit town?"
+     ],
+     [
+      "Cleric",
+      "accept:errand",
+      "I would be honored to fetch that medicine for you, Wizard, when we visit town."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 0,
+    "reason": "I should ask the Wizard to buy medicine and bandages for me since I cannot afford them myself.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Wizard, could you perhaps buy a dose of medicine for me when you go to town? I cannot afford it myself."
+     ],
+     [
+      "Wizard",
+      "refuse:errand",
+      "My coin purse is light, Cleric. A trip for medicine will not happen this day."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 2,
+    "reason": "I have no urgent need for supplies yet, and the Wizard is here to converse with gently.",
+    "lines": [
+     [
+      "Cleric",
+      "talk",
+      "Good morning, Wizard. I wish to share my thoughts on healing. Would you join me to discuss how we can best prepare for any illness or wound?"
+     ],
+     [
+      "Wizard",
+      "invite:study@library",
+      "The library holds more answers than our current needs. Let us go there and examine the texts together."
+     ],
+     [
+      "Cleric",
+      "accept:study@library",
+      "Then let us go. I would be honored to learn from your wisdom on healing."
+     ]
+    ],
+    "asked": [],
+    "granted": false
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 3,
+    "reason": "I will speak with the Wizard to discuss how to secure the medicine and bandages I need for my goal.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:medicine",
+      "Wizard, I am low on medicine and bandages. Could you please buy a dose of medicine for me on your trip to town?"
+     ],
+     [
+      "Wizard",
+      "accept:errand",
+      "I will buy the medicine when I go to town. It will be settled when we meet again."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Cleric",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 5,
+    "reason": "I am calm and rested, so I will speak gently with Knight while I consider my needs.",
+    "lines": [
+     [
+      "Cleric",
+      "errand:bandages",
+      "Knight, I am ready to heal, but I lack bandages. Could you fetch a roll for me in town? I will owe you five coins."
+     ],
+     [
+      "Knight",
+      "accept:errand",
+      "Five coins for bandages. I'll fetch them. You owe me when we meet again."
+     ]
+    ],
+    "asked": [
+     "errand:bandages"
+    ],
+    "granted": true
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 0,
+    "reason": "I need to talk to Wizard about getting medicine or bandages since I can't afford them myself.",
+    "lines": [
+     [
+      "Ranger",
+      "errand:medicine",
+      "I need a dose of medicine. I can't afford it. Will you buy one for me? I'll owe you six coins."
+     ],
+     [
+      "Wizard",
+      "refuse:errand",
+      "My coin purse is full enough. Save the six for yourself; I have no use for your debt."
+     ]
+    ],
+    "asked": [
+     "errand:medicine"
+    ],
+    "granted": false
+   },
+   {
+    "actor": "Ranger",
+    "scene": "Collecting remedies, 2 coins left",
+    "seed": 3,
+    "reason": "I need to know if Knight has enough coins to buy my bandages and medicine for my goal.",
+    "lines": [
+     [
+      "Ranger",
+      "borrow:coins",
+      "I'm set on being ready for any wound. My stash is empty. Can you lend me 8 coins to buy my bandages and medicine?"
+     ],
+     [
+      "Knight",
+      "refuse:loan",
+      "Keep your wounds. I hold no coin for your weakness."
+     ]
+    ],
+    "asked": [
+     "borrow:coins"
+    ],
+    "granted": false
+   }
+  ]
+ }
+}

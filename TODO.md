@@ -12,8 +12,7 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 
 ## Behavior
 
-- [ ] **Why so much rest?** — After boredom and pastimes Qwen studies and trains less, but the four rest 21 hours a day together instead of 14. Look at the reasons they give for resting and whether the notes about tiredness or boredom lead there.
-- [ ] **A talk about a need leads nowhere** — Qwen asks for an errand in 9 of 120 staged chances and talks in 51, mostly hoping for help or supplies ([errands in the guide](docs/guide.md#why-errands-are-hardly-asked-for)). A talk should be able to end in a request, such as an errand, care or a loan, with the model deciding on both sides. Without a model nobody ever asks, in 64 games of three days, so the scores in `simulation/favors.py` need a look as well.
+- [ ] **Why so much rest?** — After boredom and pastimes Qwen studies and trains less, but the four rest 21 hours a day together instead of 14. In older runs they rested in 37% of the choices that showed "too tired or hurt until you rest" and in 24% of the others, and mostly between 16:00 and 20:00. `lab/resting.py` replays the same moments without that hint, and with what a break is really worth.
 
 ## Feelings that beat good sense
 
