@@ -364,6 +364,19 @@ def muster(model, db, actor, coming, missing, *, base, token=None, seed=7):
               "choice: the ID of what you pick.\n"
               "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.")
     options = {quests.GO: "set out with them", quests.STAY: "stay behind. They know that you had agreed to come"}
+    return party_choice(model, actor, system, options, base, token, seed)
+
+
+def moment(model, db, actor, scene, choices, options, *, base, token=None, seed=7):
+    _, opening = notes(db, actor)
+    said = " ".join(f"{n} {quests.action(c)}." for n, c in choices.items())
+    system = (opening + f"Halfway through the quest: {scene.replace(actor, 'you')} {said}".rstrip() + "\nDecide what you do.\n"
+              "choice: the ID of what you pick.\n"
+              "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.")
+    return party_choice(model, actor, system, options, base, token, seed)
+
+
+def party_choice(model, actor, system, options, base, token, seed):
     order = sorted(options, key=lambda k: hashlib.sha256(f"{seed}:{actor}:{k}".encode()).digest())
     schema = dict(type="object", additionalProperties=False, required=["choice", "thought"], properties=dict(
         choice=dict(type="string", enum=order), thought=dict(type="string", maxLength=220)))
@@ -451,6 +464,9 @@ class Mind:
 
     def intend(self, db, actor, keys):
         return self.ask(intend, db, actor, ":plan", keys)
+
+    def moment(self, db, actor, scene, choices, options):
+        return self.ask(moment, db, actor, ":moment", scene, choices, options)
 
     def muster(self, db, actor, coming, missing):
         return self.ask(muster, db, actor, ":muster"+str(len(coming)), coming, missing)

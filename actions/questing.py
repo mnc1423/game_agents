@@ -33,6 +33,13 @@ QUESTS = {"road": Quest("patrol the old road", "old road", 30, 0, "duty"),
           "mine": Quest("drive the wolves out of the old mine", "old mine", 100, 2, "pride")}
 
 
+MOMENTS = {
+    "road": ("Half the bridge over the river has collapsed.", "A trader lies hurt beside an overturned cart on the old road."),
+    "ruins": ("A child calls for help from behind a cracked wall.", "The floor of the hall gives way under {name}."),
+    "mine": ("A second pack of wolves comes out of a side tunnel.", "A rockfall cuts {name} off from the others in the mine."),
+}
+
+
 def blocked(a):
     """Why someone cannot set out."""
     if a.get("illness", 0) >= sickness.WEAK:

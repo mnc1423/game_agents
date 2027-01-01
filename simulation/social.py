@@ -321,6 +321,22 @@ def decide(view, other, choices, count, roll, reason):
     return choice, why.get(verb, "I want to help.")
 
 
+def moment(db, actor, options):
+    from .happenings import roll
+    view = prospect(db, actor)
+    a = view.attributes
+    risk = a["fear"] + 100-a["health"]
+    scores = {"press": (.5*a["courage"] + .5*a["duty"] - .4*risk, "I want to finish this."),
+              "careful": (12 + .6*a["caution"] + .25*risk, "I could get hurt here."),
+              "back": (10 + risk + .4*a["caution"] - .3*a["duty"], "I want to get home alive.")}
+    for choice in options:
+        if choice.startswith("protect@"):
+            other = choice[8:]
+            scores[choice] = (19 + .5*a["duty"] + .4*regard(view.relationships[other]) - .3*risk, f"I want {other} to get home safe.")
+    pick = max(options, key=lambda c: scores[c][0] + roll(db, "moment", view.minute, actor, c)%26)
+    return dict(choice=pick, thought=scores[pick][1])
+
+
 def muster(db, actor, coming, group):
     """Whether someone sets out with the party, without a model."""
     seed, = db.execute("SELECT value FROM meta WHERE key='seed'").fetchone()

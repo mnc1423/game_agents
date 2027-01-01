@@ -4,7 +4,7 @@ import json
 
 import world
 from actions import food, lost, money, strain, weather
-from actions.questing import EXTRA, DANGER, KIND, LEAST, LEAVES, MINUTES, MOST, MOVE, NOTICE, OPEN, INN, QUESTS, blocked, odds
+from actions.questing import EXTRA, DANGER, KIND, LEAST, LEAVES, MINUTES, MOMENTS, MOST, MOVE, NOTICE, OPEN, INN, QUESTS, blocked, odds
 from motivation.utility import regard
 from . import fear
 from .events import Event, Observation
@@ -187,6 +187,7 @@ def muster(db, minute, mind=None):
     from . import attack, favors, social
     from .consequences import current, finish
     from .perception import move, perspective
+    from .happenings import queue
     group, quest = party(db), get(db)
     if not group or group["leaves"] != minute:
         return
@@ -198,7 +199,6 @@ def muster(db, minute, mind=None):
             return disband(db, minute, why)
         put(db, group | dict(leaves=later), "party")
         note(db, minute, f"The party waits another day, because {why}")
-        from .happenings import queue
         return queue(db, "muster", later)
     kept_back = {n: why for n in group["members"] if (why := unable(db, n))}
     coming, stayed = [n for n in group["members"] if n not in kept_back], {}
@@ -234,49 +234,127 @@ def muster(db, minute, mind=None):
         from .clock import Clock
         Clock(db).queue.schedule(event)
     put(db, group | dict(members={n: group["members"][n] for n in coming}), "party")
+    queue(db, "moment", minute + MINUTES//2)
     put(db, quest | dict(phase="out"))
     note(db, minute, f"{names(coming)} set out to {QUESTS[quest['kind']].aim}" + (f". Not with them: {missing}" if missing else ""))
+
+
+# --- Halfway ---
+
+def options(actor, members):
+    return {"press": "press on. Success is more likely and you risk a worse wound",
+            "careful": "go carefully. You risk less injury and success is a little less likely",
+            **{"protect@"+n: f"protect {n}. You take part of any wound {n} would suffer if they go on" for n in members if n != actor},
+            "back": f"turn back. You get home safely without pay. At least {LEAST} people must stay for the quest to continue"}
+
+
+def action(choice):
+    verb, _, other = choice.partition("@")
+    return "chose to protect "+other if other else dict(press="pressed on", careful="went carefully", back="turned back")[verb]
+
+
+def moment(db, minute, mind=None):
+    from . import social
+    from .happenings import roll
+    from .perception import save
+    group = party(db)
+    if get(db).get("phase") != "out" or "moment" in group or minute != group["leaves"] + MINUTES//2:
+        return
+    scenes = MOMENTS[group["kind"]]
+    order = sorted(group["members"], key=lambda n: roll(db, "order", minute, n))
+    scene = scenes[roll(db, "moment", minute) % len(scenes)].format(name=order[0])
+    note(db, minute, scene)
+    choices = {}
+    ask = getattr(mind, "moment", None)
+    for name in order:
+        offered = options(name, order)
+        pick = ask(db, name, scene, choices.copy(), offered) if ask else None
+        if not pick or pick.get("choice") not in offered or not pick.get("thought"):
+            pick = social.moment(db, name, offered)
+        choices[name] = pick["choice"]
+        note(db, minute, f"{name} {action(choices[name])} · {pick['thought']}", name)
+    put(db, group | dict(moment=scene, choices=choices), "party")
+    back = [n for n in order if choices[n] == "back"]
+    for name in order:
+        if name in back:
+            continue
+        for other in back:
+            save(db, name, Observation(f"back:{minute}:{other}", minute, "self", "turned", other, name,
+                                       QUESTS[group["kind"]].place, f"{other} turned back halfway through the quest. {scene.rstrip('.')}"))
+    if len(order)-len(back) < LEAST:
+        note(db, minute, "Too few people remained. The party headed home without pay.")
+
+
+def wounds(db, state, members, hurt, choices):
+    from .happenings import roll
+    changes = {"press": 5, "careful": -6}
+    wounds = {n: max(0, hurt - roll(db, "wound", state["id"], n) % 8 + changes.get(choices.get(n), 0)) for n in members}
+    result = wounds.copy()
+    # Split the original wounds, even when two people protect each other.
+    for target in members:
+        guards = [n for n in members if choices.get(n) == "protect@"+target]
+        part = wounds[target] // (1 + len(guards))
+        for name in guards:
+            result[target] -= part
+            result[name] += part
+    return result
 
 
 # --- What comes of it ---
 
 def resolve(db, minute):
     """Decide the outcome once, for everyone who went."""
+    from . import attack
     from .happenings import roll
     from .helping import profile
     from .perception import save
     group, state = party(db), get(db)
     if state.get("phase") != "out":
         return
-    quest, members = QUESTS[state["kind"]], list(group["members"])
+    quest, choices = QUESTS[state["kind"]], group.get("choices", {})
+    members = [n for n in group["members"] if choices.get(n) != "back"]
+    for name in group["members"]:
+        if key := offer(db, name, minute):
+            gone(db, name, key, minute)
+    put(db, None)
+    put(db, None, "party")
+    if len(members) < LEAST:
+        return
     chance = odds([profile(db, n) for n in members], quest)
+    if choices and 0 < chance < 100:
+        bonus = sum({"press": 6, "careful": -4}.get(choices[n], 0) for n in members)
+        chance = max(1, min(99, chance + bonus))
     won = roll(db, "outcome", state["id"], minute) % 100 < chance
     kind = "success" if won else "failure"
     hurt = quest.danger*6 if won else 10 + quest.danger*8
+    damage = wounds(db, state, members, hurt, choices)
     graph = world.load(db)
     for name in members:
         node, others = graph.nodes[name], [n for n in members if n != name]
         world.apply(graph, dict(actor=name, target=others[0], kind=kind))
         for other in others[1:]:
             graph[name][other]["trust"] = min(100, graph[name][other]["trust"] + 5*won)
-        # Not everyone is hurt equally.
-        wound = max(0, hurt - roll(db, "wound", state["id"], name) % 8)
+        wound = damage[name]
         before = node["health"]
         node["health"], node["pain"] = max(5, node["health"]-wound), min(100, node["pain"]+wound)
-        node["coins"] += share(group, name) * won
+        node["coins"] += share(group, name, members) * won
         db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(node), name))
         fear.frighten(db, name, before, minute, quest.place, f"on a quest to {quest.aim}")
         for other in others:
             db.execute("UPDATE relations SET bond=? WHERE source=? AND target=?", (json.dumps(graph[name][other]), name, other))
             save(db, name, Observation(f"{key_of(state)}:{other}", minute, "self", kind, name, other, quest.place,
                                        f"{name} and {other} {'managed' if won else 'failed'} to {quest.aim}"))
-    paid = ", ".join(f"{n} {share(group, n)}" for n in members)
+    paid = ", ".join(f"{n} {share(group, n, members)}" for n in members)
     note(db, minute, f"{names(members)} {'managed' if won else 'failed'} to {quest.aim}" + (f" · coins: {paid}" if won else " · no pay"))
-    put(db, None)
-    put(db, None, "party")
     for name in members:
-        if key := offer(db, name, minute):
-            gone(db, name, key, minute)
+        _, _, target = choices.get(name, "").partition("@")
+        if target in members:
+            for observer in (target, name):
+                save(db, observer, Observation(f"guard:{minute}:{name}", minute, "self", "protected", target, name, quest.place,
+                                               f"{name} protected {target} on the quest"))
+            attack.closer(db, target, name, 15)
+            attack.change(db, target, gratitude=25)
+            note(db, minute, f"{name} protected {target} on the quest.", name, target)
 
 
 def expire(db, minute):
@@ -324,7 +402,12 @@ def described(db, actor, minute):
     if group and actor in group["members"]:
         quest = QUESTS[group["kind"]]
         if get(db).get("phase") == "out":
-            return [f"You are out with {names(n for n in group['members'] if n != actor)} to {quest.aim}."]
+            text = f"You are out with {names(n for n in group['members'] if n != actor)} to {quest.aim}."
+            if "moment" in group:
+                text += f" {group['moment']} You {action(group['choices'][actor])}."
+                if returning(group, actor):
+                    text += " You are on your way home."
+            return [text]
         with_whom = names(n for n in group["members"] if n != actor and (actor == group["leader"] or n == group["leader"]))
         return [f"You agreed to set out {leaving(group, minute)} with {with_whom} to {quest.aim}. {facts(quest)} Anyone asleep or too weak for the way cannot come then."]
     if not key:
@@ -396,6 +479,11 @@ def card(db, actor, minute):
     return f"Sets out {leaving(group, minute)} with {names(n for n in group['members'] if n != actor)} to {QUESTS[group['kind']].aim}"
 
 
+def returning(group, actor):
+    choices = group["choices"]
+    return choices[actor] == "back" or sum(c != "back" for c in choices.values()) < LEAST
+
+
 def overview(db, minute):
     """For the page: the quest, wherever it stands."""
     state, group = get(db), party(db)
@@ -405,6 +493,8 @@ def overview(db, minute):
     text = (f"{names(group['members'])} are out to {quest.aim}." if state["phase"] == "out" else
             f"The inn has a quest for {money.count(quest.pay)}: {quest.aim}. Danger: {DANGER[quest.danger]}."
             + (f" {names(group['members'])} set out {leaving(group, minute)}." if group else ""))
+    if "moment" in group:
+        text += " " + group["moment"] + " " + " ".join(f"{n} {action(c)}." for n, c in group["choices"].items())
     return dict(kind=state["kind"], phase=state["phase"], place=quest.place, text=text)
 
 

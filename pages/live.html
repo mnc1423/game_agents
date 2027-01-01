@@ -43,7 +43,7 @@ function show(d) {
   const top = byId('now')
   top.replaceChildren()
   add(top,'h2',d.actor+(d.thinking ? ' is thinking…' : ' chose: '+short(d,d.choice)))
-  add(top,'small',time(d.minute)+' · '+({decide:'What to do next',aim:'What to work toward',intend:'What to plan for today',muster:'Whether to set out',turn:'What to say in a talk'}[d.kind]))
+  add(top,'small',time(d.minute)+' · '+({decide:'What to do next',aim:'What to work toward',intend:'What to plan for today',muster:'Whether to set out',moment:'What to do halfway through the quest',turn:'What to say in a talk'}[d.kind]))
   if (!d.thinking) {
     add(top,'p','Its reason: '+(d.thought || 'none given'))
     if (d.say) add(top,'p','Said: “'+d.say+'”')

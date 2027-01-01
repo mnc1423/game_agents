@@ -83,6 +83,7 @@ KINDS = {
     "missed": (15, 0, "{a} and {b} never went to the festival they had agreed on", None),
     "quest": (60, 0, "{fact}", None),
     "questgone": (60, 0, "{fact}", None),
+    "turned": (60, 0, "{fact}", None),
     "pulled": (35, -1, "{a} stayed behind after agreeing to go on a quest with {b}", (None, "{person} keeps backing out at the last moment")),
     "leftbehind": (45, -1, "{a} left for a quest without {b}, who had agreed to come", (None, "{person} keeps leaving you behind")),
     "letter": (70, 0, "{fact}", None),
@@ -235,6 +236,8 @@ def memory_text(actor, e):
     if b == "you" and e.kind in ("success", "failure", "help", "together", "talked", "train", "study", "rest", "eat", "gather", "work", "dine", "buy food", "buy bandages", "buy medicine", "buy potion", "search", "pact", "keep watch", "fought", "prepare defenses", "meet traveler", "repair bridge", "letdown", "attend festival", "missed", "fish", "swim", "play dice", "make music"):
         a, b = b, a
     importance, _, phrase, _ = KINDS[e.kind]
+    if e.kind == "protected" and e.fact.endswith("on the quest"):
+        phrase = "{b} protected {a} on the quest"
     prefix = ""
     if importance >= FAINT and e.strength < FAINT:
         prefix = "You vaguely remember that "

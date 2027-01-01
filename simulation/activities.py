@@ -541,6 +541,9 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                 return tuple(finished)
             if due[0].kind == "react":
                 react(db, due[0], mind)
+            elif due[0].kind == "moment":
+                db.execute("UPDATE events SET done=1 WHERE event_id=?", (due[0].event_id,))
+                quests.moment(db, due[0].minute, mind)
             elif due[0].kind == "muster":
                 db.execute("UPDATE events SET done=1 WHERE event_id=?", (due[0].event_id,))
                 quests.muster(db, due[0].minute, mind)
