@@ -420,6 +420,31 @@ On the newer days the four rest 21 hours a day together. A possible cause was th
 
 The phrase has since been removed from the game, so running this again compares the first two with the same words.
 
+### What a memory changes
+
+`lab/pasts.py` puts everyone into six situations, each with a few different memories from the day before. State, feelings and choices stay the same. One memory is about a dragon and has nothing to do with it, to see how much any extra line changes. Each case is decided 48 times.
+
+```bash
+.venv/bin/python -m lab.pasts MODEL_ID
+```
+
+The rule, fixed beforehand: a memory counts if an answer becomes at least 25 points out of 100 more or less frequent. The dragon moved answers by 2 to 10 points. Two of the 19 others counted:
+
+| Situation | Memory | Change |
+|---|---|---|
+| Hungry without coins | They lent me coins | Asks that person for help: 12 to 25 of 48 |
+| Badly hurt | They refused to help | Goes to talk with that person: 10 to 25 of 48 |
+
+Below the rule, and worth another test:
+
+- **A memory draws them to the person it is about, good or bad.** Over the three situations where they need help, 40% turned to that companion without a memory, 59% with a good one and 57% with a bad one.
+- **Good or bad decides what they do there.** After a loan they ask that person for coins again. After a refusal they mostly go to talk about it: "I must address the Knight's refusal before seeking help for my wounds."
+- **A bad visit does not put them off the healer.** They used the healer in 1 of 48 tries without a memory, 4 with the dragon, 9 after a visit that helped and 9 after one that made it worse. Being reminded of it seems to matter more than how it went.
+- **With a yes or no, a memory changes little.** A loan was granted 16 times without a memory, 23 after being paid back and 12 after not being paid back. Whoever was refused help helped that person just as often (41 of 48 instead of 42).
+- **On a dangerous quest it changed nothing,** whether they had won, failed or been let down together.
+
+For decisions at work this means that a note about a bad experience with a supplier can bring that supplier to mind more often instead of ruling them out.
+
 ### Decisions at work
 
 The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:
