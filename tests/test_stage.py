@@ -165,6 +165,18 @@ const CASES={
   start();showState(ctx,state({Knight:{activity:{kind:'work'}}}));clock+=45;paintStage(clock);const calm=campers.knight.pace
   return {moved:Object.values(far).filter(f=>f>8).length,farthest:Math.max(...Object.values(far)),off:off.size,near,pace,calm}
  },
+ rolls(){
+  // Fighters roll through all six drawings on the floor, never away from the viewer, and not while badly hurt.
+  const own=cutOut,steps={},ways=new Set(),run=(health,turns)=>{
+   const fights={...state(Object.fromEntries(['Wizard','Knight','Cleric','Ranger'].map(n=>[n,{health,activity:{kind:'defend'}}]))),attack:'raid',foe:'wolves'}
+   campers={};painter=null;changeStage('camp',fights);showState(ctx,fights)
+   for(let i=0;i<turns;i++){clock+=40;paintStage(clock);PARTY.forEach(n=>{if(campers[n].rolls&&campers[n].walks)ways.add(campers[n].row)})}
+  }
+  try{cutOut=(part,row,column,...rest)=>{if(part.endsWith('-roll'))(steps[part.slice(0,-5)]??=new Set()).add(column);return own(part,row,column,...rest)}
+   run(WEAK,900);const hurt=Object.keys(steps).length;run(90,2500)
+   return {hurt,who:Object.keys(steps).sort(),drawings:Math.min(...Object.values(steps).map(s=>s.size)),away:[3,4,5].filter(w=>ways.has(w)).length}
+  }finally{cutOut=own;start();showState(ctx,state());clock+=45;paintStage(clock)}
+ },
  raid(){
   // They run in from the path, spread out, and turn to whoever is nearest. Later they are gone.
   start();const calm=foes.length;showState(ctx,{...state(),attack:'raid',foe:'wolves'})
@@ -390,6 +402,9 @@ class Stage(unittest.TestCase):
         self.assertEqual(found["off"], 0)
         self.assertGreater(found["near"], 6)
         self.assertLess(found["pace"], found["calm"])
+
+    def test_fighters_roll_unless_badly_hurt(self):
+        self.assertEqual(self.result("rolls"), {"hurt": 0, "who": ["cleric", "knight", "ranger", "wizard"], "drawings": 6, "away": 0})
 
     def test_attackers_run_in_and_spread_out(self):
         found = self.result("raid")

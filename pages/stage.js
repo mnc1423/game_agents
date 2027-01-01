@@ -90,7 +90,7 @@ function poseFor(doing,row,bite,seated=true){
  // Whoever sits on a log looks at what everyone faces: into the fire, or at the training.
  return back&&seated?'sit away':EATING.includes(doing)&&bite?'eat':'sit'
 }
-for(const name of [...TURNING,...Object.values(FOES)])for(const kind of TURNING.includes(name)?['-turns','-poses','-lounge','-fight','-bed','-moves']:['-turns','-fight']){
+for(const name of [...TURNING,...Object.values(FOES)])for(const kind of TURNING.includes(name)?['-turns','-poses','-lounge','-fight','-bed','-moves','-roll']:['-turns','-fight']){
  const image=new Image();image.onload=()=>{STAGE_ART[name+kind]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+kind+'.png'
 }
 const stageArt=part=>STAGE_ART[stageName+part]
@@ -270,15 +270,17 @@ function along(one,now){
  if(one.left==null){one.left=now;one.pace=runs(one)?10:22}
  one.from??=one.at
  const [a,b]=[one.from,one.way[0]],[ax,ay]=onStage(a),[bx,by]=onStage(b)
- const t=still.matches?1:(now-one.left)/Math.max(1,Math.hypot(bx-ax,2*(by-ay))*one.pace)
+ const t=still.matches?1:(now-one.left)/(one.rolls?ROLL:Math.max(1,Math.hypot(bx-ax,2*(by-ay))*one.pace))
+ one.part=t
  if(Math.abs(bx-ax)>1)one.flip=bx<ax
  if(bx!==ax||by!==ay)one.row=facing(a,b)
  if(t<1){one.at=[0,1,2].map(i=>(a[i]||0)+((b[i]||0)-(a[i]||0))*t);return true}
- one.at=b;one.way.shift();one.from=null;one.left=null
+ one.at=b;one.way.shift();one.from=null;one.left=null;one.rolls=false
  return along(one,now)
 }
 // Nobody walks through anybody. ROOM: how near two may pass, in the measure of the ground. Whoever gives way stops a little earlier.
-const ROOM=6.5,DASH=11,apart=([a,b],[c,d])=>Math.hypot(a-c,b-d)
+// ROLL: how long a dodge roll takes.
+const ROOM=6.5,DASH=11,ROLL=600,apart=([a,b],[c,d])=>Math.hypot(a-c,b-d)
 // Everyone else who is on the floor. Whoever stands right at the goal, such as a friend to hide behind, is not in the way.
 const others=(one,goal,now)=>Object.values(campers).filter(o=>o!==one&&!(o.wait>now)&&!(o.gone&&!o.walks)&&!(o.at[2]>0)&&apart(o.at,goal)>=ROOM)
 // Take the next step, or wait for someone who crosses, or find a way around someone who stands there. Returns whether they are still on their way.
@@ -293,7 +295,7 @@ function step(one,now){
  one.stuck??=now
  // Better to brush past each other than to stand there forever.
  if(now-one.stuck>2500){one.stuck=null;one.squeezes=now+1500}
- else if((!meets.walks||meets.halts)&&!(one.turned>now-400))Object.assign(one,{turned:now,way:[...route(one.at,goal,one),...stairs<0?[]:one.way.slice(stairs+1)],from:null,left:null})
+ else if((!meets.walks||meets.halts)&&!(one.turned>now-400))Object.assign(one,{turned:now,way:[...route(one.at,goal,one),...stairs<0?[]:one.way.slice(stairs+1)],from:null,left:null,rolls:false})
  return true
 }
 // Where a speech bubble touches nobody else: right or left above the head, or else further out.
@@ -330,7 +332,7 @@ function paintCamper(ctx,name,one,now){
  if(STAGE_ART[name+'-turns']){
   const row=walks?one.row??0:sits||asleep?(flip?7:1):facing(one.at,look)
   const column=walks?Math.floor(time/(one.pace<22?TURN.step*.6:TURN.step))%8:sits?TURN.sit:asleep||pose==='-rest'?TURN.blink:strikes?0:TURN.stand[row]
-  image=cutOut(name+'-turns',row,column)
+  image=walks&&one.rolls?cutOut(name+'-roll',0,Math.min(5,Math.floor(one.part*6)),row>4):cutOut(name+'-turns',row,column)
   const way=facing(one.at,look)
   drawn=walks||stageName==='guestroom'||one.stands?null:poseFor(doing,way,!still.matches&&time%2600>1500,!!one.seat)
   if(drawn?.startsWith('fight')){const at=still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length];hit=at===4||at===5;if(STAGE_ART[name+'-fight'])image=cutOut(name+'-fight',drawn==='fight'?0:1,at,way>4)
@@ -681,7 +683,7 @@ function stroll(name,one,now){
  else{one.away=true;one.look=goal.slice(2);one.way=route(one.at,goal.slice(0,2),one)}
  one.from=one.left=null
 }
-// Whoever fights does not stand still: between two strokes they dash to one side of their post, and later back.
+// Whoever fights does not stand still: between two strokes they dash or roll to one side of their post, and later back.
 function sidestep(name,one,now){
  if(still.matches||one.walks||one.leaves||!view.foes||stageName!=='camp'||one.kind!=='defend'||!floor||Object.values(campers).some(o=>o.key?.startsWith('behind '+name))){if(!view.foes)one.post=null;return}
  if(one.post?.key!==one.key)one.post={key:one.key,at:one.at,next:now+1500+Math.random()*3000}
@@ -692,7 +694,8 @@ function sidestep(name,one,now){
  const [x,y]=one.post.at,[a,b]=RAIDED[0],far=Math.hypot(x-a,y-b)||1,side=Math.random()<.5?-1:1
  const open=([i,j])=>[.25,.5,.75,1].every(t=>floor.free(one.at[0]+(i-one.at[0])*t,one.at[1]+(j-one.at[1])*t))&&[...Object.values(campers).filter(o=>o!==one).map(o=>o.way.at(-1)||o.at),...foes.map(f=>f.to)].every(p=>apart(p,[i,j])>ROOM+2)
  const aside=[side,-side].map(s=>[x-(y-b)/far*DASH*s,y+(x-a)/far*DASH*s]),goal=(apart(one.at,one.post.at)>1?[one.post.at]:aside).find(open)
- if(goal)Object.assign(one,{way:[goal],from:null,left:null})
+ // A roll is drawn from the front only, and whoever is badly hurt does not roll.
+ if(goal)Object.assign(one,{way:[goal],from:null,left:null,rolls:!!STAGE_ART[name+'-roll']&&one.person.health>WEAK&&![3,4,5].includes(facing(one.at,goal))})
 }
 // Down from upstairs if they are there, over the floor, and up again if the spot is there.
 function wayTo(one,spot){

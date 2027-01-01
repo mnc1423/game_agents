@@ -9,7 +9,8 @@ sitting, ready and acting seen from behind, then caring, gathering and working. 
 art/characters/<name>-fight.png from fight_front.png and fight_back.png, eight steps each. With `bed`
 it makes art/characters/<name>-bed.png from bed.png and between.png: twelve steps of going to sleep, after `poses`.
 With `moves` it makes art/characters/<name>-moves.png from moves.png and falls.png: drinking, cheering, collapsing and second
-steps, after `poses` and the walk. Needs Pillow and NumPy. The pictures are not in the repository.
+steps, after `poses` and the walk. With `roll` it makes art/characters/<name>-roll.png from roll.png: six steps of a dodge
+roll. Needs Pillow and NumPy. The pictures are not in the repository.
 """
 from pathlib import Path
 import sys
@@ -295,6 +296,19 @@ def moves(name):
     return finish(sheet)
 
 
+def roll(name):
+    """Six steps of a dodge roll to the lower right: crouching, diving, a ball, upside down, one knee down, rising."""
+    path = ROOT / "nb3" / name / "raw" / "roll.png"
+    whole = next(steps(path, Image.open(path).width / 160, grid=(1, 1)))
+    sheet = np.zeros((TALL, WIDE * 6, 4), np.uint8)
+    for n in range(6):
+        row, column = divmod(n, 3)
+        drawn = clean(np.pad(whole[row * 60:row * 60 + 60, PARTS[column]:PARTS[column + 1]], ((3, 3), (3, 3), (0, 0))), reds=True)
+        dots = np.argwhere(drawn[..., 3])
+        sheet[:, n * WIDE:n * WIDE + WIDE] = put(drawn, dots, FOOT - dots[:, 0].max(), WIDE // 2 - round(dots[:, 1].mean()))
+    return finish(sheet)
+
+
 def put(drawn, dots, down, right):
     """An empty cell with a drawing in it, moved by so many dots."""
     cell = np.zeros((TALL, WIDE, 4), int)
@@ -393,9 +407,9 @@ def build(name):
 
 
 if __name__ == "__main__":
-    kind, make, names = {"poses": ("poses", poses, POSES), "lounge": ("lounge", lounge, POSES), "bed": ("bed", bed, POSES), "moves": ("moves", moves, POSES), "fight": ("fight", fight, HEROES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
+    kind, make, names = {"poses": ("poses", poses, POSES), "lounge": ("lounge", lounge, POSES), "bed": ("bed", bed, POSES), "moves": ("moves", moves, POSES), "roll": ("roll", roll, POSES), "fight": ("fight", fight, HEROES)}.get(sys.argv[1], ("turns", build, HEROES)) if sys.argv[1:] else (None, None, ())
     if sys.argv[-1] not in names:
-        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses|lounge|bed|moves " + "|".join(POSES) + "\n       python art/turns.py fight " + "|".join(HEROES))
+        sys.exit("Usage: python art/turns.py " + "|".join(HEROES) + "\n       python art/turns.py poses|lounge|bed|moves|roll " + "|".join(POSES) + "\n       python art/turns.py fight " + "|".join(HEROES))
     target = ROOT / "characters" / f"{sys.argv[-1]}-{kind}.png"
     make(sys.argv[-1]).save(target, optimize=True)
     print(target)
