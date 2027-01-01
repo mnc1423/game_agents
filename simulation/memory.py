@@ -14,6 +14,9 @@ KINDS = {
     "help": (30, 1, "{a} and {b} helped villagers", "You often help villagers with {person}"),
     "avoided": (25, -1, "{a} walked out to avoid {b}", ("{person} keeps walking out on you", "You keep walking out on {person}")),
     "aided": (30, 1, "{b} looked after {a}", ("You often look after {person}", "{person} often looks after you")),
+    "escorted": (45, 1, "{b} took {a} to the healer", ("You often take {person} to the healer", "{person} often takes you to the healer")),
+    "called": (45, 1, "{b} fetched the healer for {a}", ("You often fetch the healer for {person}", "{person} often fetches the healer for you")),
+    "healed": (60, 0, "{fact}", None),
     "denied": (25, -1, "{b} turned down a request for help from {a}", ("You keep refusing to help {person}", "{person} keeps refusing to help you")),
     "unaided": (25, 0, "{b} did not want help from {a}", ("You keep turning down {person}'s help", "{person} keeps turning down your help")),
     "talked": (15, 1, "{a} talked with {b}", None),
@@ -111,7 +114,7 @@ FORGOTTEN = 5
 FAINT = 20
 DAY = 1440
 # Told from one side: who did it matters.
-ONE_SIDED = ("pulled", "leftbehind", "betrayed", "struck", "shouted", "pressed", "rescued", "avoided", "refused", "aided", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "clung", "deserted", "quit", "gift", "leftout", "stoodup",
+ONE_SIDED = ("pulled", "leftbehind", "betrayed", "struck", "shouted", "pressed", "rescued", "avoided", "refused", "aided", "escorted", "called", "unaided", "denied", "broke", "took", "brought", "accused", "confessed", "protected", "clung", "deserted", "quit", "gift", "leftout", "stoodup",
              "errand", "forgot", "lent", "gave", "repaid", "unpaid", "forgave")
 
 
@@ -201,7 +204,7 @@ def warmth(db, actor, minute):
         # Neither an apology nor a refused request counts as a friendly chat.
         if e.kind == "apology" or (e.kind == "talked" and (person, e.age) in neutral_chats):
             continue
-        if e.kind in ("betrayed", "struck", "shouted", "rescued", "refused", "aided", "denied", "accused", "protected", "gift",
+        if e.kind in ("betrayed", "struck", "shouted", "rescued", "refused", "aided", "escorted", "called", "denied", "accused", "protected", "gift",
                       "errand", "forgot", "lent", "gave", "repaid", "forgave") and actor != e.subject:
             continue
         if e.kind in ("pulled", "leftbehind", "avoided", "respected", "pressed", "broke", "took", "brought", "confessed", "deserted", "quit", "stoodup", "unpaid") and actor != e.other:

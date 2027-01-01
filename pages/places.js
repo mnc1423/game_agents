@@ -54,4 +54,4 @@ const STAGES={
   spots:{any:[[78,88],[95,88],[110,65],[65,110]],rest:[[74,101.5,4],[82,101.5,4],[90,101.5,4],[110,88]]},looks:{rest:[[74,40],[82,40],[90,40],[66,60]]}},
 }
 // Activities that share a spot.
-const SPOT_OF={forage:'gather','meet traveler':'meet','buy food':'food',buy:'food',feed:'food','buy medicine':'cures','buy bandages':'cures','buy potion':'cures'}
+const SPOT_OF={forage:'gather','meet traveler':'meet','buy food':'food',buy:'food',feed:'food','buy medicine':'cures','buy bandages':'cures','buy potion':'cures','see healer':'cures',bring:'cures',brought:'cures',fetch:'cures'}

@@ -626,7 +626,7 @@ def helping(character, other, bond, condition, before):
     aids = helpable(db, character).get(other, [])
     fine.close()
     db.close()
-    words = dict(tend="treat their wounds", feed="cook for them")
+    words = dict(bring="take them to the healer", fetch="fetch the healer", tend="treat their wounds", feed="cook for them")
     why = "they look fine" if condition == "Fine" else {
         HELPED[0]: "it shows", HELPED[1]: "they were just helped", HELPED[2]: "they turned help down"}[before]
     return {"Can offer to": " or ".join(words[aid] for aid in aids) or "nothing", "Why": why}

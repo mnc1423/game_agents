@@ -2,8 +2,8 @@
 import json
 
 from actions import celebrating, lost, money, questing, searching, visiting, weather
-from . import absence, apologies, celebrations, distance, favors, invitations, quests, shortage, theft
-from actions.helping import AIDS
+from . import absence, apologies, celebrations, distance, favors, healing, invitations, quests, shortage, theft
+from actions.helping import AIDS, HEALER
 from .consequences import feasible
 from .helping import helpable, occupied, requests, seekable
 from .knowledge import can_defer, can_search, drop, mentioned, news, open_promises, promise, share, untold
@@ -107,6 +107,8 @@ def answers(db, speaker, listener, asked, possible, minute):
     if asked == "pact":
         return ["accept:pact", *choices]
     if asked == "ask:buy" and perspective(db, speaker).attributes["coins"] < money.PRICE:
+        return choices
+    if asked.partition(":")[2] in HEALER and healing.obstacle(db, listener, speaker, minute):
         return choices
     if asked.startswith("ask:"):
         return ["accept:"+asked, *choices]

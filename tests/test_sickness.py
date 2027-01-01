@@ -88,7 +88,7 @@ class Sickness(unittest.TestCase):
         self.assertNotIn("sick", json.dumps(context(self.db, "Wizard")))
         self.change("Knight", location="camp")
         self.assertIn("Knight is here with you, and looks very sick.", context(self.db, "Wizard")["Situation"])
-        self.assertEqual(helpable(self.db, "Wizard"), {"Knight": ["nurse"]})
+        self.assertEqual(helpable(self.db, "Wizard"), {"Knight": ["nurse", "bring", "fetch"]})
         self.change("Knight", illness=20)  # Too slight to show.
         self.assertEqual(helpable(self.db, "Wizard"), {})
 
@@ -127,7 +127,7 @@ class Sickness(unittest.TestCase):
     def test_asking(self):
         self.change("Knight", location="camp")
         self.change("Wizard", illness=60)
-        self.assertEqual(requests(self.db, "Wizard"), {"Knight": ["nurse"]})
+        self.assertEqual(requests(self.db, "Wizard"), {"Knight": ["nurse", "bring", "fetch"]})
         with self.db:
             self.assertTrue(sim.talk(self.db, "Wizard", "Knight", Plan("ask:nurse", "accept:ask:nurse"), "", "ask:nurse"))
         self.assertEqual({k for k, in self.db.execute("SELECT kind FROM events WHERE done=0")}, {"nurse", "nursed"})

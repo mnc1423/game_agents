@@ -2,7 +2,7 @@
 import json
 from dataclasses import replace
 import world
-from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, helping, leisure, lost, market, medicine, money, potion, questing, searching, sickness, sleeping, training, visiting, watching, weather, working
+from actions import attempting, celebrating, defending, dining, eating, exploring, food, gathering, grieving, healer, helping, leisure, lost, market, medicine, money, potion, questing, searching, sickness, sleeping, training, visiting, watching, weather, working
 from characters.layers import fade
 from motivation.utility import choose, pull, regard, score
 from . import absence, apologies, attack, celebrations, companions, distance, favors, fear, goals, happenings, plans, quests, reviews, shortage, shouting, social, theft, visitors
@@ -279,10 +279,13 @@ def talk(db, actor, other, mind, reason, aid=None, invitation=None, review="", a
 
 
 def lend(db, kind, actor, partner):
-    """One side of half an hour of help. Nothing interrupts it."""
+    """One side of helping someone. Nothing interrupts it."""
     view = perspective(db, actor)
-    event = Event(f"{kind}:{actor}:{partner}:{view.minute}", view.minute + helping.MINUTES, kind, actor, view.location, partner)
+    event = Event(f"{kind}:{actor}:{partner}:{view.minute}", view.minute + helping.LENGTH.get(kind, helping.MINUTES), kind, actor,
+                  healer.PLACE if kind in helping.AWAY else view.location, partner)
     db.execute("UPDATE events SET done=1 WHERE actor=? AND done=0 AND kind IN ('idle','react')", (actor,))
+    if kind in helping.AWAY:
+        move(db, view, event)
     Clock(db).queue.schedule(event)
     return event
 
@@ -572,7 +575,9 @@ def advance(db, until, mind=None) -> tuple[Event, ...]:
                     move(db, perspective(db, event.actor), replace(event, event_id=event.event_id+":return", location="camp"))
                 elif event.kind in helping.AIDS:
                     complete(db, event)
-                elif event.kind == fear.BEHIND:
+                if event.kind in helping.AWAY:
+                    move(db, perspective(db, event.actor), replace(event, event_id=event.event_id+":return", location="camp"))
+                if event.kind == fear.BEHIND:
                     fear.hid(db, event)
                 goals.finished(db, event)
                 notice(db, event.actor)
@@ -635,7 +640,7 @@ def overview(db) -> dict:
                                activity=busy.get(name), chatting=chatting.get(name), options=options,
                                blocked=dict(sleep=sleeping.blocked(view), train=training.blocked(view), eat=eating.blocked(view), gather=gathering.blocked(view),
                                             work=working.blocked(view), dine=dining.blocked(view),
-                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, potion.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND, *leisure.KINDS)}) if view.location != lost.PLACE else
+                                            **{k: ACTIVITIES[k].blocked(view) for k in (*market.GOODS, medicine.KIND, potion.KIND, healer.KIND, searching.KIND, watching.KIND, defending.PREPARE, visiting.TRINKET, visiting.JOB, celebrating.KIND, exploring.KIND, attempting.KIND, *leisure.KINDS)}) if view.location != lost.PLACE else
                                dict.fromkeys(ACTIVITIES, "Lost deep in the forest"),
                                reason=reasons.get(name), plan=(plans.current(db, name, minute) or {}).get("text"), favorites=companions.favorites(db, name, minute), quest=quests.card(db, name, minute),
                                **{key: attrs[key] for key in fields}))

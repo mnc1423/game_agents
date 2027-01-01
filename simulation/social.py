@@ -2,7 +2,7 @@
 import hashlib
 
 from actions import celebrating, money, potion, questing, sleeping
-from actions.helping import AIDS
+from actions.helping import AIDS, HEALER
 from motivation.utility import Score, celebrate, defend, frightened, hide, liking, regard, SAME, score
 from .consequences import offered, prospect
 from .events import at, phrase
@@ -18,7 +18,8 @@ APART = 60
 
 
 def need_for(a, aid):
-    return {"tend": max(100-a["health"], a["pain"]), "nurse": a.get("illness", 0), "comfort": a.get("grief", 0), "buy": a["hunger"]}.get(
+    hurt = max(100-a["health"], a["pain"])
+    return {"tend": hurt, "bring": max(hurt, a.get("illness", 0)), "fetch": max(hurt, a.get("illness", 0)), "nurse": a.get("illness", 0), "comfort": a.get("grief", 0), "buy": a["hunger"]}.get(
         aid, max(a["fatigue"], a["hunger"]))
 
 
@@ -28,7 +29,8 @@ def tired(a):
 
 def asking(view, other, aid):
     a = view.attributes
-    return dict(need=need_for(a, aid), exhaustion=-3*max(0, a["fatigue"]-70), trust=round(.5*view.relationships[other]["trust"]), pride=-round(.65*a["pride"]))
+    return dict(need=need_for(a, aid), exhaustion=-3*max(0, a["fatigue"]-70), trust=round(.5*view.relationships[other]["trust"]), pride=-round(.65*a["pride"]),
+                trouble=-10 if aid in HEALER else 0)
 
 
 def promise_scores(db, view, here):
@@ -110,6 +112,8 @@ def scores(db, view):
             if aid in ("tend", "nurse"):
                 # Sleepiness alone need not stop someone from treating a wound or an illness.
                 parts["tired"] = -tired_penalty(max(a["fatigue"], 100-a["energy"], 100-a["health"]))
+            if aid in HEALER:
+                parts["trouble"] = -5
             if aid == "buy":
                 parts["price"] = -max(0, money.SAVINGS-a["coins"])
             found.append(Score(aid+"@"+other, sum(parts.values()), parts))
@@ -149,14 +153,14 @@ def scores(db, view):
 
 
 def concern(other, aid):
-    return other + dict(tend=" looks hurt.", nurse=" looks sick.", comfort=" looks downcast.").get(aid, " could use a meal.")
+    return other + dict(tend=" looks hurt.", nurse=" looks sick.", comfort=" looks downcast.", bring=" needs the healer.", fetch=" needs the healer.").get(aid, " could use a meal.")
 
 
 def pick(view, choice):
     kind, other, *_ = choice.split("@")
     verb, _, plan = kind.partition(":")
     if verb == "ask":
-        why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.", comfort="I don't want to be alone with this.").get(plan, "I could use a meal.")
+        why = dict(tend="I need help with my wounds.", nurse="I feel too ill to manage alone.", comfort="I don't want to be alone with this.", bring="I need the healer, and help to get there.", fetch="I need the healer to come to me.").get(plan, "I could use a meal.")
     elif verb in (*favors.MOVES, *favors.ACTS):
         why = favors.reason(kind, other)
     elif kind == questing.MOVE:
@@ -429,13 +433,13 @@ PACT = {
 
 # Asking for help, and answering someone who asks.
 PLEA = {
-    "Wizard": dict(tend="This wound needs a steadier hand. Yours, perhaps?", feed="I seem to have forgotten to eat. Would you cook?", buy="My purse is empty and my stomach agrees. A loan of supper?", nurse="I am unwell. Would you sit with me?", comfort="I had bad news. Your company would not be unwelcome.",
+    "Wizard": dict(tend="This wound needs a steadier hand. Yours, perhaps?", feed="I seem to have forgotten to eat. Would you cook?", buy="My purse is empty and my stomach agrees. A loan of supper?", nurse="I am unwell. Would you sit with me?", bring="I doubt I can walk to the healer alone. Your arm?", fetch="The healer should see this. Would you fetch them?", comfort="I had bad news. Your company would not be unwelcome.",
                    yes="Very well. Hold still a while.", no="Not now, I'm afraid."),
-    "Knight": dict(tend="I'm hurt. Patch me up?", feed="I'm spent. Cook me something?", buy="Out of coins. Stand me a meal?", nurse="I'm sick. Help me out?", comfort="Rough day. Sit with me?",
+    "Knight": dict(tend="I'm hurt. Patch me up?", feed="I'm spent. Cook me something?", buy="Out of coins. Stand me a meal?", nurse="I'm sick. Help me out?", bring="Can't make it to the healer alone. Take me?", fetch="Get the healer. Please.", comfort="Rough day. Sit with me?",
                    yes="Done. Sit down.", no="Can't. Ask someone else."),
-    "Cleric": dict(tend="Would you see to my wounds, please?", feed="I'm worn out. Could you make me something warm?", buy="I can't pay for supper. Would you treat me, just this once?", nurse="I feel poorly. Would you look after me a while?", comfort="My heart is heavy. Would you sit with me?",
+    "Cleric": dict(tend="Would you see to my wounds, please?", feed="I'm worn out. Could you make me something warm?", buy="I can't pay for supper. Would you treat me, just this once?", nurse="I feel poorly. Would you look after me a while?", bring="Would you walk me to the healer, please?", fetch="Could you fetch the healer for me, dear?", comfort="My heart is heavy. Would you sit with me?",
                    yes="Of course. Let me look after you.", no="Forgive me, I can't just now."),
-    "Ranger": dict(tend="Ow! Got a bandage and a minute?", feed="I'm running on fumes! Cook me a bite?", buy="Pockets empty, belly empty! Buy me a bite?", nurse="Ugh, I feel awful. Stay and help?", comfort="I'm not myself today. Keep me company?",
+    "Ranger": dict(tend="Ow! Got a bandage and a minute?", feed="I'm running on fumes! Cook me a bite?", buy="Pockets empty, belly empty! Buy me a bite?", nurse="Ugh, I feel awful. Stay and help?", bring="Drag me to the healer, will you?", fetch="Run and get the healer? Quick!", comfort="I'm not myself today. Keep me company?",
                    yes="On it! Sit tight!", no="Sorry, no can do!"),
 }
 
@@ -454,6 +458,8 @@ VOICE = {
         nurse=("You look unwell. May I help?", "Let me see to that fever."),
         comfort=("You seem far away. Shall I sit with you?", "Silence is easier shared. May I?"),
         buy=("Supper is on me, if you like.", "Allow me to pay for a meal."),
+        bring=("The healer should see this. Shall I take you?", "Lean on me. We shall visit the healer."),
+        fetch=("Stay there. Shall I fetch the healer?", "The healer could come here. Shall I ask?"),
         about=("Have you seen {} of late?", "When did you last see {}?"),
         tell=("Of some interest. {}", "A small report. {}")),
     "Knight": dict(
@@ -470,6 +476,8 @@ VOICE = {
         nurse=("You're sick. Let me help.", "Lie down. I'll look after you."),
         comfort=("You look down. I'm staying.", "Chin up. I'm right here."),
         buy=("Sit. I'm paying.", "You need food. My coin."),
+        bring=("You need the healer. I'll carry you if I must.", "Healer. Now. I'm taking you."),
+        fetch=("Don't move. I'll get the healer.", "Want me to fetch the healer?"),
         about=("Where's {}? Seen them?", "When did you last see {}?"),
         tell=("Listen up. {}", "Word of the day. {}")),
     "Cleric": dict(
@@ -486,6 +494,8 @@ VOICE = {
         nurse=("You look poorly, dear. May I care for you?", "Let me look after you a while."),
         comfort=("You look sad, dear. May I sit with you?", "You need not carry it alone."),
         buy=("Let me buy you something warm.", "May I treat you to a meal?"),
+        bring=("This is beyond me, dear. May I take you to the healer?", "Let me walk you to the healer."),
+        fetch=("Stay and rest. Shall I fetch the healer?", "May I bring the healer to you, dear?"),
         about=("Have you seen {}? I'm worried.", "When did you last see {}, dear?"),
         tell=("I wanted you to know. {}", "Something to share. {}")),
     "Ranger": dict(
@@ -502,6 +512,8 @@ VOICE = {
         nurse=("You look rough! Need a hand?", "Sick? I've got you!"),
         comfort=("Hey, why the long face? Budge up!", "You look glum! Want some company?"),
         buy=("Grub's on me!", "Hungry? I'll pay!"),
+        bring=("That's healer business! Hop on!", "Come on, I'll take you to the healer!"),
+        fetch=("Sit tight! I'll run for the healer!", "Want the healer here? I'm fast!"),
         about=("Hey, seen {} anywhere?", "Any sign of {}? When did you last see them?"),
         tell=("Psst! {}", "Guess what? {}")),
 }

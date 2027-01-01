@@ -7,7 +7,7 @@ from threading import local
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import celebrating, defending, food, lost, market, money, potion, questing, searching, visiting, watching
+from actions import celebrating, defending, food, healer, lost, market, money, potion, questing, searching, visiting, watching
 from actions.helping import AIDS, wanted
 from motivation.utility import regard
 from motivation.goals import GOALS
@@ -163,6 +163,8 @@ def impossible(db, actor):
             if (kind in ("sleep", "take medicine", potion.KIND) or (kind in ("eat", "dine") and view.attributes["hunger"] < food.EAT_FROM)
                     or (kind in (market.BANDAGES, market.MEDICINE) and view.attributes[market.GOODS[kind]] >= market.MOST)):
                 continue
+            if kind == healer.KIND and not healer.needed(view.attributes):
+                continue
             if kind == market.POTION and not potion.matters(view.attributes):
                 continue
             if why := module.blocked(view):
@@ -180,7 +182,7 @@ def limits(db, actor, chatting=False):
     if not chatting:
         blocked += [f"help {name}, who looks {wanted(them, them['location'])[aid]}: {why}" for name, aid, why in needs(db, actor) if why
                     for them in [profile(db, name)]]
-    return "\nNot possible now:\n" + "\n".join(f"- {item}" for item in blocked) if blocked else ""
+    return "\nNot possible now:\n" + "\n".join(f"- {item}" for item in dict.fromkeys(blocked)) if blocked else ""
 
 
 def meaning(choice, other, opening, known, a={}):

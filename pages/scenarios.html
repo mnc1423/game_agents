@@ -250,7 +250,7 @@ async function talk(decide,chat=false){
     card.append(node('strong',line.name+' · '+line.choice.replace('time:apology','ask for time').replace(':apology',' the apology').replace(/^tell:.*/,'shares news').replace(/^(help|accept|refuse):(tend|feed|buy)$/,(_,v)=>({help:'offers help',accept:'accepts help',refuse:'turns help down'})[v]).replace(':',' to ').replace('@',' at ')+' · '+line.feeling),node('q',line.say),node('small','Private thought · '+line.thought))
     $('lines').append(card)
    }
-   if(r.helper)$('lines').append(node('p',r.helper+(r.plan==='tend'?' treats their wounds':r.plan==='nurse'?' looks after them':r.plan==='comfort'?' keeps them company':' cooks for them')))
+   if(r.helper)$('lines').append(node('p',r.helper+(r.plan==='tend'?' treats their wounds':r.plan==='nurse'?' looks after them':r.plan==='comfort'?' keeps them company':r.plan==='bring'?' takes them to the healer':r.plan==='fetch'?' fetches the healer':' cooks for them')))
    else if(r.plan)$('lines').append(node('p','They agreed to '+r.plan.replace('@',' together at ')))
    $('lines').append(node('p',r.declined?'Declined': 'Friendship · '+Object.entries(r.effects).map(([n,v])=>n+' '+(v>0?'+':'')+v).join(' · ')))
    return

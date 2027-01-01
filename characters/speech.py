@@ -4,7 +4,7 @@ import re
 from urllib.request import Request, urlopen
 
 from characters import prompts
-from actions import attempting, celebrating, defending, exploring, food, grieving, helping, leisure, lost, market, medicine, money, potion, questing, scarcity, searching, sickness, sleeping, visiting, watching, working
+from actions import attempting, celebrating, defending, exploring, food, grieving, healer, helping, leisure, lost, market, medicine, money, potion, questing, scarcity, searching, sickness, sleeping, visiting, watching, working
 from characters.layers import LONG
 from motivation.utility import regard
 from simulation.consequences import SOLO
@@ -30,7 +30,7 @@ FEELINGS = dict(anger="angry", sadness="sad", fear="afraid", anxiety="anxious", 
                 loneliness="lonely", gratitude="grateful", excitement="excited", jealousy="jealous",
                 embarrassment="embarrassed")
 BODY = dict(fatigue="tired", sleepiness="sleepy", pain="in pain", hunger="hungry", illness="sick")
-STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | {"aided": helping.EFFECTS["tended"]} | dict.fromkeys(("mauled", "lost", "attacked"), {"fear": 1}) | {"shouted": shouting.HURT, "accused": {"anger": theft.ANGERS}, "protected": {"gratitude": 25}}
+STIRS = {kind: changes for kind, (_, changes) in EVENTS.items()} | dict.fromkeys(("aided", "escorted", "called"), helping.EFFECTS["tended"]) | dict.fromkeys(("mauled", "lost", "attacked"), {"fear": 1}) | {"shouted": shouting.HURT, "accused": {"anger": theft.ANGERS}, "protected": {"gratitude": 25}}
 # Minutes a feeling is still put down to what caused it. Fear lasts longer than the others.
 LASTS = dict(fear=3*1440)
 DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training", eat="eating", gather="gathering food",
@@ -39,7 +39,7 @@ DOING = dict(sleep="sleeping", rest="resting", study="studying", train="training
     market.MEDICINE: "on a trip to buy medicine", medicine.KIND: "taking medicine",
     market.POTION: "on a trip to buy a healing potion", potion.KIND: "drinking a healing potion",
     visiting.MEET: "listening to the traveler", visiting.TRINKET: "buying a trinket", visiting.JOB: "repairing the bridge", questing.KIND: "out on a quest", celebrating.KIND: "at the festival",
-    exploring.KIND: "exploring the forest", attempting.KIND: "taking the last step of a goal",
+    healer.KIND: "on a trip to the healer", exploring.KIND: "exploring the forest", attempting.KIND: "taking the last step of a goal",
     defending.PREPARE: "preparing the camp's defenses", defending.DEFEND: "defending the camp", defending.HIDE: "hiding",
     defending.FLEE: "running to safety", watching.KIND: "keeping watch", searching.KIND: "searching for someone missing", lost.SHELTER: "sheltering", lost.CALL: "calling for help",
     lost.HOME: "trying to find the way home", lost.FORAGE: "looking for something to eat",
@@ -120,7 +120,7 @@ def today(db, actor, minute):
         market.FOOD: "went to town to buy food", market.BANDAGES: "went to town to buy bandages",
         market.MEDICINE: "went to town to buy medicine", medicine.KIND: "took medicine and waited", market.POTION: "went to town to buy a healing potion",
         visiting.MEET: "listened to the traveler", visiting.TRINKET: "bought a trinket", visiting.JOB: "repaired the bridge", questing.KIND: "were out on a quest", celebrating.KIND: "went to the festival",
-        exploring.KIND: "explored the forest", attempting.KIND: "took the last step of your goal",
+        healer.KIND: "went to the healer", exploring.KIND: "explored the forest", attempting.KIND: "took the last step of your goal",
         defending.PREPARE: "prepared the camp's defenses", defending.DEFEND: "defended the camp",
         defending.HIDE: "hid from an attack", defending.FLEE: "fled from an attack", watching.KIND: "kept watch at camp", searching.KIND: "searched the forest", lost.SHELTER: "sheltered in the forest", lost.CALL: "called for help",
         lost.HOME: "tried to find the way home", lost.FORAGE: "looked for berries and roots",

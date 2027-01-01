@@ -1,6 +1,6 @@
 """The wording a model reads about its choices. Switch sets by changing WORDING at the bottom."""
 
-from actions import attempting, boredom, celebrating, defending, driven, exploring, food, leisure, lost, market, medicine, money, potion, scarcity, searching, sleeping, grieving, strain, visiting, watching
+from actions import attempting, boredom, celebrating, defending, driven, exploring, food, healer, leisure, lost, market, medicine, money, potion, scarcity, searching, sleeping, grieving, strain, visiting, watching
 from motivation.goals import GOALS, serves
 
 RECOVERY = dict(rest=f"take an awake break for {sleeping.BREAK_MINUTES} minutes, restores a little energy without easing sleepiness or hunger",
@@ -20,6 +20,8 @@ MEALS = dict(eat=f"eat for {food.EAT_MINUTES} minutes, uses {food.MEAL} portion 
                    f"{money.count(market.PRICES[market.POTION])}, heals up to {potion.HEALS} health when you drink it",
     potion.KIND: f"uses up one and heals up to {potion.HEALS} health in {potion.MINUTES} minutes",
     medicine.KIND: f"take your own medicine and wait {medicine.MINUTES} minutes for it to work, uses one dose and speeds up recovery",
+    healer.KIND: f"walk to the healer in town and back in {healer.MINUTES} minutes, costs {money.count(healer.PRICE)}. Treats wounds, pain and illness at once. "
+                 "It usually helps much more than care at camp, but not always",
     searching.KIND: f"look there for whoever is missing for {searching.MINUTES} minutes and return to camp, tiring. Finds them if they are in that part of the forest or can be heard calling",
     watching.KIND: f"stay awake at camp for {watching.MINUTES // 60} hours and guard it, a thief who comes meanwhile is caught, slightly tiring",
     visiting.MEET: "listen to their stories for 30 minutes, good company",
@@ -71,6 +73,11 @@ HELP = dict(
          f"reduces hunger by {food.FEED_RELIEF} and eases tiredness",
     buy=f"buy {{who}} a meal here for half an hour, costs the buyer {money.count(money.PRICE)} and reduces hunger by {food.EAT_RELIEF}",
 )
+
+# The same for both ways to get someone to the healer.
+TREATED = (f"{healer.MINUTES/60:g} hours. The healer treats wounds, pain and illness at once, for {money.count(healer.PRICE)}, and usually helps much more "
+           "than care at camp, but not always. Whoever is treated pays, or owes the one who helps if they cannot")
+HELP |= dict(bring="take {who} to the healer in town and back, "+TREATED, fetch="go and fetch the healer to camp for {who}, "+TREATED)
 
 WORDING = NEUTRAL
 

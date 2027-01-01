@@ -60,7 +60,7 @@ class Helping(unittest.TestCase):
 
     def test_only_visible_needs(self):
         db = self.db
-        self.assertEqual(helpable(db, "Cleric"), {"Knight": ["tend"]})
+        self.assertEqual(helpable(db, "Cleric"), {"Knight": ["tend", "bring", "fetch"]})
         self.assertIn("Knight is here with you, and looks badly hurt.", speech.context(db, "Cleric")["Situation"])
         self.assertIn("Ranger is here with you.", speech.context(db, "Cleric")["Situation"])
         self.assertIn("treat Knight's wounds", agent.options(db, "Cleric")["tend@Knight"][0])
@@ -68,7 +68,7 @@ class Helping(unittest.TestCase):
         self.assertNotIn("hurt", str(speech.context(db, "Wizard")))
         with db:
             change(db, "Knight", fatigue=85)
-        self.assertEqual(helpable(db, "Cleric"), {"Knight": ["tend", "feed"]})
+        self.assertEqual(helpable(db, "Cleric"), {"Knight": ["tend", "feed", "bring", "fetch"]})
         self.assertIn("Knight is here with you, and looks badly hurt and exhausted.", speech.context(db, "Cleric")["Situation"])
         with db:
             sim.start(db, "sleep", "Knight", "camp")

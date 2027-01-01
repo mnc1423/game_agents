@@ -6,7 +6,7 @@ const extra=[...PARTY.flatMap(n=>[1,2,3,4].map(i=>n+'-walk-'+i).concat(n+'-sit')
 // Someone without these pictures stands or hops instead.
 for(const name of extra){const image=new Image();image.onload=()=>{art[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'}
 const BUSY=['train','attempt','defend','prepare defenses','repair bridge','work','quest']
-const SITTING=['rest','eat','dine','study','fed','bought','tended','nursed','comforted','take medicine','meet traveler','hide behind','shelter','play dice','make music']
+const SITTING=['rest','eat','dine','study','fed','bought','tended','nursed','fetched','comforted','take medicine','meet traveler','hide behind','shelter','play dice','make music']
 // Every stage is shown at the same size in the middle of a picture of 600 x 484 dots, three canvas pixels each.
 const PAGE={wide:600,tall:484,zoom:3},STEP=2.05
 let stageName='camp',STAGE=STAGES.camp,HEARTH=STAGE.look,roomOf=null

@@ -71,8 +71,8 @@ def incidents(db, speaker, listener, minute):
     pending, promises = {}, {}
     rows = db.execute("""
         SELECT id,event_id,minute,kind,fact FROM observations WHERE observer=? AND source='self' AND minute<=?
-        AND ((subject=? AND other=? AND kind IN ('betrayed','struck','shouted','accused','repair','gift','gave','aided','errand','repaid'))
-          OR (subject=? AND other=? AND kind NOT IN ('betrayed','struck','shouted','accused','repair','gift','gave','aided','errand','repaid')))
+        AND ((subject=? AND other=? AND kind IN ('betrayed','struck','shouted','accused','repair','gift','gave','aided','escorted','called','errand','repaid'))
+          OR (subject=? AND other=? AND kind NOT IN ('betrayed','struck','shouted','accused','repair','gift','gave','aided','escorted','called','errand','repaid')))
         ORDER BY minute,id""", (speaker, minute, listener, speaker, speaker, listener))
     for oid, key, when, kind, fact in rows:
         if kind == "promised":
@@ -112,7 +112,7 @@ def incidents(db, speaker, listener, minute):
             stolen = key.removeprefix("answer:")
             occurred = int(stolen) if kind == "confessed" and stolen.isdigit() else when
             pending[oid] = Incident(oid, kind, occurred)
-        if kind in ("gift", "gave", "aided", "errand", "repaid", "respected") or kept or (kind == "confessed" and "gave" in fact):
+        if kind in ("gift", "gave", "aided", "escorted", "called", "errand", "repaid", "respected") or kept or (kind == "confessed" and "gave" in fact):
             for item in pending.values():
                 if item:
                     item.amends.append((when, AMENDS.get(kind, "kept a promise to")))

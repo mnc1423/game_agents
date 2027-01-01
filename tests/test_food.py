@@ -152,9 +152,9 @@ class Food(unittest.TestCase):
     def test_no_cooking_for_someone_eating(self):
         with self.db as db:
             change(db, "Knight", hunger=80, health=40)
-            self.assertEqual(helpable(db, "Wizard")["Knight"], ["tend", "feed"])
+            self.assertEqual(helpable(db, "Wizard")["Knight"], ["tend", "feed", "bring", "fetch"])
             sim.start(db, "eat", "Knight")
-            self.assertEqual(helpable(db, "Wizard")["Knight"], ["tend"])
+            self.assertEqual(helpable(db, "Wizard")["Knight"], ["tend", "bring", "fetch"])
 
     def test_cooking(self):
         db = self.db

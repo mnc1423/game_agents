@@ -2,7 +2,8 @@
 import json
 
 from actions import food, market, money, questing, sickness
-from actions.helping import AIDS, EFFECTS, signs, wanted
+from actions.helping import AIDS, EFFECTS, HEALER, signs, wanted
+from . import healing
 from .clock import Clock
 from .events import Event
 from .perception import SIGHTING_MINUTES, asleep, nearby, record
@@ -63,6 +64,7 @@ def needs(db, actor):
                               "they had this help in the last few hours" if AIDS[aid] in had else
                               "they turned you down a while ago" if name in refused else
                               "you are too badly hurt or sick yourself" if not able else
+                              healing.obstacle(db, name, actor, minute) if aid in HEALER else
                               cooking_obstacle(db, me) if aid == "feed" else
                               f"a meal here costs {money.count(money.PRICE)} and you have {me['coins']}"
                               if aid == "buy" and me["coins"] < money.PRICE else None)
@@ -144,7 +146,8 @@ def requests(db, actor):
     had = recent_aid(db, actor, minute)
     available = [aid for aid in aids if AIDS[aid] not in had
                  and (aid != "feed" or not cooking_obstacle(db, me))
-                 and (aid != "buy" or me["coins"] < money.PRICE)]
+                 and (aid != "buy" or me["coins"] < money.PRICE)
+                 and (aid not in HEALER or not healing.closed(db, actor, minute))]
     rejected = refusals(db, actor, minute, "denied", "help")
     return {name: available for name in nearby(db, me["location"])
             if available and name != actor and name not in busy and name not in rejected
@@ -156,7 +159,7 @@ def complete(db, event):
     helper, other = event.actor, event.target
     if event.kind in SUPPLIES:
         supply(db, helper, other, event.kind)
-    record(db, Event(event.event_id+":done", event.minute, "aided", other, event.location, helper))
+    record(db, Event(event.event_id+":done", event.minute, dict(bring="escorted", fetch="called").get(event.kind, "aided"), other, profile(db, other)["location"], helper))
     for source, target, gains in ((other, helper, dict(trust=5, friendship=5)), (helper, other, dict(friendship=2))):
         for key, most in gains.items():
             old, = db.execute("SELECT json_extract(bond,'$.'||?) FROM relations WHERE source=? AND target=?",

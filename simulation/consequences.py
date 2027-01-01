@@ -4,9 +4,9 @@ import json
 from sqlite3 import Connection
 
 from characters.layers import MEDIUM, normal
-from actions import (attempting, boredom, celebrating, defending, dining, driven, eating, exploring, food, gathering, helping, leisure, lost, market, medicine, money, potion, questing, resting, searching, shopping, sleeping, strain,
+from actions import (attempting, boredom, celebrating, defending, dining, driven, eating, exploring, food, gathering, healer, helping, leisure, lost, market, medicine, money, potion, questing, resting, searching, shopping, sleeping, strain,
                      studying, training, visiting, watching, working)
-from . import goals, reviews, routine, shortage
+from . import goals, healing, reviews, routine, shortage
 from .clock import Clock, MOTIVATION_INTERVAL
 from .events import Event, Observation
 from .perception import nearby, perspective, save
@@ -15,9 +15,9 @@ ACTIVITIES = {"sleep": sleeping, "rest": resting, "study": studying, "train": tr
               "work": working, "dine": dining, market.FOOD: shopping.food, market.BANDAGES: shopping.bandages,
               market.MEDICINE: shopping.medicine, medicine.KIND: medicine, market.POTION: shopping.potion, potion.KIND: potion, searching.KIND: searching, watching.KIND: watching,
               defending.PREPARE: defending.prepare, celebrating.KIND: celebrating,
-              exploring.KIND: exploring, attempting.KIND: attempting} | visiting.KINDS | leisure.KINDS | lost.KINDS | defending.RESPONSES
+              exploring.KIND: exploring, attempting.KIND: attempting, healer.KIND: healer} | visiting.KINDS | leisure.KINDS | lost.KINDS | defending.RESPONSES
 # These end with the walk back to camp.
-ERRANDS = ("gather", *market.GOODS, searching.KIND, exploring.KIND, visiting.JOB, celebrating.KIND, leisure.FISH, leisure.SWIM)
+ERRANDS = ("gather", *market.GOODS, searching.KIND, exploring.KIND, visiting.JOB, celebrating.KIND, healer.KIND, leisure.FISH, leisure.SWIM)
 # Longer things an NPC can be in the middle of, ready to use after "kind IN" in a query.
 SOLO = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES) + ")"
 AWAKE = "(" + ",".join(f"'{kind}'" for kind in ACTIVITIES if kind != "sleep") + ")"
@@ -65,7 +65,7 @@ def apply_once(db: Connection, event: Event) -> bool:
             market.MEDICINE: "went to the market for medicine", medicine.KIND: "took a dose of medicine",
             market.POTION: "went to the market for a healing potion", potion.KIND: "drank a healing potion",
             visiting.MEET: "listened to the traveler", visiting.TRINKET: f"bought a trinket for {money.count(visiting.PRICE)}",
-            visiting.JOB: "worked on the bridge", questing.KIND: "came back from the quest", celebrating.KIND: "went to the festival", defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", exploring.KIND: f"explored the {event.location}", leisure.FISH: "went fishing at the river", leisure.SWIM: "swam at the waterfall", leisure.DICE: "played dice at the inn", leisure.MUSIC: "made music at camp", attempting.KIND: "took the last step of a goal", lost.SHELTER: "sheltered in the forest",
+            visiting.JOB: "worked on the bridge", healer.KIND: "went to the healer in town", questing.KIND: "came back from the quest", celebrating.KIND: "went to the festival", defending.PREPARE: "prepared the camp's defenses", watching.KIND: "kept watch at camp", searching.KIND: f"searched the {event.location}", exploring.KIND: f"explored the {event.location}", leisure.FISH: "went fishing at the river", leisure.SWIM: "swam at the waterfall", leisure.DICE: "played dice at the inn", leisure.MUSIC: "made music at camp", attempting.KIND: "took the last step of a goal", lost.SHELTER: "sheltered in the forest",
             lost.CALL: "called out in the forest", lost.HOME: "tried to find the way home", lost.FORAGE: "found berries and roots in the forest"}.get(event.kind, event.kind)
     done = helping.DONE.get(event.kind, done)
     finish(db, event, event.minute, done.format(event.target))
@@ -95,7 +95,7 @@ def feasible(db, actor, *, joint=False):
     """Every activity this NPC could start now, as (kind, place)."""
     view = prospect(db, actor)
     return [(a.kind, a.place) for module in offered(view).values() for a in module.propose(view)
-            if (joint or a.kind not in visiting.JOINT) and (not joint or a.kind not in ("sleep", medicine.KIND, potion.KIND, visiting.TRINKET, exploring.KIND, attempting.KIND) and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
+            if (joint or a.kind not in visiting.JOINT) and (not joint or a.kind not in ("sleep", medicine.KIND, potion.KIND, healer.KIND, visiting.TRINKET, exploring.KIND, attempting.KIND) and (a.kind != "eat" or (view.attributes["food"] or 0) >= food.PAIR))]
 
 
 def finish(db, event, end, description):
@@ -123,6 +123,10 @@ def finish(db, event, end, description):
     if changes:
         note += " · " + ", ".join(changes)
     db.execute("UPDATE characters SET profile=? WHERE name=?", (json.dumps(profile), event.actor))
+    if event.kind in (healer.KIND, "brought", "fetched") and end >= event.minute:
+        found = healing.visit(db, event.actor, end, event.target, event.kind == "fetched")
+        note += (" · " if not changes else ", ") + ", ".join(found)
+        profile = healing.profile(db, event.actor)
     db.execute("INSERT INTO journal(actor,target,note) VALUES (?,NULL,?)", (event.actor, note))
     db.execute("UPDATE events SET done=1, minute=? WHERE event_id=?", (end, event.event_id))
     goals.worked(db, event, end, food.stock(db)-stock)

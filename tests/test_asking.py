@@ -39,9 +39,9 @@ class Asking(unittest.TestCase):
                 self.assertEqual(perspective(db, "Knight").relationships["Wizard"]["trust"], 50)
                 self.assertIn("Knight agreed to help Wizard", " ".join(n for n, in db.execute("SELECT note FROM journal")))
                 sim.advance(db, START+30+HELP_AGAIN-1)
-                self.assertFalse(requests(db, "Wizard"))
+                self.assertNotIn("tend", requests(db, "Wizard")["Knight"])
                 sim.advance(db, START+30+HELP_AGAIN)
-                self.assertEqual(requests(db, "Wizard"), {"Knight": ["tend"]})
+                self.assertEqual(requests(db, "Wizard"), {"Knight": ["tend", "bring", "fetch"]})
 
     def test_refuse(self):
         for model in (True, False):

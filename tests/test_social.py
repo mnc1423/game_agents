@@ -61,7 +61,7 @@ class Social(unittest.TestCase):
             chat(db, "Cleric", "Knight", social)
             change(db, "Knight", health=30)
         found = [s.kind for s in social.scores(db, perspective(db, "Cleric"))]
-        self.assertEqual(found, ["tend@Knight"])
+        self.assertEqual(found, ["tend@Knight", "bring@Knight", "fetch@Knight"])
 
     def test_help_after_a_busy_day(self):
         db = self.save()
@@ -70,7 +70,7 @@ class Social(unittest.TestCase):
                 record(db, Event(f"chat:{i}", START-300-i, "talked", "Cleric", "camp", "Knight"))
             change(db, "Knight", health=30)
         found = [s.kind for s in social.scores(db, perspective(db, "Cleric"))]
-        self.assertEqual(found, ["tend@Knight"])
+        self.assertEqual(found, ["tend@Knight", "bring@Knight", "fetch@Knight"])
 
     def test_rest_before_company(self):
         db = self.save(fatigue=90, loneliness=100, sociability=100, compassion=100)

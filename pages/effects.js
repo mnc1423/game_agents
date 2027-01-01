@@ -66,7 +66,7 @@ Object.assign(DOING,{'make music':DOING['attend festival'],fish:(c,t,x,y,h)=>{
   const dip=t%5200<500?2:Math.round(Math.sin(t/700)),line=(ink,...at)=>{c.strokeStyle=ink;c.beginPath();c.moveTo(at[0]+.5,at[1]+.5);for(let i=2;i<at.length;i+=2)c.lineTo(at[i]+.5,at[i+1]+.5);c.stroke()}
   line('#8a5a3c',x+5,y-h*.4,x+22,y-h*.75);line('#fff5cf88',x+22,y-h*.75,x+28,y-15+dip)
   c.fillStyle='#fff5cf';c.fillRect(Math.round(x)+27,Math.round(y)-15+dip,3,1);c.fillStyle='#e8505b';c.fillRect(Math.round(x)+27,Math.round(y)-17+dip,3,2)
- },swim:(c,t,x,y,h)=>drift(c,t,'drop',x-1,y-6,{n:5,life:1100,rise:12,wide:30,inks:{r:'#bfe6ff'}}),forage:DOING.gather,dine:DOING.eat,fed:DOING.eat,bought:DOING.eat,nursed:DOING.tended,'take medicine':DOING.tended,'drink potion':DOING.tended,nurse:DOING.tend,comfort:DOING.comforted,flee:DOING.walk,'hide behind':DOING.hide,
+ },swim:(c,t,x,y,h)=>drift(c,t,'drop',x-1,y-6,{n:5,life:1100,rise:12,wide:30,inks:{r:'#bfe6ff'}}),forage:DOING.gather,dine:DOING.eat,fed:DOING.eat,bought:DOING.eat,nursed:DOING.tended,fetched:DOING.tended,'see healer':DOING.tended,brought:DOING.tended,'take medicine':DOING.tended,'drink potion':DOING.tended,nurse:DOING.tend,comfort:DOING.comforted,flee:DOING.walk,'hide behind':DOING.hide,
  'buy medicine':DOING['buy food'],'buy potion':DOING['buy food'],'buy bandages':DOING['buy food'],'buy trinket':DOING['buy food'],buy:DOING['buy food'],feed:DOING.eat,'prepare defenses':DOING.train,'repair bridge':DOING.train,attempt:DOING.train})
 // An arrow on its way: gone is how much of it lies behind, from 0 to 1. After that it sticks where it hit, and stuck runs from 0 to 1.
 function paintArrow(ctx,[x0,y0],[x1,y1],gone,stuck){

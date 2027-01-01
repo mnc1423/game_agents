@@ -93,6 +93,17 @@ After three days they stop asking around about the theft.
 
 Without a model, courage and duty favor fighting, while caution, fear and wounds favor hiding or running.
 
+### The healer
+
+A healer in town treats wounds, pain and illness at once, between 06:00 and 18:00 and not in a storm. It takes two and a half hours, costs 12 coins and works once a day for each person.
+
+- **Alone:** whoever is hurt (health under 70) or visibly sick and can still walk to town.
+- **Taken there, or fetched to camp:** with health under 50, or too sick to walk, they can ask someone to take them to the healer or to fetch the healer. Others can offer it too. Both are busy until it is over. Whoever is treated pays. If they cannot, the other one pays and is owed the coins.
+- **It does not always work:** of 20 visits 12 go well (health +40, pain −40, illness −50), 3 go well but cost 4 coins more than agreed, 3 hardly help and 2 make it worse.
+- **What is remembered:** how the visit went, and who took them or fetched the healer. They can tell others how it went, and whoever went along saw it.
+
+`actions/healer.py` holds the numbers and `simulation/healing.py` what happens.
+
 ### Fear and healing potions
 
 Being wounded in an attack, on a quest or lost in the forest frightens people. The deeper the wound and the closer to death, the greater the fear. Caution makes it stronger and courage weaker. Fear fades by 4% an hour, much slower than other feelings, so someone can be healed and still afraid a day later. They remember being badly hurt, and their notes name it as the reason for their fear.

@@ -4,7 +4,7 @@ import json
 from dataclasses import dataclass
 from typing import Mapping
 
-from actions import attempting, boredom, celebrating, defending, dread, driven, grieving, exploring, food, leisure, lost, market, medicine, money, potion, scarcity, searching, sickness, sleeping, strain, visiting, watching, weather
+from actions import attempting, boredom, celebrating, defending, dread, driven, grieving, exploring, food, healer, leisure, lost, market, medicine, money, potion, scarcity, searching, sickness, sleeping, strain, visiting, watching, weather
 from motivation.goals import GOALS, serves
 
 IDLE_BELOW = 15
@@ -160,6 +160,11 @@ def buy_potion(a):
                 tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
 
 
+def see_healer(a):
+    return dict(wounds=healer.WOUND_WEIGHT*max(0, healer.HURT-a["health"]), illness=healer.ILL_WEIGHT*a.get("illness", 0), spare=spare(a, 1),
+                tired=-food.TIRED_WEIGHT*max(a["sleepiness"], 100-a["energy"]))
+
+
 def search(a):
     return dict(worry=searching.WORRY + searching.HOURS_WEIGHT*min(searching.MOST_HOURS, max(m["hours"] for m in a["absent"].values())),
                 personality=searching.COMPASSION_WEIGHT*a["compassion"],
@@ -259,7 +264,7 @@ def music(a):
 # What draws an NPC to each activity. Every activity needs its own entry.
 APPEAL = dict(sleep=sleep, rest=rest, study=study, train=train, eat=eat, gather=gather, work=work, dine=dine) | {
     market.FOOD: buy_food, market.BANDAGES: buy_bandages, market.MEDICINE: buy_medicine, medicine.KIND: take_medicine,
-    market.POTION: buy_potion, potion.KIND: drink_potion,
+    market.POTION: buy_potion, potion.KIND: drink_potion, healer.KIND: see_healer,
     visiting.MEET: meet, visiting.TRINKET: trinket, visiting.JOB: repair, celebrating.KIND: celebrate, exploring.KIND: explore, attempting.KIND: attempt,
     defending.PREPARE: prepare, defending.DEFEND: defend, defending.HIDE: hide, defending.FLEE: flee,
     leisure.FISH: fish, leisure.SWIM: swim, leisure.DICE: dice, leisure.MUSIC: music,

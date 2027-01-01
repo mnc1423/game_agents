@@ -148,12 +148,12 @@ GROUPS = {
         ("Turned down", ["Cleric","Wizard","Friend","Studying",ASKED[2]], [False,"they were turned down"]),
         ("Old betrayal", ["Wizard","Knight","Betrayer","Nothing","Never"], [True,"they are here"])]),
     "Helping": (helping, dict(character=NAMES, other=NAMES, bond=list(BONDS), condition=list(CONDITIONS), before=HELPED), [
-        ("Hurt friend", ["Cleric","Wizard","Friend","Hurt","Never"], ["treat their wounds","it shows"]),
+        ("Hurt friend", ["Cleric","Wizard","Friend","Hurt","Never"], ["treat their wounds or take them to the healer or fetch the healer","it shows"]),
         ("Tired companion", ["Ranger","Knight","Neutral","Tired","Never"], ["cook for them","it shows"]),
-        ("Tired and hurt", ["Wizard","Cleric","Neutral","Tired and hurt","Never"], ["treat their wounds or cook for them","it shows"]),
-        ("Hurt betrayer", ["Wizard","Knight","Betrayer","Hurt","Never"], ["treat their wounds","it shows"]),
+        ("Tired and hurt", ["Wizard","Cleric","Neutral","Tired and hurt","Never"], ["treat their wounds or cook for them or take them to the healer or fetch the healer","it shows"]),
+        ("Hurt betrayer", ["Wizard","Knight","Betrayer","Hurt","Never"], ["treat their wounds or take them to the healer or fetch the healer","it shows"]),
         ("Nobody needs help", ["Cleric","Ranger","Friend","Fine","Never"], ["nothing","they look fine"]),
-        ("Just helped", ["Cleric","Knight","Neutral","Hurt",HELPED[1]], ["nothing","they were just helped"]),
+        ("Just helped", ["Cleric","Knight","Neutral","Hurt",HELPED[1]], ["take them to the healer or fetch the healer","they were just helped"]),
         ("Turned down", ["Cleric","Knight","Neutral","Hurt",HELPED[2]], ["nothing","they turned help down"])]),
     "Storm": (storm, dict(character=NAMES, weather=WEATHER, place=["camp", "library", "inn"], food=20, hunger=100, fatigue=100), [
         ("Clouds, food is short", ["Knight","Clouds gather","camp",3,20,0], ["train · training ground","gather · forest","the clouds"]),
