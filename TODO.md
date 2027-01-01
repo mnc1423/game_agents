@@ -46,7 +46,7 @@ Checks for every step, repeated each time:
    - [ ] Do they tell others about it, and do others use it when they choose or answer an invitation?
 - [ ] **Favorite company with Qwen** — Needs the GPU. The test is built: `.venv/bin/python -m lab.company MODEL_ID`. The rule is in the guide under "What good and bad company changes".
    - [ ] Do characters invite the people they like doing something with, and turn down those they do not?
-- [ ] **Quests with Qwen** — Needs the GPU:
+- [ ] **Quests with Qwen** — Needs the GPU. The test is built: `.venv/bin/python -m lab.party MODEL_ID`. The rule is in the guide under "Who goes on a quest".
    - [ ] Do characters form a party, ask for terms and give reasons that fit? *One party of three formed and went on patrol. Too few to judge.*
    - [ ] Do they stay behind in the morning when they are tired or someone unwelcome is coming?
 

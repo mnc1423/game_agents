@@ -515,6 +515,22 @@ Decided before the first run:
 - **A shared past matters** where an answer becomes at least 12 of 48 more or less frequent than without one.
 - **It counts for the person, not the activity,** if enjoying something else with them clearly changes an answer in the same direction.
 
+### Who goes on a quest
+
+Going on a quest takes three decisions: whoever read the notice asks others, the others answer, and the next morning everyone decides once more. `lab/party.py` asks at which of them the model takes its own state and the other people into account, 48 times for each moment:
+
+```bash
+.venv/bin/python -m lab.party MODEL_ID
+```
+
+- **Read the notice:** well, without coins, tired or hurt. Counted is who asks someone to come.
+- **Asked to come along:** the same, and while keeping away from someone who already agreed. Counted are yes, no, more coins, and only without that person.
+- **About to leave:** well, tired, hurt, hungry, a little sick, or with someone they now keep away from. Everyone could still go. Counted is who stays behind.
+
+Each quest (low, medium and high danger) makes up a third of the tries.
+
+Decided before the first run: something matters where an answer becomes at least 12 of 48 more or less frequent than for someone who is well. If nobody stays behind in the morning whatever has changed, asking once more is of no use with this model.
+
 ### Decisions at work
 
 The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:
