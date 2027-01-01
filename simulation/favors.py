@@ -16,8 +16,6 @@ LOAN = 8
 # Someone with this many coins has enough for a meal or a dose of medicine.
 POOR = market.PRICES[market.MEDICINE]
 MOST_DEBTS = 2
-# Below this health they have a reason to want a healing potion.
-HURT = 50
 ERRAND_LASTS = 2 * DAY
 DUE = 3 * DAY
 LONGER = 2 * DAY
@@ -108,10 +106,10 @@ def owe(db, debtor, creditor, amount, minute, why):
 
 
 def wants(db, actor):
-    """What someone has a reason to ask for: medicine when ill, a potion when badly hurt or afraid, and supplies for a goal."""
+    """What someone has a reason to ask for: medicine when ill, a potion when hurt or afraid, and supplies for a goal."""
     a = profile(db, actor)
-    needed = {"medicine": 1} if a["illness"] >= sickness.VISIBLE else {}
-    if a["health"] < HURT or a["fear"] >= potion.FEAR_FROM:
+    needed = {"medicine": 1} if a["illness"] else {}
+    if potion.matters(a):
         needed["potions"] = 1
     row = db.execute("SELECT value FROM meta WHERE key=?", ("goal:"+actor,)).fetchone()
     goal = json.loads(row[0]).get("key") if row else None
@@ -131,10 +129,11 @@ def around(db, actor):
 def moves(db, speaker, listener, minute):
     """What one can bring up with the other now."""
     found = []
-    if listener not in refusals(db, speaker, minute, "denied"):
+    if listener not in refusals(db, speaker, minute, "denied", "errand"):
         found += ["errand:"+item for item in wants(db, speaker)]
-        if profile(db, speaker)["coins"] < POOR and len(debts(db, debtor=speaker)) < MOST_DEBTS and not debts(db, speaker, listener) and not debts(db, listener, speaker):
-            found.append("borrow:coins")
+    if (listener not in refusals(db, speaker, minute, "denied", "borrow") and profile(db, speaker)["coins"] < POOR
+            and len(debts(db, debtor=speaker)) < MOST_DEBTS and not debts(db, speaker, listener) and not debts(db, listener, speaker)):
+        found.append("borrow:coins")
     if (debt := pressing(db, speaker, listener, minute)) and debt["longer"] < 2:
         found.append("delay:debt")
     if (debt := pressing(db, listener, speaker, minute)) and debt["late"]:
@@ -246,11 +245,11 @@ def settle(db, choice, reply, asker, other, minute, place, key):
             add(db, kind="errand", buyer=other, asker=asker, item=item, made=minute)
             note(db, minute, other, asker, f"{other} agreed to buy {what} for {asker}")
             return f"{other} agreed to buy you {what}.", f"You agreed to buy {asker} {what}."
-        record(db, Event(key+":ask", minute, "denied", asker, place, other))
+        record(db, Event(f"{key}:ask:{verb}", minute, "denied", asker, place, other))
         return f"{other} would not buy you {what}.", f"You would not buy {asker} {what}."
     if verb == "borrow":
         if answer == "refuse":
-            record(db, Event(key+":ask", minute, "denied", asker, place, other))
+            record(db, Event(f"{key}:ask:{verb}", minute, "denied", asker, place, other))
             return f"{other} would not lend you coins.", f"You would not lend {asker} coins."
         shift(db, other, "coins", -LOAN)
         shift(db, asker, "coins", LOAN)

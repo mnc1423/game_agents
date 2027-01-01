@@ -14,7 +14,7 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 ## Behavior
 
 - [ ] **Are the days less dull?** — Compare a Qwen day before and after boredom and pastimes with `lab/days.py`. One day takes more than 40 minutes.
-- [ ] **Errands hardly happen** — In two new three-day Qwen runs they were possible in 18 of 511 decisions and asked for once. Ranger refused. In staged tries, those who said yes bought the medicine in 6 of 8 and delivered it in 7 of 8. So the asking is rare, not the carrying out. Look at how often the chance comes up.
+- [ ] **Errands are hardly asked for** — A no to another request no longer hides them, and whoever is a little ill or hurt can ask too. Measure with Qwen in staged scenes how often someone asks who could, and what they do instead. In the recorded three-day runs it was 1 errand from 18 chances: most trained, studied or went to town themselves. Without a model nobody ever asks, in 64 games of three days, so the scores in `simulation/favors.py` need a look as well.
 
 ## Feelings that beat good sense
 

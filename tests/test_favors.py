@@ -111,6 +111,31 @@ class Favors(unittest.TestCase):
         self.assertNotIn("errand:medicine@Knight", self.options(A))
         self.assertIn("turned down a request for help", self.memories(A))
 
+    def test_a_no_counts_only_for_what_was_asked(self):
+        self.set(A, illness=60, health=45, coins=2)
+        with self.db:
+            sim.talk(self.db, A, B, Plan("ask:tend", "refuse:ask:tend"), "", "ask:tend")
+        options = self.options(A)
+        self.assertNotIn("ask:tend@Knight", options)
+        self.assertLessEqual({"errand:medicine@Knight", "errand:potions@Knight", "borrow:coins@Knight"}, set(options))
+        self.ask("errand:medicine", "refuse:errand")
+        options = self.options(A)
+        self.assertFalse([k for k in options if k.startswith("errand")])
+        self.assertIn("borrow:coins@Knight", options)
+
+    def test_an_older_no_counts_for_everything(self):
+        self.set(A, illness=60, coins=2)
+        self.ask("errand:medicine", "refuse:errand")
+        with self.db:
+            self.db.execute("UPDATE observations SET event_id=replace(event_id,':ask:errand',':ask') WHERE kind='denied'")
+        self.assertNotIn("borrow:coins@Knight", self.options(A))
+
+    def test_whoever_is_told_of_a_cure_can_ask_for_it(self):
+        self.set(A, illness=10, health=65)
+        self.assertLessEqual({"errand:medicine@Knight", "errand:potions@Knight"}, set(self.options(A)))
+        self.set(A, illness=0, health=70)
+        self.assertFalse([k for k in self.options(A) if k.startswith("errand")])
+
     def test_forgotten_errand(self):
         self.set(A, illness=60)
         self.ask("errand:medicine", "accept:errand")

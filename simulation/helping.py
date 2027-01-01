@@ -25,10 +25,12 @@ def recent_aid(db, actor, minute):
     return {k for k, in db.execute("SELECT kind FROM events WHERE actor=? AND minute>?", (actor, minute-HELP_AGAIN))}
 
 
-def refusals(db, actor, minute, kind):
-    return {n for n, in db.execute("""SELECT other FROM observations WHERE observer=? AND subject=? AND source='self'
-                                      AND kind IN ('refused',?) AND minute>? AND minute<=?""",
-                                   (actor, actor, kind, minute-REFUSED, minute))}
+def refusals(db, actor, minute, kind, asked=None):
+    """Who turned them down lately. With asked only a no to that request counts, or not wanting to talk at all."""
+    rows = db.execute("""SELECT other,kind,event_id FROM observations WHERE observer=? AND subject=? AND source='self'
+                         AND kind IN ('refused',?) AND minute>? AND minute<=?""", (actor, actor, kind, minute-REFUSED, minute))
+    # The ID of a turned down request ends with what was asked. Older saves leave that out, and then it counts for everything.
+    return {n for n, seen, key in rows if asked is None or seen == "refused" or key.endswith((":ask", ":ask:"+asked))}
 
 
 def able_to_help(db, name):
@@ -143,7 +145,7 @@ def requests(db, actor):
     available = [aid for aid in aids if AIDS[aid] not in had
                  and (aid != "feed" or not cooking_obstacle(db, me))
                  and (aid != "buy" or me["coins"] < money.PRICE)]
-    rejected = refusals(db, actor, minute, "denied")
+    rejected = refusals(db, actor, minute, "denied", "help")
     return {name: available for name in nearby(db, me["location"])
             if available and name != actor and name not in busy and name not in rejected
             and able_to_help(db, name)}

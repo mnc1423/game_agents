@@ -177,7 +177,7 @@ Without a model, characters plan what appeals to them most, and lean towards doi
 
 **Errands and debts.** Only the two people involved know about these, unless one of them tells someone.
 
-- **Errands:** someone who is ill, badly hurt or very afraid, or whose goal needs supplies, can ask a companion to buy medicine, bandages or healing potions. The buyer pays at the market and hands it over when they next meet. The other then owes them the price. An errand forgotten for two days costs trust, unless a storm is raging or it is no longer needed.
+- **Errands:** someone who is ill, hurt or afraid, or whose goal needs supplies, can ask a companion to buy medicine, bandages or healing potions. Whoever said no is not asked for an errand again for six hours, but can still be asked for something else. The buyer pays at the market and hands it over when they next meet. The other then owes them the price. An errand forgotten for two days costs trust, unless a storm is raging or it is no longer needed.
 - **Loans:** someone with fewer than 6 coins can ask for 8. The other can lend them, give them to keep, or refuse.
 - **Paying back:** a debt is due after three days. Within a day of that, the debtor can ask for more time, at most twice.
 - **Unpaid debts** cost trust and cause resentment, and the debtor can apologize. The debt stays until it is paid or the other lets it go. Whoever is owed can ask for it once every 12 hours.

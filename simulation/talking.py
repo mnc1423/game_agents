@@ -413,7 +413,7 @@ def settle(db, t, minute, place, key):
     if t.requested:
         asker = t.partner(t.helper)
         if not t.helped:
-            record(db, Event(key+":ask", minute, "denied", asker, place, t.helper))
+            record(db, Event(key+":ask:help", minute, "denied", asker, place, t.helper))
             db.execute("INSERT INTO journal(actor,target,note) VALUES (?,?,?)",
                        (t.helper, asker, f"{clock_text(minute)} · {t.helper} turned down {asker}'s request for help"))
     elif t.helper and not t.helped:
