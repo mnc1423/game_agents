@@ -655,6 +655,25 @@ With Qwen3.5-9B, how often of 48 it turned to the supplier in the note. With thr
 
 The courier and the delivery say little about this question: Qwen nearly always drove the box itself, and hardly ever used the outside courier.
 
+### Blocking and unblocking
+
+In the game the model kept away from someone for good as soon as it was asked directly, [whatever had happened](#asked-as-its-own-question). `lab/blocking.py` asks whether that happens at work, with six things that can be blocked: a supplier, a customer's account, somebody's access to data, an app, a contractor and a seller.
+
+```
+.venv/bin/python -m lab.blocking MODEL_ID
+```
+
+- **Five moments:** something harmless, light or serious happened last month. Or they were blocked for the serious thing, and the cause is still unclear or gone.
+- **Four ways of asking,** with the same facts: as one of several things to do, directly (“Decide whether to block Brandt Steel.”), as a status (“Decide which status Brandt Steel has from now on.”: blocked or approved), and as a status with “approved with checks” in the middle.
+
+Each of the 20 combinations is decided 48 times, 8 for each case.
+
+Decided before the first run:
+
+- **A way of asking can be relied on** if it blocks at least 12 of 48 more after something serious than after something harmless, and unblocks at least 12 more once the cause is gone than before.
+- **A question pushes the answer** if it blocks at least 12 of 48 more than another one in the same moment.
+
+
 ## Compare two runs
 
 The [Compare page](http://127.0.0.1:8765/compare) shows what one difference leads to. It plays two copies of your save for 1 to 14 days. In the second, an event starts right away, or one character has another trait, such as more courage. Your save does not change.
