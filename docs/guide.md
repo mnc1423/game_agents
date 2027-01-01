@@ -161,7 +161,7 @@ Without a model, a deep hurt starts it. It ends once the resentment is gone, whi
 **Plans for later.** Once a day, before 15:00, each character can decide on something for this afternoon (12:00 to 18:00) or this evening (18:00 to 22:00): studying, training, gathering, working or buying food. They can also plan nothing. The plan is shown on their card.
 
 - **Private until told:** nobody else knows until the character says so in a chat. Whoever hears it can pass it on, and everyone remembers who told them.
-- **What it changes:** characters see who said they would be at each place, beside who was last seen there. That matters when they choose where to go and when someone invites them there.
+- **What it changes:** characters see who said they would be at each place, beside who was last seen there, and whether that is a close friend or someone they resent or keep away from. That matters when they choose where to go and when someone invites them there.
 - **It can turn out wrong:** a plan is not a promise, and a character may do something else. Others stop counting on it once that part of the day is over, or if they see the character somewhere else during it.
 
 Without a model, characters plan what appeals to them most, and lean towards doing it when the time comes. Expected company counts half as much as company they have seen. Someone they are keeping away from counts in full.
@@ -484,6 +484,20 @@ Decided before the first run. The game asks it separately only if both hold:
 - **It tells moments apart:** an hour after an accepted apology, at least 12 of 48 more stop keeping away than without an apology. Otherwise the model only says the same to every such question.
 
 Being shouted at is a lighter hurt than a slap, and shows whether everything leads to keeping away.
+
+### What a plan changes
+
+In eight earlier runs with Qwen, characters made 81 plans. In 45 cases the very next thing they did was to go to that place, before that part of the day had come, and 20 of the reasons spoke of starting now. They told somebody about a plan 14 times. Those runs cannot show what would have happened without a plan, so `lab/planning.py` compares the same moment with and without one, 48 times each:
+
+```bash
+.venv/bin/python -m lab.planning MODEL_ID
+```
+
+- **Their own plan:** do they do it when its time has come, and do they do it too early?
+- **Someone else's plan:** a close friend, or someone they keep away from, told them where they will be. Do they go there, and do they accept an invitation there from a third person?
+- **Telling:** in 24 talks by someone with a plan, how often does the other one learn of it? This has nothing to compare with and is only counted.
+
+Decided before the first run: a plan matters where an answer becomes at least 12 of 48 more or less frequent than in the same moment without it.
 
 ### Decisions at work
 
