@@ -141,6 +141,21 @@ const CASES={
    PARTY.map(n=>campers[n]).forEach(o=>{const s=o.spell;if(!s)return;lit++;turned+=s.flip||!drawn.some(d=>{const a=own(d,0);return a.pixels.length===s.actor.pixels.length&&a.pixels.every((c,k)=>c===s.actor.pixels[k])})})}
   actorOf=own;return {lit:lit>20,turned}
  },
+ shots(){
+  // How many arrows fly in three rounds, whether each leaves near the bow, and where the last one lands.
+  const own=paintArrow,count=(stage,place,more)=>{
+   const s={...state(Object.fromEntries(PARTY.map(n=>[n[0].toUpperCase()+n.slice(1),{location:place,activity:{kind:more.kind}}]))),...more}
+   campers={};painter=null;changeStage(stage,s);showState(ctx,s);for(let i=0;i<200;i++){clock+=45;paintStage(clock)}
+   const flown=new Set();let last=null,bow=0;paintArrow=(c,from,to,...rest)=>{flown.add(from.join()+Math.floor((clock+campers.ranger.slot*700-SHOT.at)/SHOT.round));last=to;const [x,y]=onStage(campers.ranger.at);bow=Math.max(bow,Math.hypot(from[0]-x,from[1]-y+29));own(c,from,to,...rest)}
+   for(let i=0;i<280;i++){clock+=15;paintStage(clock)}
+   return {flown:flown.size,bow,last}
+  }
+  try{
+   const train=count('training','training ground',{kind:'train'}),[x,y]=onStage(campers.ranger.look)
+   return {train:train.flown,bow:train.bow,miss:Math.hypot(train.last[0]-x,train.last[1]-y+30),raid:count('camp','camp',{kind:'defend',attack:'raid',foe:'wolves'}).flown,
+    rest:count('camp','camp',{kind:'rest'}).flown}
+  }finally{paintArrow=own;campers={};painter=null;changeStage('camp',state());showState(ctx,state())}
+ },
  raid(){
   // They run in from the path, spread out, and turn to whoever is nearest. Later they are gone.
   start();const calm=foes.length;showState(ctx,{...state(),attack:'raid',foe:'wolves'})
@@ -350,6 +365,14 @@ class Stage(unittest.TestCase):
 
     def test_healing_light_lies_on_the_drawing(self):
         self.assertEqual(self.result("glow"), {"lit": True, "turned": 0})
+
+    def test_ranger_shoots_at_the_target_and_at_attackers(self):
+        found = self.result("shots")
+        self.assertIn(found["train"], (3, 4))
+        self.assertIn(found["raid"], (3, 4))
+        self.assertEqual(found["rest"], 0)
+        self.assertLess(found["bow"], 25)
+        self.assertLess(found["miss"], 1)
 
     def test_attackers_run_in_and_spread_out(self):
         found = self.result("raid")

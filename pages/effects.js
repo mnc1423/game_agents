@@ -68,6 +68,19 @@ Object.assign(DOING,{'make music':DOING['attend festival'],fish:(c,t,x,y,h)=>{
   c.fillStyle='#fff5cf';c.fillRect(Math.round(x)+27,Math.round(y)-15+dip,3,1);c.fillStyle='#e8505b';c.fillRect(Math.round(x)+27,Math.round(y)-17+dip,3,2)
  },swim:(c,t,x,y,h)=>drift(c,t,'drop',x-1,y-6,{n:5,life:1100,rise:12,wide:30,inks:{r:'#bfe6ff'}}),forage:DOING.gather,dine:DOING.eat,fed:DOING.eat,bought:DOING.eat,nursed:DOING.tended,'take medicine':DOING.tended,'drink potion':DOING.tended,nurse:DOING.tend,comfort:DOING.comforted,flee:DOING.walk,'hide behind':DOING.hide,
  'buy medicine':DOING['buy food'],'buy potion':DOING['buy food'],'buy bandages':DOING['buy food'],'buy trinket':DOING['buy food'],buy:DOING['buy food'],feed:DOING.eat,'prepare defenses':DOING.train,'repair bridge':DOING.train,attempt:DOING.train})
+// An arrow on its way: gone is how much of it lies behind, from 0 to 1. After that it sticks where it hit, and stuck runs from 0 to 1.
+function paintArrow(ctx,[x0,y0],[x1,y1],gone,stuck){
+ const far=Math.hypot(x1-x0,y1-y0)||1,dx=(x1-x0)/far,dy=(y1-y0)/far,tip=Math.min(1,gone)*far,hit=gone>=1
+ const dot=(ink,k,i=0,j=0)=>{if(k<0)return;ctx.fillStyle=ink;ctx.fillRect(Math.round(x0+dx*k)+i,Math.round(y0+dy*k)+j,1,1)}
+ ctx.globalAlpha=hit?Math.min(1,2-2*stuck):1
+ // Head, shaft and feathers over a dark edge. What has hit is in the target with its head.
+ const from=hit?3:0
+ for(let k=from-1;k<16;k++)for(const [i,j] of [[0,1],[0,-1],[1,0],[-1,0]])dot('#2a1a24',tip-k,i,j)
+ for(let k=from;k<15;k++)dot(k<3?'#ffffff':k<11?'#f0c078':'#fff5cf',tip-k)
+ if(!hit)for(let k=17;k<44;k++){ctx.globalAlpha=.75*(1-(k-16)/28);dot('#ffffff',tip-k)}
+ ctx.globalAlpha=1
+ if(hit&&stuck<.35)for(let i=0;i<5;i++){const a=i*1.3+.4,r=2+stuck*20;ctx.fillStyle=i%2?'#ffbe54':'#fff5cf';ctx.fillRect(Math.round(x1+Math.cos(a)*r),Math.round(y1+Math.sin(a)*r),1,1)}
+}
 // Health above the head, only while it matters: when hurt, in an attack, or drinking a potion.
 // The bars wait until everyone is painted, so nobody stands in front of one.
 const bars=[]

@@ -80,6 +80,8 @@ function acting(one,now){
 const HEALING=['tended','nursed','drink potion','take medicine']
 const spellOf=(name,doing,drawn)=>HEALING.includes(doing)?'heal':!drawn?.startsWith('fight')?null:name==='knight'?'slash':name==='wizard'&&doing==='defend'&&view.foes?'burst':null
 const bursts=[]
+// Ranger's arrows leave when the bow lets go, at this moment of a round, and wait like the bursts until everyone is painted.
+const arrows=[],SHOT={at:1000,round:1400,fly:300,stays:500}
 // Which pose shows what someone does while facing a row of a -turns picture. None for whoever walks, hides or just stands.
 function poseFor(doing,row,bite,seated=true){
  const back=row>2&&row<6,does=POSED[doing]
@@ -298,6 +300,17 @@ function bubbleFor(one,x,y,tall){
  const places=[[7,-7],[-16,-7],[17,4],[-26,4],[19,16],[-28,16],[7,-16],[-16,-16]]
  return places.find(free)||places[0]
 }
+// In an attack the arrow flies at whoever is where they look, otherwise at the target they train with.
+function shoot(one,time,look,front,left){
+ const turn=Math.floor((time-SHOT.at)/SHOT.round),t=time-SHOT.at-turn*SHOT.round
+ if(one.shot?.turn!==turn){
+  // A shot that would start in the middle waits for the next round.
+  if(t>120)return
+  const foe=view.foes&&foes.slice().sort((a,b)=>apart(a.at,look)-apart(b.at,look))[0],[x,y]=onStage(one.at),[i,j]=onStage(foe?foe.at:look)
+  one.shot={turn,from:[x+(left?-18:18),y-(front?24:34)],to:[i,j-(!foe?30:view.foes==='wolf'?13:24)]}
+ }
+ if(t<SHOT.fly+SHOT.stays)arrows.push([one.shot,t])
+}
 function paintCamper(ctx,name,one,now){
  const plain=art[name];if(!plain?.naturalWidth)return
  const raid=stageName==='camp'&&view.foes,time=still.matches?0:now+one.slot*700,walks=one.walks&&!one.halts,doing=walks?'walk':one.kind,sits=SITTING.includes(doing)&&!one.stands||HIDING.includes(doing)&&!!one.person.activity?.target,asleep=doing==='sleep'
@@ -317,7 +330,8 @@ function paintCamper(ctx,name,one,now){
   image=cutOut(name+'-turns',row,column)
   const way=facing(one.at,look)
   drawn=walks||stageName==='guestroom'||one.stands?null:poseFor(doing,way,!still.matches&&time%2600>1500,!!one.seat)
-  if(drawn?.startsWith('fight')){const at=still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length];hit=at===4||at===5;if(STAGE_ART[name+'-fight'])image=cutOut(name+'-fight',drawn==='fight'?0:1,at,way>4)}
+  if(drawn?.startsWith('fight')){const at=still.matches?0:FIGHT[Math.floor(time/100)%FIGHT.length];hit=at===4||at===5;if(STAGE_ART[name+'-fight'])image=cutOut(name+'-fight',drawn==='fight'?0:1,at,way>4)
+   if(name==='ranger'&&!still.matches&&(raid||stageName==='training'))shoot(one,time,look,drawn==='fight',way>4)}
   else if(drawn&&STAGE_ART[name+'-poses']){image=cutOut(name+'-poses',...POSE[drawn],asleep||sits?flip:way>4,!still.matches&&Math.sin(time/500)>.2?CALM[drawn]:null);tucked=asleep;over=drawn==='sit away'&&STAGE.logs?4:0;if(drawn==='sit away'){lap=LAP;shin=flip?-1:1}}
   // Whoever rests on a log or a bench has room for a hand beside them.
   if(drawn==='sit'&&LOUNGE.includes(doing)&&STAGE.outside&&one.seat>1&&STAGE_ART[name+'-lounge']){image=cutOut(name+'-lounge',0,0,flip,!still.matches&&Math.sin(time/500)>.2?CALM.sit:null)}
@@ -581,6 +595,7 @@ function paintStage(now){
  }
  // A spell among the attackers is in front of them all.
  for(const one of bursts.splice(0))paintSpell(ctx,one,'front',...onStage(RAIDED[0]).map(Math.round))
+ for(const [shot,t] of arrows.splice(0))paintArrow(ctx,shot.from,shot.to,t/SHOT.fly,(t-SHOT.fly)/SHOT.stays)
  paintBars(ctx)
  if(STAGE.board&&view.quest?.phase==='open'){const [x,y]=onStage(STAGE.board).map(Math.round),top=y-12+Math.round(still.matches?0:Math.sin(now/350));ctx.fillStyle='#171526';ctx.fillRect(x-2,top-1,5,8);ctx.fillRect(x-2,top+7,5,5);ctx.fillStyle='#ffbe54';ctx.fillRect(x-1,top,3,6);ctx.fillRect(x-1,top+8,3,3)}
  if(party&&STAGE.strings)paintLanterns(ctx,still.matches?0:now)
