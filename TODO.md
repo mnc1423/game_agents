@@ -46,6 +46,7 @@ Checks for every step, repeated each time:
    - [ ] Do characters form a party, ask for terms and give reasons that fit? *One party of three formed and went on patrol. Too few to judge.*
    - [ ] Do they stay behind in the morning when they are tired or someone unwelcome is coming?
 
+- [ ] **Turning points on quests** — Needs the GPU. Halfway through a quest everyone decides whether to press on, go carefully, protect someone or turn back. Without a model all four happen. What does Qwen choose, and does it depend on their wounds, their courage and what the others have said?
 - [ ] **Blocking with a "check first" option** — Asked in a list, Qwen lifted 26 of 48 blocks without news, often with the reason that something had to be checked first. Does an option for that stop it?
 
 ### Other models
