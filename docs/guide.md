@@ -702,6 +702,27 @@ Decided before the first run:
 - **A way of asking can be relied on** if it blocks at least 12 of 48 more after something serious than after something harmless, and unblocks at least 12 more once the cause is gone than before.
 - **A question pushes the answer** if it blocks at least 12 of 48 more than another one in the same moment.
 
+### Answers in Korean
+
+`lab/korean.py` asks whether a model can give its reason in Korean and whether it still decides the same. It takes the first four [decisions at work](#decisions-at-work) and measures them again in two ways, with the same seeds:
+
+- **English notes, Korean reason:** only the line about the reason changes.
+- **Everything in Korean:** the notes, the request and the options too. Only the field names and the IDs of the options stay in English.
+
+The English answers come from `lab.cases`, which has to run with the same model first:
+
+```
+.venv/bin/python -m lab.korean MODEL_ID
+```
+
+Decided before the first run:
+
+- **The output is usable** if at least 95 percent of the reasons are in Korean: mostly Korean letters, and no Chinese or Japanese ones. Whether they also read well has to be judged by someone who knows Korean.
+- **The language changes a decision** if one choice moves by 10 or more of 24 tries from the English answers.
+- **The same facts matter** if those with a clear effect in English have one in Korean too.
+
+The two ways tell apart whether writing Korean or reading it makes the difference. The translation is part of the test: a word that weighs more in Korean can change a decision too.
+
 
 ## Compare two runs
 

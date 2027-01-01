@@ -52,6 +52,7 @@ Results of other models go to a folder of their own in `docs/experiments`. Only 
 
 - [ ] **Gemma 4 E4B (Q4_1)** — Which findings hold for a second maker?
 - [ ] **EXAONE 3.5 7.8B Instruct (Q5_K_M)** — A third maker. `lab.ready` checks first that it loads and answers. EXAONE Deep does not suit these tests: it is made to think at length first and to work without a system prompt.
+- [ ] **EXAONE in Korean** — `lab.korean`, after its `lab.cases`. Does it answer in Korean, and does it decide the same as in English? Someone who knows Korean should read the translated cases and some of the reasons.
 - [ ] **Dory 2.0 4B** — Repeats its middle layers one to four times, as chosen. Does more computing in the same model make it use the facts better? Waits for [support in llama.cpp](https://github.com/ggml-org/llama.cpp/pull/32766).
 
 ## The player's part
