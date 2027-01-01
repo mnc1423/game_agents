@@ -1,6 +1,6 @@
 // The same header on every page.
 {
- const pages={'/simulation':'Simulation','/why':'Why this choice?','/knowledge':'Knowledge','/scenarios':'Scenario Lab','/compare':'Compare','/cases':'At work'}
+ const pages={'/simulation':'Simulation','/why':'Why this choice?','/knowledge':'Knowledge','/scenarios':'Scenario Lab','/compare':'Compare','/cases':'At work','/decisions':'Decision trees'}
  const here=location.pathname==='/'?'/simulation':location.pathname
  const header=document.createElement('header'),title=document.createElement('h1'),nav=document.createElement('nav')
  title.innerHTML='<span aria-hidden="true">◆</span> Campfire'

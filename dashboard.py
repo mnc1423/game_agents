@@ -195,7 +195,7 @@ def run(path, data, mind=None):
 
 
 SIM = ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves", "/sim/compare")
-PAGES = ("/simulation", "/live", "/compare", "/knowledge", "/why", "/scenarios", "/cases")
+PAGES = ("/simulation", "/live", "/compare", "/knowledge", "/why", "/scenarios", "/cases", "/decisions")
 
 
 class Handler(BaseHTTPRequestHandler):

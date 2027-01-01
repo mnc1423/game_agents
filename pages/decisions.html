@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Campfire · Decision trees</title>
+<link rel="stylesheet" href="/style.css">
+<style>
+section{margin-bottom:16px}
+label{display:flex;align-items:center;gap:8px;color:var(--soft)}
+#tree{display:grid;grid-template-columns:minmax(0,1fr) 84px minmax(0,1.1fr);align-items:center}
+.start,.ask,.end{background:var(--inner);border:1px solid var(--line);border-left:5px solid var(--tone,var(--gold));border-radius:10px;padding:10px 14px}
+.start{grid-column:1/-1;border-color:var(--gold)}
+.ask strong{display:block}
+.ask small{color:var(--tone,var(--soft))}
+.ask span{display:block;font-size:16px;color:var(--soft)}
+.yes{grid-column:1/-1;height:38px;margin-left:34px;padding-left:12px;border-left:3px solid var(--gold);color:var(--gold);font-weight:600;display:flex;align-items:center}
+.no{position:relative;text-align:center;font-weight:600;color:var(--soft);padding-bottom:26px}
+.no::after{content:"";position:absolute;left:0;right:0;bottom:50%;border-bottom:3px solid #53658a}
+.out{background:var(--inner);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.clear .out{border-color:var(--state)}.clear .no{color:var(--state)}.clear .no::after{border-color:var(--state)}
+.step{display:contents}.step.weak>*{opacity:.72}
+.out p{margin:2px 0 0;font-size:16px}
+.end{grid-column:1/-1;border:2px solid var(--gold)}
+.stack{display:flex;height:26px;border-radius:7px;overflow:hidden;gap:2px;margin-top:7px}
+.stack div{display:flex;align-items:center;justify-content:center;color:#0e131b;font-weight:600;font-size:15px;overflow:hidden}
+#key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px}
+#key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:7px;vertical-align:-1px}
+@media(max-width:800px){#tree{grid-template-columns:minmax(0,1fr)}.no{height:34px;padding:4px 0 0 46px;text-align:left}.no::after{left:34px;right:auto;top:0;bottom:0;border:0;border-left:3px solid #53658a}}
+</style>
+<body>
+<script src="/nav.js"></script>
+<main>
+<section>
+<h2>Decision trees from work</h2>
+<p>What the model decides, depending on what it knows. Follow “Yes” down as long as it knows something. Each “No” shows what it chose without that.</p>
+<div class="row" id="tabs"></div>
+<p id="notice" role="status"></p>
+</section>
+<section id="case" hidden>
+<h2 id="title"></h2>
+<p id="sum"></p>
+<label><input type="checkbox" id="all"> <span id="rest"></span></label>
+<div id="tree" style="margin-top:14px"></div>
+<div id="key"></div>
+<p><small id="how"></small></p>
+<p><a id="more">See the same case with every fact and number</a></p>
+</section>
+</main>
+<script src="/words.js"></script>
+<script src="/tree.js"></script>
+<script>
+const byId = id => document.getElementById(id)
+const colors = ['#ffc586','#9ccbff','#8ff0cf','#dfbdff','#ffab9a','#e8e48a']
+const big = text => text[0].toUpperCase()+text.slice(1)
+const leading = picks => Object.entries(picks).sort((a,b) => b[1]-a[1])[0]
+let results = null, current = ''
+// Every question of the tree: what the model is or is not told, and what it chose without it.
+function questions(c) {
+  const layers = Object.entries(GROUPS).map(([group,[look]]) => ({look,group:'A whole layer',ask:'Does it know anything about '+({State:'its own state',Situation:'the situation'}[group] || 'the past')+'?',
+    text:c.facts.filter(f => f.group === group).map(f => f.label).join(' and '),...c.without['no '+group]}))
+  const facts = c.facts.map(f => ({look:GROUPS[f.group][0],group:f.group,ask:'Does it know: '+f.label+'?',text:f.text,picks:f.picks,moved:f.moved}))
+  const size = q => Math.abs(q.moved[1])
+  return [{look:'',group:'All layers',ask:'Does it know more than the request?',text:'Its state, the situation and the past',...c.without.nothing},...layers,...facts]
+    .sort((a,b) => size(b)-size(a)).map(q => ({...q,clear:size(q) >= results.clear}))
+}
+function bar(parent, c, picks) {
+  const stack = add(parent,'div','','stack')
+  Object.keys(c.options).forEach((key,i) => {
+    if (!picks[key]) return
+    const piece = add(stack,'div',String(picks[key]))
+    piece.style.cssText = 'flex:'+picks[key]+';background:'+colors[i%colors.length]
+    piece.title = c.options[key]+': '+picks[key]+' of '+results.tries
+  })
+}
+function draw() {
+  const c = results.cases[current], tries = results.tries, [usual,often] = leading(c.picks), all = questions(c), root = byId('tree')
+  const weak = all.filter(q => !q.clear).length, shown = all.filter(q => q.clear || byId('all').checked)
+  for (const b of byId('tabs').children) b.setAttribute('aria-pressed',b.dataset.name === current)
+  history.replaceState(null,'','#'+current)
+  byId('case').hidden = false
+  byId('title').textContent = c.title
+  byId('sum').textContent = weak === all.length ? 'Nothing it was told clearly changed this decision.' : 'Green: without it, the decision clearly changed. What changed it most comes first.'
+  byId('all').parentElement.hidden = !weak
+  byId('rest').textContent = 'Also show '+(weak === 1 ? 'the question that changed little' : 'the '+weak+' questions that changed little')
+  byId('more').href = '/cases#'+current
+  root.replaceChildren()
+  const start = add(root,'div','','start')
+  add(start,'small','The model is '+c.role)
+  add(start,'div',c.request)
+  add(root,'div','','yes')
+  for (const q of shown) {
+    const step = add(root,'div','','step '+(q.clear ? 'clear' : 'weak')), ask = add(step,'div','','ask '+q.look)
+    add(ask,'small',q.group)
+    add(ask,'strong',q.ask)
+    add(ask,'span',q.text)
+    add(step,'div','No','no')
+    const out = add(step,'div','','out'), [choice,n] = leading(q.picks), [key,by] = q.moved
+    add(out,'strong',big(c.options[choice])+' ('+n+' of '+tries+')')
+    add(out,'p',by ? (key === choice ? 'With it known: ' : big(c.options[key])+': '+(q.picks[key] || 0)+'. With it known: ')+(c.picks[key] || 0) : 'The same as with it known')
+    bar(out,c,q.picks)
+    add(root,'div','Yes','yes')
+  }
+  const end = add(root,'div','','end')
+  add(end,'small','It knows everything')
+  add(end,'div').append(Object.assign(document.createElement('strong'),{textContent:big(c.options[usual])+' ('+often+' of '+tries+')'}))
+  add(end,'p','A typical reason: “'+c.reason+'”')
+  bar(end,c,c.picks)
+  const used = new Set([c.picks,...shown.map(q => q.picks)].flatMap(Object.keys))
+  byId('key').replaceChildren()
+  Object.keys(c.options).forEach((key,i) => { if (used.has(key)) add(byId('key'),'span',big(c.options[key])).style.setProperty('--c',colors[i%colors.length]) })
+  byId('how').textContent = 'Each “No” leaves out only that, and everything else stays known. It was decided '+tries+' times each way, and a change of '+results.clear+' or more counts as clear. Asked again with nothing left out, the largest change here was '+Math.abs(c.control.moved[1])+'. The tree is drawn from these answers. The model itself follows no such rules.'
+}
+byId('all').onchange = draw
+fetch('/cases/results').then(r => r.json()).then(found => {
+  results = found
+  const all = Object.keys(found.cases)
+  if (!all.length) return byId('notice').textContent = 'No results yet. Run: .venv/bin/python -m lab.cases MODEL_ID'
+  byId('notice').textContent = found.model
+  for (const key of all) {
+    const b = add(byId('tabs'),'button',found.cases[key].title)
+    b.dataset.name = key
+    b.onclick = () => { current = key; draw() }
+  }
+  const open = () => { current = all.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'invoice' in found.cases ? 'invoice' : all[0]; draw() }
+  window.onhashchange = open
+  open()
+}).catch(() => { byId('notice').textContent = 'Could not load the results. Reload the page.' })
+</script>
+</html>

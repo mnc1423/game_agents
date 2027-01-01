@@ -52,6 +52,7 @@ function show(name) {
   const head = add(root,'section')
   add(head,'h2',c.request)
   add(head,'p','The model is '+c.role+'. With every fact it mostly chose to '+c.options[top]+': “'+c.reason+'”')
+  add(head,'a','Follow it as a decision tree').href = '/decisions#'+name
   const part = add(root,'section')
   add(part,'h2','What moved the decision')
   add(part,'small','Thick green lines: leaving out that fact clearly changed the choice, by '+results.clear+' or more of '+tries+' tries. Asked again with nothing left out, the largest change was '+Math.abs(c.control.moved[1])+'.')

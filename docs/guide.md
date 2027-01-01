@@ -362,6 +362,8 @@ With Qwen3.5-9B:
 - **It is not one kind of fact.** Of 24 facts of each kind, 5 memories, 4 about the agent's state and 3 about the situation had a clear effect. In the game, memories had almost none.
 - **Reasons are not proof.** In the IT case the false alarm was named in 71 percent of the reasons and changed nothing. For the expenses, the approver's mandate was named in 92 percent without a clear effect. The time of the next test decided the tile case and was named once in 48 reasons.
 
+The [Decision trees page](http://127.0.0.1:8765/decisions) draws the same results as questions to follow: “Does it know of the earlier fraud? No → it approves the invoice.” What changed the decision most comes first, and what changed little can be shown too. Each “No” leaves out only that one thing. The tree is drawn from the answers. The model follows no such rules.
+
 These are twelve cases, one model and one wording each, so they show what can happen, not how often.
 
 ### How a memory is worded

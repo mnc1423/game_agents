@@ -40,7 +40,7 @@ class Simulation(unittest.TestCase):
                 conn.request("POST", path, json.dumps(data), {"Content-Type": "application/json"})
             response = conn.getresponse()
             body = response.read()
-            return response.status, body if path in ("/simulation", "/live", "/knowledge", "/why", "/cases", "/compare", "/words.js") else json.loads(body)
+            return response.status, body if path in ("/simulation", "/live", "/knowledge", "/why", "/cases", "/decisions", "/compare", "/words.js") else json.loads(body)
         finally:
             conn.close()
 
