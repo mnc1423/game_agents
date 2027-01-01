@@ -322,6 +322,29 @@ With Qwen3.5-9B, 33 of 82 decisions were steady enough to test:
 - **People differ.** Wizard said yes at most once in 24 tries with any note. Knight hardly cared whether a refusal with its reason was an hour or 5 days old (14 and 16 yes).
 - **The reason was always the same**, being too tired that day. A reason that lasts may weigh longer. Only the one who was asked was measured, not whether the asker tries again.
 
+### Why errands are hardly asked for
+
+`lab/errands.py` stages five scenes at camp in which someone could ask a companion to buy something in town: too sick to walk, a little sick, badly hurt, collecting remedies with enough coins, and the same with 2 coins. All four characters decide each scene 6 times, once with the option as the game words it and once with two facts added: that it saves a walk of 90 minutes, and that the companion need not go now.
+
+```bash
+.venv/bin/python -m lab.errands MODEL_ID
+```
+
+With Qwen3.5-9B, out of 120 decisions for each wording:
+
+| Scene, 24 decisions each | Errands asked, as it is | With the facts added | What most did instead |
+|---|---|---|---|
+| Too sick to walk to town | 4 | 5 | Slept |
+| A little sick | 1 | 1 | Talked |
+| Badly hurt | 0 | 0 | Talked, or asked for care |
+| Collecting remedies | 4 | 3 | Talked |
+| Collecting remedies, 2 coins left | 0 | 2 | Talked, or trained |
+| **All** | **9** | **12** | |
+
+- **The added facts do not help.** The rule, fixed beforehand, was 12 more requests. There were 3 more, so the wording in the game stays.
+- **They talk instead of asking.** Talking was chosen 51 of 120 times with either wording. In 23 of the 31 saved thoughts behind a talk, the speaker hoped for help, advice or supplies, for example to ask the Wizard to buy the medicine. In the game a talk does not buy anything, so the need stays.
+- The thoughts are the model's own account and only a sample, one in five, sorted by hand.
+
 ### How varied the days are
 
 `lab/days.py` plays some days on a copy of your save, or on a new game with `--fresh`, and reports the hours each character spent on every activity, the longest run of the same one, and the share of study and training. Only finished activities count. With a model ID that model decides, otherwise the scores do. If the model fails on the way, the scores decide the rest. A warning then says so, and the file written with `--out` has `mind_failed` set:

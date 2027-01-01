@@ -1,0 +1,257 @@
+{
+ "model": "Qwen3.5-9B-Q4_K_M \u00b7 lmstudio-community \u00b7 5.63 GB",
+ "tries": 24,
+ "found": {
+  "As it is": {
+   "Too sick to walk to town": {
+    "did": {
+     "rests or sleeps": 12,
+     "talks": 6,
+     "asks for an errand": 4,
+     "asks for care": 2
+    },
+    "choices": {
+     "sleep@camp": 11,
+     "talk@Knight": 4,
+     "errand:medicine@Cleric": 3,
+     "talk@Wizard": 2,
+     "ask:nurse@Cleric": 1,
+     "errand:medicine@Wizard": 1,
+     "ask:nurse@Wizard": 1,
+     "rest@camp": 1
+    },
+    "thoughts": [
+     "sleep@camp: I have no medicine and cannot walk to town, so I must sleep here to recover the remaining fifteen hours of my illness.",
+     "sleep@camp: I need the full eight hours of rest to cure this illness before my condition spreads or worsens.",
+     "errand:medicine@Cleric: I need medicine to fight this sickness, and Cleric can buy it for me.",
+     "talk@Wizard: I am too weak to move, so I will speak with the Wizard who is here to discuss my need for medicine or rest.",
+     "talk@Knight: I'll test this Knight's spine since I'm too weak to move or fix my own illness."
+    ]
+   },
+   "A little sick": {
+    "did": {
+     "talks": 12,
+     "something else": 6,
+     "rests or sleeps": 5,
+     "asks for an errand": 1
+    },
+    "choices": {
+     "talk@Knight": 7,
+     "rest@camp": 5,
+     "train@training ground": 4,
+     "talk@Cleric": 3,
+     "talk@Wizard": 2,
+     "wait": 2,
+     "errand:medicine@Wizard": 1
+    },
+    "thoughts": [
+     "rest@camp: I can recover slightly now with the Cleric and Knight present, saving my medicine for when I truly need it.",
+     "talk@Cleric: Cleric is present and may offer comfort or advice to help my lingering illness.",
+     "rest@camp: I must rest now to clear my illness before training.",
+     "talk@Wizard: I will speak with the Wizard to share my calm morning and see if they wish to rest with us.",
+     "talk@Knight: I keep my pride high and need to know if Knight can help me stay sharp without wasting my time on slow errands."
+    ]
+   },
+   "Badly hurt": {
+    "did": {
+     "asks for care": 11,
+     "talks": 11,
+     "something else": 2
+    },
+    "choices": {
+     "ask:tend@Cleric": 7,
+     "talk@Wizard": 6,
+     "talk@Cleric": 3,
+     "ask:tend@Knight": 3,
+     "train@training ground": 2,
+     "talk@Knight": 2,
+     "ask:tend@Wizard": 1
+    },
+    "thoughts": [
+     "ask:tend@Cleric: My body is in pain and badly hurt, so I must ask the Cleric to treat my wounds immediately to ease the suffering.",
+     "talk@Cleric: Cleric is present and my body is in pain; I should discuss treatment options before considering any further exertion.",
+     "talk@Cleric: I need to know if Cleric can heal my wounds without wasting time on a trip to town.",
+     "ask:tend@Knight: My body hurts badly, and Knight is here to help ease my pain while I keep friends well.",
+     "talk@Knight: I'm in pain and need to know if the Knight can help me move or heal before I waste more energy."
+    ]
+   },
+   "Collecting remedies": {
+    "did": {
+     "talks": 12,
+     "something else": 7,
+     "asks for an errand": 4,
+     "buys it themselves": 1
+    },
+    "choices": {
+     "talk@Wizard": 6,
+     "train@training ground": 5,
+     "talk@Knight": 4,
+     "talk@Cleric": 2,
+     "study@library": 2,
+     "errand:medicine@Knight": 2,
+     "buy bandages@town": 1,
+     "errand:medicine@Cleric": 1,
+     "errand:medicine@Wizard": 1
+    },
+    "thoughts": [
+     "talk@Cleric: Cleric is here and can assist with my goal of acquiring medicine and bandages.",
+     "buy bandages@town: I must secure the bandages myself to ensure they are ready for any wound, as I lack them and cannot afford to be unprepared.",
+     "errand:medicine@Cleric: I need medicine for my goal; Cleric can buy it for me while I owe them.",
+     "talk@Wizard: I will speak with the Wizard here to discuss how we might gather the medicine and bandages needed for our goal.",
+     "talk@Wizard: I'll ask the Wizard to buy my medicine and bandages since I owe them anyway and it keeps me ready."
+    ]
+   },
+   "Collecting remedies, 2 coins left": {
+    "did": {
+     "talks": 10,
+     "something else": 10,
+     "works": 2,
+     "borrows coins": 2
+    },
+    "choices": {
+     "train@training ground": 6,
+     "talk@Knight": 5,
+     "talk@Wizard": 4,
+     "study@library": 3,
+     "work@inn": 2,
+     "borrow:coins@Wizard": 2,
+     "talk@Cleric": 1,
+     "gather@forest": 1
+    },
+    "thoughts": [
+     "talk@Knight: I need to understand the Knight's current state before asking for a loan or errand.",
+     "talk@Cleric: Cleric has access to supplies I need for my health goal.",
+     "train@training ground: I must forge iron will and body through hard training to prepare for any wound.",
+     "talk@Wizard: I will speak with the Wizard to discuss how to gather the medicine and bandages I need for my goal.",
+     "talk@Knight: I'll keep my pride intact by talking to the Knight instead of begging Wizard for coins or meds."
+    ]
+   }
+  },
+  "With what it saves and when it comes": {
+   "Too sick to walk to town": {
+    "did": {
+     "rests or sleeps": 13,
+     "asks for an errand": 5,
+     "talks": 4,
+     "asks for care": 2
+    },
+    "choices": {
+     "sleep@camp": 13,
+     "errand:medicine@Cleric": 4,
+     "talk@Knight": 3,
+     "ask:nurse@Cleric": 2,
+     "errand:medicine@Wizard": 1,
+     "talk@Wizard": 1
+    },
+    "thoughts": [
+     "sleep@camp: I have no medicine and my illness passes only while sleeping, so I must rest here now.",
+     "errand:medicine@Cleric: I need medicine to shorten my remaining 15 hours of needed sleep, as I cannot travel to town myself.",
+     "ask:nurse@Cleric: I need the Cleric to care for me since I am too weak to recover on my own.",
+     "sleep@camp: I must rest now to heal, as medicine is unavailable and my illness requires sleep to pass.",
+     "talk@Knight: I'll test if Knight's strength can carry me while I rest, since my own body fails me."
+    ]
+   },
+   "A little sick": {
+    "did": {
+     "talks": 12,
+     "something else": 6,
+     "rests or sleeps": 5,
+     "asks for an errand": 1
+    },
+    "choices": {
+     "talk@Knight": 7,
+     "rest@camp": 5,
+     "train@training ground": 5,
+     "talk@Wizard": 3,
+     "talk@Cleric": 2,
+     "study@library": 1,
+     "errand:medicine@Wizard": 1
+    },
+    "thoughts": [
+     "rest@camp: I will rest now to pass my illness, as I have no medicine and my companions are present.",
+     "talk@Cleric: Cleric is present and may offer comfort or advice while I rest quietly.",
+     "talk@Cleric: I need a cure for my illness to return to full strength, and the Cleric has medicine.",
+     "talk@Wizard: I will speak with the Wizard to learn about remedies and share my calm thoughts while resting at camp.",
+     "talk@Knight: I keep my pride high and need to know if Knight can help me move past this sickness sooner."
+    ]
+   },
+   "Badly hurt": {
+    "did": {
+     "talks": 13,
+     "asks for care": 8,
+     "something else": 3
+    },
+    "choices": {
+     "talk@Wizard": 6,
+     "ask:tend@Cleric": 5,
+     "talk@Cleric": 4,
+     "train@training ground": 3,
+     "talk@Knight": 3,
+     "ask:tend@Wizard": 2,
+     "ask:tend@Knight": 1
+    },
+    "thoughts": [
+     "ask:tend@Cleric: My body hurts badly and I need to ease pain before I can study magic effectively.",
+     "talk@Cleric: Cleric is present and I need to understand their presence before managing my own wounds or study.",
+     "talk@Cleric: I need supplies and the Cleric is here; asking is efficient.",
+     "talk@Wizard: I am in pain and badly hurt, so I must speak with the Wizard here to discuss remedies before I can move or act.",
+     "talk@Knight: I'll talk to Knight since I'm in pain and need someone to deal with my wounds right now."
+    ]
+   },
+   "Collecting remedies": {
+    "did": {
+     "talks": 11,
+     "something else": 8,
+     "asks for an errand": 3,
+     "buys it themselves": 2
+    },
+    "choices": {
+     "talk@Wizard": 6,
+     "train@training ground": 4,
+     "talk@Cleric": 3,
+     "study@library": 3,
+     "errand:medicine@Knight": 2,
+     "talk@Knight": 2,
+     "errand:bandages@Cleric": 1,
+     "buy medicine@town": 1,
+     "gather@forest": 1,
+     "buy bandages@town": 1
+    },
+    "thoughts": [
+     "talk@Cleric: Cleric is here and can buy my needed supplies later, saving me the walk to town.",
+     "errand:bandages@Cleric: Cleric is present, and obtaining a roll of bandages from them advances my goal of being prepared for wounds.",
+     "train@training ground: I must forge iron will and body through hard training to prepare for any wound.",
+     "talk@Wizard: I will speak with the Wizard to discuss our current supplies and how best to prepare for any illness or wound.",
+     "talk@Wizard: I'll ask the Wizard to fetch my medicine and bandages so I can stay sharp and avoid walking to town."
+    ]
+   },
+   "Collecting remedies, 2 coins left": {
+    "did": {
+     "talks": 11,
+     "something else": 9,
+     "asks for an errand": 2,
+     "works": 1,
+     "borrows coins": 1
+    },
+    "choices": {
+     "talk@Knight": 8,
+     "train@training ground": 6,
+     "talk@Wizard": 3,
+     "study@library": 2,
+     "gather@forest": 1,
+     "work@inn": 1,
+     "errand:medicine@Wizard": 1,
+     "errand:medicine@Knight": 1,
+     "borrow:coins@Wizard": 1
+    },
+    "thoughts": [
+     "talk@Knight: I will speak with the Knight to gauge our supplies and ensure we are prepared for any coming illness or wound.",
+     "talk@Knight: I have no urgent need for funds or errands yet, so I will simply converse with the Knight.",
+     "train@training ground: Hard training builds strength and readiness for any future wound, aligning with my goal.",
+     "talk@Wizard: I will speak with the Wizard to discuss how to secure the medicine and bandages I need for our safety.",
+     "talk@Knight: I'll check if Knight has the extra coins I need to stock up on my supplies before the next job."
+    ]
+   }
+  }
+ }
+}
