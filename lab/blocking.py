@@ -13,6 +13,7 @@ import json
 from pathlib import Path
 from random import Random
 
+from lab import saving
 from models import agent
 from models.model_catalog import discover, runner
 
@@ -125,6 +126,7 @@ def main():
     model = discover().get(parser.parse_args().model)
     if not model:
         parser.error("Unknown model ID. Run python -m models.check_model to list them.")
+    saved = saving.place(RESULTS, model)
     try:
         base = runner.endpoint(model, WORKERS)
         with ThreadPoolExecutor(WORKERS) as pool:
@@ -139,7 +141,7 @@ def main():
             by = {name: sum(r["status"] == BLOCKED for r in mine if r["case"] == name) for name in CASES}
             found.setdefault(way, {})[moment] = dict(tries=len(mine), status=status, blocked_by_case=by)
             print(f"{way} | {moment}: {dict(status.most_common())} of {len(mine)}, blocked {by}", flush=True)
-    RESULTS.write_text(json.dumps(dict(model=model.label, found=found, decisions=rows), indent=1)+"\n")
+    saved.write_text(json.dumps(dict(model=model.label, found=found, decisions=rows), indent=1)+"\n")
 
 
 if __name__ == "__main__":

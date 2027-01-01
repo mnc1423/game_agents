@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 
-from lab import cases
+from lab import cases, saving
 from lab.cases import CASES, MEMORY, SITUATION, STATE
 from models.model_catalog import discover, runner
 
@@ -145,7 +145,8 @@ def main():
     model = discover().get(args.model)
     if not model:
         parser.error("Unknown model ID. Run python -m models.check_model to list them.")
-    results = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
+    saved = saving.place(RESULTS, model)
+    results = json.loads(saved.read_text()) if saved.exists() else {}
     results |= dict(model=model.label, tries=TRIES, clear=CLEAR)
     results.setdefault("cases", {})
     try:
@@ -154,7 +155,7 @@ def main():
             case = SUPPLIERS[name]
             found = measure(model.name, base, runner.token, case)
             results["cases"][name] = dict(group=case["group"], request=case["request"], notes=found)
-            RESULTS.write_text(json.dumps(results, indent=1)+"\n")
+            saved.write_text(json.dumps(results, indent=1)+"\n")
             print(f"{name}: turned to the supplier in the note, of {TRIES}", flush=True)
             for kind, row in found.items():
                 print(f"  {kind:22}{row['turned']:3}  named {row['named']:2}  {row['picks']}", flush=True)

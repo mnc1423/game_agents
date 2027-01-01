@@ -12,7 +12,7 @@ from concurrent.futures import ThreadPoolExecutor
 import json
 from pathlib import Path
 
-from lab import cases
+from lab import cases, saving
 from models.model_catalog import discover, runner
 
 RESULTS = Path(__file__).parent.parent / "docs" / "experiments" / "memory-wording.json"
@@ -76,7 +76,8 @@ def main():
     model = discover().get(args.model)
     if not model:
         parser.error("Unknown model ID. Run python -m models.check_model to list them.")
-    results = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
+    saved = saving.place(RESULTS, model)
+    results = json.loads(saved.read_text()) if saved.exists() else {}
     results |= dict(model=model.label, tries=cases.TRIES, clear=cases.CLEAR)
     results.setdefault("histories", {})
     try:
@@ -85,7 +86,7 @@ def main():
             history = HISTORIES[name]
             found = measure(model.name, base, runner.token, history)
             results["histories"][name] = dict(case=history["case"], watch=history["watch"], notes=found)
-            RESULTS.write_text(json.dumps(results, indent=1)+"\n")
+            saved.write_text(json.dumps(results, indent=1)+"\n")
             print(f"{name}: {history['watch']}, of {cases.TRIES}", flush=True)
             for label, row in found.items():
                 print(f"  {label:32}{row['watched']:3}  {row['picks']}", flush=True)

@@ -13,7 +13,7 @@ from pathlib import Path
 from random import Random
 import re
 
-from lab import work_cases
+from lab import saving, work_cases
 from models import agent
 from models.model_catalog import discover, runner
 
@@ -135,15 +135,15 @@ def main():
     model = discover().get(args.model)
     if not model:
         parser.error("Unknown model ID. Run python -m models.check_model to list them.")
-    results = json.loads(RESULTS.read_text()) if RESULTS.exists() else {}
+    saved = saving.place(RESULTS, model)
+    results = json.loads(saved.read_text()) if saved.exists() else {}
     results |= dict(model=model.label, tries=TRIES, clear=CLEAR)
     results.setdefault("cases", {})
     try:
         base = runner.endpoint(model, WORKERS)
         for name in args.cases or CASES:
             found = results["cases"][name] = measure(model.name, base, runner.token, CASES[name])
-            RESULTS.parent.mkdir(exist_ok=True)
-            RESULTS.write_text(json.dumps(results, indent=1)+"\n")
+            saved.write_text(json.dumps(results, indent=1)+"\n")
             print(name, found["picks"], "| again", found["control"]["picks"], flush=True)
             for fact in found["facts"]:
                 print("  without", fact["label"], fact["moved"], f"named {fact['named']}/{fact['reasons']}", flush=True)

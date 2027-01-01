@@ -48,6 +48,14 @@ Checks for every step, repeated each time:
    - [ ] Do characters form a party, ask for terms and give reasons that fit? *One party of three formed and went on patrol. Too few to judge.*
    - [ ] Do they stay behind in the morning when they are tired or someone unwelcome is coming?
 
+### Other models
+
+Results of other models go to a folder of their own in `docs/experiments`. Only the four work tests are repeated: `lab.blocking`, `lab.suppliers`, `lab.cases` and `lab.wordings`.
+
+- [ ] **Gemma 4 E4B (Q4_1)** — Which findings hold for a second maker?
+- [ ] **EXAONE 3.5 7.8B Instruct (Q4_K_M)** — Needs the file. EXAONE Deep does not suit these tests: it is made to think at length first and to work without a system prompt.
+- [ ] **Dory 2.0 4B** — Repeats its middle layers one to four times, as chosen. Does more computing in the same model make it use the facts better? Waits for [support in llama.cpp](https://github.com/ggml-org/llama.cpp/pull/32766).
+
 ## The player's part
 
 Characters form parties for quests themselves, with pay, danger and terms. You cannot invite them or join yet. The full design is in the [first plan](docs/first-plan.md).
