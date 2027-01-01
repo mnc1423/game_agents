@@ -598,6 +598,23 @@ Each quest (low, medium and high danger) makes up a third of the tries.
 
 Decided before the first run: something matters where an answer becomes at least 12 of 48 more or less frequent than for someone who is well. If nobody stays behind in the morning whatever has changed, asking once more is of no use with this model.
 
+With Qwen3.5-9B, how often of 48. Clear differences from "well" are bold:
+
+| Decision | Well | No coins | Tired | Hurt | Hungry | A little sick | Keeps away from someone |
+|---|---|---|---|---|---|---|---|
+| Asks someone to come | 29 | 32 | 25 | **10** | | | |
+| Says yes | 32 | 35 | 32 | 26 | | | **16** |
+| Says no | 5 | 1 | 6 | 15 | | | 1 |
+| Only for more coins | 11 | 12 | 10 | 7 | | | 5 |
+| Only without that person | | | | | | | **26** |
+| Stays behind in the morning | 0 | | 2 | 10 | 1 | **20** | 11 |
+
+- **Illness keeps them home,** mostly Wizard (10) and Cleric (9). The reasons named the risk for the others.
+- **Wounds matter before a party forms.** Who is hurt seldom asks others to come. Once they have agreed, 10 stay behind, which is just below the line.
+- **Bad blood is settled when they are asked.** Instead of saying no, 26 agree only without that person.
+- **Being tired, hungry or out of coins changed nothing clearly.** Having no coins did not make them ask for more.
+- So asking once more in the morning is of use with this model.
+
 ### Decisions at work
 
 The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:

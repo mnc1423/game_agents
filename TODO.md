@@ -42,9 +42,6 @@ Checks for every step, repeated each time:
 
 - [ ] **Starting and ending to keep away** — Needs the GPU. Among the things to do hardly anyone decides it, and asked directly nearly everyone keeps away for good, whatever happened. To try next: more than yes or no, such as keep away, be careful or as before, and a question that does not name keeping away.
 - [ ] **Plans carried out too early** — Needs the GPU. In the morning 28 of 48 already did what they had planned for the afternoon, and 9 of 48 without a plan. To try: say in the notes how many hours are left until then.
-- [ ] **Quests with Qwen** — Needs the GPU. The test is built: `.venv/bin/python -m lab.party MODEL_ID`. The rule is in the guide under "Who goes on a quest".
-   - [ ] Do characters form a party, ask for terms and give reasons that fit? *One party of three formed and went on patrol. Too few to judge.*
-   - [ ] Do they stay behind in the morning when they are tired or someone unwelcome is coming?
 
 - [ ] **Turning points on quests** — Needs the GPU. Halfway through a quest everyone decides whether to press on, go carefully, protect someone or turn back. Without a model all four happen. What does Qwen choose, and does it depend on their wounds, their courage and what the others have said?
 - [ ] **Answers to the innkeeper** — Needs the GPU. In one try with Qwen, Wizard asked that the badly hurt Cleric stay home, and then refused once Cleric did. Ranger said yes to a party with Cleric, but said aloud that Cleric stays home. How often does someone speak up for a worn-out friend, keep their word once the wish is met, and say what they chose?
@@ -61,7 +58,7 @@ Results of other models go to a folder of their own in `docs/experiments`. Only 
 - [ ] **Gemma 4 E4B (Q4_1)** — Which findings hold for a second maker?
 - [ ] **EXAONE 3.5 7.8B Instruct (Q5_K_M)** — A third maker. `lab.ready` checks first that it loads and answers. EXAONE Deep does not suit these tests: it is made to think at length first and to work without a system prompt.
 - [ ] **Korean, once more** — With everything in Korean, EXAONE decided all four cases differently than in English. Is it the language or the translation? Needs a second translation by someone who knows Korean, and the same test with Qwen.
-- [ ] **Granite 4.2 8B (Q4_K_M)** — IBM makes it for companies, so it comes closest to the goal.
+- [ ] **Granite 4.2 8B (Q4_K_M)** — IBM makes it for companies, so it comes closest to the goal. *The downloaded file is damaged by the crash of 2027-01-02 and has to be downloaded again.*
 - [ ] **Ministral 3 8B Instruct (Q4_K_M)** — A European maker.
 - [ ] **Dory 2.0 4B** — Repeats its middle layers one to four times, as chosen. Does more computing in the same model make it use the facts better? Waits for [support in llama.cpp](https://github.com/ggml-org/llama.cpp/pull/32766).
 
