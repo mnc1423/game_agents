@@ -493,7 +493,7 @@ def water_barrel(s, x, y, n):
 
 
 TRAINING = [*[('dummy', dummy, x, y) for x, y in ((48, 32), (72, 28))], *[('target', target, 24, y) for y in (48, 74, 100)], ('rack', rack, 90, 21), ('hay', hay, 112, 50), ('water-barrel', water_barrel, 46, 121),
-            ('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 50), 52, 108), ('lamppost', lambda s, x, y, n: lamppost(s, x, y, 70), 112, 84)]
+            ('long-log', lambda s, x, y, n: log(s, (x, y, 2.4), (x + 24, y, 2.4), 2.8, 50), 52, 108), ('lamppost', lambda s, x, y, n: lamppost(s, x, y, 70), 112, 84)]
 
 
 def stream(x):
@@ -548,7 +548,7 @@ def basket(s, x, y, n):
     s.post((x, y, 5), 3, 2.6, 'hay', 84); s.ball((x, y, 8), (2.6, 2.6, 1.3), 'red', 85)
 
 
-FOREST = [*[('berries', berries, x, y) for x, y in ((64, 34), (26, 66), (108, 34), (72, 76))], ('hollow-log', lambda s, x, y, n: log(s, (x, y, 3.6), (x + 18, y + 6, 3.6), 4.2, 82), 46, 74), ('basket', basket, 94, 70), ('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 86), 100, 77)]
+FOREST = [*[('berries', berries, x, y) for x, y in ((64, 34), (26, 66), (108, 34), (72, 76))], ('hollow-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 18, y + 6, 3), 3.5, 82), 46, 74), ('basket', basket, 94, 70), ('long-log', lambda s, x, y, n: log(s, (x, y, 2.4), (x + 24, y, 2.4), 2.8, 86), 100, 77)]
 
 
 def deepforest(s, side):
@@ -617,7 +617,7 @@ def mushrooms(s, x, y, n):
 
 
 DEEPFOREST = [('fern-bed', fern_bed, 50, 50), *[('mushrooms', mushrooms, x, y) for x, y in ((92, 60), (32, 88))], *[('berries', berries, x, y) for x, y in ((74, 40), (100, 86))],
-              ('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 86), 58, 82)]
+              ('long-log', lambda s, x, y, n: log(s, (x, y, 2.4), (x + 24, y, 2.4), 2.8, 86), 58, 82)]
 
 
 def raised(s, z, build, *args):
@@ -761,7 +761,7 @@ def river(s, side):
 
 
 def seat(at):
-    return [('long-log', lambda s, x, y, n: log(s, (x, y, 3), (x + 24, y, 3), 3.4, 86), *at)]
+    return [('long-log', lambda s, x, y, n: log(s, (x, y, 2.4), (x + 24, y, 2.4), 2.8, 86), *at)]
 
 
 PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172), deepforest=(deepforest, 120, 186), waterfall=(waterfall, 124, 184), river=(river, 128, 164))
