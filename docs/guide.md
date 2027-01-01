@@ -243,7 +243,7 @@ Characters use sightings for four hours when deciding where to go. Each remember
 
 When two characters meet again, each can notice how the other looks different from when they parted up to two days ago. For the first hour together, their notes say so, for example that a friend looked sick before and no longer does. They compare only what they saw themselves.
 
-**Earlier invitations.** When one of them has turned down an invitation, both keep one record of it instead of a pile of memories: how often one asked the other in the last seven days, how often the answer was yes, later or no, how long ago the last no was and what was said. A later yes updates it, and older answers drop out. For example: “In the last 7 days you invited Ranger to do something together 4 times. They said yes once and no 3 times. The last no was 2 days ago, when you wanted to train. Their words: …” `simulation/invitations.py` keeps it.
+**Earlier invitations.** When one of them has turned down an invitation, both keep the latest answer in their notes instead of a pile of memories: who asked, for what, how long ago, and what was said. A later yes or “later” replaces it, and after seven days it drops out. For example: “You last asked Ranger to train 2 days ago. They said no. Their words: …” How often someone refused is left out, because [it made them refuse again](#what-remembering-a-refusal-does). `simulation/invitations.py` keeps it.
 
 ## The save
 
@@ -303,16 +303,24 @@ With Qwen3.5-9B, 33 of 82 decisions were steady enough to test:
 
 `lab/invitations.py` asks whether a character who has refused someone before refuses again. Four pairs decide 24 times each with a different note about the past. With Qwen3.5-9B:
 
-| The note says | Yes, of 96 |
-|---|---|
-| Nothing | 31, and 27 when asked again |
-| How often they refused | 27 |
-| That, and that it was 1 hour ago | 7 |
-| That, and that it was 5 days ago | 12 |
-| That, 1 hour ago, and why | 7 |
-| That, 5 days ago, and why | 14 |
+| The note says | Yes | Later | No |
+|---|---|---|---|
+| Nothing | 31 | 13 | 52 |
+| Nothing, asked again | 32 | 12 | 52 |
+| How often they refused | 25 | 11 | 60 |
+| That, and that it was 1 hour ago | 7 | 5 | 84 |
+| That, and that it was 5 days ago | 14 | 6 | 76 |
+| That, 1 hour ago, and why | 7 | 3 | 86 |
+| That, 5 days ago, and why | 15 | 9 | 72 |
+| Only the last answer, 1 hour ago | 9 | 10 | 77 |
+| Only the last answer, 5 days ago | 18 | 19 | 59 |
+| **Only the last answer, 1 hour ago, and why** | 18 | 7 | 71 |
+| **Only the last answer, 5 days ago, and why** | 29 | 16 | 51 |
 
-The count alone changed little in total, though Knight said yes 9 times instead of 20. Naming the time made everyone refuse more, and a long time hardly softened it.
+- **A count with a time** made everyone refuse more, and a long time hardly softened it.
+- **Only the last answer with its reason** works as one would hope: after an hour it still weighs, after 5 days the answers are almost as if nothing had happened. The notes now say it this way.
+- **People differ.** Wizard said yes at most once in 24 tries with any note. Knight hardly cared whether a refusal with its reason was an hour or 5 days old (14 and 16 yes).
+- **The reason was always the same**, being too tired that day. A reason that lasts may weigh longer. Only the one who was asked was measured, not whether the asker tries again.
 
 ### How varied the days are
 

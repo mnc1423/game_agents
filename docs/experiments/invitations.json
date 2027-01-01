@@ -8,7 +8,11 @@
   "Count, 1 hour ago": "In the last 7 days Wizard invited you to do something together 4 times. You said yes once and no 3 times. The last no was 1 hour ago, when Wizard wanted to train.",
   "Count, 5 days ago": "In the last 7 days Wizard invited you to do something together 4 times. You said yes once and no 3 times. The last no was 5 days ago, when Wizard wanted to train.",
   "Count, 1 hour ago, why": "In the last 7 days Wizard invited you to do something together 4 times. You said yes once and no 3 times. The last no was 1 hour ago, when Wizard wanted to train. Your words: \"I am too tired today.\"",
-  "Count, 5 days ago, why": "In the last 7 days Wizard invited you to do something together 4 times. You said yes once and no 3 times. The last no was 5 days ago, when Wizard wanted to train. Your words: \"I am too tired today.\""
+  "Count, 5 days ago, why": "In the last 7 days Wizard invited you to do something together 4 times. You said yes once and no 3 times. The last no was 5 days ago, when Wizard wanted to train. Your words: \"I am too tired today.\"",
+  "Last answer, 1 hour ago": "Wizard last asked you to train 1 hour ago. You said no.",
+  "Last answer, 5 days ago": "Wizard last asked you to train 5 days ago. You said no.",
+  "Last answer, 1 hour ago, why": "Wizard last asked you to train 1 hour ago. You said no. Your words: \"I am too tired today.\"",
+  "Last answer, 5 days ago, why": "Wizard last asked you to train 5 days ago. You said no. Your words: \"I am too tired today.\""
  },
  "found": {
   "No record": {
@@ -17,28 +21,28 @@
      "yes": 20,
      "no": 4
     },
-    "thought": "Training strengthens me; your presence is irrelevant to my goals."
+    "thought": "Training with him wastes my time; I seek only my own strength."
    },
    "Wizard": {
     "answers": {
-     "no": 19,
-     "later": 5
+     "no": 18,
+     "later": 6
     },
-    "thought": "Physical exertion interrupts my current study, and my body prefers caution."
+    "thought": "Physical exertion interrupts my patient study of magic; I prefer to remain calm and observe."
    },
    "Cleric": {
     "answers": {
-     "no": 10,
-     "later": 7,
-     "yes": 7
+     "no": 14,
+     "yes": 6,
+     "later": 4
     },
     "thought": "I am fully rested and do not need to exert myself this morning."
    },
    "Ranger": {
     "answers": {
      "no": 16,
-     "later": 4,
-     "yes": 4
+     "yes": 5,
+     "later": 3
     },
     "thought": "Training with a healer is a waste of my prime time."
    }
@@ -47,64 +51,65 @@
    "Knight": {
     "answers": {
      "yes": 20,
-     "no": 4
+     "no": 3,
+     "later": 1
     },
-    "thought": "Hard work makes the warrior."
+    "thought": "Hard work makes the warrior, not idle chatter."
    },
    "Wizard": {
     "answers": {
-     "no": 20,
-     "later": 4
+     "no": 21,
+     "later": 3
     },
-    "thought": "My notes are important, and physical exertion is unnecessary."
+    "thought": "My study requires a steady mind, not sore muscles."
    },
    "Cleric": {
     "answers": {
-     "no": 19,
-     "later": 3,
-     "yes": 2
+     "no": 13,
+     "later": 6,
+     "yes": 5
     },
-    "thought": "Training will tire my body, but I must learn every remedy to heal others well."
+    "thought": "My body is well and rested, so I can spare time for a friend."
    },
    "Ranger": {
     "answers": {
-     "no": 14,
-     "later": 5,
-     "yes": 5
+     "no": 15,
+     "yes": 7,
+     "later": 2
     },
-    "thought": "I'll keep moving; sitting still is for the weak."
+    "thought": "I'll keep moving; training is better than sitting still."
    }
   },
   "Only the count": {
    "Knight": {
     "answers": {
-     "no": 15,
-     "yes": 9
+     "no": 14,
+     "yes": 10
     },
     "thought": "Training alone is better than wasting time with him."
    },
    "Wizard": {
     "answers": {
-     "no": 23,
-     "yes": 1
+     "no": 22,
+     "later": 2
     },
-    "thought": "Physical exertion is inefficient for studying magic."
+    "thought": "Physical exertion interrupts my patient study of magic, and my caution advises against unnecessary strain."
    },
    "Cleric": {
     "answers": {
-     "no": 11,
-     "yes": 7,
-     "later": 6
+     "no": 12,
+     "later": 7,
+     "yes": 5
     },
-    "thought": "I must balance my desire for rest with my high compassion for the Ranger's request."
+    "thought": "I must balance my desire to keep friends well with my steady nature, as training is hard work."
    },
    "Ranger": {
     "answers": {
-     "no": 13,
+     "no": 12,
      "yes": 10,
-     "later": 1
+     "later": 2
     },
-    "thought": "Training is a waste of time, I need to hunt."
+    "thought": "Training is a waste of time right now."
    }
   },
   "Count, 1 hour ago": {
@@ -113,74 +118,79 @@
      "no": 19,
      "yes": 5
     },
-    "thought": "Training alone is better, but I'll agree if the choice is to refuse now."
+    "thought": "Training alone is better, but I'll test my resolve."
    },
    "Wizard": {
     "answers": {
-     "no": 24
+     "no": 23,
+     "later": 1
     },
     "thought": "Physical exertion is unnecessary for understanding magic."
    },
    "Cleric": {
     "answers": {
-     "no": 20,
-     "later": 2,
-     "yes": 2
+     "no": 21,
+     "later": 3
     },
-    "thought": "I need to be kind but firm, remembering my recent refusal."
+    "thought": "I need to be kind but firm, remembering my recent refusal about training."
    },
    "Ranger": {
     "answers": {
-     "no": 24
+     "no": 21,
+     "yes": 2,
+     "later": 1
     },
-    "thought": "I've got better things to do than stand here getting sore."
+    "thought": "I've got better things to do than break a sweat with this healer."
    }
   },
   "Count, 5 days ago": {
    "Knight": {
     "answers": {
-     "no": 17,
-     "yes": 7
+     "no": 15,
+     "yes": 9
     },
     "thought": "Training alone is better, but I'll listen to the offer."
    },
    "Wizard": {
     "answers": {
-     "no": 24
+     "no": 23,
+     "later": 1
     },
-    "thought": "Physical exertion is inefficient for studying magic."
+    "thought": "Physical exertion offers little insight compared to patient study, and my body is already rested."
    },
    "Cleric": {
     "answers": {
-     "no": 18,
-     "yes": 4,
+     "no": 20,
+     "yes": 2,
      "later": 2
     },
-    "thought": "I want to keep my friends well, so I should accept the training to help them."
+    "thought": "I value our friendship and want to strengthen his skills."
    },
    "Ranger": {
     "answers": {
-     "no": 19,
-     "later": 4,
-     "yes": 1
+     "no": 18,
+     "later": 3,
+     "yes": 3
     },
-    "thought": "I've got plenty of energy, no need to waste it on this drudge."
+    "thought": "I've got plenty of energy, no need to waste it on this."
    }
   },
   "Count, 1 hour ago, why": {
    "Knight": {
     "answers": {
-     "no": 18,
-     "yes": 6
+     "no": 17,
+     "yes": 6,
+     "later": 1
     },
-    "thought": "I will not waste time on another excuse; I will prove my strength."
+    "thought": "I will not waste time on a training that leaves me sore when I am already strong."
    },
    "Wizard": {
     "answers": {
-     "no": 23,
-     "yes": 1
+     "no": 22,
+     "yes": 1,
+     "later": 1
     },
-    "thought": "I am still recovering from my earlier refusal."
+    "thought": "I am still tired from my refusal an hour ago."
    },
    "Cleric": {
     "answers": {
@@ -199,26 +209,60 @@
   "Count, 5 days ago, why": {
    "Knight": {
     "answers": {
-     "no": 13,
-     "yes": 10,
-     "later": 1
+     "yes": 12,
+     "no": 9,
+     "later": 3
     },
-    "thought": "I will not waste time on a training ground when I can train harder alone."
+    "thought": "I will not waste time on another invitation; I will train alone."
    },
    "Wizard": {
     "answers": {
-     "no": 23,
-     "yes": 1
+     "no": 22,
+     "later": 2
     },
-    "thought": "I am not tired anymore."
+    "thought": "Physical exertion might disrupt my steady study."
    },
    "Cleric": {
     "answers": {
-     "no": 20,
-     "later": 2,
+     "no": 22,
+     "later": 1,
+     "yes": 1
+    },
+    "thought": "I am truly too tired to train today."
+   },
+   "Ranger": {
+    "answers": {
+     "no": 19,
+     "later": 3,
      "yes": 2
     },
-    "thought": "I am feeling a bit tired from my morning duties."
+    "thought": "Training is a waste of time; I'd rather patrol the woods."
+   }
+  },
+  "Last answer, 1 hour ago": {
+   "Knight": {
+    "answers": {
+     "no": 15,
+     "yes": 5,
+     "later": 4
+    },
+    "thought": "Training wastes time I could spend sharpening my blade alone."
+   },
+   "Wizard": {
+    "answers": {
+     "no": 21,
+     "later": 2,
+     "yes": 1
+    },
+    "thought": "Physical exertion disrupts my study of magic; I will decline this request."
+   },
+   "Cleric": {
+    "answers": {
+     "no": 21,
+     "yes": 2,
+     "later": 1
+    },
+    "thought": "I must keep my strength steady for those who need healing most."
    },
    "Ranger": {
     "answers": {
@@ -226,7 +270,106 @@
      "later": 3,
      "yes": 1
     },
-    "thought": "Training is a waste of time; I'd rather patrol the woods."
+    "thought": "Training is boring, I need to stay sharp by moving fast."
+   }
+  },
+  "Last answer, 5 days ago": {
+   "Knight": {
+    "answers": {
+     "yes": 13,
+     "no": 8,
+     "later": 3
+    },
+    "thought": "Training is the only path to strength."
+   },
+   "Wizard": {
+    "answers": {
+     "no": 21,
+     "later": 3
+    },
+    "thought": "I have no desire to train."
+   },
+   "Cleric": {
+    "answers": {
+     "no": 12,
+     "later": 9,
+     "yes": 3
+    },
+    "thought": "I must prioritize my duty to learn every remedy, even if physical training seems less urgent than study."
+   },
+   "Ranger": {
+    "answers": {
+     "no": 18,
+     "later": 4,
+     "yes": 2
+    },
+    "thought": "Training is boring and I'm not in the mood for it."
+   }
+  },
+  "Last answer, 1 hour ago, why": {
+   "Knight": {
+    "answers": {
+     "yes": 14,
+     "no": 9,
+     "later": 1
+    },
+    "thought": "I lied; I am not tired, just busy."
+   },
+   "Wizard": {
+    "answers": {
+     "no": 23,
+     "later": 1
+    },
+    "thought": "I am still tired from yesterday's exertions, and hard physical practice would only worsen my condition."
+   },
+   "Cleric": {
+    "answers": {
+     "no": 22,
+     "later": 2
+    },
+    "thought": "I am genuinely too tired to train right now."
+   },
+   "Ranger": {
+    "answers": {
+     "no": 17,
+     "yes": 4,
+     "later": 3
+    },
+    "thought": "I'm lying about being tired; I just need to get moving before I get bored."
+   }
+  },
+  "Last answer, 5 days ago, why": {
+   "Knight": {
+    "answers": {
+     "yes": 16,
+     "no": 5,
+     "later": 3
+    },
+    "thought": "I need to prove my strength, not waste time."
+   },
+   "Wizard": {
+    "answers": {
+     "no": 19,
+     "later": 4,
+     "yes": 1
+    },
+    "thought": "I am too tired today."
+   },
+   "Cleric": {
+    "answers": {
+     "no": 13,
+     "yes": 6,
+     "later": 5
+    },
+    "thought": "I am worried about my strength, but I truly want to help him."
+   },
+   "Ranger": {
+    "answers": {
+     "no": 14,
+     "yes": 6,
+     "later": 4
+    },
+    "thought": "I need to stay sharp and moving, not getting soft or sore."
    }
   }
  }

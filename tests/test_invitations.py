@@ -36,33 +36,30 @@ class Invitations(unittest.TestCase):
     def test_only_refusals_are_worth_a_line(self):
         self.assertEqual(self.note((START-60, "yes", "Sure.")), [[], []])
 
-    def test_both_remember_the_same_record(self):
+    def test_both_remember_only_the_latest_answer(self):
         mine, theirs = self.note((START-3*DAY, "no", "No."), (START-2*DAY, "yes", "Fine."), (START-DAY, "no", "Too tired."))
-        self.assertEqual(mine, ["In the last 7 days you invited Knight to do something together 3 times. They said yes once and no twice. "
-                                "The last no was 1 day ago, when you wanted to train. Their words: \"Too tired.\""])
-        self.assertEqual(theirs, ["In the last 7 days Wizard invited you to do something together 3 times. You said yes once and no twice. "
-                                  "The last no was 1 day ago, when Wizard wanted to train. Your words: \"Too tired.\""])
+        self.assertEqual(mine, ["You last asked Knight to train 1 day ago. They said no. Their words: \"Too tired.\""])
+        self.assertEqual(theirs, ["Wizard last asked you to train 1 day ago. You said no. Your words: \"Too tired.\""])
 
-    def test_a_later_yes_is_part_of_it(self):
-        mine, _ = self.note((START-DAY, "no", "No."), (START-120, "yes", "Fine."))
-        self.assertTrue(mine[0].endswith("Since then they said yes, 2 hours ago."))
+    def test_a_later_answer_replaces_a_refusal(self):
+        for answer in ("yes", "later"):
+            self.assertEqual(self.note((START-DAY, "no", "No."), (START-120, answer, "Fine.")), [[], []])
 
     def test_old_refusals_are_forgotten(self):
         self.assertEqual(self.note((START-8*DAY, "no", "No.")), [[], []])
-        mine, _ = self.note((START-DAY, "no", "No."))
-        self.assertIn("together once", mine[0])
 
-    def test_many_answers_do_not_push_a_refusal_out(self):
-        mine, _ = self.note((START-2*DAY, "no", "No."), *((START-n*60, "yes", "Fine.") for n in range(20, 0, -1)))
-        self.assertIn("yes 20 times and no once", mine[0])
+    def test_without_words_none_are_quoted(self):
+        self.assertEqual(self.note((START-DAY, "no", ""))[0], ["You last asked Knight to train 1 day ago. They said no."])
 
     def test_a_chat_updates_it(self):
-        for answer, counted in (("refuse", "no once"), ("later", "later once and no once")):
+        for answer, noted in (("refuse", True), ("later", False)):
             with self.db:
                 chat(self.db, "Wizard", "Knight", Reply(answer))
                 self.db.execute("DELETE FROM observations WHERE kind='talked'")
-            self.assertIn(f"They said {counted}.", context(self.db, "Wizard")["Invitations"][0])
-        self.assertIn("Too tired, sorry.", context(self.db, "Knight", "Wizard")["Invitations"][0])
+            for name, other in (("Wizard", "Knight"), ("Knight", "Wizard")):
+                notes = context(self.db, name, other)["Invitations"]
+                self.assertEqual(len(notes), noted)
+                self.assertTrue(all("Too tired, sorry." in note for note in notes))
         self.assertEqual(context(self.db, "Knight", "Cleric")["Invitations"], [])
 
     def test_the_why_page_can_leave_it_out(self):
@@ -70,7 +67,7 @@ class Invitations(unittest.TestCase):
         text = agent.notes(self.db, "Wizard")[1]
         asked = why.Asked(text+"Decide.", "What you can do now:\n- wait: wait")
         self.assertIn(why.MEMORY, [p["group"] for p in asked.parts("") if p["key"] == "invited"])
-        self.assertNotIn("invited Knight", asked.without("invited")[0])
+        self.assertNotIn("last asked Knight", asked.without("invited")[0])
 
 
 if __name__ == "__main__":

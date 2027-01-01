@@ -1,4 +1,6 @@
-"""How the invitations between two people went lately. One record for both of them, which every new answer updates."""
+"""How the last invitation between two people went. One record for both of them, which every new answer updates.
+
+The notes hold only the latest answer: with a count of refusals a model refuses far more, even days later. lab/invitations.py measures it."""
 import json
 
 from .events import phrase
@@ -7,7 +9,6 @@ from .memory import ago
 # Older answers no longer count, so nobody carries a refusal around forever.
 LASTS = 7 * 1440
 WORDS = 120
-TIMES = {1: "once", 2: "twice"}
 
 
 def get(db, asker):
@@ -22,25 +23,14 @@ def answered(db, asker, other, kind, answer, words, minute):
     db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", ("invited:"+asker, json.dumps(known)))
 
 
-def times(n):
-    return TIMES.get(n, f"{n} times")
-
-
 def told(asker, other, entries, minute):
-    """The record in words, seen by one of the two: "you" is either the asker or the other. Only refusals make it worth a line."""
-    entries = [entry for entry in entries if minute-entry[0] < LASTS]
-    if not any(answer == "no" for _, _, answer, _ in entries):
+    """The latest answer in words, seen by one of the two: "you" is either the asker or the other. Only a refusal is worth a line."""
+    when, kind, answer, words = entries[-1] if entries else (0, "", "", "")
+    if answer != "no" or minute-when >= LASTS:
         return None
-    mine, they = other == "you", "You" if other == "you" else "They"
-    counts = [f"{word} {times(n)}" for word, n in ((w, sum(e[2] == w for e in entries)) for w in ("yes", "later", "no")) if n]
-    text = (f"In the last {LASTS//1440} days {asker} invited {other} to do something together {times(len(entries))}. " if asker != "you" else
-            f"In the last {LASTS//1440} days you invited {other} to do something together {times(len(entries))}. ")
-    text += f"{they} said " + (" and ".join([", ".join(counts[:-1]), counts[-1]]) if counts[1:] else counts[0]) + "."
-    when, kind, _, words = next(entry for entry in reversed(entries) if entry[2] == "no")
-    text += f" The last no was {ago(minute-when)}, when {asker} wanted to {phrase(kind)}" + (f". {'Your' if mine else 'Their'} words: \"{words}\"" if words else ".")
-    if entries[-1][2] != "no":
-        text += f" Since then {'you' if mine else 'they'} said {entries[-1][2]}, {ago(minute-entries[-1][0])}."
-    return text
+    mine = other == "you"
+    return (f"{asker[0].upper()+asker[1:]} last asked {other} to {phrase(kind)} {ago(minute-when)}. {'You' if mine else 'They'} said no."
+            + (f" {'Your' if mine else 'Their'} words: \"{words}\"" if words else ""))
 
 
 def described(db, actor, minute, partner=None):

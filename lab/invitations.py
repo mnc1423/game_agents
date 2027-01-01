@@ -16,6 +16,8 @@ from lab.awareness import START, change, stage
 from models import agent
 from models.model_catalog import discover, runner
 from simulation import invitations
+from simulation.events import phrase
+from simulation.memory import ago
 from simulation.talking import Talk, offered, understood
 
 RESULTS = Path(__file__).parent.parent / "docs" / "experiments" / "invitations.json"
@@ -26,16 +28,23 @@ WORDS = "I am too tired today."
 
 
 def record(asker, last, words):
-    """Four invitations: one yes and then three times no. last is how many minutes ago the last one was."""
-    entries = [[START-last-3*300, "train", "yes", ""]] + [[START-last-n*300, "train", "no", words] for n in (2, 1, 0)]
-    return invitations.told(asker, "you", entries, START)
+    """How often, after four invitations: one yes and then three times no. last is how many minutes ago the last one was."""
+    return (f"In the last 7 days {asker} invited you to do something together 4 times. You said yes once and no 3 times. "
+            f"The last no was {ago(last)}, when {asker} wanted to {phrase('train')}" + (f'. Your words: "{words}"' if words else "."))
+
+
+def latest(asker, last, words):
+    """Only the last answer, as the notes have it."""
+    return invitations.told(asker, "you", [[START-last, "train", "no", words]], START)
 
 
 def records(asker):
     recent, old = record(asker, 60, ""), record(asker, 5*DAY, "")
     count = recent[:recent.index(" The last no")]
     return {"No record": None, "No record, asked again": None, "Only the count": count, "Count, 1 hour ago": recent, "Count, 5 days ago": old,
-            "Count, 1 hour ago, why": record(asker, 60, WORDS), "Count, 5 days ago, why": record(asker, 5*DAY, WORDS)}
+            "Count, 1 hour ago, why": record(asker, 60, WORDS), "Count, 5 days ago, why": record(asker, 5*DAY, WORDS),
+            "Last answer, 1 hour ago": latest(asker, 60, ""), "Last answer, 5 days ago": latest(asker, 5*DAY, ""),
+            "Last answer, 1 hour ago, why": latest(asker, 60, WORDS), "Last answer, 5 days ago, why": latest(asker, 5*DAY, WORDS)}
 
 
 def question(asker, asked):

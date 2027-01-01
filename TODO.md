@@ -11,12 +11,9 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 - [ ] **More effects from pixelfx** — Healing, a sword cut and a spell are in `pages/pixelfx`. [The others](https://github.com/patch-gg/pixelfx/blob/main/docs/CATALOG.md) worth a try: arrows and hits in an attack, poison, smoke, rain, falling leaves. They are drawn from the side for a figure 38 dots tall, ours are about 50 and seen at an angle, so large ones and rings on the ground need a look.
 - [ ] **Close-up views still missing** — Old quarry, old mine, ruins and old road.
 
-
 ## Behavior
 
 - [ ] **Are the days less dull?** — Compare a Qwen day before and after boredom and pastimes with `lab/days.py`. One day takes more than 40 minutes.
-- [ ] **How refusals are remembered** — Saying when someone was last asked makes them refuse far more, even after 5 days. Try only the latest answer with its reason, measured with `lab/invitations.py`, and change the notes if that is better.
-
 - [ ] **Errands hardly happen** — In two new three-day Qwen runs they were possible in 18 of 511 decisions and asked for once. Ranger refused. In staged tries, those who said yes bought the medicine in 6 of 8 and delivered it in 7 of 8. So the asking is rare, not the carrying out. Look at how often the chance comes up.
 
 ## Feelings that beat good sense
