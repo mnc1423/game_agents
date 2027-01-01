@@ -7,7 +7,7 @@ import numpy as np
 from concurrent.futures import ProcessPoolExecutor
 from PIL import Image
 from camp import COLOURS, DAY, GROUND, EARTH, K, barrel, bush, chance, crate, details, log, noise, oak, pine, save_depth
-from dots import Stage, ramp
+from dots import Stage, ramp, turn
 from light import FLAME, MOODS, lit, shine
 from paint import dress, furnish
 
@@ -760,13 +760,212 @@ def river(s, side):
     return []
 
 
+def quarry_wall(x, y):
+    """How far a place is from the two worked faces, along x = 0 and y = 0"""
+    return np.minimum(x, y)
+
+
+def quarry(s, side):
+    """Stone was cut here in steps. What was not taken away still lies around."""
+    def top(x, y):
+        far = quarry_wall(x, y) + (noise(x, y, 9) - .5) * 12
+        way = np.abs(y - 72 - 5 * np.sin(x / 17)) + (noise(x, y + 30, 5) - .5) * 6 < 7
+        dust = (far < 52) | way & (x > 40)
+        return np.where(dust, 'path', 'grass'), (noise(x, y, 7) - .5) * .34 - dust * .04
+    land(s, side, top)
+    n = 100
+    def cut(q, w, m):
+        x, y, z = w[..., 0], w[..., 1], w[..., 2]
+        flat, along = m[..., 2] > .5, np.where(m[..., 0] > .5, y, x)
+        row = np.floor(z / 8)
+        joint = (np.abs(z / 8 % 1 - .5) > .44) | (np.abs((along + row * 7) / 17 % 1 - .5) > .47)
+        turf = flat & (z > 39) | flat & (noise(x, y, 5) > .68)
+        return np.where(turf, 'grass', 'stone'), np.where(flat, .12, joint * -.34 + np.sin(row * 9 + np.floor((along + row * 7) / 17) * 5) * .09)
+    # steps along both backs, each row lower and further out, with bites taken out of them
+    for a, b, deep, high in ((0, 30, 16, 48), (30, 62, 13, 44), (62, 90, 16, 34), (90, 112, 12, 20), (112, 126, 9, 9)):
+        s.box((0, a, 0), (deep, b, high), 'stone', n, look=cut)
+        if a:
+            s.box((a, 0, 0), (b, deep, high + 3), 'stone', n + 1, look=cut)
+        n += 2
+    for a, b, deep, high in ((16, 46, 28, 24), (46, 74, 23, 16), (74, 96, 24, 8)):
+        s.box((12, a, 0), (deep, b, high), 'stone', n, look=cut)
+        n += 1
+    for a, b, deep, high in ((28, 52, 25, 16), (52, 70, 30, 8)):
+        s.box((a, 12, 0), (b, deep, high), 'stone', n, look=cut)
+        n += 1
+    # cut blocks, two of them stacked
+    for x, y, z, a, b, c in ((44, 50, 0, 14, 9, 8), (46, 51, 8, 10, 7, 6), (34, 82, 0, 9, 13, 7), (98, 34, 0, 12, 8, 7)):
+        s.box((x, y, z), (x + a, y + b, z + c), 'stone', n, look=cut)
+        n += 1
+    # a wooden crane with a block on its rope
+    x, y = 80, 34
+    s.post((x, y, 0), 4.6, 1.6, 'stone', n)
+    s.limb((x, y, 0), (x, y, 44), 1.7, 1.4, 'beam', n + 1)
+    s.limb((x - 9, y + 2, 29), (x + 20, y - 4, 49), 1.3, 1.1, 'wood', n + 1)
+    s.limb((x, y, 42), (x + 20, y - 4, 49), .4, .4, 'canvas', n + 2)
+    for a, b in ((-8, -7), (-7, 8), (8, 7)):
+        s.limb((x + a, y + b, 0), (x, y, 18), 1.1, 1., 'wood', n + 1)
+    s.limb((x + 19, y - 3.8, 19), (x + 19, y - 3.8, 48), .4, .4, 'canvas', n + 2, shadow=False)
+    s.box((x + 14, y - 8, 12), (x + 24, y + 1, 19), 'stone', n + 3, look=cut)
+    n += 4
+    # a ladder against the lowest step, and tools left behind
+    for dy in (0, 6):
+        s.limb((32, 58 + dy, 0), (23, 58 + dy, 20), .8, .8, 'wood', n)
+    for i in range(5):
+        s.limb((31 - i * 1.8, 58, 3 + i * 3.8), (31 - i * 1.8, 64, 3 + i * 3.8), .6, .6, 'wood', n)
+    s.limb((60, 56, 7), (54, 63, .8), .6, .6, 'wood', n + 1)
+    s.limb((57, 54, 7), (63, 58, 7), .9, .5, 'iron', n + 2)
+    n += 3
+    for i in range(16):
+        x, y = 102 + chance(i, 5) * 15, 10 + chance(i, 8) * 15
+        s.ball((x, y, .8), (2 + chance(i, 1) * 3, 2 + chance(i, 2) * 2, 2 + chance(i, 3) * 2), 'stone', n)
+    n += 1
+    for x, y, r in ((30, 104, 4), (62, 116, 3.4), (116, 104, 4), (110, 48, 3)):
+        s.ball((x, y, r * .3), (r * 1.2, r, r * .9), 'stone', n)
+    n += 1
+    for x, y, tall, z in ((7, 10, 40, 48), (7, 44, 34, 44), (42, 6, 38, 47), (8, 76, 34, 34), (76, 7, 32, 37)):
+        raised(s, z, pine, x, y, tall, n); n += 10
+    for x, y, r in ((18, 118, 5), (118, 30, 4), (100, 118, 4)):
+        bush(s, x, y, r, n); n += 1
+    tufts(s, ((60, 96), (40, 112), (112, 86), (92, 92), (116, 60), (74, 112), (104, 104)), n)
+    return []
+
+
+def mine(s, side):
+    def top(x, y):
+        dirt = (y < 81 - x * .22) | (abs(x - 54) < 10)
+        return np.where(dirt, 'path', 'grass'), noise(x, y, 9) * .4 - .3
+    land(s, side, top)
+    for i, (a, b, depth, h) in enumerate(((0, 15, 22, 42), (15, 36, 29, 56), (36, 71, 24, 46),
+                                         (71, 85, 31, 52), (85, 98, 22, 34), (98, 114, 14, 18))):
+        s.box((a, 0, 0), (b, depth, h), 'stone', 100 + i)
+        s.box((a, 0, h), (b, depth - 5, h + 6), 'stone', 110 + i)
+    s.box((42, 24, 0), (66, 25, 27), 'dark', 120)
+    for x in (38, 66):
+        s.box((x, 24, 0), (x + 4, 30, 27), 'wood', 121)
+    s.box((35, 23, 26), (73, 31, 31), 'wood', 122)
+    for y in range(27, 103, 8):
+        s.box((45, y, 0), (63, y + 3, .8), 'beam', 123)
+    for x, end in ((48, 108), (60, 97)):
+        s.box((x - 1, 25, .8), (x + 1, end, 2), 'iron', 124)
+    s.add('box', (65, 104, 1), (1, 5, .7), 'iron', 125, axes=turn(25))
+    for x in (47, 61):
+        for y in (60, 72):
+            s.add('post', (x, y, 5), (4, 4, 1.3), 'iron', 126, axes=turn(45))
+    s.box((46, 56, 7), (62, 76, 9), 'beam', 127)
+    for z in (9, 13):
+        for x in (45, 61):
+            s.box((x, 55, z), (x + 2, 77, z + 3.7), 'wood', 128)
+        for y in (55, 75):
+            s.box((47, y, z), (61, y + 2, z + 3.7), 'wood', 129)
+    for x, y, z, r in ((82, 36, 4, 8), (93, 35, 3, 6), (86, 44, 3, 6), (85, 36, 10, 5), (98, 42, 2, 4)):
+        s.ball((x, y, z), (r, r, r * .75), 'stone', 130)
+    for x, y, angle in ((84, 57, 24), (89, 62, 6), (31, 59, -24)):
+        s.add('box', (x, y, .7), (8, 1.6, .7), 'wood', 131, axes=turn(angle))
+    s.post((33, 39, 0), 1.4, 23, 'bark', 132)
+    for z, r, h, colour in ((19, 3, 1, 'iron'), (20, 2, 5, 'glass'), (25, 3, 1, 'iron')):
+        s.post((33, 39, z), r, h, colour, 133)
+    for x, y, dx in ((68, 38, 7), (72, 45, -5)):
+        s.limb((x, y, 1), (x + dx, y + 2, 1), .8, .8, 'plaster', 134)
+        for a, b in ((x, y), (x + dx, y + 2)):
+            s.ball((a, b, 1), 1.5, 'plaster', 134)
+    for x, y, h in ((12, 44, 36), (14, 78, 27), (110, 24, 32)):
+        s.limb((x, y, 1), (x + 2, y, h), 3, .6, 'bark', 135)
+        for d in (-1, 1):
+            s.limb((x + 1, y, h * .5), (x + d * 9, y + 3, h * .8), 1.6, .5, 'bark', 135)
+    return []
+
+
+def ruins(s, side):
+    def top(x, y):
+        stone, tone = paving(x, y, 9)
+        grass = (x > 107) | (y > 97) | ((tone < -.4) & (noise(x, y, 10) > .34))
+        return np.where(grass, 'grass', stone), np.where(grass, 0, tone)
+    land(s, side, top)
+    for x, y, h in ((19, 18, 40), (54, 16, 35), (96, 16, 34), (16, 60, 32), (17, 97, 35)):
+        oak(s, x, y, h, 100 + x)
+    for i, h in enumerate((34, 28, 19, 12, 8, 15)):
+        for z in range(0, h, 7):
+            s.box((24, 29 + i * 11, z), (31, 40 + i * 11, z + 6.8), 'stone', 200 + i)
+    for i, h in enumerate((39, 34, 27, 0, 0, 0, 29, 20, 9)):
+        for z in range(0, h, 7):
+            s.box((24 + i * 10, 23, z), (34 + i * 10, 30, z + 6.8), 'stone', 210 + i)
+    for i in range(13):
+        a = math.pi * i / 12
+        s.add('box', (69 + 18 * math.cos(a), 26, 25 + 18 * math.sin(a)),
+              (4, 4, 2.5), 'cobble', 225 + i, axes=turn(-45, 0, 15 * i))
+    for x, y, h in ((32, 40, 29), (32, 52, 19), (40, 31, 31), (98, 31, 18)):
+        for z in range(h, 4, -6):
+            s.ball((x, y, z), (3, 3, 5), 'leaf', 240)
+    for x, h in ((31, 31), (52, 19), (73, 8), (94, 25)):
+        s.box((x - 6, 68, 0), (x + 6, 80, 3), 'stone', 241)
+        for z in range(3, h, 6):
+            s.post((x, 74, z), 4, 5.8, 'cobble', 242 + z)
+    for i in range(4):
+        s.add('post', (39 + i * 7, 90 + i, 4), (4, 4, 3.3), 'cobble', 280 + i, axes=turn(45, -82))
+    s.box((46, 40, 0), (66, 59, 4), 'stone', 290)
+    s.box((49, 43, 4), (62, 56, 13), 'cobble', 291)
+    s.box((47, 41, 13), (65, 58, 16), 'stone', 292)
+    s.limb((54, 58, 16), (58, 51, 16), .6, .5, 'dark', 293)
+    tufts(s, [(40, 73), (83, 81), (109, 54), (23, 105)], 294)
+    return []
+
+
+def road(s, side):
+    def top(x, y):
+        d = abs(y - 60 - 8 * np.sin(x / 31))
+        stone, tone = paving(x, y, 6)
+        missing = noise(x // 7, y // 6, 1.5) > .73
+        return np.where(d < 11, np.where(missing, 'path', stone), np.where(d < 13, 'path', 'grass')), np.where(d < 11, tone, noise(x, y, 8) * .35 - .2)
+    land(s, side, top)
+    oak(s, 30, 28, 61, 100)
+    for i, (x, y, h) in enumerate(((61, 12, 42), (87, 17, 59), (109, 15, 46), (14, 98, 46))):
+        pine(s, x, y, h, 110 + i * 10)
+    for x, y in ((12, 43), (98, 26), (25, 112), (113, 34)):
+        bush(s, x, y, 8, 150)
+    for start, y, count in ((4, 82, 5), (84, 43, 4), (94, 76, 3)):
+        for i in range(count):
+            x = start + i * 9
+            s.box((x, y, 0), (x + 8.8, y + 5, 4), 'stone', 160)
+            if i:
+                s.box((x - 4, y, 4), (x + 4, y + 5, 8), 'stone', 161)
+    s.box((64, 80, 0), (71, 85, 12), 'cobble', 162)
+    s.ball((67.5, 82.5, 12), (3.5, 2.5, 3), 'cobble', 162)
+    s.post((101, 45, 0), 1.6, 31, 'bark', 163)
+    s.box((88, 43, 24), (104, 46, 29), 'wood', 164)
+    s.box((100, 43, 17), (114, 46, 22), 'wood', 165)
+    def wheel(q, w, n):
+        a, b = q[..., 0], q[..., 1]
+        rim = np.hypot(a, b) > .76
+        spoke = np.abs(np.sin(4 * np.arctan2(a, b))) < .29
+        return np.where(rim, 'iron', np.where(spoke, 'wood', None)), 0
+    for x in (48, 67):
+        s.box((x, 29, 5), (x + 2, 51, 7), 'beam', 166)
+        for y in (30, 50):
+            if (x, y) != (67, 50):
+                s.add('post', (x, y, 6), (6, 6, 1.5), 'wood', 167, axes=turn(-45, 90), look=wheel)
+                s.add('post', (x, y, 6), (2, 2, 2), 'iron', 168, axes=turn(-45, 90))
+    s.post((78, 53, 0), 6, 2, 'wood', 169, look=wheel)
+    s.post((78, 53, 2), 2, 2, 'iron', 170)
+    s.box((43, 31, 7), (74, 49, 9), 'wood', 171)
+    for y in (31, 47):
+        s.box((43, y, 9), (74, y + 2, 14), 'wood', 172)
+        s.box((43, y, 15), (62, y + 2, 19), 'wood', 173)
+    for x in (43, 72):
+        s.box((x, 33, 9), (x + 2, 47, 18), 'beam', 174)
+    tufts(s, [(15, 89), (55, 81), (89, 37), (111, 84), (42, 100)], 175)
+    return []
+
+
 def seat(at):
     return [('long-log', lambda s, x, y, n: log(s, (x, y, 2.4), (x + 24, y, 2.4), 2.8, 86), *at)]
 
 
-PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172), deepforest=(deepforest, 120, 186), waterfall=(waterfall, 124, 184), river=(river, 128, 164))
+PLACES = dict(inn=(inn, 124, 152), guestroom=(guestroom, 84, 106), market=(market, 124, 148), library=(library, 112, 122), training=(training, 130, 130), forest=(forest, 128, 172), deepforest=(deepforest, 120, 186), waterfall=(waterfall, 124, 184), river=(river, 128, 164), quarry=(quarry, 126, 204))
 WATER = dict(forest=brook, waterfall=pool, river=river_water)
-THINGS = dict(inn=INN, guestroom=GUESTROOM, market=MARKET, library=LIBRARY, training=TRAINING, forest=FOREST, deepforest=DEEPFOREST, waterfall=seat((82, 78)), river=seat((52, 104)))
+THINGS = dict(inn=INN, guestroom=GUESTROOM, market=MARKET, library=LIBRARY, training=TRAINING, forest=FOREST, deepforest=DEEPFOREST, waterfall=seat((82, 78)), river=seat((52, 104)), quarry=seat((56, 102)) + seat((87, 116)))
+PLACES.update(mine=(mine, 126, 168), ruins=(ruins, 126, 88), road=(road, 126, 124))
+THINGS.update(mine=seat((80, 98)), ruins=seat((74, 101)), road=seat((70, 99)))
 INDOORS = ('inn', 'guestroom', 'library')
 
 

@@ -44,6 +44,14 @@ const STAGES={
  river:{label:'River',place:'river',wide:552,tall:475,top:164,look:[70,58],warm:[],outside:true,logs:true,fireflies:true,entry:[[124,102]],
   stream:{way:t=>[128*t,58+9*Math.sin(128*t/23)+2*Math.sin(128*t/7)],wide:15,glints:34,takes:16000},
   spots:{any:[[80,86],[92,94],[60,90],[106,88]],rest:[[56,106.5,4],[64,106.5,4],[72,106.5,4],[92,94]],fish:[[72,81],[88,77],[58,86],[102,74]]},looks:{fish:[[72,58],[88,54],[58,62],[102,50]]}},
+ quarry:{label:'Old quarry',place:'old quarry',wide:544,tall:510,top:204,look:[56,56],warm:[],outside:true,logs:true,fireflies:true,entry:[[120,72]],
+  spots:{any:[[78,88],[95,92],[106,74],[66,84]],rest:[[60,104.5,4],[68,104.5,4],[97,118.5,4],[105,118.5,4]]},looks:{rest:[[60,40],[68,40],[97,40],[105,40]]}},
+ mine:{label:'Old mine',place:'old mine',wide:544,tall:474,top:168,look:[56,56],warm:[],outside:true,logs:true,fireflies:true,entry:[[120,80]],
+  spots:{any:[[78,88],[95,88],[110,65],[65,110]],rest:[[84,100.5,4],[92,100.5,4],[100,100.5,4],[110,88]]},looks:{rest:[[84,40],[92,40],[100,40],[56,56]]}},
+ ruins:{label:'Ruins',place:'ruins',wide:544,tall:394,top:88,look:[60,56],warm:[],outside:true,logs:true,fireflies:true,entry:[[120,64]],
+  spots:{any:[[78,88],[95,88],[110,65],[65,110]],rest:[[78,103.5,4],[86,103.5,4],[94,103.5,4],[110,88]]},looks:{rest:[[78,40],[86,40],[94,40],[60,56]]}},
+ road:{label:'Old road',place:'old road',wide:544,tall:430,top:124,look:[66,60],warm:[],outside:true,logs:true,fireflies:true,entry:[[120,64]],
+  spots:{any:[[78,88],[95,88],[110,65],[65,110]],rest:[[74,101.5,4],[82,101.5,4],[90,101.5,4],[110,88]]},looks:{rest:[[74,40],[82,40],[90,40],[66,60]]}},
 }
 // Activities that share a spot.
 const SPOT_OF={forage:'gather','meet traveler':'meet','buy food':'food',buy:'food',feed:'food','buy medicine':'cures','buy bandages':'cures','buy potion':'cures'}

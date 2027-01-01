@@ -8,7 +8,6 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 
 ## Pictures
 
-- [ ] **Close-up views still missing** — Old quarry, old mine, ruins and old road.
 
 ## Behavior
 

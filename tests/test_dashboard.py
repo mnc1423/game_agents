@@ -152,7 +152,7 @@ class Simulation(unittest.TestCase):
                 self.assertEqual((status, kind, image[:8]), (200, "image/png", b"\x89PNG\r\n\x1a\n"))
         poses = [f"-walk-{i}" for i in range(1, 5)]
         made = [name.lower()+pose for name in world.PROFILES for pose in [*poses, "-sit"]]
-        for name in [*made, "bandit", "wolf", "traveler", *(foe+kind for foe in ("bandit", "wolf") for kind in ("-turns", "-fight")), *(name.lower()+kind for name in world.PROFILES for kind in ("-turns", "-poses", "-fight", "-bed", "-moves")), *(f"{place}-{kind}" for place in ("camp", "inn", "guestroom", "market", "library", "training", "forest", "deepforest", "waterfall", "river") for kind in ("day", "night", "dim", "depth"))]:
+        for name in [*made, "bandit", "wolf", "traveler", *(foe+kind for foe in ("bandit", "wolf") for kind in ("-turns", "-fight")), *(name.lower()+kind for name in world.PROFILES for kind in ("-turns", "-poses", "-fight", "-bed", "-moves")), *(f"{place}-{kind}" for place in ("camp", "inn", "guestroom", "market", "library", "training", "forest", "deepforest", "waterfall", "river", "quarry", "mine", "ruins", "road") for kind in ("day", "night", "dim", "depth"))]:
             self.assertEqual(get(f"/art/{name}.png")[0], 200, name)
         # The effects of pixelfx are modules, which a browser only runs as JavaScript.
         for path in ("/spells.js", "/pixelfx/core/index.js", "/pixelfx/fx/holy/_lib.js", "/pixelfx/fx/holy/heal.js", "/pixelfx/fx/melee/sword-slash.js", "/pixelfx/fx/arcane/mana-burst.js"):

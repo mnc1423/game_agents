@@ -86,9 +86,27 @@ STAGES = dict(
     waterfall=(184, 'Ground: wet grass with tufts, pebbles at the water, a cut edge of brown soil.', [
         ((22, 56, 22), 'the waterfall: a sheet of falling water with light streaks'), ((46, 56, 0), 'the clear pool with ripples and foam'), ((51, 104, 0), 'the stream that leaves the pool'), ((24, 28, 30), 'the grey cliff with cracks, ledges and moss'),
         ((25, 78, 26), 'the grey cliff with cracks, ledges and moss'), ((72, 43, 3), 'grey boulders'), ((54, 7, 26), 'trees: ' + WOODS), ((80, 7, 28), 'pines: ' + WOODS)]),
+    mine=(168, 'Ground: dusty brown earth fading into dry grass, a cut edge of soil.', [
+        ((26, 18, 39), 'the grey hillside in split rock pillars'), ((54, 25, 13), 'the black mine mouth'), ((54, 28, 29), 'heavy timber lintel and props'),
+        ((54, 44, 1), 'rusty rails on sleepers'), ((60, 100, 1), 'broken rail ends'), ((54, 66, 12), 'empty wooden mine cart with iron wheels'),
+        ((86, 36, 7), 'heap of spoil stones'), ((86, 60, 1), 'broken boards'), ((33, 39, 22), 'old unlit lantern on a post'),
+        ((70, 42, 1), 'gnawed bones'), ((14, 78, 18), 'dead trees with forked branches')]),
+    ruins=(168, 'Ground: worn grey flagstones with grass in the joints and meadow at the edges, a cut edge of soil.', [
+        ((28, 52, 14), 'broken side wall of an old hall'), ((39, 26, 25), 'back wall of weathered stone'), ((69, 26, 43), 'round arch of wedge stones'),
+        ((32, 40, 19), 'hanging ivy'), ((52, 74, 14), 'row of broken stone columns'), ((94, 74, 24), 'last standing column'),
+        ((49, 92, 4), 'fallen column in four drums'), ((56, 49, 14), 'cracked empty statue base'), ((19, 18, 28), 'oaks behind the walls')]),
+    road=(168, 'Ground: a winding road of worn paving with missing stones and bare earth, grass on both sides, a cut edge of soil.', [
+        ((30, 28, 36), 'large old oak'), ((84, 18, 30), 'pines behind the wagon'), ((25, 112, 5), 'low bushes'),
+        ((26, 82, 5), 'low dry stone wall'), ((101, 76, 5), 'broken stretch of wall'), ((67, 82, 9), 'rounded milestone'),
+        ((101, 45, 23), 'wooden signpost with two blank arms'), ((58, 40, 14), 'broken wooden wagon'), ((48, 50, 6), 'iron rimmed wheel'),
+        ((78, 53, 2), 'loose wagon wheel lying flat')]),
     river=(164, 'Ground: grass with tufts, a bank of gravel, a trodden path, a cut edge of brown soil.', [
         ((30, 66, 0), 'the broad clear river with ripples'), ((92, 58, 0), 'flat stones to cross the river'), ((36, 94, 5), 'an old wooden rowing boat pulled up on the bank'), ((55, 81, 6), 'reeds'),
         ((40, 62, 3), 'grey boulders in the water'), ((22, 9, 28), 'pines: ' + WOODS), ((70, 6, 32), 'pines: ' + WOODS), ((110, 7, 28), 'pines: ' + WOODS)]),
+    quarry=(204, 'Ground: pale trodden stone dust and brown earth with chips of stone, grass at the front, a cut edge of brown soil.', [
+        ((16, 46, 30), 'the grey rock face, cut in steps: straight saw marks, cracks, moss on the ledges'), ((60, 14, 30), 'the grey rock face, cut in steps: straight saw marks, cracks, moss on the ledges'), ((28, 61, 10), 'a wooden ladder'),
+        ((80, 34, 30), 'a wooden crane with a rope'), ((99, 30, 16), 'a cut block of stone hanging from the crane'), ((51, 54, 8), 'two cut blocks of stone, one on the other, a pickaxe leaning on them'), ((38, 88, 4), 'a cut block of stone'),
+        ((104, 38, 4), 'a cut block of stone'), ((109, 17, 2), 'a heap of broken stone'), ((8, 44, 60), 'pines: ' + WOODS), ((42, 6, 60), 'pines: ' + WOODS)]),
 )
 
 
