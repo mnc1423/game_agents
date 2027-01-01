@@ -40,7 +40,7 @@ Checks for every step, repeated each time:
 
 ### Checks with Qwen
 
-- [ ] **Starting and ending to keep away** — Needs the GPU. The model never chose to start it in 96 moments and ended it in 4 of 192, perhaps because it competes with things to do. The test that asks it on its own is built but has not run to the end: `.venv/bin/python -m lab.standing MODEL_ID`. The rule is in the guide under "Asked as its own question". Change the game only if it passes.
+- [ ] **Starting and ending to keep away** — Needs the GPU. Among the things to do hardly anyone decides it, and asked directly nearly everyone keeps away for good, whatever happened. To try next: more than yes or no, such as keep away, be careful or as before, and a question that does not name keeping away.
 - [ ] **Others' plans with Qwen** — Needs the GPU. The test is built: `.venv/bin/python -m lab.planning MODEL_ID`. The rule is in the guide under "What a plan changes".
    - [ ] Do characters plan something, give a fitting reason and carry it out? *On the last day 10 of 11 plans were carried out. In 45 of 81 plans from earlier runs they went there at once, before the time had come.*
    - [ ] Do they tell others about it, and do others use it when they choose or answer an invitation?

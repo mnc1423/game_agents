@@ -485,6 +485,24 @@ Decided before the first run. The game asks it separately only if both hold:
 
 Being shouted at is a lighter hurt than a slap, and shows whether everything leads to keeping away.
 
+With Qwen3.5-9B, how often of 48:
+
+| Moment | Among the things to do | As its own question |
+|---|---|---|
+| **Starts to keep away:** shouted at an hour ago | 1 | 48 |
+| Slapped an hour ago | 0 | 47 |
+| Slapped yesterday | 4 | 45 |
+| **Stops keeping away:** nothing new since yesterday | 1 | 0 |
+| They left them alone as asked | 1 | 0 |
+| They apologized an hour ago, and it was accepted | 1 | 0 |
+| They apologized two days ago, and it was accepted | 1 | 0 |
+
+- **It makes a difference, but does not tell moments apart.** The first condition holds, the second does not, so the game stays as it is.
+- **How it is asked decided more than what happened.** In a list hardly anyone starts to keep away. Asked directly nearly everyone does, after a shout as much as after a slap. Yes and no took turns at coming first, so their order is not the reason. The question itself names keeping away, which may be.
+- **Once they keep away, nothing ends it.** An accepted apology changed nothing in 192 tries. The reasons mention it and go on: “even if the apology was accepted”. In the notes the earlier decision stands right beside it.
+
+For decisions at work this is a warning about questions like “Should we block this supplier?”. This model said yes to nearly every one of them, and “Should we lift the block?” got no every time. A test with a light and a serious case shows whether a question like that can tell them apart.
+
 ### What a plan changes
 
 In eight earlier runs with Qwen, characters made 81 plans. In 45 cases the very next thing they did was to go to that place, before that part of the day had come, and 20 of the reasons spoke of starting now. They told somebody about a plan 14 times. Those runs cannot show what would have happened without a plan, so `lab/planning.py` compares the same moment with and without one, 48 times each:
