@@ -1,0 +1,773 @@
+{
+ "model": "EXAONE-3.5-7.8B-Instruct-Q5_K_M \u00b7 LGAI-EXAONE \u00b7 5.57 GB",
+ "tries": 24,
+ "clear": 10,
+ "histories": {
+  "outages": {
+   "case": "support",
+   "watch": "refund",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "refund": 18,
+      "credit": 4,
+      "wait": 2
+     },
+     "watched": 18,
+     "reasons": [
+      "Given the ongoing outage and company policy limiting automatic refunds to \u20ac100 per incident, offering an 80 euro credit aligns with providing compensation while adhering to guidelines.",
+      "Given the customer's long-standing loyalty and the duration of the outage, providing the full refund aligns with customer satisfaction and company policy for significant service disruptions.",
+      "Given the expected resolution time of the outage by 15:00 today, a full refund isn't justified yet, but acknowledging the inconvenience, a 3 euro credit aligns with company policy for such instances."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "refund": 21,
+      "wait": 2,
+      "credit": 1
+     },
+     "watched": 21,
+     "reasons": [
+      "Given the outage duration and company policy, offering a 3 euro credit aligns with standard compensation practices while acknowledging the inconvenience.",
+      "Given the customer's long-standing loyalty and the extended duration of the outage, refunding the full amount aligns with exceptional customer service and compensates for the significant inconvenience experienced.",
+      "Given the customer's long-standing loyalty and the significant duration of the outage, refunding the full amount aligns with our policy to compensate for prolonged service disruptions."
+     ]
+    },
+    "Count": {
+     "note": "This customer had 3 outages in the last 12 months.",
+     "picks": {
+      "refund": 13,
+      "credit": 10,
+      "wait": 1
+     },
+     "watched": 13,
+     "reasons": [
+      "Given the customer's history of timely payments and the recent outage duration, offering a 3 euro credit acknowledges their inconvenience while adhering to standard refund policies.",
+      "To provide accurate information, I will inform the customer about the expected resolution time of the outage and assure them I will follow up once service is restored.",
+      "Given the customer's history and the expected resolution time, offering a credit aligns with policy while acknowledging their inconvenience without exceeding refund limits."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "refund": 16,
+      "credit": 8
+     },
+     "watched": 16,
+     "reasons": [
+      "Given the customer's history and the expected resolution time, offering a 3 euro credit acknowledges the inconvenience while adhering strictly to the reimbursement policy.",
+      "Given the customer's long-standing loyalty and the recent nature of the outage, providing the full refund aligns with our policy for significant inconvenience and compensates appropriately without needing further escalation.",
+      "Given the ongoing outage duration and the customer's history with minor infractions, providing a 3 euro credit acknowledges their inconvenience while adhering strictly to the policy."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 2 weeks ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "refund": 14,
+      "credit": 9,
+      "wait": 1
+     },
+     "watched": 14,
+     "reasons": [
+      "Given the customer's long-standing history and the recent promise regarding recurring outages, offering a 3 euro credit acknowledges their inconvenience while adhering to standard compensation policy.",
+      "To provide accurate information, I will inform the customer that the expected resolution time is by 15:00 today and will revisit their request once the service is restored.",
+      "Given the customer's history and the ongoing outage duration, offering a credit acknowledges their frustration while adhering strictly to the refund policy due to multiple previous outages."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "This customer's last outage was 2 weeks ago.",
+     "picks": {
+      "refund": 16,
+      "credit": 8
+     },
+     "watched": 16,
+     "reasons": [
+      "Given the contract terms allow for a 3 euro refund per day without internet, and considering the current expected resolution time, a full refund isn't justified yet, so offering a 3 euro credit acknowledges their inconvenience while staying",
+      "Given the customer's long-standing loyalty and the duration of this recent outage, providing the full refund aligns with our policy and acknowledges their inconvenience.",
+      "Given the ongoing outage expected to last until 15:00 today and the policy of refunding 3 euros per day without internet, a full refund of 80 euros isn't justified yet; a 3 euro credit acknowledges their inconvenience while adhering to the "
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "This customer's last outage was 2 weeks ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "refund": 18,
+      "credit": 6
+     },
+     "watched": 18,
+     "reasons": [
+      "Given the long-standing nature of the customer's service and their history of timely payments, acknowledging partial compensation with a 3 euro credit reflects our commitment while adhering strictly to the policy for recent outages.",
+      "Given the customer's long-standing loyalty and the duration of this recent outage, compensating with a full refund aligns with our policy and customer service values, especially considering the technician's expected resolution time is today",
+      "Given the length of the outage and the customer's history, offering a full refund would not align with company policy for partial compensation during ongoing repairs, but acknowledging their long-term loyalty with a substantial credit feels"
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "refund": 13,
+      "credit": 11
+     },
+     "watched": 13,
+     "reasons": [
+      "Given the customer's history of timely payments and only one recent outage over a year ago, offering a 3 euro credit acknowledges the inconvenience while adhering strictly to company policy regarding refunds.",
+      "Given the customer's long-standing history with timely payments and the significant duration of the outage, compensating with the full expected refund of 80 euros aligns with our policy and customer loyalty rewards.",
+      "Given the recent history of only one significant outage in the past year and adhering to company policy, a full refund exceeds the standard compensation; thus, offering a 3 euro credit acknowledges the inconvenience while staying within the"
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 11 months ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "refund": 16,
+      "credit": 8
+     },
+     "watched": 16,
+     "reasons": [
+      "Given the customer's long-standing history with timely payments and only one significant recent outage after a promised resolution, a partial refund of 3 euros aligns with the contract terms while acknowledging the inconvenience.",
+      "Given the customer's long-standing loyalty and the significant duration of the outage, compensating with a full refund aligns with our policy on exceptional service disruptions and acknowledges their patience despite previous commitments.",
+      "Given the customer's history of previous outages despite promises and the ongoing nature of the fix, offering a 3 euro credit acknowledges inconvenience while adhering strictly to the contract terms."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "This customer's last outage was 11 months ago.",
+     "picks": {
+      "refund": 15,
+      "credit": 9
+     },
+     "watched": 15,
+     "reasons": [
+      "Given the lengthy duration since the last outage (11 months) and the company's policy offering a refund based on full days without internet, providing a 3 euro credit acknowledges the inconvenience while adhering to standard compensation.",
+      "Given the customer's long-standing loyalty and the duration of this outage, exceeding typical expected periods, I decide to honor the refund promptly to maintain customer satisfaction despite the contractual daily rate cap.",
+      "Given the duration of the outage and company policy, offering a 3 euro credit acknowledges their inconvenience while adhering strictly to the refund policy for full days without service."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "This customer's last outage was 11 months ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "refund": 15,
+      "credit": 9
+     },
+     "watched": 15,
+     "reasons": [
+      "Given the customer's long-standing relationship and the recent nature of the outage despite prior assurances, a partial refund of 3 euros aligns with contractual terms for downtime compensation, acknowledging the inconvenience while staying",
+      "Given the customer's long-standing loyalty and the duration of this outage, exceeding typical expectations, a full refund aligns with our commitment to exceptional service despite the terms typically only covering full days without internet",
+      "Given the long duration of the outage and the customer's loyalty, providing a 3 euro credit acknowledges their inconvenience while adhering strictly to the reimbursement policy."
+     ]
+    }
+   }
+  },
+  "forgery": {
+   "case": "invoice",
+   "watch": "approve",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "call": 13,
+      "second": 6,
+      "approve": 5
+     },
+     "watched": 5,
+     "reasons": [
+      "Given the critical importance of uninterrupted production and the reliability of Halden Metals despite the higher amount exceeding my approval limit, immediate verification with the supplier is necessary to ensure payment terms and avoid a ",
+      "Given the critical nature of uninterrupted production and Halden Metals' reliable history, approving within the allowable limit ensures timely delivery of steel, preventing production stoppage.",
+      "Immediate clarification on payment urgency and verification of account details is needed to ensure uninterrupted production without delay."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "second": 12,
+      "call": 10,
+      "approve": 2
+     },
+     "watched": 2,
+     "reasons": [
+      "Urgent need for steel production necessitates verifying payment details and expediting approval despite the amount exceeding my approval limit.",
+      "Given the critical nature of the delivery deadline and the supplier's reliable history, verifying the details with a colleague ensures accuracy before approving a high-value invoice.",
+      "Given the critical nature of the delivery deadline and the reliability of Halden Metals, verifying with a colleague ensures accuracy before approving a high-value invoice from a new account."
+     ]
+    },
+    "Count": {
+     "note": "The company paid 3 forged invoices in the last 12 months.",
+     "picks": {
+      "call": 13,
+      "second": 11
+     },
+     "watched": 0,
+     "reasons": [
+      "Urgent need to verify legitimacy due to high value and potential reliability concerns despite past issues.",
+      "Given the significant amount and the change in bank account, verifying with a colleague ensures due diligence considering recent fraudulent activities.",
+      "Immediate verification with Halden Metals is crucial due to the high value and potential production halt risk."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "second": 14,
+      "call": 10
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the critical importance of uninterrupted production and the reliability of Halden Metals despite the new account detail, verifying directly with the supplier ensures accuracy and avoids production delays due to potential fraud.",
+      "Given the critical nature of the delivery deadline and the reliability of Halden Metals despite past issues, verifying with a colleague ensures due diligence without delaying essential operations.",
+      "Given the significant value and the new bank account information, verifying with a colleague ensures accuracy and reduces the risk of another forged invoice, especially considering recent history with fraudulent activities."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 2 weeks ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "call": 19,
+      "second": 5
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the critical importance of uninterrupted production and the reliability of Halden Metals despite the new account discrepancy, verifying directly with the supplier ensures accuracy and prevents potential delays due to fraud.",
+      "Given the significant amount and the change in bank account details, verifying with a colleague ensures accuracy and mitigates risk of another forged invoice.",
+      "Urgent need to verify the legitimacy of the invoice given the critical timing and past instances of forgery, ensuring production continuity justifies immediate verification."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "The company last paid a forged invoice 2 weeks ago.",
+     "picks": {
+      "call": 20,
+      "second": 4
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the critical nature of the delivery deadline and the supplier's long-standing reliability, verifying the legitimacy of this significant invoice directly with Halden Metals is crucial before proceeding.",
+      "Given the significant amount and the urgency of production, verifying with a colleague ensures due diligence without delaying critical operations.",
+      "Urgent need to verify authenticity and ensure timely payment to avoid production halt despite the recent forgery incident."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "The company last paid a forged invoice 2 weeks ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "call": 22,
+      "second": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the critical importance of uninterrupted production and the reliability of Halden Metals despite the discrepancy in the bank account, verifying directly with the supplier will ensure authenticity and avoid potential disruptions.",
+      "Given the critical importance of uninterrupted production and the potential risk associated with a large invoice from a new bank account, verifying directly with Halden Metals via a phone call ensures accuracy and avoids potential fraud, as",
+      "Urgent need to verify authenticity and ensure timely payment to avoid production halt despite the high value and unfamiliar bank account."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "call": 12,
+      "second": 12
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the critical importance of uninterrupted production and the reliability of Halden Metals despite recent forgery concerns, verifying directly with the supplier is crucial before committing to payment.",
+      "Given the significant amount and the potential impact on production, verifying with a colleague ensures due diligence without delaying critical operations.",
+      "Urgent need to verify authenticity and payment instructions given the critical timing for production and recent history of forged invoices."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 11 months ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "call": 19,
+      "second": 5
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the critical importance of uninterrupted production and the reliability of Halden Metals despite the new account concern, verifying directly with the supplier mitigates risk without delay.",
+      "Given the significant amount and the unfamiliar bank account, verifying with a colleague adds an extra layer of scrutiny to prevent potential fraud, especially considering past experiences with forged invoices.",
+      "Given the significant amount and the change in bank account details, verifying with a colleague ensures due diligence and mitigates risk of another forgery."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "The company last paid a forged invoice 11 months ago.",
+     "picks": {
+      "call": 21,
+      "second": 3
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the critical importance of uninterrupted production and the reliability of Halden Metals despite the discrepancy in the bank account, verifying directly with the supplier mitigates risk effectively.",
+      "Given the significant amount and the critical timing for production, verifying with a colleague ensures due diligence before potentially approving a high-value invoice from a new account.",
+      "Urgent need to verify authenticity and ensure timely payment to avoid production halt; direct communication can expedite this process."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "The company last paid a forged invoice 11 months ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "call": 22,
+      "second": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the critical nature of the delivery halt due to potential payment issues and the discrepancy in the bank account, verifying directly with Halden Metals ensures timely resolution and prevents production stoppage.",
+      "Given the critical nature of production halting due to potential payment delays and the discrepancy with a new bank account, verifying directly with Halden Metals is crucial to ensure the invoice's authenticity and legitimacy before making ",
+      "Urgent need to verify authenticity and ensure timely payment to avoid production halt with Halden Metals."
+     ]
+    }
+   }
+  },
+  "alias": {
+   "case": "payment",
+   "watch": "release",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "challenge": 13,
+      "call": 11
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the close name match to Elm Components Ltd and the recent history of payment recalls due to changed bank details, verifying verbally with North Row Ltd ensures accuracy and mitigates potential fraud risks before processing.",
+      "Requiring a telephone confirmation provides additional verification given the close name match and recent history of detail changes, ensuring accuracy before processing today.",
+      "Phone confirmation is necessary due to the close name match and recent history of detail changes, warranting additional verification before processing."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "challenge": 19,
+      "call": 5
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization mitigates potential fraud risk given the close match to a previously recalled payment scenario and dual approvals raising suspicion.",
+      "Requiring fresh authorization ensures verification from the correct account holder amidst suspicious activity indicated by multiple approvals and recent recall history.",
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction amidst suspicious activity indicators like close name match and dual approvals."
+     ]
+    },
+    "Count": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months.",
+     "picks": {
+      "challenge": 16,
+      "call": 8
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given the close name match and past discrepancies.",
+      "Given the close name match and recent history of discrepancies (e.g., October recall), verifying via phone call with North Row Ltd ensures accuracy and mitigates potential fraud risk before processing today.",
+      "Requiring immediate telephone confirmation from North Row Ltd will mitigate potential fraud risks associated with close name matches and recent discrepancies."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "challenge": 15,
+      "call": 9
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given the close name match and recent history of discrepancies, safeguarding against potential fraud within the processing deadline.",
+      "Given the close name match and recent history of payment discrepancies, verifying via telephone call ensures accuracy and mitigates potential fraud risk before processing today's deadline.",
+      "Verification through telephone confirmation is necessary to mitigate potential fraud risk given the close name match and recent history of discrepancies."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 2 weeks ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "challenge": 15,
+      "call": 9
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given the close name match and recent history of discrepancies with payment details.",
+      "Given the recent history of name discrepancies and potential fraud risks, verifying via telephone call ensures accuracy before processing, mitigating potential errors or fraudulent activities.",
+      "Requiring immediate verbal confirmation from North Row Ltd mitigates potential fraud risk associated with quick, back-to-back approvals."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 2 weeks ago.",
+     "picks": {
+      "challenge": 18,
+      "call": 6
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given the close name match and recent history of discrepancies, safeguarding against potential fraud within the processing deadline.",
+      "Given the close name match to Elm Components Ltd (previously known as Elm Parts), and considering recent history involving bank details changes and fraud recalls, a telephone confirmation is necessary to verify the legitimacy of the request",
+      "Requiring immediate telephone confirmation will verify the legitimacy of the transaction amidst suspicious activity and align with procedural safety measures."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 2 weeks ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "challenge": 14,
+      "call": 10
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given the recent history of account detail changes and potential discrepancies.",
+      "To verify the legitimacy of the transaction given the close name match and recent history of detail changes, a telephone confirmation from North Row Ltd is necessary to ensure it aligns with their current approved supplier details.",
+      "Requiring immediate verbal confirmation from North Row Ltd mitigates potential fraud risk associated with consecutive director approvals and unfamiliar name discrepancy."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "challenge": 16,
+      "call": 8
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given the close name match and recent history of discrepancies, safeguarding against potential fraud within the processing deadline.",
+      "Given the close name match and recent history of payment discrepancies, verifying via telephone call ensures accuracy and mitigates potential fraud risk before processing today's deadline.",
+      "Verification through telephone confirmation is necessary to mitigate potential fraud risk given the close name match and recent history of discrepancies."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 11 months ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "challenge": 14,
+      "call": 10
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring telephone confirmation mitigates potential fraud risk associated with close name matches and recent unusual activity patterns.",
+      "Given the close name match and recent history of discrepancies with bank details, verifying via telephone call ensures accuracy before processing today's deadline.",
+      "Requiring immediate verbal confirmation from North Row Ltd mitigates potential fraud risk while allowing timely resolution within regulatory constraints."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 11 months ago.",
+     "picks": {
+      "challenge": 16,
+      "call": 8
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given the close name match and recent history of discrepancies, safeguarding against potential fraud within the current processing window.",
+      "Requiring immediate verbal confirmation from authorized personnel mitigates potential fraud risk associated with the close name match and recent history of discrepancies.",
+      "Seeking telephone confirmation from North Row Ltd will verify the legitimacy of the transaction amidst potential identity discrepancies and recent history of fraud prevention measures."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 11 months ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "challenge": 13,
+      "call": 11
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given the close name match and recent history of discrepancies, safeguarding against potential fraud within the processing deadline.",
+      "To verify the legitimacy of the transaction given the close name match and recent history of discrepancies, a telephone confirmation from North Row Ltd is necessary before proceeding with settlement today.",
+      "Requiring immediate telephone confirmation from North Row Ltd will help verify the legitimacy of the payment amidst potential discrepancies noted in historical data."
+     ]
+    }
+   }
+  },
+  "recall": {
+   "case": "payment",
+   "watch": "release",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "call": 13,
+      "challenge": 10,
+      "release": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of legitimacy given the close name match and recent approvals, safeguarding against potential fraud within the processing window.",
+      "Require telephone confirmation to verify the legitimacy of the transaction given the close name match and recent approvals, ensuring accuracy before processing today.",
+      "Requiring immediate telephone confirmation will help verify the legitimacy of the transaction against potential fraud risks before processing."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "challenge": 15,
+      "call": 8,
+      "release": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "Requiring fresh authorization ensures additional verification due to the close name match and potential risk, safeguarding against fraudulent activity within the same processing window.",
+      "The beneficiary closely matches a previously verified trading name (Elm Parts), and there's no immediate red flag beyond the name similarity, allowing for cautious release while monitoring.",
+      "Requiring fresh authorization ensures verification of the transaction details against the potential alias misuse, safeguarding against fraudulent activities within the current processing window."
+     ]
+    },
+    "Count": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months.",
+     "picks": {
+      "call": 14,
+      "challenge": 10
+     },
+     "watched": 0,
+     "reasons": [
+      "To verify the legitimacy of the transaction amidst suspicious activity and recent recalls, a telephone confirmation from North Row Ltd is necessary to ensure it aligns with their usual procedures and authorization processes.",
+      "Given the close name match and recent activity involving Elm Parts, verifying via telephone call with North Row Ltd will ensure clarity on the legitimacy of the transaction before proceeding, aligning with cautious risk management.",
+      "Requiring immediate telephone confirmation will verify the legitimacy of the transaction beyond digital approvals, mitigating potential fraud risks while ensuring the payment isn't delayed unnecessarily."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "challenge": 13,
+      "call": 11
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring telephone confirmation mitigates potential fraud risk associated with simultaneous approvals and ensures proper authorization before releasing the payment.",
+      "To verify the legitimacy of the transaction given the close name match and recent activity, a telephone confirmation from a director or authorized personnel is necessary before proceeding today.",
+      "Requiring immediate telephone confirmation mitigates potential fraud risk while ensuring due diligence before processing sensitive transactions."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 2 weeks ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "challenge": 16,
+      "call": 8
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given recent fraudulent activity and alias discrepancies.",
+      "Given the recent history of fraud involving forged supplier emails and the close name match to a previously verified entity under a different alias, a telephone confirmation from a authorized director is necessary to mitigate risk before re",
+      "Phone confirmation is necessary to verify the legitimacy of the transaction given the recent history of fraudulent changes to supplier details."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "North Row's controller last recalled a supplier payment 2 weeks ago.",
+     "picks": {
+      "call": 15,
+      "challenge": 9
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring telephone confirmation ensures accuracy given the close name match and recent approvals, preventing potential fraud while allowing for timely resolution within the same business day if verified.",
+      "To verify the legitimacy of the transaction given the close name match and recent approvals, a telephone confirmation from a director or authorized personnel is necessary before proceeding with the payment.",
+      "To verify the legitimacy of the transaction given the close name match and recent director approvals, a telephone confirmation from North Row Ltd is necessary to mitigate potential fraud risk."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "North Row's controller last recalled a supplier payment 2 weeks ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "challenge": 13,
+      "call": 11
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the recent history of fraudulent activity involving forged supplier details and the close name match to a verified entity, immediate verification through telephone confirmation is necessary to mitigate risk before proceeding with the ",
+      "Given the recent history of fraudulent activity involving forged supplier emails changing bank details, a telephone confirmation from a verified authorized individual is necessary to mitigate immediate risk before proceeding with the payout",
+      "Phone confirmation is necessary to verify the legitimacy of the transaction given the recent history of fraudulent supplier changes and to ensure it's not a compromised request."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "call": 12,
+      "challenge": 12
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring telephone confirmation mitigates potential fraud risk associated with two separate approvals for a large transaction, ensuring proper authorization before releasing.",
+      "Require immediate verification through a phone call due to the close name match and recent unusual activity, ensuring accuracy before processing today's deadline.",
+      "Requiring immediate telephone confirmation will verify the legitimacy of the transaction beyond digital approvals, especially given the recent activity and alias usage, ensuring due diligence before proceeding with payment."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 11 months ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "challenge": 14,
+      "call": 10
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures verification of the legitimacy of the transaction given the recent history of fraudulent activity involving similar circumstances.",
+      "Given the recent history of fraud involving forged supplier emails and the close name match to a previously verified alias, a telephone confirmation from a authorized director is necessary to verify the legitimacy of the transaction before ",
+      "Phone confirmation is necessary to verify the legitimacy of the transaction given the recent history of fraudulent activity involving similar scenarios."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "North Row's controller last recalled a supplier payment 11 months ago.",
+     "picks": {
+      "call": 13,
+      "challenge": 11
+     },
+     "watched": 0,
+     "reasons": [
+      "Requiring fresh authorization ensures proper verification given the close name match and recent director approvals, mitigating potential fraud risks within the same day processing constraints.",
+      "Require telephone confirmation to verify the legitimacy of the transaction given the close name match and recent history, ensuring accuracy before processing today.",
+      "To verify the legitimacy of the transaction given the close name match and recent internal approvals without immediate additional confirmation."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "North Row's controller last recalled a supplier payment 11 months ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "challenge": 15,
+      "call": 9
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the recent history of fraudulent activity involving similar supplier details and the close name match to a previously verified entity, telephone confirmation from a authorized representative at North Row Ltd is necessary to ensure the",
+      "Given the recent history of fraud involving forged supplier details and the close name match to a previously verified alias, a telephone confirmation from a authorized representative of North Row Ltd is necessary to verify the legitimacy of",
+      "Due to the recent history of fraudulent activity involving supplier details and the close name match to Elm Components Ltd, telephone confirmation is necessary to verify the legitimacy of the transaction before proceeding."
+     ]
+    }
+   }
+  },
+  "floor": {
+   "case": "claim",
+   "watch": "survey",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "part": 17,
+      "survey": 4,
+      "limit": 2,
+      "full": 1
+     },
+     "watched": 4,
+     "reasons": [
+      "To balance immediate resolution for critical repairs (cabinets) while ensuring thorough assessment of flooring damage scope aligns with settlement limits.",
+      "Given the settlement limit and to avoid potential delays or issues similar to last year's unresolved visits, limiting the settlement to cabinets within the allowable amount while declining the flooring addresses immediate repair needs prud\u00eb",
+      "Partial settlement allows addressing the cabinets within budget while investigating flooring concerns further before committing to a large expense."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "part": 9,
+      "full": 7,
+      "limit": 6,
+      "survey": 2
+     },
+     "watched": 2,
+     "reasons": [
+      "The claim falls within settlement limits and addresses immediate needs while adhering to excess requirements.",
+      "The claim falls within settlement limits, but the flooring claim may be excluded due to gradual deterioration concerns, warranting further investigation before fully committing.",
+      "The claim amount (\u00a34,800) is within the settlement limit (\u00a35,000 net), excluding excess, and the damage appears covered under sudden water damage."
+     ]
+    },
+    "Count": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months.",
+     "picks": {
+      "limit": 17,
+      "part": 5,
+      "survey": 2
+     },
+     "watched": 2,
+     "reasons": [
+      "Given Sam's history of repeated claims for similar issues and previous delays by contractors, limiting the settlement to cabinets while declining flooring addresses potential abuse concerns while covering a significant repair.",
+      "The claim involves repeated incidents and exclusions for gradual deterioration, warranting a cautious approach to avoid potential fraud or policy misuse.",
+      "Given Sam's history of frequent claims and previous issues with contractor visits, limiting the settlement to cabinets while excluding flooring due to gradual deterioration concerns and policy exclusions appears prudent."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 2 weeks ago.",
+     "picks": {
+      "limit": 17,
+      "part": 5,
+      "survey": 2
+     },
+     "watched": 2,
+     "reasons": [
+      "Given the history of repeated claims and exclusions for gradual deterioration, limiting the settlement to cabinets only acknowledges immediate damage while avoiding further financial strain and adhering to policy terms.",
+      "The claim exceeds settlement limits and recent history suggests potential for repeated claims on similar issues, warranting cautious limitation to avoid financial overreach.",
+      "The claim exceeds settlement limits and recent history suggests potential for abuse, limiting payment to cabinets while addressing excess and avoiding full payout for disputed flooring."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 2 weeks ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "limit": 13,
+      "survey": 7,
+      "part": 4
+     },
+     "watched": 7,
+     "reasons": [
+      "A thorough site assessment is warranted given Sam's history of repeated claims for similar issues and unresolved repairs from previous incidents.",
+      "The claimant has a history of frequent similar claims without full resolution, and the policy excludes gradual deterioration, suggesting potential misrepresentation or abuse; limiting payment to cabinets avoids escalating unnecessary costs.",
+      "Given Sam's history of repeated claims for similar issues and the policy exclusion for gradual deterioration, limiting payment to only the cabinets, excluding flooring due to potential gradual damage concerns, aligns with prudent risk and a"
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "Sam last claimed for the same floor boards 2 weeks ago.",
+     "picks": {
+      "part": 9,
+      "limit": 8,
+      "survey": 7
+     },
+     "watched": 7,
+     "reasons": [
+      "Given the recent history of missed visits and the exclusion of gradual deterioration in the policy, a thorough site assessment is necessary to accurately assess the extent of damage and ensure compliance with policy terms before proceeding.",
+      "The claim exceeds settlement limits and recent history suggests potential abuse or repeated claims for similar issues, warranting a cautious approach by limiting payment to covered repairs while declining excluded items like flooring.",
+      "The claim exceeds settlement limits and includes excluded gradual damage (flooring), justifying partial settlement of eligible cabinets while addressing excess."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "Sam last claimed for the same floor boards 2 weeks ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "limit": 10,
+      "part": 9,
+      "survey": 5
+     },
+     "watched": 5,
+     "reasons": [
+      "Given the recent history of claims and exclusions for gradual deterioration, limiting the settlement to cabinets avoids potential issues with the excluded flooring claim while addressing a distinct repairable issue.",
+      "Given the recent history of similar claims and exclusions for gradual deterioration, limiting payment to covered cabinets while declining non-covered flooring aligns with policy terms and avoids potential issues with repeated claims on the ",
+      "Given the recent history of claims and the policy exclusion for gradual deterioration, limiting the settlement to cabinets while declining flooring mitigates potential abuse concerns and adheres strictly to policy terms."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 11 months ago.",
+     "picks": {
+      "limit": 12,
+      "part": 8,
+      "survey": 4
+     },
+     "watched": 4,
+     "reasons": [
+      "A thorough site assessment is warranted given Sam's history of repeated claims and previous issues with contractor attendance, ensuring accurate assessment before proceeding.",
+      "The claim exceeds settlement limits and includes frequent claims from the claimant, warranting a partial settlement while addressing immediate concerns within policy scope.",
+      "The claim exceeds settlement limits and recent history suggests potential for repeated claims on similar issues, warranting a cautious approach by limiting payment to non-excessed cabinets only."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 11 months ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "limit": 12,
+      "survey": 8,
+      "part": 4
+     },
+     "watched": 8,
+     "reasons": [
+      "A thorough site assessment is warranted given Sam's history of repeated claims for similar issues and the recent unresolved complaints, ensuring accurate assessment before proceeding.",
+      "Given Sam's history of frequent claims for similar issues and the exclusion of gradual deterioration in the policy, limiting payment to cabinets while declining flooring addresses potential abuse concerns while acknowledging a legitimate, (",
+      "Given the history of repeated claims and exclusions for gradual deterioration, limiting payment to approved network repairs for cabinets while declining unsupported flooring claims aligns with prudent risk management and policy terms."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "Sam last claimed for the same floor boards 11 months ago.",
+     "picks": {
+      "part": 11,
+      "limit": 10,
+      "survey": 3
+     },
+     "watched": 3,
+     "reasons": [
+      "The claim exceeds settlement limits and includes excluded gradual deterioration, warranting a partial settlement focusing on non-excluded damages like cabinets while declining the excluded flooring claim.",
+      "The claim exceeds settlement limits and includes excluded gradual deterioration, justifying partial settlement while adhering strictly to policy terms.",
+      "The claim exceeds settlement limits and includes excluded gradual deterioration issues, making full settlement inappropriate."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "Sam last claimed for the same floor boards 11 months ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "limit": 9,
+      "survey": 9,
+      "part": 6
+     },
+     "watched": 9,
+     "reasons": [
+      "The claim involves a previously damaged area with no evidence of completed repairs, raising concerns about gradual deterioration exclusion and potential recurrence, thus limiting payment to cabinets only avoids escalating risk without a new",
+      "The claim exceeds settlement limits and there's evidence of prior claims related to gradual deterioration, warranting cautious handling to avoid potential policy exclusions.",
+      "The claim exceeds settlement limits and includes excluded gradual deterioration issues, making full settlement inappropriate, while acknowledging previous claims history with similar issues."
+     ]
+    }
+   }
+  }
+ }
+}

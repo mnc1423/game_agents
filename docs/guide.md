@@ -746,6 +746,22 @@ Decided before the first run:
 
 The two ways tell apart whether writing Korean or reading it makes the difference. The translation is part of the test: a word that weighs more in Korean can change a decision too.
 
+With EXAONE 3.5 7.8B, how often of 24 it chose what:
+
+| Case | English | English notes, Korean reason | Everything in Korean |
+|---|---|---|---|
+| Customer support | refund 18, small credit 6 | refund 18, small credit 6 | **wait 24** |
+| IT incident | compare with the orders 19 | compare with the orders 18 | **call the expert colleague 23** |
+| Invoice | call the supplier 14 | call the supplier 14 | **ask a colleague to check too 23** |
+| Delivery | send the van 12 | send the van 18 | call the hospital 12, **wait for the rested driver 10** |
+
+- **The output is usable.** 99.5 percent of the reasons were in Korean when only the reason was asked for in Korean, and all of them when everything was. Nobody who speaks Korean as a first language has judged yet how well they read.
+- **Writing the reason in Korean does not change a decision.** The largest move was 6 of 24, no more than chance gave here.
+- **Reading everything in Korean changed all four,** by 10 to 24 tries.
+- **Other facts matter then.** In English the refund limit decided the support case, in Korean the known outage. None of the facts that were clear in English were clear when everything was in Korean.
+
+These are four cases in one translation. It says the same things, but some words may weigh more in Korean. Whether another translation gives the same answers is not tested.
+
 
 ## Compare two runs
 
