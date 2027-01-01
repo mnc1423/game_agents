@@ -44,7 +44,7 @@ Checks for every step, repeated each time:
 - [ ] **Others' plans with Qwen** — Needs the GPU. The test is built: `.venv/bin/python -m lab.planning MODEL_ID`. The rule is in the guide under "What a plan changes".
    - [ ] Do characters plan something, give a fitting reason and carry it out? *On the last day 10 of 11 plans were carried out. In 45 of 81 plans from earlier runs they went there at once, before the time had come.*
    - [ ] Do they tell others about it, and do others use it when they choose or answer an invitation?
-- [ ] **Favorite company with Qwen** — Needs the GPU:
+- [ ] **Favorite company with Qwen** — Needs the GPU. The test is built: `.venv/bin/python -m lab.company MODEL_ID`. The rule is in the guide under "What good and bad company changes".
    - [ ] Do characters invite the people they like doing something with, and turn down those they do not?
 - [ ] **Quests with Qwen** — Needs the GPU:
    - [ ] Do characters form a party, ask for terms and give reasons that fit? *One party of three formed and went on patrol. Too few to judge.*

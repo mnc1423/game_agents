@@ -499,6 +499,22 @@ In eight earlier runs with Qwen, characters made 81 plans. In 45 cases the very 
 
 Decided before the first run: a plan matters where an answer becomes at least 12 of 48 more or less frequent than in the same moment without it.
 
+### What good and bad company changes
+
+Characters remember with whom they enjoyed doing something. `lab/company.py` asks whether the model uses it, 48 times for each moment and each past:
+
+```bash
+.venv/bin/python -m lab.company MODEL_ID
+```
+
+- **Four moments:** whom to go and talk to, what to suggest to someone, whether to go where they are, and whether to agree when they ask.
+- **Four pasts:** none, they enjoyed this activity with that person four times, they did not enjoy it, or they enjoyed another activity with them. The last one shows whether the note counts for the activity or for the person.
+
+Decided before the first run:
+
+- **A shared past matters** where an answer becomes at least 12 of 48 more or less frequent than without one.
+- **It counts for the person, not the activity,** if enjoying something else with them clearly changes an answer in the same direction.
+
 ### Decisions at work
 
 The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:
