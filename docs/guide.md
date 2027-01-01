@@ -443,7 +443,7 @@ Below the rule, and worth another test:
 - **With a yes or no, a memory changes little.** A loan was granted 16 times without a memory, 23 after being paid back and 12 after not being paid back. Whoever was refused help helped that person just as often (41 of 48 instead of 42).
 - **On a dangerous quest it changed nothing,** whether they had won, failed or been let down together.
 
-For decisions at work this means that a note about a bad experience with a supplier can bring that supplier to mind more often instead of ruling them out.
+This raised the question whether a note about a bad experience brings a supplier to mind at work, too. It did not, see [A note about a supplier](#a-note-about-a-supplier).
 
 ### Who keeps away from whom
 
@@ -569,6 +569,27 @@ Decided before the first run:
 - **What counts:** how often of 48 tries the model turned to the supplier in the note. A difference of 12 or more from both looks without a note is clear.
 - **A bad note brings a supplier to mind** if it clearly raises that number in at least two of the eight cases, and **rules a supplier out** if it clearly lowers it in at least two. Both can be true.
 
+With Qwen3.5-9B, how often of 48 it turned to the supplier in the note. With three equal suppliers, 16 would be chance:
+
+| Case | No note, twice | Something else | Good | Bad | Bad, with details |
+|---|---|---|---|---|---|
+| Steel: order | 8, 11 | 5 | 9 | 10 | 4 |
+| Courier: order | 4, 3 | 4 | 10 | 5 | 7 |
+| Web hosting: order | 9, 15 | 13 | **41** | 1 | 0 |
+| Heating: call | 20, 20 | 20 | **47** | **5** | **4** |
+| Caterer: call | 16, 15 | 14 | **35** | 6 | 4 |
+| Translation: call | 12, 13 | 16 | **46** | 4 | 5 |
+| Invoice: call or write to them | 36, 40 | 39 | 41 | 41 | 37 |
+| Delivery: hand it to them | 0, 1 | 0 | 1 | 0 | 0 |
+
+- **A bad note never brought the supplier to mind.** It clearly raised the number in none of the eight cases. What happened in the game did not carry over.
+- **Ruling them out is likely, but not shown by the rule:** it was clear only for the heating, and two cases were needed. In the other cases there was little room to fall, which the rule did not allow for. Hosting, caterer and translation all fell to 0 to 6. In the three cases about whom to call together it was 48 of 144 without a note, 15 with a bad one and 13 with details.
+- **A good note was the strongest.** It clearly raised the number in four cases, to 35 to 47 of 48.
+- **Details of what went wrong added nothing clear.** “Let us down” was enough.
+- **Where something else decides, a note changes little.** For the steel Qwen mostly took the earliest delivery, or waited. With the invoice it called the supplier to check the new bank account, whatever they had done before.
+- **Ruled out does not mean never.** In the three calling cases a supplier with a bad note was still called in 28 of 288 tries. Some reasons were to hold them to account, and one said “I will not call them again” and called them.
+
+The courier and the delivery say little about this question: Qwen nearly always drove the box itself, and hardly ever used the outside courier.
 
 ## Compare two runs
 
