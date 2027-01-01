@@ -39,6 +39,7 @@ def note(db, minute, text, actor="world", other=None):
 
 def post(db, minute, kind=None):
     from .happenings import people, queue, roll
+    put(db, None, "innkeeper")
     kind = kind or list(QUESTS)[roll(db, "quest", minute) % len(QUESTS)]
     put(db, dict(id=minute, kind=kind, phase="open", asked={}))
     queue(db, "unposted", minute + OPEN)
@@ -104,7 +105,7 @@ def can_ask(db, speaker, listener, minute):
 
 def share(group, name, members=None):
     """An equal part, after what some were promised on top."""
-    pay = QUESTS[group["kind"]].pay
+    pay = QUESTS[group["kind"]].pay + group.get("bonus", 0)
     members = members or list(group["members"])
     extra = {n: group["members"].get(n, 0) for n in members}
     return (pay - sum(extra.values())) // len(members) + extra.get(name, 0)
@@ -142,17 +143,21 @@ def terms(db, wish):
 def settle(db, leader, other, reply, answer, minute, place):
     """What came of an invitation. Return what each will remember, as (leader, other)."""
     from .happenings import queue
+    from .invites import close
     from .perception import record
     quest, group = get(db), group_for(db, leader, minute)
-    put(db, quest | dict(asked=quest["asked"] | {other: minute}))
+    quest["asked"][other] = minute
     aim = QUESTS[quest["kind"]].aim
     if reply == "refuse:quest" or answer == "refuse:terms":
+        put(db, quest)
         note(db, minute, f"{other} would not go on the quest with {leader}", other, leader)
         if answer:
             return f"You did not agree to what {other} wanted, so they will not come to {aim}.", f"{leader} did not agree to what you wanted, so you will not go to {aim}."
         return f"{other} does not want to come to {aim}.", f"You told {leader} that you will not come to {aim}."
     if not party(db):
+        close(quest)
         queue(db, "muster", group["leaves"])
+    put(db, quest)
     verb, _, wish = reply.partition(":")
     group["members"][other] = EXTRA if verb == "more" else 0
     if verb == "without":
@@ -222,8 +227,9 @@ def muster(db, minute, mind=None):
     missing = ", ".join(f"{n} {'was ' if n in kept_back else ''}{why}" for n, why in (kept_back | stayed).items())
     if len(coming) < LEAST:
         return disband(db, minute, missing)
-    for name in group["dropped"]:
-        favors.remember(db, "leftbehind", group["leader"], name, minute, "camp")
+    if group["leader"]:
+        for name in group["dropped"]:
+            favors.remember(db, "leftbehind", group["leader"], name, minute, "camp")
     place = QUESTS[quest["kind"]].place
     for name in coming:
         if busy := current(db, name):
@@ -374,8 +380,8 @@ def names(people, avoid=()):
     return ", ".join(people[:-1]) + " and " + people[-1] if len(people) > 1 else "".join(people)
 
 
-def facts(quest):
-    return (f"It pays {money.count(quest.pay)} in all, takes {MINUTES//60} hours and at least {LEAST} people. Danger: {DANGER[quest.danger]}. "
+def facts(quest, bonus=0):
+    return (f"It pays {money.count(quest.pay + bonus)} in all, takes {MINUTES//60} hours and at least {LEAST} people. Danger: {DANGER[quest.danger]}. "
             "The more people come and the fitter they are, the better it goes. If it fails, there is no pay and people get hurt.")
 
 
@@ -397,6 +403,11 @@ def leaving(group, minute):
 
 
 def described(db, actor, minute):
+    from .invites import memories
+    return plans(db, actor, minute) + memories(db, actor)
+
+
+def plans(db, actor, minute):
     """What they know of an open quest, and of the party they belong to."""
     key, group = offer(db, actor, minute), party(db)
     if group and actor in group["members"]:
@@ -408,6 +419,9 @@ def described(db, actor, minute):
                 if returning(group, actor):
                     text += " You are on your way home."
             return [text]
+        if group["leader"] is None:
+            others = names(n for n in group["members"] if n != actor)
+            return [f"You agreed with the innkeeper to {quest.aim} with {others}, {leaving(group, minute)}. Your share is {money.count(share(group, actor))}. {facts(quest, group['bonus'])} Anyone asleep or too weak for the way cannot come then."]
         with_whom = names(n for n in group["members"] if n != actor and (actor == group["leader"] or n == group["leader"]))
         return [f"You agreed to set out {leaving(group, minute)} with {with_whom} to {quest.aim}. {facts(quest)} Anyone asleep or too weak for the way cannot come then."]
     if not key:
@@ -461,7 +475,7 @@ def going(db, actor, coming, missing):
     quest = QUESTS[group["kind"]]
     return (f"The party is about to leave to {quest.aim}. Coming: you and {names((n for n in coming if n != actor), active(db, actor))}. "
             + "".join(f"{n}{' was' if why != 'changed their mind' else ''} {why} and stays behind. " for n, why in missing.items())
-            + f"With {len(coming)} people your share would be {money.count(share(group, actor, coming))}. {facts(quest)}{condition(db, actor)}")
+            + f"With {len(coming)} people your share would be {money.count(share(group, actor, coming))}. {facts(quest, group.get('bonus', 0))}{condition(db, actor)}")
 
 
 def senses(db, actor, minute):
@@ -491,11 +505,12 @@ def overview(db, minute):
         return None
     quest = QUESTS[state["kind"]]
     text = (f"{names(group['members'])} are out to {quest.aim}." if state["phase"] == "out" else
-            f"The inn has a quest for {money.count(quest.pay)}: {quest.aim}. Danger: {DANGER[quest.danger]}."
+            f"The inn has a quest for {money.count(quest.pay + group.get('bonus', 0))}: {quest.aim}. Danger: {DANGER[quest.danger]}."
             + (f" {names(group['members'])} set out {leaving(group, minute)}." if group else ""))
     if "moment" in group:
         text += " " + group["moment"] + " " + " ".join(f"{n} {action(c)}." for n, c in group["choices"].items())
-    return dict(kind=state["kind"], phase=state["phase"], place=quest.place, text=text)
+    from .invites import panel
+    return dict(kind=state["kind"], phase=state["phase"], place=quest.place, text=text, invite=panel(db, state, group, minute))
 
 
 # --- Without a model ---
@@ -503,7 +518,7 @@ def overview(db, minute):
 def want(view, group, people):
     """How much this quest appeals to them, with this many people."""
     a, quest = view.attributes, QUESTS[group["kind"]]
-    coins = (quest.pay - sum(group["members"].values())) // people + group["members"].get(view.actor, 0)
+    coins = (quest.pay + group.get("bonus", 0) - sum(group["members"].values())) // people + group["members"].get(view.actor, 0)
     return dict(cause=.6*a[quest.value], interest=.2*a["adventure"] + .2*a["courage"], pay=min(35, .8*coins), confidence=.3*(a["confidence"]-50),
                 danger=-quest.danger*(6 + .5*a["caution"]), numbers=6*(people-2), tired=-.4*a["fatigue"] - .4*(100-a["health"]))
 
@@ -553,20 +568,20 @@ def decide(db, view, coming, roll):
 
 
 VOICE = {
-    "Wizard": {"party": "There is a quest at the inn. I would value your company on it.", "accept:quest": "Very well. I shall come.", "more:quest": "For somewhat more pay, I would come.",
+    "Wizard": {"with": "I would come in the company of {}.", "rest": "I would come if {} could stay home to recover.", "party": "There is a quest at the inn. I would value your company on it.", "accept:quest": "Very well. I shall come.", "more:quest": "For somewhat more pay, I would come.",
                "without": "I shall come, provided {} does not.", "refuse:quest": "I must decline.", "accept:terms": "Agreed.", "refuse:terms": "That I cannot promise."},
-    "Knight": {"party": "There's a quest at the inn! Come with me!", "accept:quest": "Count me in!", "more:quest": "Pay me a bit more and I'm in!",
+    "Knight": {"with": "I'm in if {} comes too!", "rest": "I'm in if {} gets some rest at home!", "party": "There's a quest at the inn! Come with me!", "accept:quest": "Count me in!", "more:quest": "Pay me a bit more and I'm in!",
                "without": "I'm in, but not with {}!", "refuse:quest": "No. Not that one.", "accept:terms": "Done!", "refuse:terms": "No deal!"},
-    "Cleric": {"party": "There's a quest at the inn, dear. Would you come with me?", "accept:quest": "Of course I'll come, dear.", "more:quest": "Could I have a little more for it, dear?",
+    "Cleric": {"with": "I'd come with {}, dear.", "rest": "I'd come if {} stays home to rest, dear.", "party": "There's a quest at the inn, dear. Would you come with me?", "accept:quest": "Of course I'll come, dear.", "more:quest": "Could I have a little more for it, dear?",
                "without": "I'd come, dear, but not with {}.", "refuse:quest": "I'm sorry, that's not for me.", "accept:terms": "Of course, dear.", "refuse:terms": "I'm sorry, I can't do that."},
-    "Ranger": {"party": "Hey, there's a quest at the inn! Coming along?", "accept:quest": "I'm in! Let's go!", "more:quest": "Throw in a few more coins and I'm in!",
+    "Ranger": {"with": "With {} along? I'm in!", "rest": "Sure, if {} sits this one out to rest!", "party": "Hey, there's a quest at the inn! Coming along?", "accept:quest": "I'm in! Let's go!", "more:quest": "Throw in a few more coins and I'm in!",
                "without": "Sure, if {} stays home!", "refuse:quest": "Nope, not for me!", "accept:terms": "Deal!", "refuse:terms": "No way!"},
 }
 
 
 def say(speaker, choice):
     verb, _, plan = choice.partition(":")
-    return VOICE[speaker][verb].format(plan) if verb in ("party", "without") else VOICE[speaker][choice]
+    return VOICE[speaker][verb].format(plan) if verb in ("party", "without", "with", "rest") else VOICE[speaker][choice]
 
 
 def ours(choices):

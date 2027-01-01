@@ -47,6 +47,7 @@ Checks for every step, repeated each time:
    - [ ] Do they stay behind in the morning when they are tired or someone unwelcome is coming?
 
 - [ ] **Turning points on quests** — Needs the GPU. Halfway through a quest everyone decides whether to press on, go carefully, protect someone or turn back. Without a model all four happen. What does Qwen choose, and does it depend on their wounds, their courage and what the others have said?
+- [ ] **Answers to the innkeeper** — Needs the GPU. In one try with Qwen, Wizard asked that the badly hurt Cleric stay home, and then refused once Cleric did. Ranger said yes to a party with Cleric, but said aloud that Cleric stays home. How often does someone speak up for a worn-out friend, keep their word once the wish is met, and say what they chose?
 - [ ] **Blocking with a "check first" option** — Asked in a list, Qwen lifted 26 of 48 blocks without news, often with the reason that something had to be checked first. Does an option for that stop it?
 
 ### Other models
@@ -62,9 +63,8 @@ Results of other models go to a folder of their own in `docs/experiments`. Only 
 
 ## The player's part
 
-Characters form parties for quests themselves, with pay, danger and terms. You cannot invite them or join yet. The full design is in the [first plan](docs/first-plan.md).
+Characters form parties for quests themselves, with pay, danger and terms. You can invite them as the innkeeper, who stays home. The full design is in the [first plan](docs/first-plan.md).
 
-- [ ] **Invite characters on a quest** — They accept, refuse, object for a friend or set terms. You can ask why, change the party or the pay, and ask again.
 - [ ] **Help two characters make up** — Hear both sides in private chats, encourage an apology and pass it on.
 - [ ] **Answer for a character you control** — When someone offers help or a gift, you choose.
 - [ ] **Campfire page** — All four talk there the way they do in the simulation. It still uses the older dialogue for Wizard and Knight.

@@ -376,14 +376,28 @@ def moment(model, db, actor, scene, choices, options, *, base, token=None, seed=
     return party_choice(model, actor, system, options, base, token, seed)
 
 
-def party_choice(model, actor, system, options, base, token, seed):
+def invite(model, db, actor, offer, options, *, base, token=None, seed=7):
+    _, opening = notes(db, actor)
+    system = (opening + offer + "\nDecide how you answer the innkeeper.\n"
+              "choice: the ID of your answer.\n"
+              "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.\n"
+              "say: one short line to the innkeeper in your own voice giving that answer.")
+    return party_choice(model, actor, system, options, base, token, seed, spoken=True)
+
+
+def party_choice(model, actor, system, options, base, token, seed, spoken=False):
     order = sorted(options, key=lambda k: hashlib.sha256(f"{seed}:{actor}:{k}".encode()).digest())
     schema = dict(type="object", additionalProperties=False, required=["choice", "thought"], properties=dict(
         choice=dict(type="string", enum=order), thought=dict(type="string", maxLength=220)))
-    reply = request(model, system, "Choices:\n" + "\n".join(f"- {k}: {options[k]}" for k in order), schema, base, token, seed, .6, 120)
+    if spoken:
+        schema["required"].append("say")
+        schema["properties"]["say"] = dict(type="string", maxLength=160)
+    reply = request(model, system, "Choices:\n" + "\n".join(f"- {k}: {options[k]}" for k in order), schema, base, token, seed, .6, 180 if spoken else 120)
+    if spoken and (not all(isinstance(reply[k], str) and reply[k].strip() for k in schema["required"]) or len(reply["say"]) > 160):
+        raise ValueError("Invalid line")
     if reply["choice"] not in order:
         raise ValueError("Invalid answer")
-    return dict(choice=reply["choice"], thought=reply["thought"].strip())
+    return {k: reply[k].strip() for k in schema["required"]}
 
 
 def same_words(a, b):
@@ -464,6 +478,9 @@ class Mind:
 
     def intend(self, db, actor, keys):
         return self.ask(intend, db, actor, ":plan", keys)
+
+    def invite(self, db, actor, offer, options):
+        return self.ask(invite, db, actor, ":invite", offer, options)
 
     def moment(self, db, actor, scene, choices, options):
         return self.ask(moment, db, actor, ":moment", scene, choices, options)

@@ -70,6 +70,18 @@ class Simulation(unittest.TestCase):
             self.assertEqual(found["minute"], 5)
             self.assertIn("stolen from Wizard", found["fact"])
 
+    def test_quest_invitations(self):
+        info = self.request("/sim/event", {"kind":"quest"})[1]["quest"]["invite"]
+        stamp = dict(quest=info["quest"], revision=0)
+        data = stamp | dict(members=["Wizard", "Knight"], bonus=10)
+        for bad in (data | dict(bonus=True), data | dict(members=["Wizard"]), data | dict(leader="Wizard")):
+            self.assertEqual(self.request("/sim/invite", bad)[0], 400)
+        self.assertEqual(self.request("/sim/agree", stamp)[0], 400)
+        status, reply = self.request("/sim/invite", data)
+        self.assertEqual(status, 200)
+        self.assertEqual(reply["quest"]["invite"]["revision"], 1)
+        self.assertEqual(self.request("/sim/invite", data)[0], 400)
+
     def test_events(self):
         state = self.request("/sim")[1]
         self.assertEqual((state["weather"], state["events"]), (None, False))

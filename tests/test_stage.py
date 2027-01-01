@@ -310,8 +310,36 @@ check()
 </script>"""
 
 
+INVITE = """<!DOCTYPE html><iframe width="320" height="740" src="/simulation"></iframe>
+<script>
+const frame = document.querySelector('iframe')
+async function check(){
+ const page = frame.contentWindow, doc = frame.contentDocument
+ if(!doc.querySelector('#party article')) return setTimeout(check,50)
+ page.open('World')
+ doc.querySelector('#auto').checked = false
+ doc.querySelector('#quest').click()
+ await page.eval('turn')
+ const box = doc.querySelector('#invitation')
+ for (const input of [...box.querySelectorAll('input:enabled')].slice(0,2)) input.click()
+ doc.querySelector('#mind').value = ''
+ box.querySelector('select').value = 20
+ box.querySelector('#invite').click()
+ await page.eval('turn')
+ const fits = doc.documentElement.scrollWidth <= 320 && box.scrollWidth <= box.clientWidth
+ const answers = box.querySelectorAll('.choice')
+ doc.querySelector('#mind').value = ''
+ answers[0].querySelector('button').click()
+ document.body.append('INVITE'+JSON.stringify([fits,answers.length,doc.querySelector('#question').value])+'END')
+}
+check()
+</script>"""
+
+
 class Handler(dashboard.Handler):
     def do_GET(self):
+        if self.path == "/invite":
+            return self.reply(INVITE.encode())
         if self.path == "/narrow":
             return self.reply(NARROW.encode())
         return self.reply(PAGE.encode()) if self.path == "/test" else super().do_GET()
@@ -355,6 +383,12 @@ def load(path):
 
 @unittest.skipUnless(CHROME, "needs Chrome")
 class SimulationPage(unittest.TestCase):
+    def test_invite_at_320(self):
+        with tempfile.TemporaryDirectory() as folder, patch.object(world, "DB", Path(folder) / "save.db"):
+            world.init(world.DB)
+            page = load("/invite")
+        self.assertIn('INVITE[true,2,"Why did you answer the innkeeper like that?"]END', page[-1500:])
+
     def test_narrow_highlights(self):
         with tempfile.TemporaryDirectory() as folder, patch.object(world, "DB", Path(folder) / "save.db"):
             world.init(world.DB)

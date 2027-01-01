@@ -126,6 +126,7 @@ details .row{margin-top:10px;gap:6px}
 </section>
 <section id="world" hidden>
 <h2>World</h2>
+<div id="invitation"></div>
 <p id="food"></p>
 <div class="row">
 <button id="storm">Bring a storm</button>
@@ -280,6 +281,86 @@ function scene(state) {
   }
   canvas.setAttribute('aria-label','Where everyone is: '+labels.join(', '))
 }
+function invitation(quest) {
+  const box = byId('invitation'), offer = quest?.invite
+  const previous = box.dataset.offer
+  const chosen = [...box.querySelectorAll('input:checked')].map(input => input.value)
+  const extra = box.querySelector('select')?.value
+  box.replaceChildren()
+  box.removeAttribute('data-offer')
+  if (!offer) return
+  add(box,'h2','Quest')
+  add(box,'p',quest.text)
+  if (offer.message) return add(box,'p',offer.message)
+  const {people,current,left,revision} = offer
+  const stamp = {quest:offer.quest,revision}
+  box.dataset.offer = offer.quest+'-'+revision
+  const editing = previous === box.dataset.offer
+  add(box,'p','The party leaves '+offer.departure+'. You stay at the inn. Offers left: '+left+'.')
+  const checks = []
+  if (left) for (const [name,person] of Object.entries(people)) {
+    const label = add(box,'label','')
+    label.className = 'row'
+    const input = add(label,'input','')
+    input.type = 'checkbox'
+    input.value = name
+    input.disabled = !!person.why
+    input.checked = !person.why && (editing ? chosen.includes(name) : !!current?.answers[name])
+    checks.push(input)
+    add(label,'span',[name,person.place,person.why,...person.signs].filter(Boolean).join(' · '))
+  }
+  const row = add(box,'div','')
+  row.className = 'row'
+  const bonus = add(row,'select','')
+  bonus.setAttribute('aria-label','Extra pay from the innkeeper')
+  for (const n of [0,10,20]) add(bonus,'option',n+' extra coins in all').value = n
+  bonus.value = editing && extra || current?.group.bonus || 0
+  bonus.hidden = !left
+  const roster = () => checks.filter(input => input.checked).map(input => input.value)
+  function invite(members, grant) {
+    request('/sim/invite',{...stamp,members,bonus:Number(bonus.value),grant,...mind()})
+  }
+  if (left) {
+    const button = add(row,'button','Invite')
+    button.id = 'invite'
+    button.onclick = () => invite(roster())
+    box.onchange = () => button.disabled = roster().length < 2
+    box.onchange()
+  }
+  if (!current) return
+  const {group,answers,shares,ready} = current
+  add(box,'p','Offer '+revision+' · '+Object.keys(answers).join(', ')+' · '+group.bonus+' extra coins in all')
+  for (const [name,reply] of Object.entries(answers)) {
+    const card = add(box,'div','')
+    card.className = 'choice'
+    const extra = group.members[name]
+    add(card,'strong',name+' · '+shares[name]+' coins'+(extra ? ' (includes '+extra+' extra)' : ''))
+    add(card,'p',reply.words[0].toUpperCase()+reply.words.slice(1))
+    add(card,'p','“'+reply.say+'”')
+    const actions = add(card,'div','')
+    actions.className = 'row'
+    add(actions,'button','Ask why').onclick = () => {
+      open(name)
+      byId('question').value = 'Why did you answer the innkeeper like that?'
+      byId('ask').requestSubmit()
+    }
+    if (left && reply.grant) {
+      const [verb,other] = reply.choice.split(':')
+      const members = Object.keys(answers)
+      if (verb === 'with') members.push(other)
+      if (verb === 'rest' || verb === 'without') members.splice(members.indexOf(other),1)
+      const grant = add(actions,'button',reply.grant)
+      grant.disabled = members.some(n => people[n].why)
+      grant.onclick = () => invite(members,name)
+    }
+  }
+  if (ready) {
+    const agree = add(box,'button','Agree on it')
+    agree.disabled = Object.keys(answers).some(n => people[n].why)
+    agree.onclick = () => request('/sim/agree',stamp)
+  }
+}
+
 function render(state) {
   const before = shown
   scene(state)
@@ -300,6 +381,7 @@ function render(state) {
   byId('festival').disabled = state.festival !== null
   byId('letter').disabled = state.characters.some(c => c.grief)
   byId('job').disabled = state.job
+  invitation(state.quest)
   byId('quest').disabled = !!state.quest
   byId('events').checked = state.events
   byId('time').textContent = time(state.minute)

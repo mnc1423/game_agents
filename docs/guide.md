@@ -182,6 +182,8 @@ Without a model, characters plan what appeals to them most, and lean towards doi
 | Find a child lost in the ruins | 48 coins | Medium | Compassion |
 | Drive the wolves out of the old mine | 100 coins | High | Pride |
 
+In **World → Quest** you play the innkeeper and stay home. You can invite two to four people and add 0, 10 or 20 coins to the total pay. Everyone answers separately. **Ask why** asks that person about the answer using the selected model. A request button changes the offer and asks again. Each quest allows six offers. If everyone accepts, **Agree on it** forms a party without a leader. Everyone decides again in the morning. Until you agree, the characters can still form their own party.
+
 - **Forming a party:** a quest takes two to four people. Someone who knows of it asks others one at a time and becomes the leader. The one asked hears who else is coming, what they would earn and how dangerous it is.
 - **Answers:** yes, no, only for 6 coins more than an equal share, or only without someone they are keeping away from. The leader agrees to the condition or not. A no counts for a day.
 - **Setting out:** at 08:00 the next morning everyone hears who is there and decides once more. If someone stays behind, the others are asked again. Anyone asleep, too tired, sick or badly hurt cannot come. Whoever is a little ill or hungry is told what that means on the way: they are weaker, illness only passes in bed, and nobody eats before they are back. A storm or an attack delays it by a day, and nobody goes alone.

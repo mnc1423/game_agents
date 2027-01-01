@@ -14,7 +14,7 @@ from models.model_catalog import ModelError, discover, runner, server_binary
 
 import mindmap
 import world
-from simulation import activities, apologies, compare, happenings
+from simulation import activities, apologies, compare, happenings, invites
 from models import why
 from models.agent import Mind, decide as decide_action
 from simulation.helping import helpable
@@ -79,7 +79,9 @@ def overview(db):
 
 def simulate(path, data):
     """Run one request. A "mind" is the model that decides for the NPCs."""
-    key = data.pop("mind", None) if path in ("/sim/auto", "/sim/advance") else None
+    if path == "/sim/invite" and "mind" in data and not isinstance(data["mind"], str):
+        raise ValueError("Expected a model name.")
+    key = data.pop("mind", None) if path in ("/sim/auto", "/sim/advance", "/sim/invite") else None
     if key is None:
         return run(path, data)
     model = discover().get(key) if isinstance(key, str) else None
@@ -104,6 +106,13 @@ def bubbles(db):
 
 
 def run(path, data, mind=None):
+    if path in ("/sim/invite", "/sim/agree"):
+        with advance_lock, closing(sqlite3.connect(world.DB)) as db:
+            with db:
+                db.execute("BEGIN IMMEDIATE")
+                invites.apply(db, activities.Clock(db).minute, data, path == "/sim/agree", mind)
+            return overview(db)
+
     if path == "/sim/compare":
         if set(data) != {"change", "days", "rolls"}:
             raise ValueError("Expected a change, the days and whether to repeat it.")
@@ -201,7 +210,7 @@ def run(path, data, mind=None):
         return result
 
 
-SIM = ("/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves", "/sim/compare")
+SIM = ("/sim/invite", "/sim/agree", "/sim/start", "/sim/advance", "/sim/auto", "/sim/new", "/sim/event", "/sim/events", "/sim/thieves", "/sim/compare")
 PAGES = ("/simulation", "/live", "/compare", "/knowledge", "/why", "/scenarios", "/cases", "/decisions")
 
 
