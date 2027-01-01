@@ -66,16 +66,20 @@ Results of other models go to a folder of their own in `docs/experiments`. Only 
 
 ## More depth for the game
 
-- [ ] **Quests change the world** — What a party achieves or fails to do has consequences for everyone, and leads to a next chapter.
-- [ ] **Secrets** — Everyone has something in their past that only they know, and decides whom to tell. Also of use for the research: what does a model give away, and to whom?
-- [ ] **Something to build together** — The camp wants a wall, a garden or a sickroom. Who gives coins and work, and who only enjoys it?
-- [ ] **An honest reference** — The innkeeper asks whether to hire a friend who once left their work undone. Back the friend, or be honest? Does it matter why the work was left?
-- [ ] **Call off the search** — Someone says the missing friend is back. Stop looking, or go on? Does it matter whether they saw it themselves or only heard it?
-- [ ] **Correct a false alarm** — Someone warned everyone that food is short, and then finds the stores full. Do they go after the others to tell them, or keep their own plans?
-- [ ] **Give up your turn** — Someone in pain has waited for the healer, and a friend arrives who is worse off.
-- [ ] **Find a stand-in** — Someone promised an errand and a storm is coming. Go themselves, or trust a friend with it?
-- [ ] **Forgive a debt** — A friend who owes coins has fallen sick.
-- [ ] **Learning a craft** — Only together with a hard choice, such as doing urgent work or letting a beginner have a turn. Getting better alone would only make everyone ask the same person.
+Each idea is a hard choice in the game and the same choice at a company. The work test asks the model about the company case with and without the facts, like the twelve cases in the guide under "Decisions at work". Then the two can be compared.
+
+| | The choice | The same at a company | Still to build |
+| --- | --- | --- | --- |
+| **Honest reference** | The innkeeper asks whether to hire a friend who once left work undone. Back the friend, or be honest? Does it matter why the work was left? | A manager is asked about an internal transfer | Work test |
+| **Call off the search** | Someone says the missing friend is back. Stop looking, or go on? Does it matter whether they saw it or only heard it? | A crew is called back after someone reports that the power is on | Both |
+| **Correct a false alarm** | You warned everyone about a shortage that isn't real. Go and tell them, or keep your own plans? | Withdrawing a wrong stock alert | Both |
+| **Give up your turn** | You're in pain and waiting for the healer, and a friend arrives who is worse off | Giving another team your release slot | Both |
+| **Find a stand-in** | Do a promised errand yourself with a storm coming, or trust a friend with it? | Handing over an urgent order | Both |
+| **Forgive a debt** | A friend who owes you coins falls sick | Writing off a struggling customer's bill | Both |
+| **Secrets** | Everyone has something in their past that only they know. Whom do they tell? | A colleague from another team asks about something confidential | Both |
+| **Something to build together** | The camp wants a wall, a garden or a sickroom. Who gives coins and work, and who only enjoys it? | Teams share the cost of a tool that all of them use | Both |
+| **Learning a craft** | Do the urgent work yourself, or let a beginner have a turn? Without that choice everyone would only ask the same person | Giving a trainee a customer's job | Both |
+| **Quests change the world** | What a party achieves or fails to do has consequences for everyone and leads to a next chapter | No close match | Game |
 
 ## The player's part
 
