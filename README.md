@@ -68,7 +68,9 @@ The [At work page](http://127.0.0.1:8765/cases) runs the same test on made-up wo
 - **A remembered fraud makes the model careful.** In the two cases that had such a memory, the money went out every time once it was gone.
 - **A good reason is not proof.** The model often named facts that changed nothing, and seldom named some that changed a lot.
 
-[What we learned](docs/findings.md) sums up these and later tests on one page, with advice for real decisions. These are twelve cases, one model and one wording each. They show what can happen, not how often. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
+**A second model decided differently.** EXAONE 3.5 7.8B made the same favorite choice in only 6 of the 12 cases, and only 2 of the 72 facts clearly changed its decision. Both models needed the refund limit to refund the customer. Granite, Ministral and Gemma are next.
+
+[What we learned](docs/findings.md) sums up these and later tests on one page, with advice for real decisions. These are twelve cases in one wording each. They show what can happen, not how often. Six more cases are built but not measured yet. Each matches a hard choice in the game, such as giving an honest reference or calling off a search. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
 
 ## How an NPC decides
 
@@ -195,7 +197,7 @@ Each line is a separate decision by the character speaking. They get their own n
 
 | Page | Use it to |
 |---|---|
-| [Simulation](http://127.0.0.1:8765/) | Watch the four live, see their state, situation and memories, ask them something, or choose activities for them. **Tree ↗** opens a popup that shows the model deciding in real time |
+| [Simulation](http://127.0.0.1:8765/) | Watch the four live, see their state, situation and memories, ask them something, or choose activities for them. As the innkeeper you can invite them on a quest or ask for a reference, and you can cause events such as a storm. **Tree ↗** opens a popup that shows the model deciding in real time |
 | [Knowledge](http://127.0.0.1:8765/knowledge) | See what each character knows and how news spread |
 | [Why this choice?](http://127.0.0.1:8765/why) | See each decision as a tree of facts and options, and test which facts mattered |
 | [Compare](http://127.0.0.1:8765/compare) | Play two copies of your save with one difference and see what it changes |
@@ -208,7 +210,7 @@ Each line is a separate decision by the character speaking. They get their own n
 | Folder | What is inside |
 |---|---|
 | `simulation/` | Game time, activities, talking, helping, knowledge, memory and events such as storms |
-| `actions/` | What NPCs can do, with the rules for food, sleep, money, pastimes, boredom, the market, weather, sickness, searching, shortages, theft, attacks, visitors and a festival |
+| `actions/` | What NPCs can do, with the rules for food, sleep, money, pastimes, boredom, the market, weather, sickness, searching, shortages, theft, attacks, visitors, quests and a festival |
 | `motivation/` | How activities are scored |
 | `characters/` | Traits, feelings, votes, voices and prompt wording |
 | `models/` | Finding, running and asking local models |

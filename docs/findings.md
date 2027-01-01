@@ -2,7 +2,7 @@
 
 For anyone who wants a language model to make or prepare decisions at work, and has to choose what to tell it.
 
-We asked a local model, Qwen3.5-9B, the same decision again and again and changed one thing at a time: a fact about its own state, a fact about the situation, a memory, or the way of asking. Part of this was done with [made-up decisions at work](guide.md#decisions-at-work), part in the game Campfire, where four characters live their own lives.
+We asked a local model the same decision again and again and changed one thing at a time. Unless another one is named, it was Qwen3.5-9B. What we changed was a fact about its own state, a fact about the situation, a memory, or the way of asking. Part of this was done with [made-up decisions at work](guide.md#decisions-at-work), part in the game Campfire, where four characters live their own lives.
 
 **In short:** most facts change nothing, a few change everything, and the model's own reasons do not tell you which. So test a decision before you rely on it, and keep hard limits out of the model's hands.
 
@@ -35,7 +35,7 @@ One difference may explain it: at work the memories were about the decision itse
 
 ## How sure this is
 
-- **One model.** Another one may behave differently. Nothing here has been repeated with a second model.
+- **Mostly one model.** So far only the decisions at work have been repeated with a second one, EXAONE 3.5 7.8B, and it often decided differently: the same favorite choice in 6 of 12 cases, and 2 of 72 facts with a clear effect instead of 12. So test the model you will use.
 - **Made-up cases,** each in one wording. They show what can happen, not how often it does.
 - **Chance was measured.** The same question was asked again unchanged, and what counts as a clear change was fixed before most runs: 10 of 24 tries, or 12 of 48.
 - **Some expectations were wrong.** We expected a bad note to bring a supplier to mind more often, as in the game. It did not.
@@ -43,6 +43,6 @@ One difference may explain it: at work the memories were about the decision itse
 ## Still open
 
 - Why a direct question about blocking works at work and not in the game. The work cases name a cause and say when it is gone.
-- Whether a second model gives the same answers.
+- Which findings hold for other models. Three more are being tested.
 
 Every number, with the commands to repeat it, is in the [guide](guide.md). The raw answers are in [experiments](experiments).
