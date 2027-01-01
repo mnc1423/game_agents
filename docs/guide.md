@@ -364,6 +364,20 @@ With Qwen3.5-9B:
 
 These are twelve cases, one model and one wording each, so they show what can happen, not how often.
 
+### How a memory is worded
+
+`lab/wordings.py` asks whether it matters how the same history is written down. It takes the five memories that clearly changed a decision above and turns each into three events in the last twelve months. The note then holds how often it happened or only the last time, with or without how long ago that was (2 weeks or 11 months) and what is known about it. The rest of the case stays the same:
+
+```
+.venv/bin/python -m lab.wordings MODEL_ID [HISTORY ...]
+```
+
+Not measured yet. Decided before the first run:
+
+- **What counts:** for each history the one choice that moved most when the memory was left out, in 24 tries for each note. A difference of 10 or more is clear.
+- **Wording matters** if two notes about the same history with the same age differ clearly in at least two of the five histories. Every clear pair is asked again with other seeds, because among so many pairs one can differ by chance.
+- **Time matters** if the same note differs clearly between 2 weeks and 11 months.
+
 ## Compare two runs
 
 The [Compare page](http://127.0.0.1:8765/compare) shows what one difference leads to. It plays two copies of your save for 1 to 14 days. In the second, an event starts right away, or one character has another trait, such as more courage. Your save does not change.
