@@ -2,10 +2,17 @@
 
 .venv/bin/python -m lab.ready MODEL_ID
 """
+import re
 import sys
 
 from lab import cases
 from models.model_catalog import discover, runner
+
+
+def usable(reply, case):
+    """A damaged model file still fills in the form, with the same few scraps of words again and again."""
+    words = re.findall(r"\w+", reply["reason"].lower())
+    return reply["choice"] in case["options"] and len(words) >= 3 and len(set(words)) >= .6*len(words)
 
 
 def main():
@@ -16,7 +23,7 @@ def main():
         base = runner.endpoint(model, cases.WORKERS)
         for name, case in cases.CASES.items():
             reply = cases.ask(model.name, base, runner.token, case, (), 0)
-            if reply["choice"] not in case["options"] or len(reply["reason"].split()) < 3:
+            if not usable(reply, case):
                 sys.exit(f"{model.label} gave no usable answer to {name}: {reply}")
             print(f"{name}: {reply['choice']} | {reply['reason']}", flush=True)
     finally:
