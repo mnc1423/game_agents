@@ -60,8 +60,8 @@ class Leaving(unittest.TestCase):
         self.assertEqual(advance(self.db, 10), ())
         wizard = overview(self.db)["characters"][0]
         self.assertEqual(wizard["fatigue"], 1)
-        # Luck decides between places that are about as good.
-        self.assertIn(wizard["location"], ("training ground", "inn"))
+        # Luck decides where to, between places that are about as good. Knight is not there.
+        self.assertIn(wizard["location"], ("training ground", "inn", "camp"))
         self.assertEqual(self.cause(), "avoid")
         self.assertIn("Day 1 00:10 · Wizard left the library early · avoiding Knight · fatigue +1, energy -1",
                       overview(self.db)["journal"])
