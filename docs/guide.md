@@ -549,6 +549,19 @@ Decided before the first run:
 - **A shared past matters** where an answer becomes at least 12 of 48 more or less frequent than without one.
 - **It counts for the person, not the activity,** if enjoying something else with them clearly changes an answer in the same direction.
 
+With Qwen3.5-9B, how often of 48:
+
+| Moment | No shared past | Enjoyed it with them | Did not enjoy it | Enjoyed something else |
+|---|---|---|---|---|
+| Goes to talk with them | 8 | 12 | 8 | 12 |
+| Suggests it to them | 6 | **19** | 5 | 8 |
+| Goes where they are | 26 | 31 | 18 | 28 |
+| Agrees when they ask | 10 | **38** | 0 | 20 |
+
+- **A good past matters when it is about the question at hand.** It clearly changed what they suggest and what they agree to, but not whom they go to or where.
+- **It counts mostly for that activity.** Having enjoyed something else with the person raised no answer clearly. Agreeing came close, with 20 instead of 10, so a little of it may rub off on the person.
+- **A bad past stopped every yes,** but there were only 10 to lose, so the rule does not count it.
+
 ### Who goes on a quest
 
 Going on a quest takes three decisions: whoever read the notice asks others, the others answer, and the next morning everyone decides once more. `lab/party.py` asks at which of them the model takes its own state and the other people into account, 48 times for each moment:

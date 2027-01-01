@@ -15,8 +15,10 @@ We asked a local model, Qwen3.5-9B, the same decision again and again and change
 | **Write down how a past case ended,** not only that it happened | "Cleared three payments under another name" changed nothing. Adding that the name had been verified raised approvals from 3 to 23 or 24 of 24 | At work |
 | **Be careful with memories of fraud** | A note about forged invoices stopped nearly every approval, in any wording, whether 2 weeks or 11 months old. An earlier scam made a bank transfer less certain, but most still went out | At work |
 | **Check every good and bad note about a supplier** | In three cases about whom to call, one good sentence raised calls to that supplier from 33% to 89%, and a bad one lowered them to about 10%. Where price or time decided, a note changed little | At work |
+| **Say what a good experience was about** | Having enjoyed the same activity with someone raised agreement from 10 to 38 of 48. Having enjoyed another one raised it only to 20, which may be chance | Game |
 | **Enforce a ban in code** | In the same three cases, suppliers who had let the company down were still called in 28 of 288 tries, once with the reason "I will not call them again" | At work |
 | **Test a yes or no question with a harmless and a serious case** | Asked directly whether to keep away from someone, the characters said yes 45 to 48 times of 48, after a shout as much as after a slap. In a list of things to do hardly anyone chose it | Game |
+| **Let code hold a task back until it is due** | Characters who had planned something for the afternoon often did it in the morning: 28 of 48, against 9 without a plan | Game |
 | **Let code end a status that should end** | Once they kept away from someone, an accepted apology never changed that in 96 direct questions | Game |
 | **Keep the last answer with its reason,** not a tally of refusals | A tally with a time led to more refusals, even 5 days later. The last answer and its reason faded as one would hope | Game |
 

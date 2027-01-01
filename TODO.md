@@ -42,8 +42,6 @@ Checks for every step, repeated each time:
 
 - [ ] **Starting and ending to keep away** — Needs the GPU. Among the things to do hardly anyone decides it, and asked directly nearly everyone keeps away for good, whatever happened. To try next: more than yes or no, such as keep away, be careful or as before, and a question that does not name keeping away.
 - [ ] **Plans carried out too early** — Needs the GPU. In the morning 28 of 48 already did what they had planned for the afternoon, and 9 of 48 without a plan. To try: say in the notes how many hours are left until then.
-- [ ] **Favorite company with Qwen** — Needs the GPU. The test is built: `.venv/bin/python -m lab.company MODEL_ID`. The rule is in the guide under "What good and bad company changes".
-   - [ ] Do characters invite the people they like doing something with, and turn down those they do not?
 - [ ] **Quests with Qwen** — Needs the GPU. The test is built: `.venv/bin/python -m lab.party MODEL_ID`. The rule is in the guide under "Who goes on a quest".
    - [ ] Do characters form a party, ask for terms and give reasons that fit? *One party of three formed and went on patrol. Too few to judge.*
    - [ ] Do they stay behind in the morning when they are tired or someone unwelcome is coming?
