@@ -517,6 +517,22 @@ In eight earlier runs with Qwen, characters made 81 plans. In 45 cases the very 
 
 Decided before the first run: a plan matters where an answer becomes at least 12 of 48 more or less frequent than in the same moment without it.
 
+With Qwen3.5-9B, how often of 48:
+
+| Moment | Without the plan | With it | Counts |
+|---|---|---|---|
+| Afternoon, they planned something for now: do it | 8 | 47 | Yes |
+| Morning, they planned it for the afternoon: do it already | 9 | 28 | Yes |
+| A close friend will be there: go there | 15 | 24 | No |
+| Someone they keep away from will be there: go there | 14 | 18 | No |
+| Invited there, and a close friend will be there: say yes | 12 | 17 | No |
+| Invited there, and someone they keep away from will be there: say yes | 13 | 8 | No |
+
+- **Their own plan decides nearly everything,** whatever it was. Without it only 8 of 48 would have done the same.
+- **They often carry it out too early.** More than half did it in the morning, hours before its time. The note says "this afternoon", and the time of day is in the notes too.
+- **Someone else's plan is noticed, but hardly changes anything.** With someone they keep away from, 28 of 48 thoughts named that person, and the answers did not change clearly. They did not even go there less often.
+- **They do tell others.** In 15 of 24 talks the other one learned of the plan.
+
 ### What good and bad company changes
 
 Characters remember with whom they enjoyed doing something. `lab/company.py` asks whether the model uses it, 48 times for each moment and each past:
