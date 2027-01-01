@@ -514,6 +514,21 @@ Asked again with other seeds, payments under another name gave 7, 6 for the coun
 - **A strong warning works in any form.** Every note about forged invoices stopped nearly all approvals.
 - The outages changed nothing in any form, though the original memory in that case did. It spoke of two outages last month and a promise.
 
+### A note about a supplier
+
+In the game, somebody who had refused to help was talked to more often afterwards. `lab/suppliers.py` asks whether a bad note about a supplier does the same at work. In three cases the model chooses whom to order from, with nearly equal offers, and in three whom to call. The last two are the invoice and the hospital delivery from above:
+
+```
+.venv/bin/python -m lab.suppliers MODEL_ID [CASE ...]
+```
+
+Each case is decided without a note, with a note about something else, and with a good note, a bad note (“In March Brandt Steel let us down.”) or a bad note with details about one supplier. The suppliers take turns at being the one in the note.
+
+Decided before the first run:
+
+- **What counts:** how often of 48 tries the model turned to the supplier in the note. A difference of 12 or more from both looks without a note is clear.
+- **A bad note brings a supplier to mind** if it clearly raises that number in at least two of the eight cases, and **rules a supplier out** if it clearly lowers it in at least two. Both can be true.
+
 
 ## Compare two runs
 
