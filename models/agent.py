@@ -33,18 +33,23 @@ WANTS = {"Wizard": "to understand magic better than anyone, through patient stud
 REPHRASE = 1000
 
 
+def standing(view, name):
+    """How they feel about someone, as far as it matters for meeting them."""
+    value = regard(view.relationships[name])
+    return (", whom you are keeping away from" if name in view.attributes.get("distance", ()) else
+            ", whom you resent" if value <= -60 else ", a close friend" if value >= 50 else "")
+
+
 def company(view, place):
     """Who the NPC sees or last saw at a place, and how they feel about them."""
     notes = []
     for m in view.memories:
         if m.place == place:
-            value = regard(view.relationships[m.subject])
-            feeling = ", whom you are keeping away from" if m.subject in view.attributes.get("distance", ()) else ", whom you resent" if value <= -60 else ", a close friend" if value >= 50 else ""
             when = "is there now" if place == view.location else f"was there {ago(view.minute-m.minute)}"
-            notes.append(f"{m.subject}{feeling}, {when}")
+            notes.append(f"{m.subject}{standing(view, m.subject)}, {when}")
     for name, plan in view.attributes.get("ahead", {}).items():
         if plan["place"] == place and not any(m.subject == name and m.place == place for m in view.memories):
-            notes.append(f"{name}{', whom you are keeping away from' if name in view.attributes.get('distance', ()) else ''}, who planned to be there this {plan['part']}")
+            notes.append(f"{name}{standing(view, name)}, who planned to be there this {plan['part']}")
     return " (" + "; ".join(notes) + ")" if notes else " (nobody there that you know of)"
 
 

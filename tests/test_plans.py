@@ -1,3 +1,4 @@
+import json
 import unittest
 from unittest.mock import patch
 
@@ -118,6 +119,14 @@ class Plans(unittest.TestCase):
         self.assertEqual(thought(), "Ranger may be there.")
         around = agent.around(perspective(self.db, A), C)
         self.assertIn("Ranger, whom you are keeping away from, who planned to be there this afternoon", around["library"])
+
+    def test_expected_company_comes_with_how_they_feel_about_them(self):
+        self.make()
+        self.tell(B, A)
+        for bond, words in ((dict(trust=95, friendship=95), ", a close friend, who planned"), (dict(trust=20, friendship=20, resentment=50), ", whom you resent, who planned"),
+                            (dict(trust=50, friendship=50, resentment=0), "(Ranger, who planned")):
+            self.db.execute("UPDATE relations SET bond=json_patch(bond,?) WHERE source=? AND target=?", (json.dumps(bond), A, B))
+            self.assertIn(words, agent.options(self.db, A)["study@library"][0])
 
     def test_the_model_decides(self):
         with patch.object(agent, "request", return_value=dict(choice=STUDY, thought="Books")) as ask:
