@@ -8,8 +8,10 @@ import tempfile
 import threading
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import dashboard
+import world
 
 WINDOWS = Path("/mnt/c/Program Files/Google/Chrome/Application/chrome.exe")
 CHROME = next((path for name in ("google-chrome", "chromium", "chromium-browser", "chrome") if (path := shutil.which(name))),
@@ -32,7 +34,7 @@ const away=(a,b)=>Math.hypot(campers[a].at[0]-campers[b].at[0],campers[a].at[1]-
 const CASES={
  cameraView(){
   const ctx=document.createElement('canvas').getContext('2d')
-  const saved={camp:STAGES.camp,selected,clock,painter,latest,view,campers,lens,drag,ground,floor,stageName,STAGE,HEARTH,roomOf,foes,foesOn}
+  const saved={camp:STAGES.camp,selected,clock,painter,latest,view,campers,lens,drag,ground,floor,walkable,hills,stageName,STAGE,HEARTH,roomOf,foes,foesOn}
   STAGES.camp={...STAGES.camp,view:[200,160]}
   try{
    painter=null;changeStage('camp',state());showState(ctx,state());selected='Wizard'
@@ -53,7 +55,7 @@ const CASES={
    return {first,target,step,end,steady,key,edge,back,group,mean,empty:draw()}
   }finally{
    STAGES.camp=saved.camp
-   ;({selected,clock,painter,latest,view,campers,lens,drag,ground,floor,stageName,STAGE,HEARTH,roomOf,foes,foesOn}=saved)
+   ;({selected,clock,painter,latest,view,campers,lens,drag,ground,floor,walkable,hills,stageName,STAGE,HEARTH,roomOf,foes,foesOn}=saved)
   }
  },
  without(){
@@ -108,13 +110,13 @@ const CASES={
    do{clock+=45;paintStage(clock);all.forEach((p,i)=>all.slice(i+1).forEach(q=>near=Math.min(near,apart(p.at,q.at))))}while(++n<900&&all.some(o=>o.way.length))
    return {near,seconds:n*.045,there:Object.entries(ways).every(([n,[a,b]])=>apart(campers[n].at,b||a)<.1)}
   }
-  return {swap:run({knight:[[112,86],[112,116]],cleric:[[112,116],[112,86]]}),cross:run({wizard:[[112,90],[112,116]],ranger:[[100,104],[126,100]]}),
-   around:run({knight:[[112,86],[112,116]],cleric:[[112,101]]}),three:run({knight:[[112,86],[112,116]],cleric:[[112,116],[112,86]],ranger:[[112,101]]})}
+  return {swap:run({knight:[[164,138],[164,168]],cleric:[[164,168],[164,138]]}),cross:run({wizard:[[164,142],[164,168]],ranger:[[152,156],[178,152]]}),
+   around:run({knight:[[164,138],[164,168]],cleric:[[164,153]]}),three:run({knight:[[164,138],[164,168]],cleric:[[164,168],[164,138]],ranger:[[164,153]]})}
  },
  solid(){
   // Every way between two places where people stroll, dot by dot.
-  start();const hit=[],[spots,blocked]=[STAGE.strolls.map(p=>p.slice(0,2)),STAGE.blocked]
-  for(const a of spots)for(const b of spots){let from=a;for(const to of route(a,b)){for(let t=0;t<=1;t+=.02){const x=from[0]+(to[0]-from[0])*t,y=from[1]+(to[1]-from[1])*t;if(blocked.some(([i,j,k,l])=>x>i&&x<k&&y>j&&y<l))hit.push([Math.round(x),Math.round(y)].join())}from=to}}
+  start();const hit=[],spots=STAGE.strolls.map(p=>p.slice(0,2))
+  for(const a of spots)for(const b of spots){let from=a;for(const to of route(a,b)){for(let t=0;t<=1;t+=.02){const x=from[0]+(to[0]-from[0])*t,y=from[1]+(to[1]-from[1])*t;if(!floor.free(Math.floor(x),Math.floor(y)))hit.push([Math.round(x),Math.round(y)].join())}from=to}}
   return [...new Set(hit)]
  },
  poses(){
@@ -168,8 +170,8 @@ const CASES={
  },
  light(){
   // At the fire it is brighter and warmer than at the edge of the camp, and shadows point away from the flames.
-  start();const day=lightAt([70,90]);showState(ctx,{...state(),dark:true})
-  const [fire,edge]=[lightAt([74,92]),lightAt([20,136])],[{to}]=shadowsOf([74,92])
+  start();const day=lightAt([122,142]);showState(ctx,{...state(),dark:true})
+  const [fire,edge]=[lightAt([126,144]),lightAt([72,188])],[{to}]=shadowsOf([126,144])
   return {day,fire,edge,to}
  },
  reach(){
@@ -182,6 +184,13 @@ const CASES={
     for(const to of route(from,goal)){for(let t=0;t<=1;t+=.02){const x=from[0]+(to[0]-from[0])*t,y=from[1]+(to[1]-from[1])*t;if(Math.hypot(x-goal[0],y-goal[1])>12&&Math.hypot(x-stage.entry[0][0],y-stage.entry[0][1])>5&&!floor.free(Math.floor(x),Math.floor(y))){bad.push(name+' '+group+' '+goal);t=2}}from=to}}
   }
   start();return [...new Set(bad)]
+ },
+ hill(){
+  // Up the steps to the lookout: on the hill by the end, and never a jump on the way.
+  start();const one=campers.knight;Object.assign(one,{at:[150,140],way:route([150,140],[75,48]),from:null,left:null})
+  const ground=[];let n=0
+  while(one.way.length&&++n<2700){clock+=45;along(one,clock);ground.push(rise(...one.at))}
+  return {foot:ground[0],top:ground.at(-1),jump:Math.max(...ground.slice(1).map((h,i)=>Math.abs(h-ground[i])))}
  },
  bubbles(){
   const idle={activity:null},talk=n=>({...idle,chatting:n}),all={Wizard:talk('Knight'),Knight:talk('Wizard'),Cleric:talk('Ranger'),Ranger:talk('Cleric')}
@@ -230,26 +239,44 @@ def windows(path):
     return subprocess.run(["wslpath", "-w", path], capture_output=True, text=True).stdout.strip() if CHROME == str(WINDOWS) else path
 
 
+def load(path):
+    """What Chrome makes of a page"""
+    server = dashboard.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    # Chrome closes connections without waiting when it is done.
+    server.handle_error = lambda *_: None
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        page, tries = "", 0
+        # Windows may take a moment to see a new port in WSL. Chrome then finds nobody there and prints nothing.
+        while not page and tries < 5:
+            tries += 1
+            with tempfile.TemporaryDirectory(dir=profile_folder(), ignore_cleanup_errors=True) as folder:
+                page = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+windows(folder),
+                                       "--virtual-time-budget=20000", "--dump-dom", f"http://127.0.0.1:{server.server_port}{path}"],
+                                      capture_output=True, text=True, errors="replace", timeout=60).stdout
+    finally:
+        server.shutdown()
+        server.server_close()
+    return page
+
+
+@unittest.skipUnless(CHROME, "needs Chrome")
+class SimulationPage(unittest.TestCase):
+    def test_shows_everyone_and_the_camera(self):
+        # The page and the drawing code share their names, so a clash leaves the page empty.
+        with tempfile.TemporaryDirectory() as folder, patch.object(world, "DB", Path(folder) / "save.db"):
+            world.init(world.DB)
+            page = load("/simulation")
+        for name in ("Wizard", "Knight", "Cleric", "Ranger"):
+            self.assertIn(f'id="card-{name}"', page)
+        self.assertRegex(page, r"<canvas[^>]*data-pan")
+
+
 @unittest.skipUnless(CHROME, "needs Chrome")
 class Stage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        server = dashboard.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
-        # Chrome closes connections without waiting when it is done.
-        server.handle_error = lambda *_: None
-        threading.Thread(target=server.serve_forever, daemon=True).start()
-        try:
-            page, tries = "", 0
-            # Windows may take a moment to see a new port in WSL. Chrome then finds nobody there and prints nothing.
-            while not page and tries < 5:
-                tries += 1
-                with tempfile.TemporaryDirectory(dir=profile_folder(), ignore_cleanup_errors=True) as folder:
-                    page = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+windows(folder),
-                                           "--virtual-time-budget=20000", "--dump-dom", f"http://127.0.0.1:{server.server_port}/test"],
-                                          capture_output=True, text=True, errors="replace", timeout=60).stdout
-        finally:
-            server.shutdown()
-            server.server_close()
+        page = load("/test")
         found = re.search("RESULT(.*?)END", page)
         if not found:
             raise AssertionError("The page did not finish: " + page[-500:])
@@ -267,10 +294,10 @@ class Stage(unittest.TestCase):
         self.assertLess(c["step"][0], c["end"][0])
         self.assertEqual(c["end"], c["steady"])
         self.assertEqual(c["key"][0], c["end"][0]-20)
-        self.assertEqual(c["edge"], [400, 0])
-        self.assertLess(c["back"][0], 400)
+        self.assertEqual(c["edge"], [980, 0])
+        self.assertLess(c["back"][0], 980)
         self.assertEqual(c["group"], c["mean"])
-        self.assertEqual(c["empty"], [200, 206])
+        self.assertEqual(c["empty"], [490, 358])
 
     def test_faces_all_eight_directions(self):
         self.assertEqual(self.result("facing"), list(range(8)))
@@ -327,7 +354,7 @@ class Stage(unittest.TestCase):
     def test_attackers_run_in_and_spread_out(self):
         found = self.result("raid")
         self.assertEqual((found["calm"], found["there"], found["after"], found["off"]), (0, 4, 0, 0))
-        self.assertGreater(found["first"], 125)
+        self.assertGreater(found["first"], 225)
         self.assertGreater(found["near"], 6)
         self.assertGreater(found["ways"], 2)
 
@@ -359,6 +386,11 @@ class Stage(unittest.TestCase):
 
     def test_every_place_can_be_reached(self):
         self.assertEqual(self.result("reach"), [])
+
+    def test_walks_up_the_hill(self):
+        found = self.result("hill")
+        self.assertEqual((found["foot"], found["top"]), (0, 20))
+        self.assertLess(found["jump"], 1.5)
 
     def test_no_bubble_covers_someone_else(self):
         self.assertEqual(self.result("bubbles"), [])

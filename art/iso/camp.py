@@ -1,12 +1,7 @@
-"""The campfire as a small stage seen at an angle. Needs Pillow and NumPy: python art/iso/camp.py
-
-Writes camp-day, camp-night and camp-depth to art/places.
-"""
+"""The clearing with the campfire, and the trees, logs and crates that the other places use too. bigcamp.py draws the whole camp."""
 import math, os
 import numpy as np
 from PIL import Image
-from light import FLAME, MOODS, lit, shine
-from paint import dress
 from dots import Stage, ramp, turn
 
 WIDE, TALL, MIDDLE = 600, 462, (300, 134)
@@ -266,18 +261,6 @@ def details(picture, part, seed=3):
             picture[y, x, :3] = here * .8
 
 
-# The fire, the lantern at the signpost and the string of small lamps: place, reach, strength
-LIGHTS = [((*FIRE, 11), 105, 2.3), ((127, 47, 19), 45, 1.3), *[((46 + 59 * u, 50 - 36 * u, 28 + u - 22 * u * (1 - u)), 26, .45) for u in (.2, .45, .7, .95)]]
-
-
-def scene():
-    """The camp in even daylight, how near every dot is, its part, and the light by day and by night"""
-    s = build()
-    picture, near, part = s.draw(COLOURS, steps=(.20, .50, .90), floor_shadow=False, **DAY)
-    details(picture, part)
-    return picture, near, part, lit(s, [(tuple(v * K for v in at), reach * K, power, FLAME) for at, reach, power in LIGHTS])
-
-
 def save_depth(near, path, floor=None):
     """Red and green hold how near a dot is. Blue holds the floor plan, one dot per step along x and y: 1 free, 2 taken."""
     steps = np.where(near < -1e8, 0, np.clip(np.round((near + 100) * 64), 1, 65535)).astype(int)
@@ -285,16 +268,3 @@ def save_depth(near, path, floor=None):
     if floor is not None:
         plan[:floor.shape[1], :floor.shape[0]] = 1 + floor.T
     Image.fromarray(np.stack([steps >> 8, steps & 255, plan], -1).astype(np.uint8)).save(path, optimize=True)
-
-
-def main():
-    """The place by day and by night, and how near every dot is, so that people can stand behind things"""
-    out = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'places')
-    picture, near, part, light = scene()
-    for mood, shown in zip(MOODS, shine(dress('camp', picture, part, (GROUND, EARTH)), near, part, light)):
-        Image.fromarray(shown).save(os.path.join(out, f'camp-{mood}.png'), optimize=True)
-    save_depth(near, os.path.join(out, 'camp-depth.png'))
-
-
-if __name__ == '__main__':
-    main()

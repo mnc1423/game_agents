@@ -5,12 +5,12 @@ The whole stage in one picture, which GPT does well and in one style:
     python art/iso/paint.py card NAME FOLDER     write the stage as it has to be painted, and its furniture on magenta, to FOLDER
     python art/iso/paint.py whole NAME PICTURE   lay the painting on the stage, dot by dot, and keep it in art/painted
     python art/iso/paint.py things NAME PICTURE  the same for the furniture: art/painted/things
-Then run camp.py or places.py again, which adds the light.
+Then run places.py again, which adds the light.
 
 Or one tile at a time with Nano Banana:
 
     python art/iso/paint.py setup FOLDER    make a folder with the stages, this script (as next.py) and CLAUDE.md, the rules for the browser session
-    python art/iso/paint.py finish FOLDER NAME   keep a finished painting in art/painted; then run camp.py or places.py again
+    python art/iso/paint.py finish FOLDER NAME   keep a finished painting in art/painted; then run places.py again
     python FOLDER/next.py [NAME]            check the last picture, take it over, write the next job; NAME starts a stage
 
 Whoever makes the pictures runs next.py after each one. A tile is 256 x 144 dots. Tiles run from the bottom to the top and

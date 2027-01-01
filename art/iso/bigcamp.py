@@ -1,12 +1,16 @@
-"""A camp between the signal hill and the trout stream. Run with an optional output folder."""
+"""The camp between the signal hill and the trout stream. Needs Pillow and NumPy: python art/iso/bigcamp.py [FOLDER]
+
+Writes camp-day, camp-night, camp-dim and camp-depth to art/places. The clearing in the middle is built in camp.py.
+"""
 import math, os, sys
 import numpy as np
 from PIL import Image
 import camp
-from camp import K, DAY, noise, chance, pine, oak, bush, log
+from camp import DAY, K, noise, chance, pine, oak, bush, log, save_depth
 from dots import Stage, SUN
+from paint import painted_as
 from places import COLOURS, raised, reeds, tufts, dummy, target, fence, ripples, lamppost
-from light import FLAME, bands
+from light import FLAME, MOODS, shine
 
 SIDE, TOP = 280, 180
 LIGHTS = [((126, 126, 11), 110, 2.8), ((179, 99, 20), 56, 2),
@@ -196,6 +200,8 @@ def build():
     woods(s)
     clearing(s)
     plan(s)
+    # A basket that only the painting has.
+    s.plan[190:200, 208:218] = True
     for p in s.shapes:
         p['at'] *= K
         p['size'] *= K
@@ -237,33 +243,31 @@ def main(out):
     picture, near, part = s.draw(COLOURS, floor_shadow=False, **DAY)
     for seed in range(4):
         camp.details(picture, part, seed)
+    # Its pieces were matched in tone when they were put together.
+    painted = painted_as('camp', picture)
     _, normal, _, on, spot, glow = s.seen
     sun = sunlight(s)
-    def save(name, light):
-        light[glow] = 1
-        shown = picture.copy()
-        shown[..., :3] = np.clip(picture[..., :3]*light, 0, 255)
-        Image.fromarray(shown).save(os.path.join(out, 'bigcamp-' + name + '.png'))
-    save('day', [.42,.40,.34] + sun * .7)
-    # Second square in blue: walk surface in whole units, biased by 32.
-    depth = np.where(near < -1e8, 0, np.clip(np.round((near + 100)*64), 1, 65535)).astype(int)
-    blue = np.zeros_like(part)
-    blue[:SIDE, :SIDE] = 1 + s.plan.T
-    y, x = np.mgrid[:SIDE, :SIDE]
-    blue[:SIDE, SIDE:2*SIDE] = 32 + height(x+.5, y+.5)
-    data = np.stack([depth >> 8, depth & 255, blue], -1).astype(np.uint8)
-    Image.fromarray(data).save(os.path.join(out, 'bigcamp-depth.png'))
-    night = [.20,.23,.38] + sun * [.16,.20,.32]
+    moon, flames = [.20, .23, .38] + sun * [.16, .20, .32], np.zeros_like(normal)
     for at, reach, power in LIGHTS:
         to = np.array(at)*K - spot
         far = np.linalg.norm(to, axis=-1)
-        way = to / np.maximum(far[...,None], .001)
+        way = to / np.maximum(far[..., None], .001)
         close = np.clip(1 - far/(reach*K), 0, 1)**1.6
         lit = on & (close > .01)
         lit &= ~s.dark(spot + normal*.6, way, lit, far-2)
-        night += (power * close * lit * (.3 + .7*np.maximum(0, (normal*way).sum(-1))))[...,None] * FLAME
-    save('night', bands(night))
+        flames += (power * close * lit * (.3 + .7*np.maximum(0, (normal*way).sum(-1))))[..., None] * FLAME
+    lights = [.42, .40, .34] + sun * .7, moon + flames, moon + flames * .72
+    for light in lights:
+        light[glow] = 1
+    for mood, shown in zip(MOODS, shine(picture if painted is None else painted, near, part, lights)):
+        Image.fromarray(shown).save(os.path.join(out, f'camp-{mood}.png'), optimize=True)
+    # A second square in blue, beside the floor plan: how high the ground is, plus 32.
+    plan = np.zeros((SIDE * 2, SIDE), int)
+    plan[:SIDE] = 1 + s.plan
+    x, y = np.mgrid[:SIDE, :SIDE] + .5
+    plan[SIDE:] = 32 + height(x, y)
+    save_depth(near, os.path.join(out, 'camp-depth.png'), plan - 1)
 
 
 if __name__ == '__main__':
-    main(sys.argv[1] if len(sys.argv)>1 else os.path.join(os.path.dirname(__file__), '..', 'places'))
+    main(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'places'))

@@ -22,7 +22,7 @@ let campers={}
 // Everyone in the party turns to face where they walk. In a -turns picture every row is a direction, clockwise on the sheet from
 // the front: S SE E NE N NW W SW. The columns are eight steps, standing with closed eyes, and sitting (SE and SW only).
 const TURNING=PARTY,TURN={wide:72,tall:70,top:4,foot:60,step:85,stand:[2,3,2,1,1,1,2,3],blink:8,sit:9},turned=new Map()
-let ground=null,floor=null,stageSpare=null
+let ground=null,floor=null,walkable=null,stageSpare=null
 for(const name of Object.keys(STAGES).flatMap(n=>[n+'-day',n+'-night',n+'-dim',n+'-depth'])){
  const image=new Image();image.onload=()=>{STAGE_ART[name]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+'.png'
 }
@@ -92,16 +92,26 @@ for(const name of [...TURNING,...Object.values(FOES)])for(const kind of TURNING.
  const image=new Image();image.onload=()=>{STAGE_ART[name+kind]=image;if(still.matches&&painter)paintStage(0)};image.src='/art/'+name+kind+'.png'
 }
 const stageArt=part=>STAGE_ART[stageName+part]
-const onStage=([x,y,z=0])=>[STAGE.wide/2+STEP*(x-y),STAGE.top+STEP*(x+y)/2-2.51*z]
+// How high the ground is. Between two steps it rises evenly, so nobody jumps up the stairs.
+let hills=null
+const rise=(x,y)=>hills?[-3,-2,-1,0,1,2,3].reduce((sum,i)=>sum+hills(x+i,y),0)/7:0
+const onStage=([x,y,z=0])=>[STAGE.wide/2+STEP*(x-y),STAGE.top+STEP*(x+y)/2-2.51*(z+rise(x,y))]
+// How near the ground is to the viewer there, in the measure of the depth picture.
+const nearAt=(x,y)=>STEP*(.61237*(x+y)+.5*rise(x,y))
 // How near every dot of the picture is to the viewer: red and green hold one number together. Blue holds the floor plan,
-// a dot for every step along x and y: 1 is free and 2 is taken. The camp has a list in places.js.
+// a dot for every step along x and y: 1 is free and 2 is taken. With a side, a second square beside it holds the height plus 32.
 function readGround(){
  const page=document.createElement('canvas');page.width=STAGE.wide;page.height=STAGE.tall
  const ctx=page.getContext('2d',{willReadFrequently:true});ctx.drawImage(stageArt('-depth'),0,0)
  const data=ctx.getImageData(0,0,STAGE.wide,STAGE.tall).data
  ground=new Float32Array(STAGE.wide*STAGE.tall)
  for(let i=0;i<ground.length;i++){const n=data[4*i]*256+data[4*i+1];ground[i]=n?n/64-100:-1e9}
- floor=data[2]?{free:(x,y)=>x>=0&&y>=0&&x<STAGE.wide&&y<STAGE.tall&&data[4*(y*STAGE.wide+x)+2]===1}:STAGE.blocked?{free:(x,y)=>x>=3&&y>=3&&x<=137&&y<=137&&!STAGE.blocked.some(([a,b,c,d])=>x>=a&&x<=c&&y>=b&&y<=d)}:null
+ const n=STAGE.side||160,blue=(x,y)=>data[4*(Math.floor(y)*STAGE.wide+Math.floor(x))+2],inside=i=>Math.max(0,Math.min(n-1,Math.floor(i)))
+ floor=data[2]?{free:(x,y)=>x>=0&&y>=0&&x<n&&y<n&&blue(x,y)===1}:null
+ hills=STAGE.side?(x,y)=>blue(n+inside(x),inside(y))-32:null
+ // Nobody brushes along the furniture, so what is next to it is taken as well.
+ walkable=new Uint8Array(n*n)
+ if(floor)for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++)walkable[y*n+x]=[[0,0],[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]].every(([i,j])=>floor.free(x+i,y+j))
 }
 // Which row of a -turns picture faces from one place on the ground to another.
 const facing=([ax,ay],[bx,by])=>(Math.round(Math.atan2(bx-ax-by+ay,bx-ax+by-ay)/(Math.PI/4))+8)%8
@@ -147,7 +157,7 @@ function lightAt([x,y]){
   for(let i=-4;i<=4;i++)for(let j=-4;j<=4;j++){
    const [px,py]=onStage([x+i,y+j]).map(Math.round),o=py*STAGE.wide+px
    // Only the floor counts, not what stands in front of it.
-   if(px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||Math.abs(ground[o]-STEP*.61237*(x+i+y+j))>3)continue
+   if(px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||Math.abs(ground[o]-nearAt(x+i,y+j))>3)continue
    for(let c=0;c<3;c++){sum[c]+=day.data[4*(day.index?day.index(px,py):o)+c];sum[c+3]+=night.data[4*(night.index?night.index(px,py):o)+c]}
   }
   // Nobody is ever as dark as the darkest corner, or they could not be seen.
@@ -174,7 +184,7 @@ function paintShadows(ctx,at,wide=1){
   for(let s=0;s<long;s+=.4)for(let w=-3.2;w<=3.2;w+=.4){
    const t=s/long;if(Math.abs(w)>shape(t))continue
    const x=at[0]+a*s-b*w*wide,y=at[1]+b*s+a*w*wide,[px,py]=onStage([x,y]).map(Math.round),o=py*STAGE.wide+px
-   if(!inView(px,py,1,1)||seen.has(o)||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||Math.abs(ground[o]-STEP*.61237*(x+y))>2.5)continue
+   if(!inView(px,py,1,1)||seen.has(o)||px<0||px>=STAGE.wide||py<0||py>=STAGE.tall||Math.abs(ground[o]-nearAt(x,y))>2.5)continue
    seen.add(o)
    // Further away it grows weaker, in a woven pattern instead of a smooth run.
    if(t>.55&&(px+py)%2&&t>.55+.45*chance(px*7+py))continue
@@ -208,7 +218,7 @@ function paintTucked(ctx,image,name){
 // Someone or something standing at a place, hidden where a thing of the camp is nearer, and lit by the fire at night.
 function paintStanding(ctx,image,at,{flip=false,flat=false,lift=0,hop=0,sink=0,lap=0,shin=0}={}){
  const {width:W,height:H,data}=readDots(image)
- const [X,Y]=onStage(at).map(Math.round),foot=STEP*(.61237*(at[0]+at[1]+lap)+.5*(at[2]||0))
+ const [X,Y]=onStage(at).map(Math.round),foot=nearAt(at[0],at[1])+STEP*(.61237*lap+.5*(at[2]||0))
  stageSpare||=document.createElement('canvas');stageSpare.width=W;stageSpare.height=H
  const spare=stageSpare.getContext('2d'),page=spare.createImageData(W,H)
  const light=lightAt(at)
@@ -347,31 +357,28 @@ function paintCamper(ctx,name,one,now){
 // The way over the floor from one place to another, around everything that stands there. For whom: around the others too, if there is room.
 function route(from,to,one=null){
  if(!floor)return [to]
- const n=160,cell=([x,y])=>[Math.floor(x),Math.floor(y)]
- // Nobody brushes along the furniture, so what is next to it is taken as well.
- const open=new Uint8Array(n*n)
- for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++)open[y*n+x]=[[0,0],[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]].every(([i,j])=>floor.free(x+i,y+j))
- if(one)for(const {at:[a,b]} of others(one,to,performance.now()).filter(o=>!o.way.length||o.halts))for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++)if(Math.hypot(x+.5-a,y+.5-b)<ROOM+1)open[y*n+x]=0
- const nearest=([x,y])=>{let best=-1,far=1e9;for(let i=0;i<n*n;i++)if(open[i]){const d=Math.hypot(i%n-x,Math.floor(i/n)-y);if(d<far){far=d;best=i}}return best}
+ const n=STAGE.side||160,cell=([x,y])=>[Math.floor(x),Math.floor(y)],free=walkable.slice()
+ if(one)for(const {at:[a,b]} of others(one,to,performance.now()).filter(o=>!o.way.length||o.halts))for(let y=2;y<n-2;y++)for(let x=2;x<n-2;x++)if(Math.hypot(x+.5-a,y+.5-b)<ROOM+1)free[y*n+x]=0
+ const nearest=([x,y])=>{let best=-1,far=1e9;for(let i=0;i<n*n;i++)if(free[i]){const d=Math.hypot(i%n-x,Math.floor(i/n)-y);if(d<far){far=d;best=i}}return best}
  const start=nearest(cell(from)),end=nearest(cell(to)),before=new Int32Array(n*n).fill(-1),queue=[end]
  const direct=()=>one?route(from,to):[to]
  if(start<0)return direct()
  before[end]=end
- for(let k=0;k<queue.length&&before[start]<0;k++)for(const step of [1,-1,n,-n,n+1,n-1,-n+1,-n-1]){const next=queue[k]+step;if(open[next]&&before[next]<0){before[next]=queue[k];queue.push(next)}}
+ for(let k=0;k<queue.length&&before[start]<0;k++)for(const step of [1,-1,n,-n,n+1,n-1,-n+1,-n-1]){const next=queue[k]+step;if(free[next]&&before[next]<0){before[next]=queue[k];queue.push(next)}}
  if(before[start]<0)return direct()
  const cells=[start];while(cells.at(-1)!==end)cells.push(before[cells.at(-1)])
  // Straight on wherever nothing is in between.
- const clear=(a,b)=>{const ax=a%n,ay=Math.floor(a/n),bx=b%n,by=Math.floor(b/n),m=2*Math.max(Math.abs(bx-ax),Math.abs(by-ay),1);for(let i=0;i<=m;i++)if(!open[Math.round(ay+(by-ay)*i/m)*n+Math.round(ax+(bx-ax)*i/m)])return false;return true}
+ const clear=(a,b)=>{const ax=a%n,ay=Math.floor(a/n),bx=b%n,by=Math.floor(b/n),m=2*Math.max(Math.abs(bx-ax),Math.abs(by-ay),1);for(let i=0;i<=m;i++)if(!free[Math.round(ay+(by-ay)*i/m)*n+Math.round(ax+(bx-ax)*i/m)])return false;return true}
  const way=[];let at=0
  while(at<cells.length-1){let far=at+1;for(let i=cells.length-1;i>at;i--)if(clear(cells[at],cells[i])){far=i;break}way.push([cells[far]%n+.5,Math.floor(cells[far]/n)+.5]);at=far}
  return [...way,to]
 }
-// Attackers. Each runs in from the path to a place in front of the party, fights whoever is nearest, and changes places now and then.
+// Attackers. Each runs over the bridge, one behind the other, to a place in front of the party, fights whoever is nearest, and changes places now and then.
 let foes=[],foesOn=null
 const AROUND=[[0,0],[-3,3],[3,-3],[-3,-3],[3,3]]
 function comeIn(now){
  view.stageSince??=now;foesOn=view.stageSince
- foes=RAIDED.map((spot,i)=>({spot,at:still.matches?spot:[137+3*(i%2),100+6*i-3*(i%2)],to:spot,wait:now+260*i,turn:0,row:4}))
+ foes=RAIDED.map((spot,i)=>({spot,at:still.matches?spot:[232+9*[0,3,1,2][i],134+2*(i%2)],to:still.matches?spot:BRIDGE,wait:now+260*i,turn:0,row:4}))
 }
 function moveFoe(foe,i,now){
  const past=Math.min(100,now-(foe.seen??now));foe.seen=now;foe.runs=false
@@ -382,7 +389,8 @@ function moveFoe(foe,i,now){
   const go=Math.min(far,past*(view.foes==='wolf'?.021:.015)),next=[0,1].map(k=>foe.at[k]+(foe.to[k]-foe.at[k])*go/far)
   if(foes.some(o=>o!==foe&&apart(o.at,next)<ROOM&&apart(o.at,next)<apart(o.at,foe.at))){foe.to=foe.at;return}
   foe.row=facing(foe.at,foe.to);foe.at=next;foe.runs=true;foe.next=now+2600+900*chance(++foe.turn*5+i)
- }else if(now>(foe.next??0)){
+ }else if(foe.to===BRIDGE)foe.to=foe.spot
+ else if(now>(foe.next??0)){
   const [a,b]=AROUND[Math.floor(chance(++foe.turn*3+i*11)*5)];if(floor?.free(foe.spot[0]+a,foe.spot[1]+b))foe.to=[foe.spot[0]+a,foe.spot[1]+b];foe.next=now+2600
  }
 }
@@ -412,7 +420,7 @@ const ROCKETS=[[95,95],[505,110],[185,50],[425,52],[45,165],[560,185]],SPARKS=['
 function paintRockets(ctx,now){
  for(let j=0;j<3;j++){
   const at=now/3300+j/3,t=still.matches?.6:at%1,turn=still.matches?j:Math.floor(at)*3+j,[a,b]=ROCKETS[turn*5%6]
-  const x=a+(chance(turn)-.5)*36,y=b+(chance(turn+5)-.5)*26,color=SPARKS[turn%5]
+  const x=a*STAGE.wide/600+(chance(turn)-.5)*36,y=b+(chance(turn+5)-.5)*26,color=SPARKS[turn%5]
   if(t<.3){ctx.fillStyle='#fff5cf';ctx.fillRect(Math.round(x),Math.round(240-(240-y)*t/.3),1,5);continue}
   const s=(t-.3)/.7
   if(s<.5)glow(ctx,x,y,34,color,.35*(1-2*s))
@@ -429,19 +437,19 @@ const flicker=now=>Math.max(0,Math.min(.55,.2+.13*Math.sin(now/137)+.1*Math.sin(
 // Light on flowing water: short glints run along a stream, and streaks and foam down a waterfall. Whatever stands in front hides them.
 function paintWater(ctx,now){
  const {stream,fall}=STAGE,bright=view.night?'#8fb4dc':'#e4f8fc'
- const dash=([x,y,z=0],wide,high,strong)=>{
+ const dash=([x,y,z],wide,high,strong)=>{
   const [i,j]=onStage([x,y,z]).map(Math.round)
   for(let k=0;k<wide;k++){const at=j*STAGE.wide+i+k;if(ground[at]>STEP*.61237*(x+y)+z+3)continue;ctx.globalAlpha=strong;ctx.fillRect(i+k,j,1,high)}
  }
  ctx.fillStyle=bright
  if(stream)for(let i=0;i<stream.glints;i++){
   const t=(chance(i)+now/stream.takes)%1,[x,y]=stream.way(t),[a,b]=stream.way(Math.min(1,t+.01)),long=Math.hypot(a-x,b-y)||1,off=(chance(i+50)*2-1)*stream.wide
-  const strong=(view.night?.35:.7)*Math.max(0,Math.sin(now/700+i*2.1))*Math.min(1,12*t,12*(1-t));if(strong>.05)dash([x-(b-y)/long*off,y+(a-x)/long*off],3+Math.floor(chance(i+9)*4),1,strong)
+  const strong=(view.night?.35:.7)*Math.max(0,Math.sin(now/700+i*2.1))*Math.min(1,12*t,12*(1-t));if(strong>.05)dash([x-(b-y)/long*off,y+(a-x)/long*off,stream.high||0],3+Math.floor(chance(i+9)*4),1,strong)
  }
  if(fall)for(let i=0;i<30;i++){
-  const t=(chance(i)+now/(900+500*chance(i+70)))%1,y=fall.from+(fall.to-fall.from)*chance(i+20)
-  dash([fall.x,y,fall.high*(1-t*t)],1,3+Math.round(5*t),view.night?.3:.65)
-  if(i<14)dash([fall.x+3+7*chance(i+40)+3*t,y,5*Math.sin(Math.PI*t)],2,1,(view.night?.4:.8)*(1-t))
+  const t=(chance(i)+now/(900+500*chance(i+70)))%1,at=fall.from+(fall.to-fall.from)*chance(i+20)
+  dash([...fall.y?[at,fall.y]:[fall.x,at],(fall.low||0)+fall.high*(1-t*t)],1,3+Math.round(5*t),view.night?.3:.65)
+  if(i<14&&!fall.y)dash([fall.x+3+7*chance(i+40)+3*t,at,5*Math.sin(Math.PI*t)],2,1,(view.night?.4:.8)*(1-t))
  }
  ctx.globalAlpha=1
 }
@@ -580,10 +588,10 @@ function paintStage(now){
   // Rain only where the stage is.
   ctx.globalCompositeOperation='source-atop';ctx.fillStyle='#16203a66';ctx.fillRect(0,0,STAGE.wide,STAGE.tall)
   const fall=still.matches?0:now
-  for(let i=0;i<420;i++){const y=(i*37+fall*.17)%STAGE.tall,x=(i*73+900-y*.35)%STAGE.wide;ctx.fillStyle=i%4?'#a9c3e688':'#d5e4f5bb';ctx.fillRect(Math.round(x),Math.round(y),1,i%4?6:9)}
+  for(let i=0;i<STAGE.wide*STAGE.tall/650;i++){const y=(chance(i)*STAGE.tall+fall*.17)%STAGE.tall,x=(chance(i+1000)*STAGE.wide+STAGE.wide-y*.35)%STAGE.wide;ctx.fillStyle=i%4?'#a9c3e688':'#d5e4f5bb';ctx.fillRect(Math.round(x),Math.round(y),1,i%4?6:9)}
   ctx.globalCompositeOperation='source-over'
  }
- if(STAGE.fireflies&&view.night&&!view.weather)for(let i=0;i<16;i++){ctx.globalAlpha=still.matches?.6:Math.max(0,Math.sin(now/800+i*1.7));ctx.fillStyle='#d9f28a';ctx.fillRect(Math.round(75+chance(i)*440+Math.sin(now/1700+i)*8),Math.round(225+chance(i+9)*150+Math.cos(now/1300+i)*5),1,1)}
+ if(STAGE.fireflies&&view.night&&!view.weather)for(let i=0;i<16;i++){ctx.globalAlpha=still.matches?.6:Math.max(0,Math.sin(now/800+i*1.7));ctx.fillStyle='#d9f28a';ctx.fillRect(Math.round(STAGE.wide*(.13+.73*chance(i))+Math.sin(now/1700+i)*8),Math.round(STAGE.tall*(.49+.32*chance(i+9))+Math.cos(now/1300+i)*5),1,1)}
  ctx.globalAlpha=1
 }
 // Who sleeps at the inn has a room there. The page shows one room at a time.
@@ -705,7 +713,7 @@ function showStage(state,first){
 function changeStage(name,state,room=null){
  lens=null
  drag=null
- stageName=name;STAGE=STAGES[name];HEARTH=STAGE.look;roomOf=room;ground=floor=null
+ stageName=name;STAGE=STAGES[name];HEARTH=STAGE.look;roomOf=room;ground=floor=walkable=hills=null
  showStage(state,true)
 }
 function frame(now){

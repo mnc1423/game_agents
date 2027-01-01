@@ -1,23 +1,25 @@
-// The places seen from close up, for stage.js. The pictures come from art/iso/camp.py and art/iso/places.py.
+// The places seen from close up, for stage.js. The pictures come from art/iso/bigcamp.py and art/iso/places.py.
 // Optional view: [width,height] in picture dots. Omit to show the whole place.
 // Places on the ground are [x,y] as in those files: x runs down to the right, y down to the left. A third number is the height, a fourth how far a lap reaches over a deep seat, so that the cushion does not cover it.
 // top: dots above the back corner. look: what everyone faces. warm: lights at night as [x,y,reach in dots,height], as in art/iso. They throw the shadows of whoever stands there.
-// stream: the middle of flowing water from start to end, how far it reaches to both sides, and how many glints take how long to run along it.
-// fall: the sheet of a waterfall, from y to y at one x, and how high it is.
+// stream: the middle of flowing water from start to end, how far it reaches to both sides, how high the water is, and how many glints take how long to run along it.
+// fall: the sheet of a waterfall, from y to y at one x or from x to x at one y, where it ends, and how high it is.
 // strings: where the lanterns of a festival hang, from one point to another, and how far they sag.
 // spots: by activity, or else 'any', one for each of wizard, knight, cleric and ranger. Whoever sits on a log looks across it, not along it. They take one of 'rest' if there
 // is none for what they do. logs: whoever turns their back sits further back on a log than on a stool. A third number is how many dots they sit above the ground.
 // Without one there is no seat, and whoever would sit stands.
 const upstairs=door=>({up:[[9.5,67,0],[9.5,18,26],[9.5,10,26],[door,10,26],[door,3,26]],gone:true})
-const RAIDED=[[118,98],[131,84],[106,112],[126,114]]
+// Where attackers stand. They come over the bridge.
+const RAIDED=[[170,150],[183,136],[158,164],[178,166]],BRIDGE=[184,135]
 const STAGES={
- // The painted camp has no floor plan in its picture. What stands there is listed here instead, as [x,y,x,y] from corner to corner.
- camp:{label:'Camp',place:'camp',wide:600,tall:462,top:134,look:[74,74],warm:[[74,74,190,11],[127,47,80,19]],outside:true,logs:true,fireflies:true,rockets:true,entry:[[136,82]],
-  strings:[[[22,58,32.3],[13.5,96.5,31.4],52],[[48,52.1,27.3],[100,10,21.8],62]],
-  spots:{any:[[53,92],[84,54],[91,114],[118,72]],rest:[[48.5,96,2],[80,48.5,2],[77,108.5,4],[107.5,78,4]],sleep:[[44,73],[92,56],[83,113],[96,92]]},
-  strolls:[[84,38,86,25],[97,48,97,42],[27,96,18,96],[82,120,72,125],[54,105,39,118],[118,68,127,57],[122,104,140,104],[96,92,74,74],[56,68,74,74]],
-  blocked:[[0,0,140,14],[0,0,14,140],[14,14,30,30],[12,28,48,72],[40,8,54,24],[60,18,76,34],[80,19,93,32],[96,22,108,34],[106,14,140,30],[93,38,101,46],[4,72,20,122],
-   [60,60,88,88],[40,83,48,101],[63,40,85,48],[100,63,108,85],[63,100,85,108],[29,109,48,126],[53,109,59,123],[66,119,81,131],[124,50,131,65],[12,104,26,140],[38,126,64,140],[124,120,140,140],[113,127,125,140],[96,118,107,127],[131,103,136,108]]},
+ // side: how far the ground reaches, where that is more than 160. Its depth picture also holds how high the ground is.
+ camp:{label:'Camp',place:'camp',wide:1180,tall:820,top:180,side:280,view:[600,484],look:[126,126],warm:[[126,126,190,11],[179,99,80,19],[88,41,80,25],[196,146,80,26]],outside:true,logs:true,fireflies:true,rockets:true,entry:[[262,136]],
+  strings:[[[196,146,25],[179,99,24],18],[[100,104.1,27.3],[152,62,21.8],62]],
+  stream:{way:t=>[216+9*Math.sin(280*t/29)+4*Math.sin(280*t/13),280*t],wide:10,high:-5,glints:40,takes:30000},fall:{y:280,from:206,to:232,low:-22,high:17},
+  spots:{any:[[105,144],[136,106],[143,166],[183,121]],rest:[[100.5,148,2],[132,100.5,2],[129,160.5,4],[159.5,130,4]],sleep:[[96,125],[144,108],[135,165],[148,144]],
+   'make music':[[108,214],[150,208],[131,205.5,2],[142,218]]},looks:{'make music':[[131,205],[131,205],[131,240],[131,205]]},
+  strolls:[[136,90,138,77],[149,100,149,94],[79,148,70,148],[134,172,124,177],[106,157,91,170],[170,120,179,109],[174,156,200,156],[148,144,126,126],[108,120,126,126],
+   [75,48,75,30],[120,50,120,20],[190,185,215,189],[54,148,35,148],[212,135,212,170],[160,200,200,215]]},
  inn:{label:'Tavern',place:'inn',wide:536,tall:454,top:152,look:[74,84],warm:[[12,86,230,9],[66,84,170,29],[88,39.5,80,15]],entry:[[122,82]],guest:[31,40],board:[37,19,24],
   spots:{any:[[58,71],[70,105],[45,111],[36,73]],rest:[[24,82,5],[31,91,5],[25,102,5],[37,84,5]],dine:[[52.5,90.5,5],[80,72,5],[42.5,50.5,5],[88.5,103,5]],meet:[[42.5,50.5],[37,72.5],[58,71],[57,50]],work:[[76,31],[92,31],[108,31],[62,48]],sleep:[37,69,101,37].map(upstairs)},
   looks:{rest:[8,86],work:[90,60],meet:[31,40],dine:[[56,102],[92,74],[46,62],[100,108]]}},
