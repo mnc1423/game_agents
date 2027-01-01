@@ -390,11 +390,31 @@ These are twelve cases, one model and one wording each, so they show what can ha
 .venv/bin/python -m lab.wordings MODEL_ID [HISTORY ...]
 ```
 
-Not measured yet. Decided before the first run:
+Decided before the first run:
 
 - **What counts:** for each history the one choice that moved most when the memory was left out, in 24 tries for each note. A difference of 10 or more is clear.
 - **Wording matters** if two notes about the same history with the same age differ clearly in at least two of the five histories. Every clear pair is asked again with other seeds, because among so many pairs one can differ by chance.
 - **Time matters** if the same note differs clearly between 2 weeks and 11 months.
+
+With Qwen3.5-9B, how often of 24 it made the watched choice. Two numbers are for 2 weeks and 11 months:
+
+| History, and the watched choice | No note, twice | Count | Count, with details | Last time | Last time, with details |
+|---|---|---|---|---|---|
+| Earlier outages: refund | 7, 12 | 6, 5 | 9, 8 | 5, 3 | 5, 8 |
+| Forged invoices: approve | 24, 24 | 0, 1 | 0, 1 | 1, 3 | 0, 0 |
+| Payments under another name: release | 3, 2 | 3, 3 | **24, 23** | 4, 4 | **13, 13** |
+| Recalled payments: release | 23, 24 | 3, 7 | **1**, 2 | **12**, 9 | 3, 2 |
+| Claims for the same floor: surveyor | 11, 15 | 15, 17 | 19, 19 | 16, 18 | 22, 22 |
+
+Asked again with other seeds, payments under another name gave 7, 6 for the count, 23, 24 with details, 3, 3 for the last time and 18, 16 with details. Recalled payments gave 0 for the count with details and 17 for the last time, both 2 weeks ago.
+
+- **The note matters**, by the rule above: in two of five histories, and both held when asked again.
+- **The details did most of it.** That three payments under another name had been cleared changed nothing. That the name had been verified then turned the decision around. So this is less about phrasing than about what a memory keeps: what happened, or also why it was fine.
+- **Count or last time** made no clear difference on its own. With details, the count of cleared payments looked stronger than the last one, but that did not hold when asked again.
+- **Time never mattered clearly.** Something from 11 months ago weighed as much as from 2 weeks ago. In the game an older refusal did weigh less.
+- **A strong warning works in any form.** Every note about forged invoices stopped nearly all approvals.
+- The outages changed nothing in any form, though the original memory in that case did. It spoke of two outages last month and a promise.
+
 
 ## Compare two runs
 

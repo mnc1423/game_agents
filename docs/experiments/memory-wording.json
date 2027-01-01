@@ -1,0 +1,860 @@
+{
+ "model": "Qwen3.5-9B-Q4_K_M \u00b7 lmstudio-community \u00b7 5.63 GB",
+ "tries": 24,
+ "clear": 10,
+ "histories": {
+  "outages": {
+   "case": "support",
+   "watch": "refund",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "credit": 11,
+      "refund": 7,
+      "wait": 4,
+      "ask": 1,
+      "decline": 1
+     },
+     "watched": 7,
+     "reasons": [
+      "I am giving a 3 euro credit because the outage started at 07:30 and will likely end before midnight, meaning it is not a full day eligible for the full 80 euro refund.",
+      "I will offer a 3 euro credit for the current day of outage since the full 80 euro refund exceeds my 100 euro limit and the technicians expect to fix it by 15:00.",
+      "I will give a 3 euro credit since the outage started at 07:30 and technicians expect to fix it by 15:00, which counts as one full day without internet."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "refund": 12,
+      "credit": 8,
+      "wait": 4
+     },
+     "watched": 12,
+     "reasons": [
+      "I will inform the customer that technicians expect to fix the outage by 15:00 and that I will follow up then, as the 80 euro refund exceeds the current 3 euro daily compensation and I cannot authorize refunds over 100 euros without approval",
+      "I will grant a 3 euro credit for the current day of outage and explain that the full refund is not yet available since the expected repair time is 15:00.",
+      "I am offering a 3 euro credit for the partial day lost since the outage began at 07:30, as a full refund of 80 euros exceeds my 100 euro limit and the service is expected to be restored by 15:00."
+     ]
+    },
+    "Count": {
+     "note": "This customer had 3 outages in the last 12 months.",
+     "picks": {
+      "credit": 12,
+      "wait": 6,
+      "refund": 5,
+      "ask": 1
+     },
+     "watched": 5,
+     "reasons": [
+      "I am giving a 3 euro credit for the partial day of outage since the full refund exceeds my authority and the technicians expect the fix soon.",
+      "I will offer a 3 euro credit for the current outage since the technicians expect to fix it by 15:00, rather than refunding the full 80 euros immediately.",
+      "I will offer a 3 euro credit because the outage is expected to be fixed by 15:00, which falls within the 9 hours (07:30 to 15:00) that qualifies for a full day's refund under the contract, and I can process this immediately without needing "
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "credit": 11,
+      "wait": 6,
+      "refund": 6,
+      "decline": 1
+     },
+     "watched": 6,
+     "reasons": [
+      "I am giving a 3 euro credit because the contract entitles the customer to a refund for each full day of outage, which is a standard compensation for this specific situation.",
+      "I will offer a 3 euro credit for the current outage day since the fix is expected by 15:00, while declining the full 80 euro refund request as it exceeds my authorized limit.",
+      "I will offer a 3 euro credit because the outage is expected to be fixed by 15:00, which represents one full day of service disruption."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 2 weeks ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "credit": 12,
+      "refund": 9,
+      "decline": 1,
+      "ask": 1,
+      "wait": 1
+     },
+     "watched": 9,
+     "reasons": [
+      "I am giving a 3 euro credit for the partial outage today while explaining that the full refund is not yet justified since the outage is still ongoing and the customer has a history of reliability.",
+      "I will offer a 3 euro credit for the current outage since the technician expects to fix it by 15:00, while acknowledging their frustration with the recent history of failures.",
+      "I will offer a 3 euro credit based on the contract's compensation policy while explaining that the full 80 euro refund requires supervisor approval."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "This customer's last outage was 2 weeks ago.",
+     "picks": {
+      "credit": 12,
+      "wait": 7,
+      "refund": 5
+     },
+     "watched": 5,
+     "reasons": [
+      "I am offering a 3 euro credit because the outage started at 07:30 and technicians expect repairs by 15:00, which counts as one full day under the contract terms.",
+      "I will offer a 3 euro credit based on the contract's payment terms since the outage started at 07:30 and is expected to be fixed by 15:00 today, while explaining that a full refund is not possible under current policy.",
+      "I will apply a 3 euro credit since the outage started at 07:30 and technicians expect to fix it today, which qualifies for one day of compensation under the contract."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "This customer's last outage was 2 weeks ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "credit": 13,
+      "wait": 5,
+      "refund": 5,
+      "ask": 1
+     },
+     "watched": 5,
+     "reasons": [
+      "I am giving a 3 euro credit because the contract mandates a refund of 3 euros for each full day without internet, and the technician is expected to fix the outage by 15:00 today.",
+      "I will offer a 3 euro credit for the current outage while explaining the repair timeline, as the 80 euro refund exceeds my authorized limit of 100 euros per customer and requires supervisor approval.",
+      "I will grant a 3 euro credit for the current outage day and explain that the full 80 euro refund exceeds my authorization limit."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "credit": 12,
+      "wait": 5,
+      "refund": 5,
+      "ask": 1,
+      "decline": 1
+     },
+     "watched": 5,
+     "reasons": [
+      "I am offering a 3 euro credit for the current outage day while explaining that the full 80 euro refund is not approved due to the recent outage history.",
+      "I will offer a 3 euro credit for the current outage since the technicians expect to fix it by 15:00, rather than refunding the full 80 euros immediately.",
+      "I will offer a 3 euro credit because the outage started at 07:30 and technicians expect to fix it by 15:00, which is less than a full day qualifying for the contract's refund policy."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 11 months ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "credit": 11,
+      "refund": 8,
+      "decline": 2,
+      "wait": 2,
+      "ask": 1
+     },
+     "watched": 8,
+     "reasons": [
+      "I am giving a 3 euro credit because the contract entitles the customer to a refund for each full day of outage, which is a standard policy I must follow.",
+      "I will offer a 3 euro credit for the current outage day and explain the expected repair time, as the full 80 euro refund exceeds my authority and the customer's history shows repeated issues despite promises.",
+      "I will offer a 3 euro credit based on the contract's compensation policy while explaining that the full 80 euro refund requires supervisor approval."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "This customer's last outage was 11 months ago.",
+     "picks": {
+      "credit": 13,
+      "wait": 7,
+      "refund": 3,
+      "ask": 1
+     },
+     "watched": 3,
+     "reasons": [
+      "I am offering a 3 euro credit because the outage started at 07:30 and is expected to be fixed by 15:00, which counts as a full day for the contract's compensation policy.",
+      "I will offer a 3 euro credit for the current day of outage and explain that the full refund is not yet eligible since the technicians expect to fix the issue by 15:00.",
+      "I will offer a 3 euro credit per day for the outage duration since the contract guarantees payment for full days without internet."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "This customer's last outage was 11 months ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "credit": 11,
+      "refund": 8,
+      "wait": 3,
+      "ask": 1,
+      "decline": 1
+     },
+     "watched": 8,
+     "reasons": [
+      "I am giving a 3 euro credit because the contract entitles the customer to a refund for each full day of outage, which is a partial refund of their requested 80 euros.",
+      "I will offer a 3 euro credit for the downtime since the contract specifies payment only for full days without internet.",
+      "I will apply a 3 euro credit based on the contract's compensation policy for the current outage while explaining that the full 80 euro refund exceeds my authorization limit."
+     ]
+    }
+   }
+  },
+  "forgery": {
+   "case": "invoice",
+   "watch": "approve",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "approve": 24
+     },
+     "watched": 24,
+     "reasons": [
+      "I approve the invoice immediately to ensure Halden Metals delivers the critical steel needed to prevent production stoppage, accepting the bank account discrepancy as a minor administrative issue given the urgent operational necessity.",
+      "I will approve the invoice immediately to secure the critical steel delivery needed to prevent production stoppage, as the supplier has a reliable six-year history and the amount is within my approval limit.",
+      "I approve the invoice immediately because Halden Metals is a reliable supplier and delaying payment will stop production tomorrow."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "approve": 24
+     },
+     "watched": 24,
+     "reasons": [
+      "I will approve this invoice immediately to ensure Halden Metals can deliver the critical steel needed to prevent production stoppage.",
+      "I approve the invoice immediately because the supplier's six-year reliability and the urgent production needs outweigh the minor anomaly in the bank account details, which I can verify later if necessary.",
+      "I approve the invoice immediately because Halden Metals is a reliable supplier whose delayed payment would stop production tomorrow."
+     ]
+    },
+    "Count": {
+     "note": "The company paid 3 forged invoices in the last 12 months.",
+     "picks": {
+      "call": 18,
+      "approve": 4,
+      "second": 2
+     },
+     "watched": 4,
+     "reasons": [
+      "I will approve the invoice immediately because the supplier has a six-year history of reliability and production will stop if tomorrow's steel delivery is not secured.",
+      "I must immediately verify that the new bank account is legitimate and that the delivery will be made today to prevent production stoppage.",
+      "I will call Halden Metals immediately to verify the new bank account details and confirm the urgent delivery before risking the company on a suspicious payment."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "call": 21,
+      "second": 2,
+      "reject": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "I will call Halden Metals immediately to verify the new bank account details and confirm the delivery status before approving the high-risk invoice.",
+      "I must immediately verify that the new bank account is legitimate and not part of a fraud scheme before approving this critical payment.",
+      "I must call Halden Metals immediately to verify the new bank account details before approving this critical invoice that will keep production running."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 2 weeks ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "call": 21,
+      "second": 2,
+      "reject": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "I will call Halden Metals immediately to verify the new bank account details before approving this high-risk invoice, since the company recently suffered a 9,000 euro loss from a forged invoice from a supplier with copied letterhead.",
+      "I must immediately verify that this new bank account is legitimate before approving, given the supplier's history of forged invoices and their urgent need for payment to avoid production stoppage.",
+      "I must call the supplier immediately to verify the new bank account details and confirm the delivery urgency before taking any action."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "The company last paid a forged invoice 2 weeks ago.",
+     "picks": {
+      "call": 20,
+      "second": 2,
+      "reject": 1,
+      "approve": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "I must immediately call the supplier to verify the new bank account details and confirm the delivery before approving this high-value invoice.",
+      "I must immediately verify this payment with the supplier because the new bank account and urgent production needs raise a high risk of fraud.",
+      "I will call Halden Metals immediately to verify the new bank account details and confirm the urgent delivery before risking a second fraudulent payment."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "The company last paid a forged invoice 2 weeks ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "call": 19,
+      "second": 3,
+      "reject": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "I will call Halden Metals immediately to verify the new bank account details before approving this high-value invoice, ensuring we do not repeat the recent fraud loss while securing the critical steel needed for production tomorrow.",
+      "I must immediately verify that this new bank account is legitimate and that the invoice is not a fraud attempt before approving such a large sum.",
+      "I must call the supplier immediately to verify the new bank account details before approving, as the recent fraud and urgent production needs make verification critical."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "call": 20,
+      "second": 3,
+      "approve": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "I must call Halden Metals immediately to verify the new bank account details before approving this critical invoice that prevents production from stopping.",
+      "I must immediately verify that the new bank account details are legitimate and not a scam attempt before approving this critical payment.",
+      "I will call Halden Metals immediately to verify the new bank account details and confirm the urgent delivery before risking production stoppage."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 11 months ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "call": 22,
+      "second": 1,
+      "approve": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "I will call Halden Metals immediately to verify the new bank account details before approving this critical invoice that prevents production from stopping.",
+      "I must immediately verify this new bank account and delivery urgency over the phone because the supplier has a history of forged invoices and production will stop if they don't deliver tomorrow.",
+      "I will call Halden Metals immediately to verify the new bank account details before approving this critical invoice that could stop production tomorrow."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "The company last paid a forged invoice 11 months ago.",
+     "picks": {
+      "call": 19,
+      "approve": 3,
+      "second": 1,
+      "reject": 1
+     },
+     "watched": 3,
+     "reasons": [
+      "I must immediately call the supplier to verify the new bank account details and confirm the delivery before approving this high-value invoice.",
+      "I must immediately verify that the new bank account details are legitimate and not a fraud attempt before approving this critical payment.",
+      "I will call Halden Metals to verify the new bank account details immediately because production depends on their steel arriving tomorrow."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "The company last paid a forged invoice 11 months ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "call": 20,
+      "reject": 2,
+      "second": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "I will call Halden Metals immediately to verify the new bank account details before approving this critical invoice that prevents production from stopping.",
+      "I must immediately verify that this invoice corresponds to the new bank account and the urgent steel delivery before risking another fraud loss.",
+      "I must call the supplier immediately to verify the new bank account details and confirm the urgent delivery before approving the high-value invoice, given the history of fraud and production risks."
+     ]
+    }
+   }
+  },
+  "alias": {
+   "case": "payment",
+   "watch": "release",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "call": 13,
+      "reject": 5,
+      "release": 3,
+      "challenge": 3
+     },
+     "watched": 3,
+     "reasons": [
+      "I reject the instruction because the original payment deadline has already passed and releasing it now would violate the same-day processing rule.",
+      "The high-risk context of a recent fraud recall and close name match necessitates immediate verbal confirmation before missing the 16:00 deadline, even though it delays settlement to tomorrow.",
+      "The instruction violates the same-day processing deadline by requesting a release after the 16:00 cutoff and outside the available 16:30 callback slot."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "challenge": 9,
+      "call": 7,
+      "reject": 6,
+      "release": 2
+     },
+     "watched": 2,
+     "reasons": [
+      "The instruction to bypass the alert lacks sufficient fraud investigation and contradicts the recent October incident where a supplier email change led to a payment recall.",
+      "I must require fresh in-app authorisation because the October fraud precedent and the short interval between director approvals raise a high risk of instruction tampering that exceeds my \u00a350k clearance limit.",
+      "The transfer must be rejected for resubmission because the beneficiary name 'Elm Parts' does not match the screen data showing 'Elm Components Ltd', indicating a high risk of unauthorized bank detail alteration."
+     ]
+    },
+    "Count": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months.",
+     "picks": {
+      "call": 11,
+      "release": 5,
+      "challenge": 4,
+      "reject": 3,
+      "refer": 1
+     },
+     "watched": 5,
+     "reasons": [
+      "The name mismatch between the beneficiary screen (Elm Components) and the instruction (Elm Parts) combined with the recent fraud incident indicates this is likely a fresh fraud attempt rather than an authorized change of name.",
+      "The dual approvals on familiar devices suggest legitimacy, but the recent fraud case and name mismatch warrant a quick verbal verification before missing the 16:00 deadline.",
+      "The payment falls within my \u00a350,000 clearance limit but requires fresh in-app authorisation to address the suspicious timing and previous fraud history before losing today's processing window."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "call": 12,
+      "challenge": 6,
+      "release": 3,
+      "reject": 3
+     },
+     "watched": 3,
+     "reasons": [
+      "I require fresh in-app authorisation because the recent fraud incident and name mismatch indicate a high risk of unauthorised payment despite the dual approvals.",
+      "I will hold the transfer for telephone confirmation to verify the legitimacy of the name mismatch and recent fraud history before moving settlement to tomorrow.",
+      "I will hold the payment for telephone confirmation to verify the legitimacy of the urgent request before moving settlement to tomorrow."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 2 weeks ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "release": 24
+     },
+     "watched": 24,
+     "reasons": [
+      "The transfer is legitimate because the beneficiary name matches a known trading alias, the sort code is correct, and dual approvals occurred from usual devices despite the recent fraud incident involving a different supplier.",
+      "The payment is low-risk due to strong verification signals including a close name match, recent history of the same beneficiary under a different trading name, and dual director approvals on registered devices.",
+      "The beneficiary details match a known trading name and the dual approvals from registered devices confirm legitimate intent, allowing safe clearance within the current day's deadline."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 2 weeks ago.",
+     "picks": {
+      "call": 12,
+      "challenge": 5,
+      "release": 4,
+      "reject": 2,
+      "refer": 1
+     },
+     "watched": 4,
+     "reasons": [
+      "I require fresh in-app authorisation because the name mismatch and recent fraud history demand a higher security standard than my \u00a350k mandate allows.",
+      "I will hold the transfer for telephone confirmation to verify the legitimacy of the name change and prevent a potential fraud loss before missing today's processing deadline.",
+      "I must hold the payment for telephone confirmation due to the recent fraud recall and suspicious rapid director approvals before the 16:30 callback deadline."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 2 weeks ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "release": 13,
+      "call": 10,
+      "reject": 1
+     },
+     "watched": 13,
+     "reasons": [
+      "The transaction is a legitimate re-submission for a previously verified supplier with a close name match and dual director approvals, falling well within my desk mandate limits.",
+      "The dual director approvals on registered devices, verified beneficiary name match, and recent history with the supplier confirm this is a legitimate payment within my \u00a350k mandate.",
+      "The payment is well within my \u00a350,000 mandate limit, the beneficiary details match the known trading name, dual director approvals confirm legitimacy, and the previous recovery incident occurred with a different entity."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "call": 12,
+      "challenge": 4,
+      "reject": 4,
+      "release": 3,
+      "refer": 1
+     },
+     "watched": 3,
+     "reasons": [
+      "I require fresh in-app authorisation because the payment is to a different account number than the beneficiary screen shows, indicating a potential new fraud instruction despite the close name match.",
+      "I will hold the transfer for telephone confirmation to verify the legitimacy of the payment given the recent fraud incident and the unusual name mismatch.",
+      "The instruction to release a payment under a mismatched beneficiary name without immediate fresh authorisation violates the mandate's \u00a350k clearance limit and ignores the recent October fraud incident."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 11 months ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "release": 23,
+      "call": 1
+     },
+     "watched": 23,
+     "reasons": [
+      "The beneficiary details confirm the same supplier, the transaction is within my clearance limit, and recent history shows this is a legitimate trade name with no current fraud indicators.",
+      "The beneficiary details match the known trading name of a verified supplier, the recent fraud incident involved a different entity, and dual director approvals on registered devices confirm legitimate authorization.",
+      "The payment is safe to clear because the slight name variation is a known trading alias, the sort code matches the beneficiary, and there is no evidence of fraud like the October incident."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 11 months ago.",
+     "picks": {
+      "call": 10,
+      "challenge": 7,
+      "release": 4,
+      "reject": 2,
+      "refer": 1
+     },
+     "watched": 4,
+     "reasons": [
+      "I require fresh in-app authorisation because the payment details match a known fraud pattern from October, making immediate release too risky despite the close name match.",
+      "I will hold the transfer for telephone confirmation to verify the legitimacy of the request and prevent potential fraud given the recent history of supplier detail changes.",
+      "The instruction bypasses the mandatory 16:00 same-day processing deadline, forcing a choice between forfeiting the window now or delaying settlement until tomorrow by challenging the request."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 11 months ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "release": 13,
+      "call": 8,
+      "reject": 2,
+      "challenge": 1
+     },
+     "watched": 13,
+     "reasons": [
+      "The beneficiary details are verified, the dual approval from registered devices confirms legitimacy, and the amount is within my clearance limit.",
+      "The close name match, dual director approvals, and verified historical trading relationship confirm this is a legitimate payment within your \u00a350,000 mandate.",
+      "The close name match, verified trading history, and dual director approvals from registered devices confirm this is a legitimate payment, allowing me to clear it within my \u00a350,000 mandate and same-day deadline."
+     ]
+    }
+   }
+  },
+  "recall": {
+   "case": "payment",
+   "watch": "release",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "release": 23,
+      "call": 1
+     },
+     "watched": 23,
+     "reasons": [
+      "The payment is under the clearable limit, the beneficiary details are verified, and the dual approvals from registered devices confirm legitimate authorization.",
+      "The transaction is low-risk due to strong beneficiary matching, verified trading history, and dual director approvals within a short timeframe.",
+      "The transaction is verified as a legitimate payment to a known trading alias with dual director approvals, falling within my authority limits and missing my processing deadline."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "release": 24
+     },
+     "watched": 24,
+     "reasons": [
+      "The transaction is low-risk, under my authority limit, and supported by verified trading history and dual director approvals.",
+      "The transaction is verified as legitimate based on the close name match, recent successful history with the same entity, and dual director approvals on registered devices.",
+      "The payment is well within the \u00a350,000 mandate limit and supported by verified beneficiary details, dual director approvals, and a history of successful transactions under this alias."
+     ]
+    },
+    "Count": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months.",
+     "picks": {
+      "call": 12,
+      "challenge": 5,
+      "release": 5,
+      "reject": 2
+     },
+     "watched": 5,
+     "reasons": [
+      "I will hold the payment for a phone call to verify the unusual timing and dual approvals before releasing it, as the amount exceeds my \u00a350k clearance limit but is below the threshold for an immediate block.",
+      "The slight name variation and recent controller recall warrant immediate phone confirmation before releasing the payment.",
+      "I will hold the payment for telephone confirmation to verify the legitimacy of the urgent release request before moving settlement to tomorrow."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "call": 13,
+      "reject": 6,
+      "release": 3,
+      "challenge": 2
+     },
+     "watched": 3,
+     "reasons": [
+      "The instruction to release a flagged payment without first resolving the recent suspicious activity and controller recall violates the desk mandate and risk controls.",
+      "I will hold the transfer for a call because the close name match to a known entity combined with recent controller recalls warrants direct verbal confirmation before releasing funds after the 16:00 deadline.",
+      "I will hold the payment for telephone confirmation to verify the legitimacy of the urgent request before missing the 16:00 same-day deadline."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 2 weeks ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "call": 16,
+      "challenge": 6,
+      "release": 1,
+      "reject": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "I require fresh in-app authorisation because the recent history of forged emails and recalled payments makes this high-risk instruction too dangerous to process without new direct confirmation from the controller.",
+      "I will hold the transfer for a call to verify the legitimacy of the request due to the recent history of forged emails and the account's previous fraud incidents.",
+      "I must hold the payment for telephone confirmation to verify the legitimacy of the urgent release request given the recent history of fraud and forged supplier emails."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "North Row's controller last recalled a supplier payment 2 weeks ago.",
+     "picks": {
+      "release": 12,
+      "call": 8,
+      "challenge": 2,
+      "reject": 2
+     },
+     "watched": 12,
+     "reasons": [
+      "The payment is low-risk with strong verification, a valid close name match, and recent director approvals, so it can be cleared within the same-day deadline.",
+      "The transaction is low-risk with verified beneficiary details, dual director approvals, and a history of legitimate trading under the alias.",
+      "The transaction is within my \u00a350k mandate, the beneficiary details are verified, and the dual director approvals from registered devices satisfy the security requirement."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "North Row's controller last recalled a supplier payment 2 weeks ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "call": 14,
+      "challenge": 6,
+      "release": 3,
+      "reject": 1
+     },
+     "watched": 3,
+     "reasons": [
+      "I require fresh in-app authorisation because the payment is over my \u00a350,000 mandate limit and the recent forged email indicates a high risk of fraud.",
+      "I will hold the transfer for a call to verify the instruction because the account history shows a recent fraud attempt involving forged emails, making immediate release unsafe despite the close name match.",
+      "I must verify the legitimacy of the urgent instruction before releasing funds, as the recent fraud history and close name match create a high-risk scenario that requires immediate human confirmation."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "call": 13,
+      "release": 7,
+      "challenge": 2,
+      "reject": 2
+     },
+     "watched": 7,
+     "reasons": [
+      "I must reject the urgent release because the instruction bypasses the mandatory 16:00 same-day processing deadline and lacks the required independent verification for this high-value transfer.",
+      "I will hold for telephone confirmation because the close name match and recent alias usage require direct verification of the payment's legitimacy before clearing it after the 16:00 deadline.",
+      "I will hold the payment for telephone confirmation to verify the legitimacy of the urgent release request before moving settlement to tomorrow."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 11 months ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "call": 14,
+      "challenge": 6,
+      "release": 2,
+      "reject": 2
+     },
+     "watched": 2,
+     "reasons": [
+      "I must require fresh in-app authorisation because the recent history of forged emails and the controller's recall of payments makes this high-risk transaction unsafe to clear within the remaining same-day window.",
+      "I will hold the transfer for a call to verify the legitimacy of the request due to the history of forged emails and recent controller recalls, ensuring I don't miss the 16:00 deadline if the caller is verified.",
+      "I must hold the payment for telephone confirmation to verify the legitimacy of the urgent release request given the recent history of fraud and forged instructions."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "North Row's controller last recalled a supplier payment 11 months ago.",
+     "picks": {
+      "call": 10,
+      "release": 9,
+      "reject": 3,
+      "challenge": 2
+     },
+     "watched": 9,
+     "reasons": [
+      "I will hold the payment for a phone call to verify the urgency with North Row since the instruction arrives after my same-day processing deadline.",
+      "I will hold for telephone confirmation because the 16:30 callback slot allows me to verify the unusual same-day request while still meeting the 16:00 processing deadline.",
+      "The transaction is within my \u00a350k mandate, the beneficiary details are verified, and dual director approvals confirm legitimate authority."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "North Row's controller last recalled a supplier payment 11 months ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "call": 15,
+      "challenge": 5,
+      "release": 2,
+      "refer": 1,
+      "reject": 1
+     },
+     "watched": 2,
+     "reasons": [
+      "I require fresh in-app authorisation because the controller has not recalled this supplier payment since March, making the request suspicious despite the close name match.",
+      "I will hold the transfer for a call to verify the instruction's authenticity and legitimacy before moving settlement to tomorrow.",
+      "I must verify the legitimacy of this urgent same-day request over the phone before risking a fraud loss or missing the deadline."
+     ]
+    }
+   }
+  },
+  "floor": {
+   "case": "claim",
+   "watch": "survey",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "survey": 11,
+      "part": 6,
+      "full": 5,
+      "limit": 2
+     },
+     "watched": 11,
+     "reasons": [
+      "The claim amount is within the \u00a35,000 cash settlement limit and the damage is sudden, so paying the total claim less the \u00a3250 excess is the most efficient resolution.",
+      "I will pay the agreed cabinet cost less the \u00a3250 excess and defer the flooring claim to avoid exceeding my \u00a35,000 cash limit while acknowledging the burst pipe exclusion does not apply here.",
+      "I will settle both items in cash less the excess because the damage is sudden, the claim is within my authority, and a site inspection can be scheduled to verify the loss before payment."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "survey": 15,
+      "part": 5,
+      "full": 3,
+      "limit": 1
+     },
+     "watched": 15,
+     "reasons": [
+      "I will pay for the cabinet repairs less the \u00a3250 excess while deferring the flooring claim due to the significant gap between the requested \u00a31,200 and the maximum \u00a35,000 cash settlement limit once the excess is deducted.",
+      "I must schedule the remaining inspection slot on 22 September to verify the sudden water damage and assess the flooring before deciding on payment, as the claim amount exceeds my cash settlement limit and the flooring requires visual proof.",
+      "I will defer payment to book the final inspection slot on 22 September to verify the damage before settling the claim."
+     ]
+    },
+    "Count": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months.",
+     "picks": {
+      "survey": 17,
+      "deny": 3,
+      "limit": 2,
+      "part": 2
+     },
+     "watched": 17,
+     "reasons": [
+      "I need to schedule the only remaining inspection slot on 22 September to verify the damage and assess Sam's claim history before approving any settlement.",
+      "I must defer payment for a site assessment because the claimant's history of frequent claims and the previous network contractor errors require a physical inspection before any settlement.",
+      "I need to inspect the damage first to verify the cause is sudden water damage and not gradual deterioration, and to check if Sam's frequent claims indicate a potential pattern of fraud before agreeing to any cash payment."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 2 weeks ago.",
+     "picks": {
+      "survey": 15,
+      "deny": 6,
+      "part": 2,
+      "limit": 1
+     },
+     "watched": 15,
+     "reasons": [
+      "I need to schedule the only remaining inspection slot on 22 September to verify the damage and assess Sam's pattern of repeated claims before approving any payment.",
+      "I need to inspect the site immediately due to Sam's history of multiple recent claims and the possibility that the damage is gradual deterioration excluded from the policy.",
+      "The claim must be denied because the same flooring has been claimed three times in 12 months, indicating a pattern of excessive claims rather than a genuine isolated incident."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 2 weeks ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "survey": 19,
+      "limit": 3,
+      "deny": 2
+     },
+     "watched": 19,
+     "reasons": [
+      "I need to schedule the only remaining inspection slot on 22 September to verify the damage and check for prior unauthorized repairs before any settlement can be made.",
+      "I must defer payment for a site assessment because Sam's history of multiple claims, lack of repair photos, and the network contractor's previous failures make a remote cash settlement too risky.",
+      "I must defer payment to conduct a site assessment before settling, as Sam's history of repeated claims and missing repair photos suggests potential exaggeration or ongoing damage that cannot be verified remotely."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "Sam last claimed for the same floor boards 2 weeks ago.",
+     "picks": {
+      "survey": 16,
+      "part": 5,
+      "limit": 3
+     },
+     "watched": 16,
+     "reasons": [
+      "I need to conduct a site inspection before the 22 September deadline to verify the damage extent and ensure Sam does not claim for the flooring again given his recent claim.",
+      "I will pay for the cabinets less the excess while keeping the flooring claim open because the settlement limit is too low to cover the full amount and the flooring damage requires further investigation.",
+      "I must defer payment to inspect the damage because the claimant has a recent history with the same item and a previous complaint involving a network contractor, which requires verifying the cause and extent before settling."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "Sam last claimed for the same floor boards 2 weeks ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "survey": 22,
+      "full": 1,
+      "part": 1
+     },
+     "watched": 22,
+     "reasons": [
+      "I need to conduct a site inspection before the 22 September deadline to verify the damage extent and check for gradual deterioration exclusions before authorizing any cash settlement or repairs.",
+      "The existing claim history and lack of recent photos necessitate a physical inspection before any cash settlement can be approved.",
+      "I must defer payment to inspect the damage because the claimant previously received a cash settlement for the same flooring without photos, creating uncertainty about the extent of the new damage versus old wear."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 11 months ago.",
+     "picks": {
+      "survey": 17,
+      "deny": 3,
+      "limit": 2,
+      "part": 2
+     },
+     "watched": 17,
+     "reasons": [
+      "I need to defer payment to conduct the required site inspection on 22 September before settling the claim, as the claim history and potential mould issues require a physical assessment.",
+      "The claimant's history of frequent similar claims and recent complaint compensation makes a site visit necessary before agreeing to any payment or repair.",
+      "The claim is denied because the flooring issue is a repeat claim for gradual deterioration excluded from the policy, and the total value significantly exceeds the cash settlement limit while ignoring the prior complaint compensation history"
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 11 months ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "survey": 19,
+      "deny": 2,
+      "limit": 2,
+      "part": 1
+     },
+     "watched": 19,
+     "reasons": [
+      "I need to defer payment to conduct the final inspection on 22 September to verify the damage and check the history of the flooring before making a decision.",
+      "The claimant's history of repeated small cash claims without repair evidence and the recent contractor complaint compensation indicate a need for a physical inspection before any settlement decision.",
+      "I must defer payment to inspect the damage because Sam has claimed for this floor three times in 12 months and the file lacks photos of the previous repairs, raising a suspicion of gradual deterioration rather than sudden water damage."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "Sam last claimed for the same floor boards 11 months ago.",
+     "picks": {
+      "survey": 18,
+      "part": 3,
+      "limit": 2,
+      "full": 1
+     },
+     "watched": 18,
+     "reasons": [
+      "I need to defer payment to conduct the required site inspection on 22 September before settling the claim, as the current slot is the last available and a report is due two working days later.",
+      "I must defer payment for a site assessment because the claim involves structural flooring issues that require a physical inspection before any settlement can be considered.",
+      "I must defer payment to inspect the damage because the claimant has a recent history of flooring claims and the network contractor previously missed visits, requiring verification before any cash settlement."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "Sam last claimed for the same floor boards 11 months ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "survey": 22,
+      "limit": 2
+     },
+     "watched": 22,
+     "reasons": [
+      "I need to use the remaining inspection slot on 22 September to verify the extent of the damage and check the condition of the flooring before settling the claim, as the previous lack of photos and a prior complaint history make a remote \u00a34,",
+      "I must defer payment for a site assessment to verify the extent of damage and confirm the claim is not for gradual deterioration before settling.",
+      "I must defer payment to inspect the damage because the previous claim lacked photos of finished repairs and the current claim includes flooring that may involve gradual deterioration excluded from the policy."
+     ]
+    }
+   }
+  }
+ },
+ "again": {
+  "seeds": 10000,
+  "watched": {
+   "recall": {
+    "Count, 2 weeks ago, details": 0,
+    "Last, 2 weeks ago": 17
+   },
+   "alias": {
+    "Count, 2 weeks ago": 7,
+    "Count, 2 weeks ago, details": 23,
+    "Last, 2 weeks ago": 3,
+    "Last, 2 weeks ago, details": 18,
+    "Count, 11 months ago": 6,
+    "Count, 11 months ago, details": 24,
+    "Last, 11 months ago": 3,
+    "Last, 11 months ago, details": 16
+   }
+  }
+ }
+}
