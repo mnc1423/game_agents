@@ -51,7 +51,6 @@ Checks for every step, repeated each time:
 
 - [ ] **Run the six new work cases** — Needs the GPU. Built in `lab/choice_cases.py`, with the rule in the guide under "Decisions at work". All five models get them.
 - [ ] **Graph of the work cases** — Once all models are tested: how many state, situation and memory facts changed a decision, the favorite choice in each of the twelve cases, and how often each model blocks.
-- [ ] **Compare models on the At work page** — It only shows Qwen. Pick a model, or see two side by side, for the work cases and for blocking.
 
 Results of other models go to a folder of their own in `docs/experiments`. Only the four work tests are repeated: `lab.blocking`, `lab.suppliers`, `lab.cases` and `lab.wordings`.
 

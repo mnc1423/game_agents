@@ -201,8 +201,8 @@ Each line is a separate decision by the character speaking. They get their own n
 | [Knowledge](http://127.0.0.1:8765/knowledge) | See what each character knows and how news spread |
 | [Why this choice?](http://127.0.0.1:8765/why) | See each decision as a tree of facts and options, and test which facts mattered |
 | [Compare](http://127.0.0.1:8765/compare) | Play two copies of your save with one difference and see what it changes |
-| [At work](http://127.0.0.1:8765/cases) | See what state, situation and memory did to a model's decisions in twelve workplace cases |
-| [Decision trees](http://127.0.0.1:8765/decisions) | Follow the same twelve decisions question by question: what the model chose when it did not know something |
+| [At work](http://127.0.0.1:8765/cases) | See what state, situation and memory did to a model's decisions in workplace cases, and compare models |
+| [Decision trees](http://127.0.0.1:8765/decisions) | Follow the same decisions question by question: what the model chose when it did not know something |
 | [Scenario Lab](http://127.0.0.1:8765/scenarios) | Compare decisions side by side when one thing changes |
 
 ## Code map

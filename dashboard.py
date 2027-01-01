@@ -20,7 +20,7 @@ from models.agent import Mind, decide as decide_action
 from simulation.helping import helpable
 from simulation.perception import asleep
 from simulation.talking import chat, partners
-from lab import cases
+from lab import cases, saving
 from lab.scenarios import SAVES, arguments, suite, evaluate, hear, choose
 from characters.speech import context, speak
 
@@ -239,14 +239,14 @@ class Handler(BaseHTTPRequestHandler):
             if not image:
                 return self.send_error(404)
             return self.reply(image.read_bytes(), mime="image/png")
-        if self.path in ("/scene.js", "/effects.js", "/spells.js", "/places.js", "/stage.js", "/moments.js", "/sound.js", "/words.js", "/nav.js", "/tree.js"):
+        if self.path in ("/scene.js", "/effects.js", "/spells.js", "/places.js", "/stage.js", "/moments.js", "/sound.js", "/words.js", "/nav.js", "/tree.js", "/models.js"):
             return self.reply(PAGE.with_name(self.path[1:]).read_bytes(), mime="text/javascript")
         if re.fullmatch(r"/pixelfx/[a-z]+(/[a-z]+)?/[a-z_][a-z0-9-]*\.js", self.path) and (file := PAGE.with_name("pixelfx") / self.path[9:]).is_file():
             return self.reply(file.read_bytes(), mime="text/javascript")
         if self.path == "/style.css":
             return self.reply(PAGE.with_name("style.css").read_bytes(), mime="text/css")
-        if self.path in PAGES:
-            return self.reply(PAGE.with_name(self.path[1:]+".html").read_bytes())
+        if (page := self.path.partition("?")[0]) in PAGES:
+            return self.reply(PAGE.with_name(page[1:]+".html").read_bytes())
         if self.path == "/sim":
             with closing(sqlite3.connect(world.DB)) as db:
                 return self.reply(overview(db))
@@ -263,7 +263,7 @@ class Handler(BaseHTTPRequestHandler):
                     found["decisions"] = [d | {"thinking": False, "first": d["id"]-10**9} for d in why.recent(db, None, 12)[::-1]]
             return self.reply(found)
         if self.path == "/cases/results":
-            return self.reply(json.loads(cases.RESULTS.read_text()) if cases.RESULTS.is_file() else {"cases": {}})
+            return self.reply({"models": saving.everything(cases.RESULTS)})
         if self.path == "/minds":
             with closing(sqlite3.connect(world.DB)) as db:
                 db.execute("BEGIN")

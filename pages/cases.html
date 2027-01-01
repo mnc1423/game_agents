@@ -19,40 +19,53 @@ section{margin-bottom:16px}
 .sides strong{color:var(--tone,var(--text))}
 .stack{display:flex;height:40px;border-radius:8px;overflow:hidden;gap:2px;background:var(--back)}
 .stack div{display:flex;align-items:center;justify-content:center;color:#0e131b;font-weight:600;font-size:15px;overflow:hidden;white-space:nowrap}
+.models{display:grid;grid-template-columns:230px 1fr;gap:8px 16px;align-items:center;margin-top:12px}.models strong small{display:block;font-weight:400}
+.models [aria-current]{color:var(--gold)}
+table{border-collapse:collapse;width:100%;min-width:780px;margin-top:12px}th,td{padding:7px 10px;border-top:1px solid var(--line);text-align:left}thead th{border:0;color:var(--soft);font-weight:400}
+td{background:linear-gradient(90deg,#7a5a30 var(--part),transparent var(--part)) padding-box;border-right:12px solid var(--card)}
+.scroll{overflow-x:auto}
 .why{grid-column:2;margin:-4px 0 8px;font-size:16px}
 #key{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}
 #key span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:4px;background:var(--c);margin-right:7px;vertical-align:-1px}
-@media(max-width:900px){.sides{grid-template-columns:1fr}.why{grid-column:1}}
+@media(max-width:900px){.sides,.models{grid-template-columns:1fr}.why{grid-column:1}}
 </style>
 <body>
 <script src="/nav.js"></script>
 <main>
 <section>
 <h2>The same three layers at work</h2>
-<p>Made-up cases from everyday jobs, decided by the same model as the game. Each was asked many times with every fact, and again with something left out. Nobody told the model which facts matter.</p>
+<p>Made-up cases from everyday jobs, decided by local models. Each was asked many times with every fact, and again with something left out. Nobody told the model which facts matter.</p>
+<p id="model"></p>
 <div class="row" id="tabs"></div>
 <p id="notice" role="status"></p>
 </section>
 <div id="case"></div>
+<section id="blocking" hidden>
+<h2>How each model blocks</h2>
+<p>Six made-up cases, such as a supplier or a contractor’s access. How often of 48 each model had it blocked afterwards.</p>
+<div class="row" id="ways"></div>
+<div class="scroll"><table><thead></thead><tbody></tbody></table></div>
+</section>
 </main>
 <script src="/words.js"></script>
 <script src="/tree.js"></script>
+<script src="/models.js"></script>
 <script>
 const byId = id => document.getElementById(id)
 const signs = {support:'🎧',incident:'🚨',invoice:'🧾',delivery:'🚚',sales:'🤝',warehouse:'📦',access:'🔑',factory:'🔍',expense:'💳',payment:'🏦',claim:'🏠',change:'🛠️',transfer:'👥',recall:'⚡',warning:'🍼',slot:'🚀',handover:'🖨️',writeoff:'☕'}
 // Each option keeps its color within a case.
 const colors = ['#ffc586','#9ccbff','#8ff0cf','#dfbdff','#ffab9a','#e8e48a']
-let results = null
+let results = null, everyone = []
 function show(name) {
   for (const b of byId('tabs').children) b.setAttribute('aria-pressed',b.dataset.name === name)
-  history.replaceState(null,'','#'+name)
+  history.replaceState(null,'',workLink('/cases',name))
   const c = results.cases[name], tries = results.tries, keys = Object.keys(c.options), root = byId('case')
   const top = Object.entries(c.picks).sort((a,b) => b[1]-a[1])[0][0]
   root.replaceChildren()
   const head = add(root,'section')
   add(head,'h2',c.request)
   add(head,'p','The model is '+c.role+'. With every fact it mostly chose to '+c.options[top]+': “'+c.reason+'”')
-  add(head,'a','Follow it as a decision tree').href = '/decisions#'+name
+  add(head,'a','Follow it as a decision tree').href = workLink('/decisions',name)
   const part = add(root,'section')
   add(part,'h2','What moved the decision')
   add(part,'small','Thick green lines: leaving out that fact clearly changed the choice, by '+results.clear+' or more of '+tries+' tries. Asked again with nothing left out, the largest change was '+Math.abs(c.control.moved[1])+'.')
@@ -86,26 +99,63 @@ function show(name) {
   const color = Object.fromEntries(Object.keys(c.options).map((key,i) => [key,colors[i%colors.length]])), sides = add(blind,'div','','sides')
   const kinds = [['Everything known',null,c,''],...Object.keys(GROUPS).map(g => ['Without '+g.toLowerCase(),'no '+g,c.without['no '+g],GROUPS[g][0]]),['Only the request','nothing',c.without.nothing,'']]
   const seen = new Set()
+  const stack = (parent, c, tries) => {
+    const bar = add(parent,'div','','stack')
+    for (const key of keys) {
+      if (!c.picks[key]) continue
+      seen.add(key)
+      const piece = add(bar,'div',String(c.picks[key]))
+      piece.style.cssText = 'flex:'+c.picks[key]+';background:'+color[key]
+      piece.title = c.options[key]+': '+c.picks[key]+' of '+tries
+    }
+  }
   for (const [title,,side,look] of kinds) {
     const label = add(sides,'div','',look)
     add(label,'strong',title)
-    const bar = add(sides,'div','','stack')
-    for (const [key,n] of Object.entries(side.picks)) {
-      seen.add(key)
-      const piece = add(bar,'div',String(n))
-      piece.style.cssText = 'flex:'+n+';background:'+color[key]
-      piece.title = c.options[key]+': '+n+' of '+tries
-    }
+    stack(sides,{options:c.options,picks:side.picks},tries)
     add(sides,'p','“'+side.reason+'”','why')
+  }
+  const others = everyone.filter(m => m.cases[name])
+  if (others.length > 1) {
+    add(blind,'h2','What every model chose').style.marginTop = '26px'
+    add(blind,'small','With every fact. Below each name: the facts that clearly changed its decision when they were left out.')
+    const list = add(blind,'div','','models')
+    for (const m of others) {
+      const told = m.cases[name].facts.filter(f => Math.abs(f.moved[1]) >= m.clear).map(f => f.label), who = add(list,'strong',m.model)
+      if (m === results) who.setAttribute('aria-current','true')
+      add(who,'small',told.join(', ') || 'No single fact')
+      stack(list,m.cases[name],m.tries)
+    }
   }
   const key = add(blind,'div'); key.id = 'key'
   for (const k of Object.keys(c.options)) if (seen.has(k)) add(key,'span',c.options[k]).style.setProperty('--c',color[k])
 }
-fetch('/cases/results').then(r => r.json()).then(found => {
-  results = found
+function blocking(way) {
+  const measured = everyone.filter(m => m.blocking[way]), table = byId('blocking').querySelector('table')
+  for (const b of byId('ways').children) b.setAttribute('aria-pressed',b.textContent === way)
+  table.tHead.replaceChildren(); table.tBodies[0].replaceChildren()
+  const moments = Object.keys(measured[0].blocking[way]), head = add(table.tHead,'tr')
+  for (const title of ['Model',...moments]) add(head,'th',title)
+  for (const m of measured) {
+    const row = add(table.tBodies[0],'tr')
+    add(row,'th',m.model)
+    for (const moment of moments) {
+      const {tries,status} = m.blocking[way][moment], n = status.blocked || 0
+      add(row,'td',String(n)).style.setProperty('--part',100*n/tries+'%')
+    }
+  }
+}
+pickModel(byId('model'),(found,models) => {
+  results = found; everyone = models
+  const ways = [...new Set(models.flatMap(m => Object.keys(m.blocking)))]
+  byId('blocking').hidden = !ways.length
+  if (!byId('ways').children.length && ways.length) {
+    for (const way of ways) add(byId('ways'),'button',way).onclick = () => blocking(way)
+    blocking(ways[0])
+  }
   const all = Object.keys(found.cases)
-  if (!all.length) return byId('notice').textContent = 'No results yet. Run: .venv/bin/python -m lab.cases MODEL_ID'
-  byId('notice').textContent = found.model+' · '+found.tries+' tries for each'
+  byId('notice').textContent = found.tries+' tries for each'
+  byId('tabs').replaceChildren()
   for (const name of all) {
     const b = add(byId('tabs'),'button',(signs[name] || '')+' '+found.cases[name].title)
     b.dataset.name = name

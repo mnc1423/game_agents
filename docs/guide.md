@@ -649,6 +649,8 @@ With Qwen3.5-9B:
 
 The [Decision trees page](http://127.0.0.1:8765/decisions) draws the same results as questions to follow: “Does it know of the earlier fraud? No → it approves the invoice.” What changed the decision most comes first, and what changed little can be shown too. Each “No” leaves out only that one thing. The tree is drawn from the answers. The model follows no such rules.
 
+Both pages show any model that has been measured: choose it at the top. The At work page also puts every model's answers to a case below each other, and compares how often each one blocks.
+
 These are twelve cases, one model and one wording each, so they show what can happen, not how often.
 
 Six more cases in `lab/choice_cases.py` are hard choices that the game has or will get, the way they come up at a company. They have not been measured yet:

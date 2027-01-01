@@ -33,6 +33,7 @@ label{display:flex;align-items:center;gap:8px;color:var(--soft)}
 <section>
 <h2>Decision trees from work</h2>
 <p>What the model decides, depending on what it knows. Follow “Yes” down as long as it knows something. Each “No” shows what it chose without that.</p>
+<p id="model"></p>
 <div class="row" id="tabs"></div>
 <p id="notice" role="status"></p>
 </section>
@@ -48,6 +49,7 @@ label{display:flex;align-items:center;gap:8px;color:var(--soft)}
 </main>
 <script src="/words.js"></script>
 <script src="/tree.js"></script>
+<script src="/models.js"></script>
 <script>
 const byId = id => document.getElementById(id)
 const colors = ['#ffc586','#9ccbff','#8ff0cf','#dfbdff','#ffab9a','#e8e48a']
@@ -76,13 +78,13 @@ function draw() {
   const c = results.cases[current], tries = results.tries, [usual,often] = leading(c.picks), all = questions(c), root = byId('tree')
   const weak = all.filter(q => !q.clear).length, shown = all.filter(q => q.clear || byId('all').checked)
   for (const b of byId('tabs').children) b.setAttribute('aria-pressed',b.dataset.name === current)
-  history.replaceState(null,'','#'+current)
+  history.replaceState(null,'',workLink('/decisions',current))
   byId('case').hidden = false
   byId('title').textContent = c.title
   byId('sum').textContent = weak === all.length ? 'Nothing it was told clearly changed this decision.' : 'Green: without it, the decision clearly changed. What changed it most comes first.'
   byId('all').parentElement.hidden = !weak
   byId('rest').textContent = 'Also show '+(weak === 1 ? 'the question that changed little' : 'the '+weak+' questions that changed little')
-  byId('more').href = '/cases#'+current
+  byId('more').href = workLink('/cases',current)
   root.replaceChildren()
   const start = add(root,'div','','start')
   add(start,'small','The model is '+c.role)
@@ -111,11 +113,10 @@ function draw() {
   byId('how').textContent = 'Each “No” leaves out only that, and everything else stays known. It was decided '+tries+' times each way, and a change of '+results.clear+' or more counts as clear. Asked again with nothing left out, the largest change here was '+Math.abs(c.control.moved[1])+'. The tree is drawn from these answers. The model itself follows no such rules.'
 }
 byId('all').onchange = draw
-fetch('/cases/results').then(r => r.json()).then(found => {
+pickModel(byId('model'),found => {
   results = found
   const all = Object.keys(found.cases)
-  if (!all.length) return byId('notice').textContent = 'No results yet. Run: .venv/bin/python -m lab.cases MODEL_ID'
-  byId('notice').textContent = found.model
+  byId('tabs').replaceChildren()
   for (const key of all) {
     const b = add(byId('tabs'),'button',found.cases[key].title)
     b.dataset.name = key
