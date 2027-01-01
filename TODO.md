@@ -13,7 +13,7 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 ## Behavior
 
 - [ ] **How a memory is worded** — Run `lab/wordings.py` with Qwen, about 20 minutes, and ask every clear pair again with other seeds. What counts is in the [guide](docs/guide.md#how-a-memory-is-worded).
-- [ ] **Are the days less dull?** — Compare a Qwen day before and after boredom and pastimes with `lab/days.py`. One day takes more than 40 minutes.
+- [ ] **Why so much rest?** — After boredom and pastimes Qwen studies and trains less, but the four rest 21 hours a day together instead of 14. Look at the reasons they give for resting and whether the notes about tiredness or boredom lead there.
 - [ ] **Errands are hardly asked for** — A no to another request no longer hides them, and whoever is a little ill or hurt can ask too. Measure with Qwen in staged scenes how often someone asks who could, and what they do instead. In the recorded three-day runs it was 1 errand from 18 chances: most trained, studied or went to town themselves. Without a model nobody ever asks, in 64 games of three days, so the scores in `simulation/favors.py` need a look as well.
 
 ## Feelings that beat good sense

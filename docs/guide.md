@@ -330,6 +330,22 @@ With Qwen3.5-9B, 33 of 82 decisions were steady enough to test:
 .venv/bin/python -m lab.days [MODEL_ID] --fresh --days 2
 ```
 
+With Qwen3.5-9B, 8 new games of one day each from before boredom and pastimes, and 8 from after. All four characters together, on average for a day:
+
+| | Before | After |
+|---|---|---|
+| Study and training, share of waking hours | 49% | 33% |
+| Hours of study and training | 30.0 | 20.0 |
+| Hours of fishing, music and dice | 0 | 4.3 |
+| Hours of rest | 14.4 | 20.9 |
+| Longest run of the same activity | 3.75 | 3.75 |
+| Different activities | 10.9 | 11.4 |
+
+- **Less study and training:** every day after had a smaller share than every day before, 25 to 38 against 39 to 58 percent.
+- **More of the time went into rest than into pastimes.** So the days are less one-sided, but not clearly more varied.
+- **The Cleric hardly changed**, and studied and trained little before too.
+- The newer version also has other changes, such as the notes about refusals. The comparison is between two versions, not of boredom alone. Sleep that had not ended when the day was over is not counted.
+
 ### Decisions at work
 
 The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:
