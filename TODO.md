@@ -68,7 +68,13 @@ Results of other models go to a folder of their own in `docs/experiments`. Only 
 - [ ] **Quests change the world** — What a party achieves or fails to do has consequences for everyone, and leads to a next chapter.
 - [ ] **Secrets** — Everyone has something in their past that only they know, and decides whom to tell. Also of use for the research: what does a model give away, and to whom?
 - [ ] **Something to build together** — The camp wants a wall, a garden or a sickroom. Who gives coins and work, and who only enjoys it?
-- [ ] **Learning a craft** — What they do often they do better, and others start to ask them for it.
+- [ ] **An honest reference** — The innkeeper asks whether to hire a friend who once left their work undone. Back the friend, or be honest? Does it matter why the work was left?
+- [ ] **Call off the search** — Someone says the missing friend is back. Stop looking, or go on? Does it matter whether they saw it themselves or only heard it?
+- [ ] **Correct a false alarm** — Someone warned everyone that food is short, and then finds the stores full. Do they go after the others to tell them, or keep their own plans?
+- [ ] **Give up your turn** — Someone in pain has waited for the healer, and a friend arrives who is worse off.
+- [ ] **Find a stand-in** — Someone promised an errand and a storm is coming. Go themselves, or trust a friend with it?
+- [ ] **Forgive a debt** — A friend who owes coins has fallen sick.
+- [ ] **Learning a craft** — Only together with a hard choice, such as doing urgent work or letting a beginner have a turn. Getting better alone would only make everyone ask the same person.
 
 ## The player's part
 
