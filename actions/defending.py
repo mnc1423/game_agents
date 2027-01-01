@@ -35,7 +35,7 @@ class Prepare:
         if a.get("defenses", 0) >= READY:
             return "the defenses are ready"
         if a["fatigue"] >= MOST_FATIGUE or a["energy"] < 10:
-            return "too tired to build until you rest"
+            return "too tired to build"
 
     def propose(self, view, goal=None):
         if not view.attributes.get("tracks") or self.blocked(view):

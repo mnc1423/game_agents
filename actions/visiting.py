@@ -66,7 +66,7 @@ class Job:
         if why := weather.closed(view, SITE) or sickness.weak(view):
             return why
         if a["health"] < food.MIN_HEALTH or a["fatigue"] >= food.MAX_FATIGUE or a["energy"] < JOB_EFFORT:
-            return "too tired or hurt for half a day of work until you rest"
+            return "too tired or hurt for half a day of work"
 
     def propose(self, view, goal=None):
         if not view.attributes.get("job") or self.blocked(view):

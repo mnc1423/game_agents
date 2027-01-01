@@ -170,7 +170,7 @@ def impossible(db, actor):
             if why := module.blocked(view):
                 blocked.append(f"{kind}: {why}")
         elif not module.propose(view):
-            why = "already fully rested" if kind == "rest" else "too tired or hurt until you rest"
+            why = "already fully rested" if kind == "rest" else "too tired or hurt"
             blocked.append(f"{kind}: you are {why}")
     return blocked
 

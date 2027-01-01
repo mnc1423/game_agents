@@ -91,4 +91,4 @@ def blocked(view, kind):
     if a.get("coins", 0) < cost:
         return f"it costs {money.count(cost)} and you have {a.get('coins', 0)}"
     if a["health"] < food.MIN_HEALTH or a["fatigue"] >= food.MAX_FATIGUE or a["energy"] < EFFORT:
-        return "too tired or hurt to walk to town until you rest"
+        return "too tired or hurt to walk to town"

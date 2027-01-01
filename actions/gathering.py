@@ -15,7 +15,7 @@ def blocked(view):
     if a.get("food") == food.CAPACITY:
         return "camp stores are full" if view.location == "camp" else "camp stores were full at last sight"
     if a["health"] < food.MIN_HEALTH or driven.spent(a, "gather"):
-        return "too tired or hurt to gather until you rest"
+        return "too tired or hurt to gather"
 
 
 def propose(view, goal=None):

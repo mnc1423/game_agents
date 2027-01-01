@@ -44,7 +44,7 @@ def blocked(view):
     if why := weather.closed(view, PLACE) or sickness.weak(view):
         return why
     if view.attributes["health"] < food.MIN_HEALTH:
-        return "you are too badly hurt to walk to town until you rest"
+        return "you are too badly hurt to walk to town"
     if view.minute < start:
         return "the festival has not opened yet"
     if view.minute > start + LASTS - MINUTES:

@@ -28,7 +28,7 @@ def blocked(view):
     if why := sickness.weak(view):
         return why
     if view.attributes["fatigue"] >= MOST_FATIGUE:
-        return "too tired to stay alert until you rest"
+        return "too tired to stay alert"
 
 
 def propose(view, goal=None):

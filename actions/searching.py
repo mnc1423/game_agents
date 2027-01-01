@@ -30,7 +30,7 @@ def blocked(view):
     if why := sickness.weak(view):
         return why
     if a["health"] < food.MIN_HEALTH or a["fatigue"] >= food.MAX_FATIGUE or a["energy"] < EFFORT:
-        return "too tired or hurt to search until you rest"
+        return "too tired or hurt to search"
 
 
 def propose(view, goal=None):

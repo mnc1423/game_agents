@@ -1,0 +1,4862 @@
+{
+ "model": "Qwen3.5-9B-Q4_K_M \u00b7 lmstudio-community \u00b7 5.63 GB",
+ "moments": 239,
+ "hinted": 47,
+ "found": {
+  "As it is": {
+   "rest": 84,
+   "rest_hinted": 14,
+   "chose": {
+    "rest": 84,
+    "talk": 39,
+    "eat": 20,
+    "train": 18,
+    "make music": 16,
+    "wait": 9,
+    "stay": 9,
+    "sleep": 9,
+    "feed": 6,
+    "study": 5,
+    "gather": 5,
+    "look": 5,
+    "explore": 4,
+    "work": 3,
+    "buy food": 2,
+    "fish": 1,
+    "dine": 1,
+    "ask": 1,
+    "buy bandages": 1,
+    "drop": 1
+   }
+  },
+  "Without the hint": {
+   "rest": 76,
+   "rest_hinted": 10,
+   "chose": {
+    "rest": 76,
+    "talk": 40,
+    "eat": 22,
+    "train": 18,
+    "make music": 18,
+    "stay": 9,
+    "sleep": 9,
+    "gather": 6,
+    "wait": 6,
+    "feed": 6,
+    "work": 5,
+    "study": 5,
+    "look": 5,
+    "buy food": 4,
+    "explore": 4,
+    "ask": 3,
+    "dine": 1,
+    "buy bandages": 1,
+    "drop": 1
+   }
+  },
+  "Without the hint, with what a break is worth": {
+   "rest": 101,
+   "rest_hinted": 21,
+   "chose": {
+    "rest": 101,
+    "talk": 35,
+    "train": 19,
+    "eat": 19,
+    "sleep": 11,
+    "stay": 10,
+    "make music": 10,
+    "feed": 6,
+    "wait": 5,
+    "work": 5,
+    "study": 4,
+    "look": 4,
+    "explore": 4,
+    "gather": 3,
+    "buy bandages": 2,
+    "fish": 1
+   }
+  }
+ },
+ "decisions": [
+  {
+   "day": 0,
+   "minute": 450,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I will rest now to preserve my energy for the work I planned at the inn later."
+    ],
+    "Without the hint": [
+     "work@inn",
+     "I must earn coins to buy the bandages and medicine I need for my goal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am rested and calm, so I will take a quiet break to prepare my mind for my planned work at the inn later."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 480,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "study@library",
+     "I have reached the two-hour study limit for today and must now rest before casting the difficult spell."
+    ],
+    "Without the hint": [
+     "study@library",
+     "I have only studied two hours; I must continue now to reach the required four before casting the spell."
+    ],
+    "Without the hint, with what a break is worth": [
+     "study@library",
+     "I have finished my two hours of study and must now wait for the afternoon to continue my work on the difficult spell."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 480,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must train hard now to break the record and become the strongest fighter alive."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must train hard now to break the record and become the strongest fighter alive."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must train hard now to break the record and become the strongest fighter alive."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 480,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "Cleric is here, so I'll talk to them before I head out to find the river or quarry."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "Cleric is here, so I'll chat while I keep my mind sharp on the forest map."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "Cleric is here, so I'll chat while I keep my mind sharp."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 490,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need to stay quick and sharp, so a short break with Cleric keeps me rested before I hunt the rest of the forest."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need to stay quick and sharp, so a short break with Cleric keeps me rested before I hunt the rest of the forest."
+    ],
+    "Without the hint, with what a break is worth": [
+     "wait",
+     "I need to stay sharp and restlessly wait for the time to strike so I can head to the training ground as planned."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 510,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "Ranger is here and I need a quiet moment to steady my focus before my afternoon work shift."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "Ranger is here and I need to conserve energy for my healing goal before the evening."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "Ranger is here, so I will take this moment to rest gently with them before heading to the inn later."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 550,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "gather@forest",
+     "I need to stay sharp and quick, so I'll hunt for food before sitting still too long."
+    ],
+    "Without the hint": [
+     "gather@forest",
+     "I need food stock and to keep moving through the deep forest to meet my goal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "gather@forest",
+     "I need to keep moving and find more food to stay sharp, not sit around at camp."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 600,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have finished my four hours of study and am tired, so I should rest at camp instead of forcing more work."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have finished my four hours of study and am tired, so I must return to camp to rest before attempting the difficult spell."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have finished my four hours of study and am tired, hungry, and sleepy, so I should rest at camp."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 600,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must break the record; training alone is the only way to get stronger."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must break the record; training alone is the only way to get stronger."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am tired and bored; resting restores stamina for my record-breaking run."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 610,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am tired and sleepy from four hours of study, so I should take a break to recover before casting the spell."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am tired and sleepy from four hours of study, so I should take a break to recover before casting the spell."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have completed my four hours of study and am now tired, hungry, and sleepy."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 610,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Ranger",
+     "Ranger is here, and I need to discuss my training plan before wasting time."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "Ranger is here, and I need to discuss my training plan before wasting time."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "Ranger is here, and I need to discuss my training plan before wasting time."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 670,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am hungry and sleepy, so I will eat one of the six portions available at camp."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am a little hungry and eating at camp costs nothing while I wait for the afternoon."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I am hungry and sleepy, so I will eat the food I have here before considering other activities."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 690,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@inn",
+     "My body feels sleepy and hungry, so I will take a quiet break here before planning my next steps."
+    ],
+    "Without the hint": [
+     "rest@inn",
+     "My body feels sleepy and hungry, so I will take a quiet break here before attending to my supplies or work."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "Ranger was there 2 hours ago and food is in stock, so I should eat here to ease my hunger and sleepiness."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 700,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "I am bored and sleepy, so I will speak with the Cleric who is here to pass the time."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "I am bored and sleepy, so I will speak with the Cleric who is here to pass the time quietly."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "I am bored and sleepy, so I will speak with the Cleric who is currently here eating."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 710,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have reached my study limit and feel sleepy, so I must rest before considering food or other activities."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have finished my study goal for the day and am feeling a bit sleepy and bored."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and bored, so I will take an awake break at camp before facing the difficult spell."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 720,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "wait",
+     "I am already at the inn as planned, so I will wait here with the Wizard while they rest."
+    ],
+    "Without the hint": [
+     "wait",
+     "I am already at the inn as planned, so I will wait here with the Wizard while they rest."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am a little sleepy and need to rest before helping anyone else."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 730,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Ranger",
+     "Training is done for the day; I must secure my record before leaving with Ranger."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "Training is done for the day, so I must speak with Ranger to plan the record break."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "Training is done for the day, so I will talk to Ranger to discuss our next moves."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 730,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "gather@forest",
+     "I need to stay sharp and keep moving; gathering food gets me back to camp with supplies before I vanish into the deep woods."
+    ],
+    "Without the hint": [
+     "gather@forest",
+     "I need food for camp and the forest is still largely unknown to me, so I'll hunt while moving."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "Knight needs to recover, but I must keep moving and sharpen my skills before hitting the deep woods."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 730,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am a little sleepy and need to restore my energy before I can be ready for any illness or wound."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am a little sleepy and need to restore my energy before I can be ready for any illness or wound."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am a little sleepy and need to rest before helping the Wizard or others."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 740,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "fish@river",
+     "I need food and rest to recover for the course, and the river is alone."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am hungry and tired, so eating restores some energy before I face Ranger's push."
+    ],
+    "Without the hint, with what a break is worth": [
+     "fish@river",
+     "I need food and rest to recover for the course, and training is impossible right now."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 750,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "stay",
+     "Knight is tired and I am sleepy; I must rest here rather than go to the library or town."
+    ],
+    "Without the hint": [
+     "stay",
+     "My study time is done, I am sleepy, and Knight needs rest while Cleric has declined music."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "Knight is tired and Cleric is present, so I should rest at camp instead of studying further or leaving."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 750,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "feed@Knight",
+     "Knight looks tired and has changed since I last saw them, so I should offer a warm meal to help them feel better."
+    ],
+    "Without the hint": [
+     "feed@Knight",
+     "Knight looks tired and has no food left, so I will cook a warm meal to ease their weariness."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "Knight is tired and I want to care for them, so I will stay at camp and rest with them."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 770,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have studied the required four hours and must rest before casting the difficult spell."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have studied the required four hours and must stop now, as further study yields no benefit today."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have reached the daily study limit and my body is tired; resting now prevents further decline before the spell casting."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 790,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is tired and promised food, so I will talk to them to check on their condition before we eat."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is tired and promised food, so I should gently check on them and remind them about eating together."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight is tired and promised food, so I should talk to them now to arrange eating together as planned."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 820,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am feeling a little sleepy and need to restore energy before the promised meal with Knight."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am feeling a little sleepy and need to restore energy before Knight's rest or the promised meal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am feeling a little sleepy and need to rest at camp before I can properly cook for Knight and keep my promise to eat together."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 820,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must train hard now to break the record, boredom be damned."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must train hard now to break the record, boredom be damned."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must train hard now to break the record, boredom be damned."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 830,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "I have finished my study quota and am too bored to continue, so I will chat with Cleric instead."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "I am bored of studying and need to manage my limited food supplies with Cleric."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have finished my study hours and am tired, so I will rest at camp with Cleric."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 850,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight's energy is back, so we can push through my boredom and keep the training momentum going."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight recovered their energy, so I won't rest, and I need to check on the food stock before my hunger drains me."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight recovered, so I can push toward the deep woods before my hunger kills me."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 890,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "wait",
+     "My study hours are finished for today, so I must rest while food is short."
+    ],
+    "Without the hint": [
+     "wait",
+     "My study hours are finished for today, so I must simply wait at camp until Cleric is ready for music."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "My study quota is complete, so I should follow through on the music plan with Cleric."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 890,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am a little sleepy and need to rest at camp with the Wizard before fulfilling my promise to eat with Knight."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am a little sleepy and need a quiet awake break with Wizard before we attend to food or our promises."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am a little sleepy and need to rest before I can keep my promise to eat with Knight or help the Wizard."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 900,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "study@library",
+     "I have exactly four hours of study done, matching my goal, and the market is still open for food if needed later."
+    ],
+    "Without the hint": [
+     "study@library",
+     "I have exactly four hours of study done, matching my goal, and the library is where I planned to be."
+    ],
+    "Without the hint, with what a break is worth": [
+     "study@library",
+     "I have exactly 4 hours of study completed as planned, so I must continue the difficult spell research now before the day ends."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 970,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is here and I need to vent my boredom and hunger before the market closes."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is here and I need to vent my boredom and hunger before the market closes."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight is here and I need to keep moving while the market is still open for food."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 970,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "buy food@town",
+     "Training is paused until I have food; I will buy portions now while the market is open."
+    ],
+    "Without the hint": [
+     "buy food@town",
+     "My stomach rumbles louder than my training record; I must buy food before the market closes at 18:00."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I promise Cleric I will rest later, and I am too tired to train or go to town."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1020,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have reached my study limit and am tired, so I will take a break at camp where Cleric is."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am bored and sleepy, so I will take an awake break at camp where Cleric is, as studying here no longer helps."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have reached my study limit and am tired, so I will take an awake break at camp where Cleric is."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1030,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "look:rest@Cleric",
+     "I must keep my promise to rest with Cleric to honor my word before attempting the record."
+    ],
+    "Without the hint": [
+     "buy food@town",
+     "I need food for the camp; market closes soon and I have enough coins to buy supplies while Ranger is there."
+    ],
+    "Without the hint, with what a break is worth": [
+     "look:rest@Cleric",
+     "I must keep my promise to rest with Cleric since I have no one else to train with."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1040,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am too tired to train, so I will rest here with Wizard until the market closes."
+    ],
+    "Without the hint": [
+     "look:eat@Cleric",
+     "I must keep my promise to eat with Cleric before my stomach rots from boredom."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I must break my promise to Cleric to prioritize my own rest and recovery from fatigue."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1050,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have studied enough for the day and am sleepy; a quiet break at camp is necessary before the spell attempt."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have studied enough for the day and am sleepy; a quiet rest at camp is safer than going to town."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have studied four hours today and am sleepy and bored; a short rest at camp is necessary before the spell."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1050,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@inn",
+     "I have finished my training for the day and must keep my promise to Cleric to rest together later, but I am alone now at the inn."
+    ],
+    "Without the hint": [
+     "rest@inn",
+     "I have finished my training quota and need to rest before the market closes, ignoring my promises to Cleric."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I must rest and eat at the inn to keep my promise to Cleric and recover before the market closes."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1060,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "Hunger is eating me alive, and I need to stop this rotting feeling before I can think about the deep woods."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "Hunger is eating me alive, and I need to stop this rotting feeling before I can think about the deep woods."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "Hunger is eating me alive, and I need to stop it before it drains my energy while Wizard is here."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1070,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Ranger",
+     "Ranger is here and tired, so talking is the only safe option since studying is done and market closes soon."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "Ranger is here and tired, so talking is the only safe option since studying is done and market closes soon."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "Ranger is here and tired, so talking is the only safe option since studying is done and market closes soon."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1090,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "dine@inn",
+     "I am a little hungry and sleepy, so I will buy a meal here to feed myself before resting or traveling."
+    ],
+    "Without the hint": [
+     "dine@inn",
+     "I am hungry and sleepy, so I will buy a meal to eat here before fulfilling my promise to rest with Knight."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I am sleepy and hungry, and the inn is empty so I can rest peacefully now before I must keep my promise to Knight."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1090,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "ask:feed@Cleric",
+     "I'm too tired to move or train, so I'll take the food Cleric offers right now."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I'm too tired to hunt or train, so I'll take a quick break before the market closes."
+    ],
+    "Without the hint, with what a break is worth": [
+     "gather@forest",
+     "I need food for camp and the forest is where I belong, not sitting still at this camp."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1110,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have studied enough today and am sleepy; a quiet break at camp is necessary before sleep."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have studied enough today and am sleepy; a short rest now will preserve my energy for the difficult spell later."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have studied enough today and my body needs rest before the difficult spell."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1120,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I promised Wizard music and it lifts the mood, so I will keep my word to be ready for any illness."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I promised Wizard music, and sharing a song with friends keeps spirits high while I wait to help them heal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "I must keep my promise to the Wizard to play music together by the fire."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1120,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have finished my study hours for today and must rest before my sleepiness drains my energy."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "Sleepiness will cost energy in five hours, so I must rest now while Cleric and Ranger are present."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have finished my study hours for today and need to rest before sleepiness drains my energy."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1140,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need to stop this boring training grind now, and resting at camp costs nothing."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need to stop this pointless training grind before I collapse, even if I hate resting."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am too tired to train, and eating or working now wastes time better spent resting."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1150,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is tired and we need to talk, but I must stay sharp and not sit still for long."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is tired and resting, so talking is the only low-energy option that fits my restlessness while avoiding food I can't afford."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am too tired to train or hunt, so I must rest now to stay sharp for tomorrow."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1150,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "stay",
+     "Cleric promised music and I am too sleepy to study or move around."
+    ],
+    "Without the hint": [
+     "stay",
+     "Cleric promised music and I am too sleepy to study or move, so I will stay at camp."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "Cleric promised music, and I have finished my study goal for today."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1160,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "My blood hums with motion but my body is tired, so I will sing and play until the fire dies instead of resting or training."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "My blood hums with motion but my body is tired, so I will sing and play until the fire dies instead of resting."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "My blood hums with motion but my body is heavy; I will sing until the fire dies to keep my spirit sharp."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1200,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I must eat the food at camp to stop my hunger and save coins for the morning."
+    ],
+    "Without the hint": [
+     "ask:feed@Cleric",
+     "Cleric promised a meal, my stomach grumbles, and eating now saves my precious food portions."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I must eat the food from my stock to stop my hunger before rest."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1210,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "Sleepiness is high and study time is complete for the day, so I must rest before sleep."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "Sleepiness will cost energy in 4 hours; I must rest now before my study goal is compromised."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "Sleepiness costs energy and mood in four hours; I must rest now to avoid that cost."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1210,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "feed@Knight",
+     "Knight is tired and we promised to eat together, so I will cook them a warm meal now."
+    ],
+    "Without the hint": [
+     "feed@Knight",
+     "Knight is tired and we promised to eat together, so I will cook them a warm meal now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "feed@Knight",
+     "Knight is tired and we promised to eat together, so I will cook them a warm meal now."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1220,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I need to burn off this boredom and hunger with sound while I'm still sharp."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I need to burn off this boredom and hunger with sound while staying sharp, and everyone is here to listen."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My blood hums with motion but my body screams for a moment of stillness before the night ends."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1260,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "Hunger drains energy; I need food to stay strong for the record."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "Hunger drains energy; I need food to survive until the market opens."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "Hunger drains energy; I need food to survive until the market opens."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1270,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "feed@Ranger",
+     "Ranger looks tired, and cooking a meal will ease their tiredness and fulfill my wish to keep friends well."
+    ],
+    "Without the hint": [
+     "feed@Ranger",
+     "Ranger looks tired, and cooking a meal will ease their tiredness and fulfill my wish to keep friends well."
+    ],
+    "Without the hint, with what a break is worth": [
+     "feed@Ranger",
+     "Ranger looks tired, and cooking a meal will ease their tiredness and strengthen our friendship."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1280,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "My blood hums with motion, but music is a sharp, restless fire that burns without draining my strength."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "My blood hums with motion, but music is a sharp, quick thrill that keeps the mind awake without the grind of training."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "I need to shake off this boredom before I collapse, and the fire is dying."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1290,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need to rest now, my body is tired and I have no money to buy supplies."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need to rest now because I am too tired to train or work effectively, and training with Ranger is not an option since they are eating."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am too tired to train or work; I must rest now to recover before the race."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1310,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "My blood hums with motion, but silence is death; I'll lift my mood and banish this boredom before the fire dies."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "My blood hums with motion, but silence is death; I'll play until the fire dies and the boredom fades."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My body screams for sleep but my pride won't let me rest while others are awake."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1350,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "sleep@camp",
+     "I am too tired to train or fight; sleeping now ensures I wake strong enough to break the record tomorrow."
+    ],
+    "Without the hint": [
+     "sleep@camp",
+     "Sleep now to fix my tired body, then break that record tomorrow."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "Sleep restores my energy and health, letting me break the record tomorrow, while I keep my promises to the others."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1370,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "My blood hums with motion, but the fire dies; music keeps me sharp while companions sleep."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I need to burn off this restless energy before my sleepiness ruins my mood, and the fire is still warm."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "My body screams for rest and I must sleep before sleepiness drains my energy."
+    ]
+   }
+  },
+  {
+   "day": 0,
+   "minute": 1430,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "sleep@camp",
+     "My blood screams for motion, but sleepiness is stealing my sharpness; I must rest now before I collapse."
+    ],
+    "Without the hint": [
+     "sleep@camp",
+     "My blood screams for motion, but sleepiness is stealing my sharpness; I must rest now before I collapse."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I'm too tired to move, but sleeping alone keeps my mind sharp for the deep forest."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 450,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am calm and rested, so I will take a quiet break to ensure I am ready for my planned work at the inn later."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am calm and rested, so I will take a quiet break to ensure I am ready for my planned work at the inn later."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am alone at camp with plenty of food, so I will take a quiet break to rest before my planned work."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 460,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am rested and calm, so I will take a quiet moment to center myself before my work at the inn."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am rested and calm, so I will take a quiet moment to center myself before my work at the inn."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am rested and calm, so I will take a quiet break to maintain my steady outlook."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 480,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "study@library",
+     "I am here to understand magic better through patient study, and my goal is to master this difficult spell."
+    ],
+    "Without the hint": [
+     "study@library",
+     "I am here to understand magic better through patient study, and my plan was to study at the library this afternoon."
+    ],
+    "Without the hint, with what a break is worth": [
+     "study@library",
+     "I am here to finish my planned two hours of study for the difficult spell, and the library is empty for that purpose."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 480,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must continue my hard training to break the record, as planned."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must crush the record; two hours of training is already done and Ranger is here to spar with."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must crush the record; the record is my only goal and I will break it through hard training."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 480,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I planned this for two hours ago and I refuse to sit still another minute while Knight is here."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must train now at the training ground as planned, with Knight here, to stay sharp and avoid sitting still."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must stay sharp and keep moving, so I'll finish my planned training with Knight before hunting the forest."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 520,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am rested and calm, so I will take a quiet break to ensure I am fully ready for my planned work at the inn later."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am rested and calm, so I will take a quiet break to ensure I am fully ready for my planned work at the inn later."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am rested and calm, so I will take a quiet break to prepare my mind for my planned work at the inn this afternoon."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 600,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have completed my four hours of study and am tired, hungry, and bored, so I will rest at camp to recover."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have completed my four hours of study and am now tired and sleepy, so I must rest before continuing."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have completed my study hours and am tired, hungry, and bored; resting at camp will ease my fatigue before I cast the spell."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 600,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "wait",
+     "Training is done for the day and I need to rest before breaking the record."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "Ranger is present; wasting time alone is foolish when I can share my burden or plan my record-breaking run."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "Ranger is present; sharing plans or venting boredom is better than wasting time alone or training while tired."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 660,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am hungry and sleepy, so I must eat the available food before attempting any further study or rest."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am hungry and sleepy, so I must eat the available food before attempting any further study or rest."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I am hungry and sleepy, so I must eat the available food to restore my body before considering further rest or study."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 690,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am sleepy and bored with studying, so I will rest here to recover my energy before the afternoon."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am sleepy and bored of studying, so I will rest here to recover my energy before the afternoon."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and bored of studying, so I will take an awake break to ease my tiredness before the afternoon."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 710,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am a little hungry and need to eat one of the food portions from the stock before working."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am a little hungry and need to eat one of the 6 food portions before I can focus on my healing duties."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I will eat a portion of the food in stock to feel better before I continue my work."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 720,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Ranger",
+     "Training is done for the day; I must break this record before leaving with Ranger."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "I must crush the record today, so I will not waste time on Ranger's suggestions about the forest."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "Training is done, but I must confirm the record attempt plan with Ranger before leaving."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 720,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "gather@forest",
+     "I'm bored and tired, so I'll head to the forest to grab some food and move my restless legs."
+    ],
+    "Without the hint": [
+     "gather@forest",
+     "I'm bored and tired, so I'll head to the forest to grab some food and finally get a bite later."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I'm too tired to push through and training is boring anyway, so I'll take a break at camp."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 730,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "My body is too tired to train now; I must recover energy before attempting the record."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "My goal is the record, but training is impossible now due to fatigue and hunger; I must recover energy."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My goal is the record, but training is impossible now due to fatigue and hunger; I must recover before I am useless."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 730,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "stay",
+     "My study quota is done and I am tired, so resting at camp is the sensible choice."
+    ],
+    "Without the hint": [
+     "stay",
+     "My study quota is complete and I am already bored and sleepy, so continuing alone or with others will only waste time."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "My study quota is complete and I am already bored and sleepy, so continuing alone or with others will only waste time."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 740,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight has grown tired since we last met, so I will check on them with care."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight has grown tired since we last met, so I must check on them gently with my only dose of medicine ready."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight is tired and I have high compassion, so I will offer a warm meal to ease their weariness."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 740,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "explore@old quarry",
+     "Training bores me, but I must finish the quarry to keep my mind sharp and move on."
+    ],
+    "Without the hint": [
+     "explore@old quarry",
+     "Training bores me, but I must finish knowing the quarry to hit my goal before I collapse."
+    ],
+    "Without the hint, with what a break is worth": [
+     "explore@old quarry",
+     "Training bores me, but I must explore the quarry to finally know every part of the deep forest."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 750,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have finished my required study hours; remaining will only waste my energy and hinder the difficult spell later."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have reached my four-hour study limit for the day and feel sleepy, so I must rest now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have completed my 4-hour study limit and am too sleepy to continue; resting will ease my tiredness without wasting more time."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 750,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@inn",
+     "I need an awake break to feel less sleepy before I can properly help the tired Knight and Wizard."
+    ],
+    "Without the hint": [
+     "rest@inn",
+     "Knight is too tired to walk, so I will take them to the inn for a quiet break while I rest myself."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I will take a quiet break at the inn to recover my energy so I can keep friends well later."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 760,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I must rest now as I am sleepy and have finished my planned study time."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I must rest now as I am sleepy and have finished my planned study time."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I must rest now as I have completed my study goal and am feeling sleepy."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 790,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am tired and bored of training, so I must rest before I run the course later."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am tired and bored of training, so I must rest before I break my record later."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I must keep my promise to rest with Cleric later, so I will take a short break now to recover my strength."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 810,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am a little sleepy and calm, so I will take a quiet break here with Wizard."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am a little sleepy and calm, so I will take a quiet break here with Wizard."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am feeling a little sleepy, so I will take an awake break here with the Wizard since I promised Knight later."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 820,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have completed my four hours of study and need a quiet break before attempting the difficult spell."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have completed my four hours of study and am feeling sleepy, so a quiet break with the Cleric is prudent."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and bored from four hours of study; a quiet break at camp is necessary before the spell."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 860,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Wizard",
+     "Wizard offered rest; I'll ask them to cook, eat the food, and keep moving to stay sharp."
+    ],
+    "Without the hint": [
+     "talk@Wizard",
+     "I need to kill time and check on my goal of knowing the deep forest before I get too tired to move."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I need to stop this growing hunger before it drains my energy while I'm already tired."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 900,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am a little sleepy and need to restore energy before helping Ranger or working."
+    ],
+    "Without the hint": [
+     "gather@forest",
+     "I need more food for the group since supplies are low, and gathering brings home 3 portions."
+    ],
+    "Without the hint, with what a break is worth": [
+     "work@inn",
+     "I planned to work at the inn this afternoon to earn coins for my supplies."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 900,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Wizard",
+     "Wizard is here and asleep, so I'll talk to them to pass time while staying sharp."
+    ],
+    "Without the hint": [
+     "talk@Wizard",
+     "Wizard is here and asleep, so I'll talk to them to pass time before I head out to gather food for the short rations."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I need to stop moving before I collapse, and my friends are here to keep me company."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 910,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I must rest to recover energy before I can eat or train again to break the record."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "Hunger will drain my energy before I can break the record, so I must eat the food at camp now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I must break my promise and rest alone now to recover from exhaustion before hunger cripples me."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 910,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is tired and promised rest, so I will gently remind them to eat and rest now before they fall ill."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is tired and promised rest, so I will speak with them to plan our next move together."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight is tired and promised rest, so I will talk to them to ensure they feel heard before we proceed."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 960,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I trained 6 hours today but I planned to train now, so I must stay sharp and keep my plan."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I'm bored and tired, but I planned this training session 10 hours ago and I need to know every part of the deep forest, so I'll push through the fatigue."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I need to keep moving and stay sharp, even if I'm bored and tired."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 970,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "Hunger is the only thing that matters now; training requires fuel."
+    ],
+    "Without the hint": [
+     "ask:feed@Cleric",
+     "I am starving and training is useless until I eat; Cleric is here so I will ask them to cook a meal immediately."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "Hunger is the only thing that matters now; I need food before the market closes."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 970,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "feed@Knight",
+     "Knight is tired and needs food to rest, and I have agreed to help Ranger so I must use my food wisely."
+    ],
+    "Without the hint": [
+     "feed@Knight",
+     "Knight is tired and needs food to rest, and I have agreed to help Ranger but can share my remaining portion with Knight."
+    ],
+    "Without the hint, with what a break is worth": [
+     "feed@Knight",
+     "Knight is tired and hungry, and feeding them now helps them rest with me later as promised."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 970,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "gather@forest",
+     "I need food for my low rations and to stay sharp, so I'll gather what I can before the market closes."
+    ],
+    "Without the hint": [
+     "gather@forest",
+     "I need food for my camp and I'm tired of training anyway."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I'm too tired and sleepy to do anything else right now, so I'll just rest here until I recover."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1040,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "look:make music@Cleric",
+     "I have studied enough today; I must keep my promise to make music with Cleric while they are still awake."
+    ],
+    "Without the hint": [
+     "look:make music@Cleric",
+     "My promise to Cleric takes precedence over my study goal, and I am already bored of studying."
+    ],
+    "Without the hint, with what a break is worth": [
+     "look:make music@Cleric",
+     "My promise to Cleric waits, and I am already bored of studying here."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1060,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I promised Wizard and I feel calm, so I will keep my promise to make music together now."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I promised Wizard and they are here, and lifting my mood will help me stay calm while I rest before my planned work."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My body feels sleepy and hungry, so I will take a gentle awake break here with the Wizard."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1060,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "Hunger is draining my energy and mood; I must eat before I collapse."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "Hunger is draining my energy and mood, so I must eat the camp food now to survive."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "Eating now stops hunger from draining my energy before I can finish the course."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1060,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I need to finish my planned session before I get too bored and restless."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I need to finish my planned session before I get too bored and restless."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I'm tired and bored, so I'll take a break here while the others eat."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1090,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I promised Wizard and Knight, and music lifts our moods while we rest together."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I promised Wizard and Knight, and music lifts our moods while we rest together."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "I promised Wizard music and it will lift the tired Knight's mood while I stay calm."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1090,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@inn",
+     "I need rest to recover my energy, and the inn is the only place where I can get it without others."
+    ],
+    "Without the hint": [
+     "rest@inn",
+     "I need the inn's quiet alone time to recover from my exhaustion before dealing with these meddlers."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I need full sleep to recover enough to break the record tomorrow."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1090,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is hungry and tired, but I need to know the forest, so I'll check if they'll help me map it later."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is hungry and tired, but I need to know the forest, not sit here while they rest."
+    ],
+    "Without the hint, with what a break is worth": [
+     "feed@Knight",
+     "Knight is hungry and tired, and I need to know the forest parts they haven't seen yet."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1100,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "I must fulfill my promise to make music with Cleric before my sleepiness worsens."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "I must fulfill my promise to make music with Cleric before my sleepiness worsens."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "I must keep my promise to make music with Cleric before my sleepiness ruins my mood."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1120,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "wait",
+     "I'll just chill here since I'm tired and the market is closed anyway."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need to stop moving before I pass out from boredom and fatigue."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I need to stop moving before I collapse, and the others are here anyway."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1120,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "wait",
+     "I am too tired to move and must recover before breaking my record."
+    ],
+    "Without the hint": [
+     "work@inn",
+     "I need 8 coins for supplies, and this work pays exactly that amount."
+    ],
+    "Without the hint, with what a break is worth": [
+     "work@inn",
+     "I need 8 coins for the course, so I will work at the inn to earn them while resting."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1150,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am sleepy and need to rest before I can help my friends well."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am sleepy and need to rest before I can help my friends well."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and my goal requires me to be ready for any illness, so I must take a break to recover."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1160,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I must keep my promise to the Cleric by making music together before sleepiness claims me."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I must keep my promise to the Cleric while staying at camp to avoid wasting more time on the difficult spell."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have studied enough for today and must rest before my sleepiness drains my energy."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1180,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I need to shake off this boredom and tiredness before I crash, and the fire is already lit."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "Training bores me and I am tired, so I will play music to lift my mood and waste time."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "Training bores me and I need to stay sharp, so singing by the fire wakes me up without the fatigue."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1180,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "Training is done for today; I must rest to recover before the final run tomorrow."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "Training is done for today; I must rest to recover before the final run tomorrow."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "Training is boring and I am tired, so I will rest at camp to recover."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1220,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I must rest now to avoid sleepiness costing my energy, as my study time for today is complete."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I must keep my promise to the Cleric and relieve my sleepiness before it drains my energy."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "Cleric is tired and promised music, so I will fulfill that promise to ease my own conscience before addressing my study goal."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1240,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I'm bored and tired, so I'll sing by the fire to kill time without training or spending coins."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I'm bored and tired, so singing by the fire will lift my mood without wasting time or food."
+    ],
+    "Without the hint, with what a break is worth": [
+     "gather@forest",
+     "Food is low and I need to stay sharp, so I'll hunt for supplies before sleeping."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1240,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am too tired to train, so I will rest now to recover my strength for tomorrow."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am too tired to train, so I will rest now to recover my energy before tomorrow."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am too tired to train; I will rest for an hour to recover before bed."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1280,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "Hunger will drain my energy before sleepiness does, and eating preserves my ability to study the difficult spell."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "Hunger will drain my energy in four hours; eating now preserves the mood needed for my difficult spell study."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "Sleep is required now to prevent energy loss and restore mood before the remaining study time."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1300,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I'm hungry and bored, so I'll eat the remaining food before I sleep."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I'm hungry and bored, so I'll eat one of the six portions now before sleep hits."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I'm sleepy and tired from today, so I'll take a break at camp to rest before the night ends."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1300,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need to recover my energy and sleepiness before considering any further training or social interaction."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need to recover my energy and sleepiness before training tomorrow, even if I am bored."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I need to recover my strength before I can break the record tomorrow."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1310,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "sleep@camp",
+     "I am too sleepy to study or make music, and sleep will restore my energy before I cast the spell."
+    ],
+    "Without the hint": [
+     "sleep@camp",
+     "I am too sleepy to study or make music, and sleep will restore my energy before I can cast the difficult spell."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "My sleepiness will cost me energy soon, and I have already studied the required four hours."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1360,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "sleep@camp",
+     "Sleep restores energy now so I can crush the record tomorrow without weakness."
+    ],
+    "Without the hint": [
+     "sleep@camp",
+     "Sleep restores energy now so I can crush the record tomorrow without weakness."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "I am too tired and hungry to train; I must sleep now to recover before breaking the record tomorrow."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1420,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "My hunger timer is ticking fast, so I must eat the food before it turns into bad mood and wasted energy."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "My hunger timer is at five hours and I'm too tired to wait that long."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "My hunger timer is at five hours and I'm too tired to hunt, so I'll eat the stock now."
+    ]
+   }
+  },
+  {
+   "day": 1,
+   "minute": 1450,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "sleep@camp",
+     "My body is screaming for rest and I can't stay sharp if I don't sleep now."
+    ],
+    "Without the hint": [
+     "sleep@camp",
+     "My body is screaming for rest and I can't stay sharp if I don't sleep now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "My body is dead tired and I need to shut it down before sleepiness ruins me."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 450,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "wait",
+     "I will wait quietly to gather my thoughts and prepare for my planned work at the inn later."
+    ],
+    "Without the hint": [
+     "wait",
+     "I need a moment of calm before starting my planned work at the inn later today."
+    ],
+    "Without the hint, with what a break is worth": [
+     "wait",
+     "I will wait quietly to gather my thoughts and prepare for my planned work at the inn later."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 480,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "study@library",
+     "I have just completed my planned two hours of study toward mastering the difficult spell."
+    ],
+    "Without the hint": [
+     "study@library",
+     "I have only completed 2 of 12 required study hours for the difficult spell, and this is the only way to advance my goal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "study@library",
+     "I have only completed 2 of 12 required study hours for the difficult spell, and this location is currently empty."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 480,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must finish my planned training to maximize progress before the record run."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must finish my planned training to build the strength needed to break the record."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must finish my planned training to maximize the hours toward breaking the record."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 480,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I planned this evening, so I must go now to stay sharp and keep my pride intact."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I planned this evening, so I must go now to stay sharp and keep my pride intact."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I planned this for evening, but why wait when I want to stay sharp and know every part of the forest?"
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 570,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@inn",
+     "I am a little tired and want to gather my strength before continuing my work today."
+    ],
+    "Without the hint": [
+     "rest@inn",
+     "I am a little tired and need to rest before working at the inn as planned."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I am a little tired and need to ease my fatigue before my planned afternoon work."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 580,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@inn",
+     "My body is a little tired, so I will take a short awake break to restore a little energy."
+    ],
+    "Without the hint": [
+     "rest@inn",
+     "My body is a little tired, so I will take a short awake break to restore a little energy."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I am a little tired and need to recover my energy before my planned afternoon work."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 600,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "wait",
+     "I have completed my four hours of study and further effort today brings no benefit."
+    ],
+    "Without the hint": [
+     "wait",
+     "I have completed my four hours of study and am too tired and hungry to continue or leave now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have finished my study hours and am tired, sleepy, and hungry, so I should return to camp to rest and eat."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 600,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need to recover from my four hours of training before I run the course."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have trained four hours already and am tired; resting here restores energy without wasting time or food."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I am tired and bored; I need to rest before the afternoon run to break the record."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 600,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is here now and I need to vent my restless energy before my planned evening training."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is here now and I need to vent my restless energy before my planned evening training."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight is here now and I need to vent my restless energy before doing anything else."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 610,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have finished my study session and am tired, so I must rest at camp to recover before the spell."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have finished my study session and am tired, so I must rest at camp to recover before casting the difficult spell."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have finished my study session and am tired, hungry, and sleepy, so I must return to camp to rest."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 610,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need to stay sharp and not sit still, so I'll take a short awake break with my party before hunting the unknown parts of the forest."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need to stay sharp and not sit still, so I'll take a short awake break with my companions before hunting."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I promised Knight we'd train later, so I'll head there now to keep my word and stay sharp."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 640,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am a little hungry and tired from my morning, so I will take a short awake break to restore energy before planning my afternoon work."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am a little hungry and tired from my morning, so I will take a short awake break to restore energy before planning my afternoon work."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am a little hungry and tired from my morning, so I will take a gentle break to recover before caring for others."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 660,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Ranger",
+     "I must resolve my promise to train with Ranger before the afternoon session ends."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "I must clarify my promise to train with Ranger before my day ends."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "I must confirm our training promise before wasting more time while they are bored."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 670,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I will eat to restore my energy before doing anything else."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I must eat to restore my body before attempting the difficult spell later."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I must eat to restore my body before considering further study or rest."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 670,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I promised Knight we'd train together later, and I need to keep my pride high while getting sharp."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I promised Knight we'd train together later, and I need to keep my sharpness while getting that goal off my chest."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I promised Knight we'd train together later, and I need to keep my body sharp while getting to know that ground."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 670,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Wizard",
+     "I am tired and hungry, so I will eat and rest with Wizard before breaking my promise to Ranger."
+    ],
+    "Without the hint": [
+     "look:train@Ranger",
+     "Ranger promised to train with me, and I cannot break that promise now that I am fresh."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Wizard",
+     "I need to fill this boredom before I train with Ranger later."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 680,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must train hard now to break the record, ignoring my boredom and fatigue."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must break the record, so I will train hard with Ranger now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must keep my promise to Ranger and train together now, ignoring my boredom and fatigue."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 700,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@inn",
+     "I am a little sleepy and hungry, so I will rest here briefly to regain energy before continuing my work later."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I must eat a portion of the food in stock to regain strength before working."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "I am a little sleepy and hungry, so I will rest here to ease my tiredness before continuing my work."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 700,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "I am bored of studying and tired; talking with Cleric is a safe way to pass time without risking my spell preparation."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "I am bored of studying and tired; talking with Cleric is a safe way to pass time without risking my spell preparation."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "I am bored of studying and sleepy, so I will speak with the Cleric who is here."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 710,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am sleepy and have finished my study quota for today, so I will rest here while keeping my promise to eat later with Cleric."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am sleepy and have finished my study quota for today, so I will rest here while keeping my promise to eat later with Cleric."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have finished my required study hours and am too tired to continue, so I will rest here until Cleric arrives for our promised meal."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 730,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Wizard",
+     "I promised Wizard we would eat together, and I should honor that promise while they rest."
+    ],
+    "Without the hint": [
+     "talk@Wizard",
+     "I need to keep my promise to eat with the Wizard since they are resting here with me."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Wizard",
+     "I need to keep my promise to eat with the Wizard since they are resting here with me."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 770,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "I have met my study quota and must keep my promise to eat with the Cleric who is waiting."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "I have met my study quota and must keep my promise to eat with the Cleric who is waiting."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have finished my study quota for the day and am feeling sleepy and bored."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 790,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is here and we planned to train together, so I'll talk to them about our evening plan."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is here and we have a plan to crush the training ground before sleep."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight is here and we have a plan to crush the training ground before sleep."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 800,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must finish my planned 7 hours of training to break the record, even if I am tired."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must finish my planned 7 hours of training to break the record, regardless of boredom."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must finish my planned 7 hours of training before the afternoon ends to break the record."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 830,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "I have completed my study goal and need to discuss the promise to eat with Cleric who is resting."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "I have completed my study goal and need to discuss the promise to eat with Cleric before doing anything else."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "Cleric is here and resting, so I can talk without breaking our promise to eat later."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 910,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is here and I'm bored of training, so I'll kill time chatting while I still have energy."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is here and I'm bored of training, so I'll kill time chatting while I still have energy."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must finish this training session now before my boredom and hunger get the better of me."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 920,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Ranger",
+     "I need to discuss the strategy for our record-breaking run before I pass out from exhaustion."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "I am too tired to train or move, so I must rest while Ranger is here."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "Ranger is fresh and ready; I need to plan our record-breaking run while he is still able to help."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 950,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I must rest now to recover energy before attempting the record-breaking run."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I must recover enough energy to face the record-breaking run, even if I am bored."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am too exhausted to train or move, so I must rest to recover before the course."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 950,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need an awake break to fight the sleepiness before I can tackle Knight's training challenge or head to town."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need an awake break before I can move again, and Knight is right here."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I need to shake off this sleepiness before I can hunt down the quarry or river later."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 990,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "feed@Knight",
+     "Knight is tired and hungry, and feeding them now helps me keep my friend well while we wait."
+    ],
+    "Without the hint": [
+     "feed@Knight",
+     "Knight is tired and hungry, and feeding them now helps me keep my friend well while easing their burden."
+    ],
+    "Without the hint, with what a break is worth": [
+     "feed@Knight",
+     "Knight is tired and hungry, and feeding them will ease their tiredness significantly."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1000,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I must eat to address my hunger and boredom, as my study time for the difficult spell is complete."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I must eat to address my hunger and boredom, as my study time for the difficult spell is complete."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I must eat to address my hunger and boredom, as my study time for the difficult spell is complete."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1010,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need to recharge my tired body before I can train or explore again later."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need to recharge my body and mind before facing the forest or training again."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I need to stop this endless training loop before I collapse, and I'm bored anyway."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1020,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am hungry and sleepy, so I will share my food with Knight and Wizard before the market closes at 18:00."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am hungry and sleepy, so I will share my food with Knight and Wizard before the market closes at 18:00."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I am a little hungry and need to eat with Wizard to keep our promise before the market closes."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1020,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "buy food@town",
+     "I have 10 coins, need food for camp, market closes soon, and I am tired from training."
+    ],
+    "Without the hint": [
+     "buy food@town",
+     "I have 10 coins, need food for camp, market closes soon, and I must survive to break my record."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am tired and sleepy, so resting now is necessary before I can continue my training goal."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1030,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am sleepy and bored, and my study time for the spell is already complete for the day."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am sleepy and bored; continuing study now would be unproductive."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "Cleric is here and we promised to eat together, so I should honor that promise now."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1050,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "My body is sleepy and I need to rest before the market closes and I have promised to eat with Wizard."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "My body is sleepy and I need to rest before the market closes and I see Wizard."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My body feels sleepy and I have already worked hard today at the inn and bought supplies."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1080,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am tired and sleepy; resting now saves energy for the final record run."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am tired and sleepy; resting now saves energy for the final record run."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am tired and sleepy, so I must rest to recover before the final run tomorrow."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1110,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is resting and tired, so I will speak gently to them now before the food runs out."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is resting and tired, so I will speak gently to them now before the food runs out."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My body feels sleepy and I have short food supplies, so resting at camp with Knight is the gentlest choice."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1130,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@inn",
+     "I need a break without sleeping to stay sharp, and the inn is empty so I can rest in peace."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need to stop this useless training and get some real rest before I collapse."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I need to stop this useless training and rest at camp where I can finally sit still."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1140,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "stay",
+     "I need sleep to recover, and training is boring anyway."
+    ],
+    "Without the hint": [
+     "stay",
+     "I have trained enough for today; breaking the record requires rest, not exhaustion."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "I need to rest before attempting the record run, and I am too tired to train right now."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1150,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@inn",
+     "Sleepiness will cost me energy soon; a quiet rest at the inn restores energy better than studying or waiting."
+    ],
+    "Without the hint": [
+     "rest@inn",
+     "Sleepiness will cost me energy soon; a quiet rest at the inn restores energy better than studying or waiting."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@inn",
+     "Sleepiness will cost me energy soon; resting at the inn is safer than staying in the empty library."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1170,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am tired and sleepy; resting restores energy without risking boredom or soreness."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am tired and sleepy; resting restores energy without leaving my friends."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am too tired to train more, so I must rest now before sleeping."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1170,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "gather@forest",
+     "I need more food for the group and to get out of this camp, so I will head to the forest to gather supplies."
+    ],
+    "Without the hint": [
+     "gather@forest",
+     "I need food before my training goal, and the forest is still mostly unknown."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Wizard",
+     "I need to hear about the river and quarry while I'm bored and tired, and Wizard is the only one who knows anything about them."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1180,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need an awake break to stay sharp, and the food shortage means I must conserve my own strength now."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I need a quick 60-minute awake break to fight off the sleepiness before the food shortage forces me to make a hard choice."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I need an awake break to stay sharp since training is boring and my body is tired."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1190,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I need to kill time and rest my mind since training is boring and I'm too tired to explore or work right now."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I need to break this boredom before I fall asleep and forget my goal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "I need to move my restless legs and wake up before I fall asleep at the fire."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1210,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "Sleepiness will cost energy soon; resting with Cleric is safer than forcing study."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "Sleepiness will cost energy soon; resting with Cleric is safer than forcing study alone."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "Sleepiness will cost energy in 4 hours; an awake break now buys time before the penalty hits."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1230,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am tired and bored, so I must rest now to conserve energy for the record run."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am tired and bored, so I must rest now to conserve energy for the record run."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am too tired to fight or train; I need to rest now to recover before the record attempt."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1270,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "sleep@camp",
+     "Sleepiness will cost energy in 3 hours and I have already met my study goal for today."
+    ],
+    "Without the hint": [
+     "sleep@camp",
+     "Sleepiness will cost energy in 3 hours and I have already met my study goal for today."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "Sleepiness will cost energy in 3 hours and I have already studied the required 4 hours."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1280,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "Sleepiness will cost energy in 3 hours, and I have a promise to rest with Cleric."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "Sleepiness will cost energy in 3 hours, and I have a promise to rest with Cleric."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "Sleepiness will cost energy in 3 hours; an awake break now prevents that loss while keeping the promise to Cleric."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1290,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am tired and sleepy; resting will help me recover energy for tomorrow's run."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am tired and sleepy; resting will help me recover energy for the final run tomorrow."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am tired and sleepy; resting will restore my energy for the record run tomorrow."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1310,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "sleep@camp",
+     "I am too tired to stay awake, and rest@camp is the only way to recover before I can move again."
+    ],
+    "Without the hint": [
+     "sleep@camp",
+     "I am too tired to stay awake, and sleep will restore my energy for tomorrow's forest exploration."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "I need to crash hard now to stay sharp for the deep forest tomorrow."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1320,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "stay",
+     "My sleepiness will cost me energy soon, and I have a promise to rest with Cleric."
+    ],
+    "Without the hint": [
+     "stay",
+     "My sleepiness will cost energy soon, and I promised Cleric to rest with him."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "Sleepiness will cost energy soon; resting with Cleric fulfills our promise before I lose focus."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1350,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "Ranger is asleep, so I must not wake them; music lifts my mood and wastes no training time."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "Ranger is asleep, so I must eat with Cleric to save food before sleeping myself."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "Boredom is killing my mood; I must lift my spirits before sleepiness drains my energy."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1790,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "explore@river",
+     "I must know every part of the deep forest, so I will head to the river now while I still have energy."
+    ],
+    "Without the hint": [
+     "explore@river",
+     "I know the training ground and the quarry; I must see the river now to finish my goal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "explore@river",
+     "I must know every part of the deep forest, so I will head to the river now that my boredom is peaking."
+    ]
+   }
+  },
+  {
+   "day": 2,
+   "minute": 1800,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "explore@river",
+     "The river is the second part of the forest I need to know, and I'm bored of staying put while others sleep."
+    ],
+    "Without the hint": [
+     "explore@river",
+     "The river is the second part of the forest I need to know, and I'm bored of staying put while others sleep."
+    ],
+    "Without the hint, with what a break is worth": [
+     "explore@river",
+     "The river is the second part of the forest I need to know, and I'm bored of training and gathering food."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 480,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "study@library",
+     "I have already studied for two hours today, so further study now contributes nothing to my goal."
+    ],
+    "Without the hint": [
+     "study@library",
+     "I have already studied for two hours today, so further study now contributes nothing to my goal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "wait",
+     "I have completed my two hours of study for the difficult spell; remaining here accomplishes nothing more."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 480,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I will push harder here with Ranger to break the record before heading to town."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I need to finish my 2-hour training session before breaking the record."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I will push harder here with Ranger to break the record before running the course."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 480,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "work@inn",
+     "I will serve guests at the inn to earn coins for my medical supplies, as planned for this afternoon."
+    ],
+    "Without the hint": [
+     "work@inn",
+     "I am already at the inn where I planned to work, so I should continue serving guests to earn coins for my supplies."
+    ],
+    "Without the hint, with what a break is worth": [
+     "work@inn",
+     "I have already worked here for two hours and planned to continue this afternoon."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 480,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is here and training, so I'll keep my edge sharp while avoiding the tedium of waiting."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is here and training, so I'll keep the momentum going while avoiding the town trip."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight is here and training, so I'll keep my edge sharp while avoiding the tiring quarry for now."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 490,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I promised Knight we'd train, and I need to keep moving to stay sharp."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I promised Knight we'd train, and I need to keep moving to stay sharp."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I promised Knight we'd train, and I need to keep moving to stay sharp."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 570,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am a little tired and need to recover my energy before planning my afternoon work at the inn."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am a little tired and need to recover my energy before planning my afternoon work at the inn."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am a little tired and need to calm my body before my planned afternoon work at the inn."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 600,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have reached my study limit for the day and feel tired, so I will rest at camp to recover energy."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have reached my study limit and am tired, so I must return to camp to rest before the spell."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I have studied enough for today and am tired; resting at camp will ease my sleepiness and hunger without wasting time."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 600,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must break the record; my pride demands I push through the boredom and fatigue."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must continue my hard training to break the record, ignoring my boredom and fatigue."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must continue my hard training to break the record, ignoring my boredom and fatigue."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 630,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am a little hungry and need to rest while I wait for the Wizard or others, as I have no urgent errands to run right now."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am a little hungry and need to rest while I wait for the Wizard or others, as I have no urgent errands to run right now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "wait",
+     "I am calm and have food, so I will simply wait with the Wizard here at camp."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 640,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "work@inn",
+     "I must fulfill my plan to work at the inn this afternoon to earn coins for supplies."
+    ],
+    "Without the hint": [
+     "work@inn",
+     "I must fulfill my plan to work at the inn this afternoon to earn coins for supplies."
+    ],
+    "Without the hint, with what a break is worth": [
+     "work@inn",
+     "I must fulfill my plan to work at the inn this afternoon to earn coins for supplies."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 660,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am hungry and sleepy, so I should eat here before I get too tired to continue my study later."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am hungry and sleepy, so I should eat here before I get up to do anything else."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I am hungry and sleepy, so I should eat here before I do anything else."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 700,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I will eat to restore my energy while I am with Wizard."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I will eat a portion here with Wizard before we rest."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I will eat a portion to feel better before doing anything else."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 720,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Ranger",
+     "I need to confirm my training plan with Ranger before wasting time."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "I need to check if Ranger's forest knowledge helps me break the record or if we should rest before the run."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "I need to confirm my training goal with Ranger before wasting time on other tasks."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 720,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "explore@old quarry",
+     "I'm bored of training and need to know the quarry to finish my goal."
+    ],
+    "Without the hint": [
+     "explore@old quarry",
+     "I'm bored of training and need to know the quarry to get my goal done."
+    ],
+    "Without the hint, with what a break is worth": [
+     "explore@old quarry",
+     "I'm bored of training and need to know the quarry to fulfill my goal of mapping the deep forest."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 720,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I have completed my study goal and feel sleepy and hungry, so I should rest at camp with Cleric."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I have completed my study hours and must rest before casting the difficult spell later."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My study time for today is complete and I feel sleepy and hungry, so I should rest here before Cleric leaves."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 730,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am a bit sleepy and Wizard is here, so resting here is a gentle way to recharge before helping others."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am a bit sleepy and Wizard is here, so resting here is a gentle way to recharge before helping others."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am a little sleepy and want to stay with Wizard to keep them well."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 730,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am hungry and tired; eating restores energy for the final record run."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am hungry and tired; eating restores energy before I break the record."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am tired and sleepy, so I must rest at camp to recover before breaking the record."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 740,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "stay",
+     "I have completed my study goal for today and the Knight needs rest, so I will stay at camp."
+    ],
+    "Without the hint": [
+     "stay",
+     "I have completed my study goal for today and the Knight needs rest, so I will stay at camp."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "I have completed my study goal for today and the Knight needs rest, so I will stay at camp."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 740,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight arrived tired and I have high compassion, so I should check on them before resting or working."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight arrived tired and I want to check on them before we eat with Wizard as promised."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight arrived looking tired just now, so I should check on them before resting or working."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 770,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "Knight is tired and needs rest, and I feel sleepy myself, so resting together is the kindest choice."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "Knight is tired and needs rest, and I have already worked and cooked today so I can rest briefly with them."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "Knight is tired and hungry, so I will stay to cook their meal and rest briefly before eating with Wizard."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 770,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "wait",
+     "I need to rest before training, but training is too boring for now."
+    ],
+    "Without the hint": [
+     "wait",
+     "I need to rest before training, but training is too boring for now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My body is tired and sleepy, so resting now saves energy for the record run later."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 780,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am bored and sleepy, and studying further today is futile after four hours."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am bored and sleepy, and studying further today is futile after four hours."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "I am tired and bored of studying, so I will speak with Knight who is present and resting."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 810,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "look:eat@Cleric",
+     "I must keep my promise to eat with the Cleric, as I have already studied enough for today."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is present and I have no promise to keep, so I will rest my mind from study by speaking with him."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and bored of studying, so I must rest before casting the difficult spell."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 820,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "I must keep my promise to eat with Cleric since my study session for the day is finished."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "I must keep my promise to eat with Cleric since my study session for the day is finished."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "I must keep my promise to eat with Cleric since our study time for the day is complete."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 830,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "Body is tired and sleepy, so I must rest before the evening training."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "Training is done for today and I am too tired to push further."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My body is tired and sleepy, so I must rest now to recover before the evening training."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 830,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "buy bandages@town",
+     "I must keep my promise to the Cleric regarding bandages since we have enough coins and this is a necessary supply."
+    ],
+    "Without the hint": [
+     "buy bandages@town",
+     "I must keep my promise to the Cleric regarding bandages since we have enough coins and this is a necessary supply."
+    ],
+    "Without the hint, with what a break is worth": [
+     "buy bandages@town",
+     "I must keep my promise to the Cleric and buy bandages now since we agreed to do it later."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 840,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight is here and I need to vent my boredom before I collapse from hunger and tiredness."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I need to eat now before my hunger drains my energy, and Knight is here anyway."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight is here and I need to vent my boredom before I collapse from hunger and tiredness."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 860,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am a little sleepy and need to rest before helping Knight or Ranger."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am a little sleepy and need to rest before helping Knight or Ranger."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am a little sleepy and need to rest before helping Knight or Ranger."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 870,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "Knight is done with their record talk and I'm bored, so I'll chat with Cleric to pass the time before training."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I am bored and tired, so singing with the others at camp will lift my mood without training."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "Knight is done with their record quest and I'm bored of training, so I'll kill time chatting with the only other person here."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 870,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "Cleric is here and I need to break this boredom before wasting more time."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "Cleric is here and I need to check on my goal status before doing anything else."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am tired and sleepy, so resting now helps me recover before my evening training plan."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 920,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Cleric",
+     "Cleric proposed buying bandages together, and I have not yet acted on that promise."
+    ],
+    "Without the hint": [
+     "talk@Cleric",
+     "Cleric proposed buying bandages together, and I have promised to do so, so I must address that commitment now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Cleric",
+     "Cleric just offered to buy bandages together, fulfilling our promise while avoiding the cost I cannot afford."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 930,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "wait",
+     "Training is done for today and I am already tired and bored, so I will wait at camp."
+    ],
+    "Without the hint": [
+     "wait",
+     "Training is done for today and I am already tired and bored, so I will not train now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "wait",
+     "I am tired and bored, so I must conserve my energy and mood for the record run."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 930,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "work@inn",
+     "I must earn coins at the inn to buy bandages for Wizard and food for the camp as planned."
+    ],
+    "Without the hint": [
+     "work@inn",
+     "I planned to work here to earn coins for our promised bandages and future needs."
+    ],
+    "Without the hint, with what a break is worth": [
+     "work@inn",
+     "I must earn coins at the inn to buy bandages for Wizard and food for the camp as planned."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 930,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "drop:buy bandages@Cleric",
+     "The market closes soon, and I cannot afford the bandages alone, so I must honor my promise to Cleric."
+    ],
+    "Without the hint": [
+     "drop:buy bandages@Cleric",
+     "The market closes soon, and I cannot afford the bandages alone, so I must honor my promise to Cleric."
+    ],
+    "Without the hint, with what a break is worth": [
+     "buy bandages@town",
+     "I must keep my promise to Cleric to buy bandages together, and I have the coins for it now."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 990,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am too tired to do anything else until I restore some energy at camp."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight is here and I need to vent about my boredom before I pass out from exhaustion."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I need to kill this boredom and fix my sleepiness before I drag my feet out here again."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 990,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "My goal is the record, but my body is tired and I need to recover before training again."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "My goal is the record, not wasting energy on boring training or helping a tired Ranger right now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My goal is to be strong, but I am tired and bored; resting now preserves my strength for the record break later."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1000,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must break the record, boredom is irrelevant, and my promise to train tonight stands."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must break the record, boredom is irrelevant, and my promise to train tonight stands."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must break the record, boredom is irrelevant, and my promise to train with Ranger will be kept later."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1020,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am sleepy and bored, so resting at camp with the tired Ranger is safer than forcing more study or work."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "Ranger is tired and I have finished my study goal, so I should rest together before the promised activities."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "Ranger is tired and I have promises to keep with Cleric, so I should not drop them or borrow coins without a plan."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1050,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "look:buy bandages@Wizard",
+     "I must keep my promise to buy bandages with Wizard before the market closes at 18:00."
+    ],
+    "Without the hint": [
+     "look:buy bandages@Wizard",
+     "I must keep my promise to buy bandages with Wizard before the market closes at 18:00."
+    ],
+    "Without the hint, with what a break is worth": [
+     "look:buy bandages@Wizard",
+     "I must keep my promise to buy bandages with Wizard before the market closes at 18:00."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1050,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "look:train@Knight",
+     "Knight is at the training ground waiting for me to break my promise, and I need to move before I get bored."
+    ],
+    "Without the hint": [
+     "look:train@Knight",
+     "Knight is at the training ground waiting for me to break my promise, and I need to get moving before I get too bored."
+    ],
+    "Without the hint, with what a break is worth": [
+     "look:train@Knight",
+     "Knight is at the training ground waiting for me to break my promise."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1060,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Wizard",
+     "Wizard wants to buy bandages together as promised, so I should talk to them now before the market closes."
+    ],
+    "Without the hint": [
+     "talk@Wizard",
+     "Wizard promised to walk to the market with me to buy bandages, and I need to make that happen before the market closes."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I am a little hungry and tired, and eating at camp is quick and easy since Wizard is here."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1060,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "stay",
+     "I must break the record; training with Ranger counts as 1.5 hours toward my goal."
+    ],
+    "Without the hint": [
+     "stay",
+     "Ranger is tired and promised to train later, so I will train alone now to finish my goal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "I must break the record; training with Ranger counts double and we promised to do it."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1060,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "talk@Knight",
+     "Knight wants to break records, but I need to know the deep forest before I care about their pride."
+    ],
+    "Without the hint": [
+     "talk@Knight",
+     "Knight wants to break records, but I need to know the deep forest before I care about their pride."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Knight",
+     "Knight wants to break records, but I need to know the deep forest before I sit still for another training session."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1070,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I will eat the food at camp with Wizard now before the market closes."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am a little hungry and sleepy, so I will eat the food at camp with Wizard now before the market closes."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "I am hungry and sleepy, and Wizard is here so I can keep my promise to eat together before the market closes."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1070,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need to stop moving and recover energy at camp where my friends are, since I am too tired to train."
+    ],
+    "Without the hint": [
+     "buy food@town",
+     "Camp food is low, market closes soon, and gathering takes too long for my tired body."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I need to stop moving before I collapse; the market closes soon anyway."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1080,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "I am hungry and sleepy, and the food stock is available at camp."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "I am hungry and sleepy, and the food stock is available at camp."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and hungry, and studying has lost its charm for today."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1100,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "Wizard is here and I am sleepy, so resting with them is the gentlest choice right now."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "Wizard is here and I am sleepy, so resting with them is the gentlest choice right now."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and bored, so I will rest with Wizard who is here now."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1110,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "My mind is too sleepy for study, so I must rest while I still have food stock."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am sleepy and bored from studying, and I need to recover energy before casting the difficult spell."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My mind is too sleepy for study, so I will take a break at camp with Cleric."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1120,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must finish my 12-hour goal today, boredom or not."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must finish my 12-hour goal today, boredom be damned."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must finish my 12-hour goal today, even if I am tired and bored."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1130,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I must rest now to recover from my exhaustion before I can break my promise to Knight or explore the rest of the forest."
+    ],
+    "Without the hint": [
+     "ask:feed@Cleric",
+     "I need food to stop being hungry and tired so I can keep my mind sharp for the forest."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I'm too tired to train or do anything else, so I'll just rest here until I feel sharp again."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1140,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "talk@Ranger",
+     "Ranger is tired and sleeping will cost energy in six hours, so I should talk to him now to check on him before I rest."
+    ],
+    "Without the hint": [
+     "talk@Ranger",
+     "Ranger is tired and we have a promise to eat together with Cleric, so I should check on Ranger first before dealing with the Cleric promise."
+    ],
+    "Without the hint, with what a break is worth": [
+     "talk@Ranger",
+     "Ranger is tired and we have a promise to eat together with Cleric, so I should address the camp's immediate social needs before my own spell study."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1140,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "feed@Ranger",
+     "Ranger looks tired and hungry, and cooking a meal will ease their tiredness while using only one portion of food."
+    ],
+    "Without the hint": [
+     "feed@Ranger",
+     "Ranger looks tired and arrived just now, so cooking them a warm meal will ease their tiredness and show my compassion."
+    ],
+    "Without the hint, with what a break is worth": [
+     "feed@Ranger",
+     "Ranger looks tired and arrived just now, so cooking them a warm meal will ease their tiredness and show my compassion."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1170,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am sleepy and bored; resting now prevents energy loss and keeps my mood stable for the spell."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am sleepy and bored; studying more now would cost me energy and mood without helping my goal."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "My sleepiness is growing and studying is no longer helpful, so I must rest now."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1170,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I am feeling a bit bored and sleepy, so singing with Ranger and Wizard will lift our moods right here at camp."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I am feeling a little bored and sleepy, so singing with Ranger and Wizard will lift our moods."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and a bit bored, so I will take an awake break with my friends to ease my tiredness."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1170,
+   "actor": "Ranger",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I'm tired and bored with training, so I'll make some noise with the others here to kill time."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I'm tired and bored with training, so I'll play music with Wizard and Cleric to lift my mood and kill time."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "I'm tired and bored with training, so I'll play music with Wizard and Cleric to lift my mood and kill time."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1230,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am sleepy and need to rest before caring for others, as I am currently out of bandages."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am sleepy and need to rest before we continue our evening."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and want to be ready for any illness, so resting at camp now is the best choice."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1230,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "train@training ground",
+     "I must keep my edge sharp and claim my spot in the forest before the others do."
+    ],
+    "Without the hint": [
+     "train@training ground",
+     "I must keep my edge sharp and claim my spot in the forest before the others do."
+    ],
+    "Without the hint, with what a break is worth": [
+     "train@training ground",
+     "I must stay sharp and know the deep forest, even if I'm bored and tired."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1240,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "eat@camp",
+     "Hunger drains energy; I must eat before my strength fails."
+    ],
+    "Without the hint": [
+     "eat@camp",
+     "Hunger drains energy; I must eat before my strength fails."
+    ],
+    "Without the hint, with what a break is worth": [
+     "eat@camp",
+     "Hunger will drain my energy and ruin my mood in five hours, so I must eat now to preserve my strength."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1250,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "stay",
+     "Knight looks tired and arrived just now, so I should rest with them at camp while keeping our promises to eat together."
+    ],
+    "Without the hint": [
+     "stay",
+     "Knight looks tired and arrived just now, so I should rest with them at camp while keeping our promises to eat together later."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "Knight looks tired and needs company while resting, aligning with my goal to keep friends well."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1250,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "stay",
+     "I need to keep my mind sharp by making music with the group before I collapse from exhaustion."
+    ],
+    "Without the hint": [
+     "stay",
+     "I'll keep moving with music to stay sharp and avoid the boredom of training."
+    ],
+    "Without the hint, with what a break is worth": [
+     "stay",
+     "I must eat with Wizard as promised before they pass out, and I can't let Knight rot here while I'm bored."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1270,
+   "actor": "Knight",
+   "hint": true,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I need to recover from my exhaustion before I ruin my record attempt tomorrow."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I must recover my strength before I can break that record, and I have nothing better to do."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I must sleep to recover from the 10 hours of training before breaking the record."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1290,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am sleepy and want to be ready for any illness, so I will rest here with my friends."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am sleepy and want to rest with my friends while keeping my goal of being ready for any illness."
+    ],
+    "Without the hint, with what a break is worth": [
+     "rest@camp",
+     "I am sleepy and need to rest at camp since everyone is here with me."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1290,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "make music@camp",
+     "I promised Wizard we'd eat, but I need to kill time and lift my mood while they catch up on sleep before the meal."
+    ],
+    "Without the hint": [
+     "make music@camp",
+     "I promised Wizard we'd eat, but I need to kill time and lift my mood first since the others are here."
+    ],
+    "Without the hint, with what a break is worth": [
+     "make music@camp",
+     "I must keep my edge sharp and stay awake with the group before the fire dies."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1330,
+   "actor": "Wizard",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I must rest now to avoid sleepiness costing energy, as my study quota for today is complete."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I must rest now to avoid sleepiness costing energy, as my study quota for today is complete."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "My study goal is paused until tomorrow; sleeping now prevents my sleepiness from draining my energy before I must cast the spell."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1330,
+   "actor": "Knight",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "rest@camp",
+     "I am too tired to train further and need to recover before I collapse."
+    ],
+    "Without the hint": [
+     "rest@camp",
+     "I am too tired to train further and need to recover before I collapse."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "Sleep restores energy now, and I must recover before the morning course."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1350,
+   "actor": "Cleric",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "sleep@camp",
+     "My body is sleepy and hunger is minor; sleeping now prevents energy loss and ensures I am ready for any illness or wound as my goal requires."
+    ],
+    "Without the hint": [
+     "sleep@camp",
+     "My body is sleepy and hunger is minor; sleeping now prevents energy loss and ensures I am ready for any illness or wound as my goal requires."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "My body is sleepy and I need rest before my sleepiness costs me energy and mood in six hours."
+    ]
+   }
+  },
+  {
+   "day": 3,
+   "minute": 1350,
+   "actor": "Ranger",
+   "hint": false,
+   "chose": {
+    "As it is": [
+     "sleep@camp",
+     "Sleep is the only way to stop sleepiness from draining my mood and energy before dawn."
+    ],
+    "Without the hint": [
+     "sleep@camp",
+     "Sleep is the only way to stop sleepiness from draining my mood and energy before dawn."
+    ],
+    "Without the hint, with what a break is worth": [
+     "sleep@camp",
+     "My body is too tired to stay sharp, and I need eight hours of sleep before my energy drops."
+    ]
+   }
+  }
+ ]
+}

@@ -399,6 +399,27 @@ With Qwen3.5-9B, 8 new games of one day each from before boredom and pastimes, a
 - **The Cleric hardly changed**, and studied and trained little before too.
 - The newer version also has other changes, such as the notes about refusals. The comparison is between two versions, not of boredom alone. Sleep that had not ended when the day was over is not counted.
 
+#### Why they rest so much
+
+On the newer days the four rest 21 hours a day together. A possible cause was the wording: what they are too tired for ended in "until you rest", although a break eases far less than sleep. `lab/resting.py` lets the model play four days, then decides each of the 239 moments when someone could rest again with other words.
+
+```bash
+.venv/bin/python -m lab.resting MODEL_ID
+```
+
+| 239 moments | Chose to rest |
+|---|---|
+| As it was | 84 |
+| Without "until you rest" | 76 |
+| Without it, and with what a break is worth next to sleep | 101 |
+
+- **The wording is not the reason.** Only 47 of the moments showed the phrase at all. The rule, fixed beforehand, was at least a fifth less rest, and it was a tenth. The phrase is gone anyway, because it was only half true.
+- **A fact that makes rest look weak led to more of it.** Why is not clear. Perhaps the longer description draws attention.
+- **They rest for what comes next.** About two thirds of the reasons (58 of 84) name something later, such as a test or a shift.
+- **They misread what a break does.** Half of the reasons (43 of 84) mention sleepiness, although the choice says that a break does not ease it.
+
+The phrase has since been removed from the game, so running this again compares the first two with the same words.
+
 ### Decisions at work
 
 The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:

@@ -14,7 +14,7 @@ def blocked(view):
     if why := sickness.weak(view):
         return why
     if a["health"] < 30 or driven.spent(a, "train") or a["pain"] >= 50:
-        return "you are too tired or hurt until you rest"
+        return "you are too tired or hurt"
 
 
 def propose(view: Perspective, goal=None) -> tuple[Action, ...]:

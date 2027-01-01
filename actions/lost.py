@@ -28,7 +28,7 @@ class Choice:
 
     def blocked(self, view):
         if is_lost(view) and view.attributes["energy"] < self.energy:
-            return "too tired to walk until you rest"
+            return "too tired to walk"
 
     def propose(self, view, goal=None):
         if not is_lost(view) or self.blocked(view):

@@ -3,15 +3,7 @@
 Checked against the code on 2026-12-31. How everything works is in the [guide](docs/guide.md). Finished work is in the git history.
 
 - **Needs the GPU:** the checks [with Qwen](#checks-with-qwen).
-- **Needs Nano Banana or GPT:** the close-up views still missing. GPT drew Ranger and one view of the Mage in eight directions with the same references and prompts.
 - **Needs nothing special:** the feelings below, and the player's part.
-
-## Pictures
-
-
-## Behavior
-
-- [ ] **Why so much rest?** — After boredom and pastimes Qwen studies and trains less, but the four rest 21 hours a day together instead of 14. In older runs they rested in 37% of the choices that showed "too tired or hurt until you rest" and in 24% of the others, and mostly between 16:00 and 20:00. `lab/resting.py` replays the same moments without that hint, and with what a break is really worth.
 
 ## Feelings that beat good sense
 

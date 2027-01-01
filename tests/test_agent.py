@@ -46,7 +46,7 @@ class Agent(unittest.TestCase):
     def test_impossible(self):
         self.assertEqual(agent.impossible(self.save("Knight", fatigue=20), "Knight"), [])
         self.assertEqual(agent.impossible(self.save("Knight", fatigue=60), "Knight"),
-                         ["train: you are too tired or hurt until you rest"])
+                         ["train: you are too tired or hurt"])
         fresh = self.save("Knight", fatigue=0, sleepiness=0, energy=100, pain=0, health=100)
         self.assertEqual(agent.impossible(fresh, "Knight"), ["rest: you are already fully rested"])
 

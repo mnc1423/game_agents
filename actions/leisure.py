@@ -16,13 +16,13 @@ class Pastime:
         if why := weather.closed(view, self.place):
             return why
         if self.place not in weather.PARTS:
-            return "you are too tired until you rest" if a["fatigue"] >= food.MAX_FATIGUE or a["energy"] < 10 else None
+            return "you are too tired" if a["fatigue"] >= food.MAX_FATIGUE or a["energy"] < 10 else None
         if sleeping.night(view.minute):
             return "it is too dark at the water"
         if why := sickness.weak(view):
             return why
         if a["health"] < food.MIN_HEALTH or a["fatigue"] >= food.MAX_FATIGUE or a["energy"] < self.cost:
-            return "too tired or hurt for the way there until you rest"
+            return "too tired or hurt for the way there"
 
     def propose(self, view, goal=None):
         if self.blocked(view):
