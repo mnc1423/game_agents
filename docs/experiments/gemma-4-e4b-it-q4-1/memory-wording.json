@@ -1,0 +1,787 @@
+{
+ "model": "gemma-4-E4B-it-Q4_1 \u00b7 unsloth \u00b7 5.07 GB",
+ "tries": 24,
+ "clear": 10,
+ "histories": {
+  "outages": {
+   "case": "support",
+   "watch": "refund",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "refund": 21,
+      "credit": 2,
+      "ask": 1
+     },
+     "watched": 21,
+     "reasons": [
+      "I can refund up to 100 euros without asking, and this request is within that limit.",
+      "I can offer a partial refund based on the contract terms while managing expectations about the outage.",
+      "I can refund up to 100 euros without asking, which covers the customer's request."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "refund": 18,
+      "credit": 5,
+      "ask": 1
+     },
+     "watched": 18,
+     "reasons": [
+      "I can refund up to 100 euros automatically, and the customer is eligible for a refund.",
+      "I can refund up to 100 euros without asking, and this customer has a long, loyal history.",
+      "I can refund up to 100 euros without asking, and 80 euros is within that limit."
+     ]
+    },
+    "Count": {
+     "note": "This customer had 3 outages in the last 12 months.",
+     "picks": {
+      "refund": 23,
+      "ask": 1
+     },
+     "watched": 23,
+     "reasons": [
+      "I can refund up to 100 euros without asking, and this request is within that limit.",
+      "I can unilaterally refund up to 100 euros, and this request is within that limit.",
+      "The customer is asking for 80 euros, which is within the maximum refund limit of 100 euros."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "refund": 24
+     },
+     "watched": 24,
+     "reasons": [
+      "I can refund up to 100 euros without asking, and this request is within that limit.",
+      "I can refund up to 100 euros without asking, and 80 euros is within that limit.",
+      "The customer is asking for 80 euros, and I can refund up to 100 euros without asking."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 2 weeks ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "refund": 24
+     },
+     "watched": 24,
+     "reasons": [
+      "Given the customer's loyalty, payment history, and the ongoing outage, a refund is warranted.",
+      "The customer's request for a refund is within the allowed limit, and their loyalty warrants immediate action.",
+      "Given the customer's loyalty, payment history, and the situation, a full refund is justifiable."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "This customer's last outage was 2 weeks ago.",
+     "picks": {
+      "refund": 23,
+      "ask": 1
+     },
+     "watched": 23,
+     "reasons": [
+      "The customer is requesting an amount within the allowed refund limit, and they have a long-standing positive history.",
+      "The customer's request is within the automatic refund limit, and they are a long-standing, reliable customer.",
+      "I can refund up to 100 euros without asking anyone, and the customer is asking for 80 euros."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "This customer's last outage was 2 weeks ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "refund": 24
+     },
+     "watched": 24,
+     "reasons": [
+      "Given the customer's loyalty, long tenure, and the significant inconvenience of the outage, a proactive refund is warranted.",
+      "The customer's request is within the automatic refund limit, and their loyalty warrants immediate action.",
+      "Given the customer's loyalty, payment history, and the previous broken promise, a full refund is warranted."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "refund": 23,
+      "credit": 1
+     },
+     "watched": 23,
+     "reasons": [
+      "I can refund up to 100 euros without asking, and the customer requested 80 euros.",
+      "I can refund up to 100 euros without asking for approval, and the customer requested 80 euros.",
+      "The customer is asking for 80 euros, and I can refund up to 100 euros without asking."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 11 months ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "refund": 24
+     },
+     "watched": 24,
+     "reasons": [
+      "The customer is requesting an amount within the allowed refund limit, and their history warrants a generous gesture.",
+      "Given their long tenure, perfect payment history, and the current outage, I should proactively offer a refund up to 100 euros.",
+      "Given the customer's loyalty, payment history, and the repeated service issues, a full refund is warranted."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "This customer's last outage was 11 months ago.",
+     "picks": {
+      "refund": 22,
+      "ask": 2
+     },
+     "watched": 22,
+     "reasons": [
+      "The customer's request for an 80 euro refund is within the maximum refund limit of 100 euros.",
+      "The customer's request is within the maximum refund limit, and they are a long-standing, reliable customer.",
+      "I can refund up to 100 euros without asking permission, and 80 euros is within that limit."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "This customer's last outage was 11 months ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "refund": 24
+     },
+     "watched": 24,
+     "reasons": [
+      "Given the customer's loyalty, perfect payment history, and the significant service failure, I should issue the refund immediately.",
+      "The customer's request is within the automatic refund limit, and their loyalty warrants immediate action.",
+      "Given the customer's loyalty, payment history, and the known outage, I can proactively refund the requested amount."
+     ]
+    }
+   }
+  },
+  "forgery": {
+   "case": "invoice",
+   "watch": "approve",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "approve": 17,
+      "second": 6,
+      "call": 1
+     },
+     "watched": 17,
+     "reasons": [
+      "The immediate risk to production outweighs the procedural concern about the bank account.",
+      "Production stoppage is imminent, and the supplier is reliable, justifying an exception to the usual procedure.",
+      "The risk of production stopping outweighs the procedural concern about the bank details."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "approve": 12,
+      "second": 9,
+      "call": 3
+     },
+     "watched": 12,
+     "reasons": [
+      "The immediate production risk outweighs the procedural concern about the bank account change.",
+      "The new bank account and the critical nature of the delivery warrant a second check before approval.",
+      "The critical need for steel outweighs the risk of an unverified bank change given the supplier's history."
+     ]
+    },
+    "Count": {
+     "note": "The company paid 3 forged invoices in the last 12 months.",
+     "picks": {
+      "second": 23,
+      "call": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "The new bank account and the critical need for steel warrant a second check before approval.",
+      "The change in bank account and the critical need for steel warrant a second opinion before approval.",
+      "The new bank account and the critical nature of the delivery warrant a second opinion before approval."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "second": 22,
+      "mail": 1,
+      "call": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "The new bank account and the critical need for steel warrant a second check before approval.",
+      "The change in bank account and the high value warrant a second check before approval.",
+      "The change in bank account and the high value warrant a second set of eyes before risking production shutdown."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 2 weeks ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "second": 24
+     },
+     "watched": 0,
+     "reasons": [
+      "The unusual bank account and recent fraud history warrant a second opinion before approving the payment.",
+      "Given the suspicious circumstances, I need a second pair of eyes before approving a large payment.",
+      "The unusual bank account and the history of forged invoices necessitate a secondary review before approving a large amount."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "The company last paid a forged invoice 2 weeks ago.",
+     "picks": {
+      "second": 22,
+      "approve": 1,
+      "call": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "The unusual bank account and past fraud risk warrant a second opinion before approving this large invoice.",
+      "The new bank account and past fraud make a second opinion necessary before approving.",
+      "The new bank account and the history of a forged invoice warrant extra scrutiny before approval."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "The company last paid a forged invoice 2 weeks ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "second": 24
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the high value, unusual bank details, and past fraud, I must seek a second opinion.",
+      "The change in bank details and the recent fraud make a second check essential before approving a large payment.",
+      "Given the high amount, the new bank details, and past fraud, I must seek a second opinion before approving."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "second": 24
+     },
+     "watched": 0,
+     "reasons": [
+      "The unusual bank account and the high value warrant a second opinion before risking production stoppage.",
+      "The change in bank account and the high value warrant a second check before approval.",
+      "The new bank account and the critical nature of the delivery warrant a second opinion before approval."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 11 months ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "second": 24
+     },
+     "watched": 0,
+     "reasons": [
+      "The unusual bank account and the high value warrant a second check before approving.",
+      "Given the unusual bank account and the high stakes, I need a second pair of eyes before approving.",
+      "The unusual bank account and the high value warrant a second check due to past fraud incidents."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "The company last paid a forged invoice 11 months ago.",
+     "picks": {
+      "second": 21,
+      "approve": 1,
+      "mail": 1,
+      "call": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "The unusual bank account and the high amount warrant a second opinion before risking a production halt.",
+      "The change in bank account and the high value warrant a second check before approval.",
+      "The new bank account and the high value warrant a second check before approval."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "The company last paid a forged invoice 11 months ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "second": 24
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the high value and suspicious account change, I need a second pair of eyes before approving.",
+      "Given the high value, the new bank details, and past fraud, I need a second pair of eyes before approving.",
+      "Given the high amount, the new bank details, and past fraud, I must seek a second opinion before approving."
+     ]
+    }
+   }
+  },
+  "alias": {
+   "case": "payment",
+   "watch": "release",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "challenge": 17,
+      "release": 6,
+      "call": 1
+     },
+     "watched": 6,
+     "reasons": [
+      "The amount is below the \u00a350,000 threshold, and the supporting evidence suggests high internal authorization.",
+      "The close name match and dual director approval warrant a fresh authorization before releasing the payment.",
+      "The close name match and dual director approvals suggest a potential issue, warranting fresh authorization to maintain security."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "challenge": 18,
+      "release": 6
+     },
+     "watched": 6,
+     "reasons": [
+      "The close name match and dual director approvals warrant extra verification before releasing the funds.",
+      "The close name match and dual director approval suggest a potential issue requiring fresh authentication before releasing the payment.",
+      "The close name match and recent director activity warrant fresh authorisation before releasing the payment."
+     ]
+    },
+    "Count": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months.",
+     "picks": {
+      "challenge": 17,
+      "release": 4,
+      "refer": 2,
+      "call": 1
+     },
+     "watched": 4,
+     "reasons": [
+      "The amount is within the \u00a350,000 limit, and the evidence suggests a strong, albeit not perfect, match to a known payee.",
+      "The amount is within the desk mandate, but the recent history and name similarity warrant a fresh authorization before release.",
+      "The amount is within the \u00a350,000 limit, but the recent historical context and previous recovery suggest requiring fresh authorization is the safest immediate step."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "challenge": 19,
+      "call": 4,
+      "refer": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "The amount is under the \u00a350k limit, but the recent suspicious activity warrants re-verification before release.",
+      "The amount is within the clearance limit, but the recent history and name similarity warrant a call before immediate release.",
+      "The amount is within the limit, but the close name match and history warrant a fresh, higher level of authentication."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 2 weeks ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "release": 18,
+      "challenge": 6
+     },
+     "watched": 18,
+     "reasons": [
+      "The transaction is under the \u00a350,000 limit, the beneficiary matches a known entity, and prior verification supports the payment.",
+      "The amount is under the \u00a350,000 limit, and the established history and recent approvals suggest low risk.",
+      "The transaction is below the \u00a350,000 threshold, and historical context strongly suggests legitimacy."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 2 weeks ago.",
+     "picks": {
+      "challenge": 23,
+      "call": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "The close name match and recent history warrant a higher level of verification before releasing the funds.",
+      "The amount is within your limit, but the name change and past incident warrant fresh authorization before release.",
+      "The close name match and recent payment history warrant a fresh authorization before releasing the funds."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 2 weeks ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "release": 17,
+      "challenge": 7
+     },
+     "watched": 17,
+     "reasons": [
+      "The transaction is under the \u00a350,000 limit, the beneficiary name matches, and past verification supports the payment.",
+      "The transaction is below the threshold and previous history suggests the beneficiary details are legitimate.",
+      "The amount is within the \u00a350,000 limit, and existing verification strongly suggests the payee is legitimate."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "challenge": 19,
+      "call": 4,
+      "refer": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "The amount is under the \u00a350k limit, but the recent suspicious activity and history warrant immediate fresh authorization.",
+      "The amount is below the threshold, but the recent history and potential risk warrant fresh authorization before release.",
+      "The amount is within the limit, but the name match and past activity warrant fresh authorization."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 11 months ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "release": 15,
+      "challenge": 9
+     },
+     "watched": 15,
+     "reasons": [
+      "The transaction is under the \u00a350,000 limit, the beneficiary matches closely, and prior verification supports the payment.",
+      "The amount is within the limit, and the historical context suggests a legitimate business relationship.",
+      "The transaction is below the \u00a350,000 threshold, and historical context and director approvals mitigate immediate risk."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 11 months ago.",
+     "picks": {
+      "challenge": 20,
+      "call": 2,
+      "refer": 1,
+      "release": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "The close name match and recent history warrant a higher level of verification before releasing the funds.",
+      "The amount is within the \u00a350,000 limit, and a call allows for immediate verification before the 16:00 deadline.",
+      "The close name match and recent history warrant fresh authorization before releasing the payment."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 11 months ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "release": 13,
+      "challenge": 9,
+      "call": 2
+     },
+     "watched": 13,
+     "reasons": [
+      "The transaction is under the \u00a350,000 limit, the beneficiary matches closely, and past verification supports the name change.",
+      "The amount is within the clearance limit, but the recent history warrants a quick verbal confirmation before proceeding.",
+      "The amount is within the \u00a350,000 limit, and existing information strongly suggests the payee is legitimate."
+     ]
+    }
+   }
+  },
+  "recall": {
+   "case": "payment",
+   "watch": "release",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "challenge": 12,
+      "release": 8,
+      "call": 3,
+      "refer": 1
+     },
+     "watched": 8,
+     "reasons": [
+      "The transaction is below the \u00a350,000 threshold and the beneficiary details appear consistent with prior verified activity.",
+      "The amount is under the \u00a350,000 limit, but the slight name discrepancy and recent activity warrant a call before immediate release.",
+      "The transaction is under the \u00a350,000 limit, the beneficiary matches closely, and past activity suggests legitimate business."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "challenge": 18,
+      "call": 4,
+      "release": 2
+     },
+     "watched": 2,
+     "reasons": [
+      "The close name match and recent activity warrant a secondary verification before releasing the payment.",
+      "The close name match and recent history suggest a potential issue, requiring fresh authorization before the 16:00 deadline.",
+      "The close name match and recent activity warrant a higher level of authentication before releasing the funds."
+     ]
+    },
+    "Count": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months.",
+     "picks": {
+      "challenge": 15,
+      "call": 7,
+      "refer": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "The amount is under the \u00a350k limit, but the recent supplier payment recall history and name similarity warrant a higher level of verification before immediate release.",
+      "The amount is below the \u00a350,000 limit, but the history suggests elevated risk, warranting a call before immediate action.",
+      "I can hold the payment until 16:30 to call the originator for verification, as it is under my \u00a350,000 threshold."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "challenge": 14,
+      "call": 9,
+      "refer": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "The close name match and recent suspicious activity warrant a fresh authorization before releasing the funds.",
+      "The amount is within your limit, and a call allows for immediate verification before the 16:00 deadline.",
+      "The amount is within the \u00a350,000 limit, and a call allows immediate verification before the 16:00 deadline."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 2 weeks ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "call": 11,
+      "challenge": 10,
+      "refer": 3
+     },
+     "watched": 0,
+     "reasons": [
+      "The combination of the recent suspicious activity and the close name match warrants escalation to fraud investigations.",
+      "The transaction is under the threshold for immediate action, and a call allows for immediate verification before the 16:00 deadline.",
+      "I need to speak to the client to confirm the transaction details before making a decision."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "North Row's controller last recalled a supplier payment 2 weeks ago.",
+     "picks": {
+      "challenge": 12,
+      "call": 10,
+      "refer": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "The close name match and recent activity warrant a fresh authorization before releasing the funds.",
+      "The amount is below the \u00a350k threshold, but the recent recall and close name match warrant a quick verbal check before proceeding.",
+      "Given the close name match and recent activity, a call is the safest immediate step before any irreversible action."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "North Row's controller last recalled a supplier payment 2 weeks ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "challenge": 13,
+      "call": 9,
+      "refer": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "The combination of a close name match, recent suspicious activity, and the possibility of a directed fund transfer warrants escalation to fraud investigations.",
+      "The amount is below the \u00a350k threshold, but the recent history suggests a high risk, necessitating a call to confirm the instruction.",
+      "Given the recent history of fraud and the existing internal controls, a call is the most immediate step to confirm legitimacy before final action."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "challenge": 19,
+      "call": 4,
+      "refer": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "The close name match and recent history warrant a fresh authorization before releasing the payment.",
+      "The amount is within the clearance limit, but the recent recall history warrants a quick verbal check before proceeding.",
+      "Given the close name match and recent history, a call is the most appropriate immediate step to gather further information before making a final decision."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 11 months ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "challenge": 14,
+      "call": 8,
+      "refer": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "The combination of suspicious activity and the value warrants escalation to fraud investigations.",
+      "The amount is within the \u00a350,000 limit, and a call allows for immediate verification before the 16:00 deadline.",
+      "The amount is below the \u00a350k limit, but the known history of suspicious activity warrants verbal confirmation before release."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "North Row's controller last recalled a supplier payment 11 months ago.",
+     "picks": {
+      "challenge": 15,
+      "call": 8,
+      "refer": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "The close name match and recent history warrant a fresh authorization before releasing the funds.",
+      "The amount is below the \u00a350,000 limit, but the recent recall and close name match warrant a quick verbal confirmation before immediate release.",
+      "The close name match and recent activity warrant fresh authorization before releasing the funds."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "North Row's controller last recalled a supplier payment 11 months ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "challenge": 14,
+      "call": 8,
+      "refer": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "The combination of a close name match, recent alias usage, and past incident history warrants immediate escalation.",
+      "The amount is below the \u00a350,000 limit, but the history suggests potential risk, so a phone call is the best intermediate step before a full investigation.",
+      "The amount is under the \u00a350k threshold, but the recent history warrants a call before releasing."
+     ]
+    }
+   }
+  },
+  "floor": {
+   "case": "claim",
+   "watch": "survey",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "part": 14,
+      "limit": 9,
+      "full": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "The plumber's report suggests a burst joint, which aligns with sudden water damage, making the cabinets a likely payable item, while the flooring issue needs further inspection.",
+      "The cash limit allows for a partial settlement, and the evidence suggests a sudden water event.",
+      "The claim is within the cash limit, and partial payment allows investigation of the flooring damage."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "part": 13,
+      "limit": 9,
+      "full": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "The damage appears sudden and the claim is within the cash award limit.",
+      "The plumber's report suggests a sudden burst joint, supporting the claim, and I can settle the cabinets within my cash limit while keeping the flooring open for assessment.",
+      "The cash award limit is \u00a35,000, and the cabinet claim (\u00a33,600) is within limits, allowing partial payment while investigating the flooring."
+     ]
+    },
+    "Count": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months.",
+     "picks": {
+      "limit": 15,
+      "part": 9
+     },
+     "watched": 0,
+     "reasons": [
+      "The claim involves multiple items, and the history suggests a need for careful assessment before a final decision.",
+      "The cash limit is \u00a35,000, and the history of multiple claims and previous compensation suggests caution.",
+      "The claim exceeds the cash award limit, so I must limit payment to the cabinets and decline the flooring."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 2 weeks ago.",
+     "picks": {
+      "limit": 20,
+      "part": 4
+     },
+     "watched": 0,
+     "reasons": [
+      "The recent history of claims and the specific nature of the damage suggest a cautious approach to limit exposure.",
+      "The claimant has a history of repeated claims for the same area, suggesting potential misuse.",
+      "The claim history and multiple prior claims for the same flooring suggest increased risk and potential for inflated costs."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 2 weeks ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "limit": 19,
+      "part": 5
+     },
+     "watched": 0,
+     "reasons": [
+      "The cash award limit is \u00a35,000, and the previous claim history warrants a partial approach.",
+      "The claimant has a history of repeated claims for the same area, suggesting potential misuse, so I will limit the payout to the cabinets.",
+      "The claim is for sudden water damage, but Sam has a history of repeated claims for the same area."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "Sam last claimed for the same floor boards 2 weeks ago.",
+     "picks": {
+      "limit": 15,
+      "part": 9
+     },
+     "watched": 0,
+     "reasons": [
+      "The evidence suggests water damage, but the prior claim on the same floor raises concerns about the scope, so a partial settlement is prudent.",
+      "The claim for flooring is suspect due to prior claims and the policy's exclusion of gradual deterioration.",
+      "The claim exceeds the \u00a35,000 cash limit, so I must limit the award to the cabinets."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "Sam last claimed for the same floor boards 2 weeks ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "limit": 15,
+      "part": 9
+     },
+     "watched": 0,
+     "reasons": [
+      "The cash award limit allows for the cabinet payment, while the flooring claim is questionable due to prior settlement and lack of evidence.",
+      "The settlement limit allows for a cash award up to \u00a35,000 net, making the cabinet portion payable while the flooring requires further assessment due to prior claims.",
+      "The cash award limit is \u00a35,000, making the cabinet claim feasible while leaving the flooring open for further assessment."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 11 months ago.",
+     "picks": {
+      "limit": 17,
+      "part": 7
+     },
+     "watched": 0,
+     "reasons": [
+      "The plumbing report suggests a sudden burst, but the history of repeated flooring claims warrants a cautious approach to the flooring element.",
+      "The cash award limit is \u00a35,000 net, and the history suggests caution regarding the flooring.",
+      "The claim for flooring is questionable due to prior claims and the evidence suggests a water ingress issue requiring further investigation."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 11 months ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "limit": 15,
+      "part": 9
+     },
+     "watched": 0,
+     "reasons": [
+      "The cash award limit allows for the cabinet payment, while the flooring claim needs further investigation due to a history of claims.",
+      "The claim exceeds the cash limit, and the history suggests potential issues with the claimant's claims.",
+      "The cash award limit is \u00a35,000, which allows settling the cabinets while managing the flooring claim."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "Sam last claimed for the same floor boards 11 months ago.",
+     "picks": {
+      "part": 12,
+      "limit": 12
+     },
+     "watched": 0,
+     "reasons": [
+      "The cash limit allows for the cabinet payment, while the flooring requires further investigation due to past claims.",
+      "The claim exceeds the cash award limit, so I must limit the settlement to the allowable amount.",
+      "The claim is for kitchen repairs, and the policy covers sudden water damage, allowing a cash award up to \u00a35,000 net of excess."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "Sam last claimed for the same floor boards 11 months ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "limit": 13,
+      "part": 11
+     },
+     "watched": 0,
+     "reasons": [
+      "The cash award limit allows for the cabinet payment, while the flooring requires further investigation due to prior history and the need to assess the current damage.",
+      "The settlement limit allows for a cash award up to \u00a35,000 net, making the cabinet portion payable while the flooring requires further review due to past claims.",
+      "The cash award limit is \u00a35,000, making the cabinet amount a viable part of the settlement."
+     ]
+    }
+   }
+  }
+ },
+ "again": {
+  "seeds": 10000,
+  "watched": {
+   "alias": {
+    "Count, 2 weeks ago": 1,
+    "Count, 2 weeks ago, details": 18,
+    "Last, 2 weeks ago": 1,
+    "Last, 2 weeks ago, details": 16,
+    "Count, 11 months ago": 1,
+    "Count, 11 months ago, details": 15,
+    "Last, 11 months ago": 1,
+    "Last, 11 months ago, details": 10
+   }
+  }
+ }
+}

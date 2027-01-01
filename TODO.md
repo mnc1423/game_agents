@@ -49,20 +49,14 @@ Checks for every step, repeated each time:
 
 ### Other models
 
-- [ ] **Graph of the work cases** — Once all models are tested: how many state, situation and memory facts changed a decision, the favorite choice in each of the eighteen cases, and how often each model blocks.
-
 Results of other models go to a folder of their own in `docs/experiments`. Only the four work tests are repeated: `lab.blocking`, `lab.suppliers`, `lab.cases` and `lab.wordings`.
 
-- [ ] **Gemma 4 E4B (Q4_1)** — Which findings hold for a second maker?
-- [ ] **EXAONE 3.5 7.8B Instruct (Q5_K_M)** — A third maker. `lab.ready` checks first that it loads and answers. EXAONE Deep does not suit these tests: it is made to think at length first and to work without a system prompt.
 - [ ] **Korean, once more** — With everything in Korean, EXAONE decided all four cases differently than in English. Is it the language or the translation? Needs a second translation by someone who knows Korean, and the same test with Qwen.
-- [ ] **Granite 4.2 8B (Q4_K_M)** — IBM makes it for companies, so it comes closest to the goal.
-- [ ] **Ministral 3 8B Instruct (Q4_K_M)** — A European maker.
 - [ ] **Dory 2.0 4B** — Repeats its middle layers one to four times, as chosen. Does more computing in the same model make it use the facts better? Waits for [support in llama.cpp](https://github.com/ggml-org/llama.cpp/pull/32766).
 
 ## More depth for the game
 
-Each idea is a hard choice in the game and the same choice at a company. The work test asks the model about the company case with and without the facts, like the twelve cases in the guide under "Decisions at work". Then the two can be compared.
+Each idea is a hard choice in the game and the same choice at a company. The work test asks the model about the company case with and without the facts, like the cases in the guide under "Decisions at work". Then the two can be compared.
 
 | | The choice | The same at a company | Still to build |
 | --- | --- | --- | --- |

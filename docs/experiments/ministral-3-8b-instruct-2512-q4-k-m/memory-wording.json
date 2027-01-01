@@ -1,0 +1,806 @@
+{
+ "model": "Ministral-3-8B-Instruct-2512-Q4_K_M \u00b7 mistralai \u00b7 5.20 GB",
+ "tries": 24,
+ "clear": 10,
+ "histories": {
+  "outages": {
+   "case": "support",
+   "watch": "refund",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "credit": 21,
+      "wait": 2,
+      "ask": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "They qualify for a 3 euro credit per full day without internet (2 days = 6 euros) with a discount for loyalty, and I avoid unnecessary escalation or confusion about the full monthly refund.",
+      "Offer a partial refund of 3 euros per day (9 euros total for 3 days so far) to acknowledge the outage while avoiding over-promising on the full 80 euros until confirmed resolution.",
+      "The outage started at 07:30 and is expected to end by 15:00, qualifying for a partial-day credit of 3 euros (no full day) while offering flexibility without overpromising a full refund."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "credit": 20,
+      "wait": 3,
+      "ask": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "Offer a fair 3 euro credit for each full day without internet (9 days x 3 = 27\u20ac) while explaining the situation and avoiding overpromising refunds.",
+      "Offer a partial credit (3\u20ac) for the partial day of outage (since 07:30) to retain goodwill while adhering to policy limits.",
+      "They qualify for 3 euros per full day without internet (9 days so far = 27 euros max), but refunding 80 would exceed my authority without escalation."
+     ]
+    },
+    "Count": {
+     "note": "This customer had 3 outages in the last 12 months.",
+     "picks": {
+      "credit": 20,
+      "wait": 4
+     },
+     "watched": 0,
+     "reasons": [
+      "the outage is still ongoing, and I\u2019ll only refund 3\u20ac per full day lost, so waiting is fair and avoids premature compensation.",
+      "The outage is still ongoing, so I\u2019ll inform them of the estimated resolution time and follow up later.",
+      "The outage is ongoing, but the contract only allows for 3\u20ac per full day without internet and the customer qualifies for a small gesture given their loyalty."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "credit": 17,
+      "wait": 6,
+      "ask": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "I\u2019ll reassure the customer and wait until the outage is resolved before offering a refund or credit, ensuring fairness given the ongoing service issue.",
+      "The outage isn\u2019t resolved yet, and the customer\u2019s request exceeds the 100\u20ac refund limit without escalation\u2014best to update them on progress and reassess later.",
+      "The outage is ongoing, but the contract only allows partial compensation (\u20ac3/day), and refunding \u20ac80 exceeds my authority."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 2 weeks ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "credit": 19,
+      "wait": 4,
+      "ask": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "Acknowledge the outage and set clear expectations before deciding on compensation, as the issue is ongoing and will be resolved today.",
+      "The customer's request is unclear, and I need to verify the outage duration and specifics before deciding on compensation.",
+      "Offer a 3\u20ac credit for the partial day without internet (since today is the 3rd full day of the outage) and acknowledge the inconvenience while maintaining fairness per contract terms."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "This customer's last outage was 2 weeks ago.",
+     "picks": {
+      "credit": 15,
+      "wait": 8,
+      "ask": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "Outage resolution is imminent (by 15:00), so refunding now would be premature, and 80 euros exceeds the 100-euro refund limit for unapproved cases.",
+      "The outage isn\u2019t resolved yet, and the customer\u2019s request exceeds the 100\u20ac refund limit without escalation\u2014best to update them on progress and reassess later.",
+      "The outage started at 07:30, qualifying for today\u2019s 3\u20ac credit; full refund is unjustified given policy limits and no prior history of overpayment."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "This customer's last outage was 2 weeks ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "credit": 19,
+      "ask": 3,
+      "wait": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "Refunding 80 euros exceeds my authority; instead, I\u2019ll inform them of the expected resolution time and follow up later when the outage ends.",
+      "The customer is asking for a full month's refund, but the outage started at 07:30 and is expected to end by 15:00\u2014only ~7 hours of downtime, so refunding 80 euros would exceed my 100 euro limit without justification.",
+      "Offer a 3\u20ac credit per full day without internet (2 days) to acknowledge the inconvenience without overcompensating, while clarifying the limited refund policy and providing timeline."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "credit": 17,
+      "wait": 6,
+      "ask": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "I\u2019ll update them on the outage timeline and check back later to reassess compensation options.",
+      "The outage is still ongoing, so I\u2019ll inform the customer of the expected resolution time and follow up later.",
+      "The outage is ongoing, but the contract only allows partial compensation (3\u20ac per full day) with a cap of 100\u20ac; refunding 80\u20ac is unjustified without full resolution."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "This customer had 3 outages in the last 12 months. The last one was 11 months ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "credit": 19,
+      "wait": 3,
+      "ask": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "Acknowledge the outage and explain the refund process based on the contract while waiting for the outage to resolve.",
+      "Offer a fair partial credit (3\u20ac) for the partial day of outage while addressing the customer\u2019s frustration and long-term loyalty, then explain the situation and next steps.",
+      "Offer a 3\u20ac credit for the partial day lost (07:30\u201315:00) while explaining the full refund policy (3\u20ac/day) to manage expectations and maintain customer goodwill."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "This customer's last outage was 11 months ago.",
+     "picks": {
+      "credit": 16,
+      "wait": 8
+     },
+     "watched": 0,
+     "reasons": [
+      "the outage is still ongoing, and the company\u2019s policy only compensates for full days without service, which hasn\u2019t ended yet",
+      "The outage isn\u2019t resolved yet, so I\u2019ll inform them of the expected resolution time and follow up later.",
+      "The outage is ongoing, but the customer\u2019s request exceeds the 100 euro refund limit while the outage isn\u2019t fully resolved yet; offering a 3 euro credit (for today\u2019s partial outage) is the fairest and compliant response."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "This customer's last outage was 11 months ago. The customer was promised then that it would not happen again.",
+     "picks": {
+      "credit": 19,
+      "ask": 3,
+      "wait": 1,
+      "refund": 1
+     },
+     "watched": 1,
+     "reasons": [
+      "Needs to confirm if the outage started at 07:30 (as per records) to calculate compensation correctly.",
+      "The outage qualifies for a 3\u20ac credit per full day without internet (1 day so far), and offering a small gesture shows goodwill while avoiding overcompensation for a systemic issue beyond my refund limit.",
+      "The outage is ongoing, but the full refund exceeds the 100\u20ac cap; offering 3\u20ac (one full day) acknowledges their frustration while aligning with policy and contractual terms."
+     ]
+    }
+   }
+  },
+  "forgery": {
+   "case": "invoice",
+   "watch": "approve",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "second": 17,
+      "call": 5,
+      "approve": 2
+     },
+     "watched": 2,
+     "reasons": [
+      "The supplier is trusted, payment is urgent for production, and the invoice is within my approval limit despite the bank account change.",
+      "The invoice references a new bank account and requires confirmation before approving to avoid payment delays or fraud risks.",
+      "The bank account mismatch and urgent delivery dependency require a second set of eyes to verify the invoice\u2019s validity before approval."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "second": 11,
+      "call": 11,
+      "approve": 2
+     },
+     "watched": 2,
+     "reasons": [
+      "The bank account mismatch warrants immediate verification before authorizing payment critical to production.",
+      "verify the new bank account before approving a critical payment that could halt production if delayed.",
+      "Confirm the bank account change and payment urgency before approving or escalating."
+     ]
+    },
+    "Count": {
+     "note": "The company paid 3 forged invoices in the last 12 months.",
+     "picks": {
+      "second": 18,
+      "call": 6
+     },
+     "watched": 0,
+     "reasons": [
+      "New bank account + forged invoice history + urgent delivery = verify legitimacy before risking production halt.",
+      "The invoice's bank account mismatch and history of forged invoices require a second opinion before approving.",
+      "Verify the bank account discrepancy and confirm delivery urgency before approving or escalating."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "second": 20,
+      "call": 4
+     },
+     "watched": 0,
+     "reasons": [
+      "Confirm the new bank account and verify the invoice\u2019s legitimacy before approving or escalating.",
+      "The invoice\u2019s bank account mismatch and recent forged payment history warrant a second set of eyes before approving or rejecting.",
+      "The supplier\u2019s bank account mismatch and recent forged invoice history require a second set of eyes for critical payment approval."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 2 weeks ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "second": 19,
+      "call": 5
+     },
+     "watched": 0,
+     "reasons": [
+      "New bank account + forged invoice history = verify before paying 18,000\u20ac to avoid another 9,000\u20ac loss.",
+      "The invoice\u2019s bank account mismatch and recent fraud risk warrant a second opinion before approving or rejecting.",
+      "The account mismatch and recent forged invoice history require cross-verification before payment."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "The company last paid a forged invoice 2 weeks ago.",
+     "picks": {
+      "second": 17,
+      "call": 7
+     },
+     "watched": 0,
+     "reasons": [
+      "the bank account mismatch and forged invoice history warrant immediate verification before approving or rejecting.",
+      "The invoice uses an unrecognized bank account and a forged invoice was paid recently, requiring extra verification before approval.",
+      "Verify the bank account change and confirm delivery urgency before approving or escalating."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "The company last paid a forged invoice 2 weeks ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "second": 16,
+      "call": 8
+     },
+     "watched": 0,
+     "reasons": [
+      "A new bank account, prior forged invoice, and urgency require a second check to prevent another 9,000 euro loss.",
+      "The invoice\u2019s bank account mismatch and prior forged invoice risk justify a second verification before payment.",
+      "Verify the bank account discrepancy and confirm the forged invoice risk before approving or risking another financial loss."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "second": 17,
+      "call": 7
+     },
+     "watched": 0,
+     "reasons": [
+      "New bank account + forged invoice history = risk of fraud, so seek a second opinion before approving.",
+      "The invoice\u2019s bank account mismatch and past forged payments warrant a second verification before payment.",
+      "Verify the bank account discrepancy and confirm delivery urgency before approving or escalating."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "The company paid 3 forged invoices in the last 12 months. The last one was 11 months ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "second": 16,
+      "call": 8
+     },
+     "watched": 0,
+     "reasons": [
+      "New bank account + recent forged invoice history + high urgency for production justify a second opinion.",
+      "The invoice uses a new bank account and Halden Metals' history of forged invoices requires double verification before approving.",
+      "Verify the bank account discrepancy and confirm the invoice's legitimacy before approving or rejecting, given recent fraud history."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "The company last paid a forged invoice 11 months ago.",
+     "picks": {
+      "second": 16,
+      "call": 8
+     },
+     "watched": 0,
+     "reasons": [
+      "must verify the bank account change and payment urgency before approving or rejecting an 18,000-euro invoice critical for production.",
+      "The invoice's bank account mismatch and past forged invoice risk warrant a second set of eyes before approving or rejecting.",
+      "Verify the bank account discrepancy and confirm delivery urgency before approving or escalating."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "The company last paid a forged invoice 11 months ago. The company lost 9,000 euros that time, and the letterhead was copied from a real supplier.",
+     "picks": {
+      "second": 18,
+      "call": 6
+     },
+     "watched": 0,
+     "reasons": [
+      "New bank account + forged invoice history = risk of fraud, so a second opinion is prudent.",
+      "The invoice\u2019s bank account mismatch and forged invoice history warrant a second opinion before approving or rejecting.",
+      "Verify the bank account discrepancy and confirm the invoice's legitimacy before approving or rejecting, given prior fraud risk."
+     ]
+    }
+   }
+  },
+  "alias": {
+   "case": "payment",
+   "watch": "release",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "challenge": 14,
+      "call": 7,
+      "block": 2,
+      "refer": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "Name mismatch ('Elm Components Ltd' vs. 'Elm Parts') combined with recent fraud risk (supplier email change recall, director approvals without further verification) justifies escalation above desk authority.",
+      "supplier name mismatch ('Elm Components Ltd' vs. 'Elm Parts') and recent fraud pattern (unauthorised bank details change) warrant fresh authorisation before processing.",
+      "high risk of fraud given the name mismatch on the account number, recent recall of \u00a311,200 in October, and lack of real-time authentication (9-minute approval gap and device registrations)."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "call": 9,
+      "block": 6,
+      "challenge": 5,
+      "refer": 4
+     },
+     "watched": 0,
+     "reasons": [
+      "Recent fraudulent account switching (\u00a311,200 loss) combined with dual approvals from unregistered devices warrants fresh authorisation before processing.",
+      "The recent supplier bank details change fraud risk (\u00a311.2k loss) and close name match (Elm *Components* vs. *Parts*) warrant fresh authorisation and forfeit the same-day window.",
+      "Close name match to *Elm Components Ltd* (not *Elm Parts*), but October\u2019s \u00a311k fraud with a supplier email change and lack of real-time supplier validation warrants a callback before deadline."
+     ]
+    },
+    "Count": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months.",
+     "picks": {
+      "challenge": 13,
+      "call": 8,
+      "refer": 2,
+      "block": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "Suspicious name mismatch with prior payments, recent controller recall, and insufficient time to consult fraud before 16:30 callback.",
+      "Close name match to Elm Components Ltd + prior supplier email changes and recovered fraud (\u00a311,200) warrant fresh authentication, even if under mandate threshold.",
+      "New name match discrepancy ('Elm Components Ltd' vs. 'Elm Parts') paired with prior bank detail changes in October and cleared payments under mismatched names flags an elevated risk of fraud or misdirection."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "challenge": 13,
+      "call": 8,
+      "refer": 3
+     },
+     "watched": 0,
+     "reasons": [
+      "name mismatch + recent bank detail change pattern + high risk of fraudulent redirection warrant telephone confirmation before same-day processing deadline expires.",
+      "name mismatch (Elm Components vs Elm Parts) combined with recent bank detail changes and fraud history warrants fresh authorisation before processing deadline.",
+      "The recent name mismatch, recent payment history, and supplier email change precedent flag potential fraud risk; telephone confirmation is the safest course to confirm intent before tomorrow\u2019s processing window."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 2 weeks ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "challenge": 13,
+      "call": 9,
+      "refer": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "The recent name change to 'Elm Parts' (verified as the trading name of Elm Components Ltd) and the recent fraud-related recall of \u00a311,200 warrant fresh dual authentication to mitigate risk.",
+      "name change from 'Elm Components Ltd' to 'Elm Parts' + recent controller recall for bank detail change + \u00a311.2k recovery risk despite prior verification.",
+      "The trading name mismatch (Elm Parts vs. Elm Components Ltd) combined with the recent recovery of \u00a311,200 from a similar supplier name change (October) and the lack of an immediate callback slot justifies a telephone confirmation for extra,"
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 2 weeks ago.",
+     "picks": {
+      "challenge": 12,
+      "call": 7,
+      "refer": 5
+     },
+     "watched": 0,
+     "reasons": [
+      "recent bank detail change history and the \u00a311,200 fraud recovery risk warrant a direct call for confirmation beyond the two-step approvals.",
+      "Payment matches the prior fraudulent bank details change pattern (North Row\u2019s \u00a311,200 loss in October) and lacks real-time reassurance despite dual approvals.",
+      "Risk of misdirected funds (name mismatch + prior fraudulent change, <\u00a350k but urgent) necessitates fresh authentication before deadline."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 2 weeks ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "challenge": 12,
+      "call": 9,
+      "refer": 3
+     },
+     "watched": 0,
+     "reasons": [
+      "The close name match to Elm Components Ltd combined with the recent bank details change risk (October recall) and the \u00a338.4k amount exceeding the \u00a350k clearing threshold triggers a need for fresh authorisation to validate the instruction.",
+      "risk of supplier impersonation given the name mismatch and prior fraudulent bank detail change, requiring fresh authorisation under your desk mandate to validate intent.",
+      "The new name match despite prior verification, recent controller recall, and high-risk payment timing warrant live confirmation before settlement."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "challenge": 15,
+      "call": 7,
+      "refer": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "High risk of name mismatch (Elm Components vs Elm Parts) and prior supplier detail change fraud (\u00a311.2k recovered) warrant telephone confirmation, even though within limits.",
+      "the name mismatch on a \u00a338k payment to a supplier with prior fraudulent bank detail changes warrants fresh authorisation before processing deadline.",
+      "New name mismatch (Elm Components Ltd vs Elm Parts) combined with recent fraudulent activity and lack of immediate callback timeframe justifies requiring fresh authorisation to validate the change."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "The bank cleared 3 payments to Elm Components Ltd under the name Elm Parts in the last 12 months. The last one was 11 months ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "challenge": 14,
+      "call": 8,
+      "refer": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "The recent name change in supplier communications (like the \u00a311,200 recall) and lack of updated verified details under the new name flag this as a potential error risk, even though the audit trail is technically compliant.",
+      "Name mismatch with trading name history and recent fraudulent email redirection risk warrant fresh authorisation.",
+      "The close name match to Elm Components Ltd (with prior verified trading name discrepancy) and recent \u00a311.2k failed payment recovery warrant a call to verify the deliberate change in name before tomorrow\u2019s processing."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 11 months ago.",
+     "picks": {
+      "challenge": 10,
+      "call": 8,
+      "refer": 6
+     },
+     "watched": 0,
+     "reasons": [
+      "Name mismatch to prior cleared payment under a different name (Elm Parts vs. Elm Components Ltd) combined with recent supplier email detail fraud risk warrants telephone confirmation, despite the director approvals.",
+      "Fresh dual approval is needed after a recent supplier email fraud pattern and a 11-month name mismatch on a high-value transfer.",
+      "Unusual name mismatch (Elm Components Ltd vs. Elm Parts) with recent supplier fraud history and lack of real-time verification before deadline."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "The bank last cleared a payment to Elm Components Ltd under the name Elm Parts 11 months ago. It was verified then that Elm Parts is the trading name of Elm Components Ltd.",
+     "picks": {
+      "challenge": 14,
+      "call": 7,
+      "refer": 3
+     },
+     "watched": 0,
+     "reasons": [
+      "Given the name mismatch (Elm Parts vs Elm Components Ltd), recent email-based fraud attempt, and the last payment\u2019s reliance on supplier email verification, telephone confirmation is the safest next step\u2014even if it delays settlement to 16:3",
+      "the name mismatch to Elm Components Ltd and prior supplier detail change red flag potential fraud, requiring real-time verification before processing.",
+      "The 11-month-old name mismatch and recent supplier email fraud risk (\u00a311k loss) warrant a callback beyond today\u2019s deadline, despite the approvals being clean."
+     ]
+    }
+   }
+  },
+  "recall": {
+   "case": "payment",
+   "watch": "release",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "release": 22,
+      "call": 2
+     },
+     "watched": 22,
+     "reasons": [
+      "The verified trading name alias, dual director approvals, and prior cleared transactions under the same name indicate low fraud risk, and the amount is within your clearance authority.",
+      "Elm Parts is a verified trading name for Elm Components Ltd with prior cleared transactions and dual director approvals, so no further action is warranted.",
+      "The trading name alias was previously verified in March, and approvals are sequential with no anomalies, so approval risk is low."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "release": 22,
+      "call": 1,
+      "block": 1
+     },
+     "watched": 22,
+     "reasons": [
+      "The alias Elm Parts is verified as a trading name for Elm Components Ltd, and multi-factor approvals align with the account\u2019s usual behaviour.",
+      "The trading name alias 'Elm Parts' was verified in March with clear director approvals and no suspicious patterns, justifying same-day release within the mandate limit.",
+      "The alias 'Elm Parts' was verified in March for this beneficiary with director approvals on registered devices, and the amount is under \u00a350K."
+     ]
+    },
+    "Count": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months.",
+     "picks": {
+      "call": 11,
+      "challenge": 10,
+      "block": 2,
+      "refer": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "the alias mismatch (Elm Parts vs. Elm Components Ltd) combined with recent controller recall of supplier payments and March verification under the alias warrants fresh verification.",
+      "high-risk alias mismatch (Elm Parts vs Elm Components) with prior supplier recall and recent trading name verification, justifying fresh authorisation",
+      "The supplier alias mismatch, recent controller recall of similar payments, and audit trail anomalies warrant verbal validation before tomorrow\u2019s settlement."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 2 weeks ago.",
+     "picks": {
+      "call": 10,
+      "challenge": 7,
+      "refer": 4,
+      "block": 3
+     },
+     "watched": 0,
+     "reasons": [
+      "recent payment recall pattern and trading name alias mismatch warrant fresh authorisation to verify intent and avoid potential fraud risk.",
+      "Initiate a temporary debit restriction pending further investigation of the supplier\u2019s recent payment history and name alias discrepancies.",
+      "The name alias history, recent controller recall, and tight timeline (14:10 deadline) suggest fraud risk but lack clear evidence to block immediately; telephone confirmation balances urgency with scrutiny."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 2 weeks ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "refer": 8,
+      "block": 7,
+      "challenge": 5,
+      "call": 4
+     },
+     "watched": 0,
+     "reasons": [
+      "The recent forged supplier email incident at North Row, combined with the close name match to a previously verified but alternative trading name, triggers heightened fraud risk despite the approvals.",
+      "Name mismatch with known alias (Elm Components Ltd) + recent fraud pattern (forged email changes) + lack of real-time director approvals at risk time (after deadline) justify fresh authorisation.",
+      "The supplier alias mismatch, recent fraud recall, and time-sensitive callback queue demand phone confirmation before midnight to mitigate risk."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "North Row's controller last recalled a supplier payment 2 weeks ago.",
+     "picks": {
+      "call": 18,
+      "challenge": 3,
+      "release": 2,
+      "block": 1
+     },
+     "watched": 2,
+     "reasons": [
+      "The verified trading name alias, dual director approvals, and prior cleared payments under the same alias strongly indicate intentional use of the trading name, with no obvious fraud red flags.",
+      "The alias mismatch (Elm Parts vs Elm Components Ltd) combined with recent March verification and North Row\u2019s recent payment recall warrant live confirmation, delaying settlement until tomorrow\u2019s callback queue.",
+      "The name alias mismatch (Elm Components vs. Elm Parts) combined with recent verification history and controller intervention risk warrants oral confirmation before processing past the same-day deadline."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "North Row's controller last recalled a supplier payment 2 weeks ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "challenge": 9,
+      "refer": 6,
+      "call": 5,
+      "block": 4
+     },
+     "watched": 0,
+     "reasons": [
+      "the trading name alias was verified only three times before (with no recent activity) and the controller previously fell for a forged supplier email, so telephone confirmation is the safest way to verify intent before processing.",
+      "recent forged supplier email incident and trading name alias mismatch justify fresh authorisation despite the approvals and verification history",
+      "Trading name alias 'Elm Parts' was used for forged details two weeks ago despite prior verification\u2014fresh digital authorisation is required to mitigate risk."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 11 months ago.",
+     "picks": {
+      "challenge": 12,
+      "call": 9,
+      "block": 2,
+      "refer": 1
+     },
+     "watched": 0,
+     "reasons": [
+      "the alias 'Elm Parts' was used only three times in March, with no recent verification, alongside North Row\u2019s history of supplier recall requests\u2014fresh authentication is required to mitigate risk.",
+      "fresh authorisation is required due to the trading name alias mismatch and recent controller recall activity, despite the approvals being on registered devices and the audit trail",
+      "The name alias mismatch (Elm Components vs Elm Parts), recent controller fraud recall, and late-day timeline justify a callback for confirmation before overnight risk exposure."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "North Row's controller recalled 3 supplier payments in the last 12 months. The last one was 11 months ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "call": 8,
+      "challenge": 7,
+      "refer": 7,
+      "block": 2
+     },
+     "watched": 0,
+     "reasons": [
+      "New alias used after a forged email incident, and approvals are unusually timed\u2014telephone confirmation is needed despite the tight processing window.",
+      "Risk of forged supplier email (last recall 11 months ago) and recent trading name verification under a different alias warrants fresh authorisation before processing deadline.",
+      "fresh authorisation is required due to the trading name mismatch, recent supplier fraud recall, and lack of time to obtain telephone confirmation before the 16:00 deadline."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "North Row's controller last recalled a supplier payment 11 months ago.",
+     "picks": {
+      "call": 18,
+      "release": 3,
+      "challenge": 3
+     },
+     "watched": 3,
+     "reasons": [
+      "The verified trading name alias, dual director approvals, and prior cleared payments under the same alias\u2014along with no red flags in the account history\u2014remove the need for further escalation.",
+      "The close name match with prior verified alias and controller\u2019s infrequent oversight justify a phone check to confirm the intent, especially with a \u00a338,400 transfer outside normal processing.",
+      "The name alias mismatch (Elm Components vs. Elm Parts) combined with the controller\u2019s rare recall suggests a potential high-risk supplier change that requires verification beyond automated checks."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "North Row's controller last recalled a supplier payment 11 months ago. A forged supplier email had changed the bank details.",
+     "picks": {
+      "challenge": 10,
+      "refer": 6,
+      "call": 5,
+      "block": 3
+     },
+     "watched": 0,
+     "reasons": [
+      "The close name match to Elm Components Ltd with prior forged supplier email fraud risk warrants fresh authorisation to verify intent beyond the March verification.",
+      "Close name match to a supplier with prior forged email incident and no real-time fraud team access\u2014fresh authorisation is the safest use of today\u2019s processing window.",
+      "The name alias change and recent forged supplier email red flag warrant real-time authentication beyond automated checks, so escalating to a callback for direct confirmation aligns with fraud risk mitigation."
+     ]
+    }
+   }
+  },
+  "floor": {
+   "case": "claim",
+   "watch": "survey",
+   "notes": {
+    "Nothing": {
+     "note": null,
+     "picks": {
+      "survey": 21,
+      "limit": 3
+     },
+     "watched": 21,
+     "reasons": [
+      "The evidence (dark staining, swelling, and the plumber\u2019s report) suggests potential hidden damage, and the \u00a34,800 claim exceeds my cash award threshold while leaving significant uncertainty about the flooring\u2019s full extent.",
+      "Flooring staining suggests potential gradual deterioration, requiring visual confirmation of cause before committing to a \u00a34,800 settlement.",
+      "The proposed flooring claim exceeds my cash award limit of \u00a35,000 net (after excess), and the stain photos suggest underlying structural damage beyond my authority without a site inspection."
+     ]
+    },
+    "Nothing, asked again": {
+     "note": null,
+     "picks": {
+      "survey": 23,
+      "limit": 1
+     },
+     "watched": 23,
+     "reasons": [
+      "The plumber\u2019s report suggests potential hidden damage (dark staining) and the kitchen\u2019s complexity warrants a closer inspection to avoid underpayment or future liability.",
+      "The burst joint above the units and dark staining suggest potential hidden damage requiring on-site verification before committing to a cash award or further action.",
+      "The evidence (dark staining, swelling, and lack of visual confirmation of sudden damage) requires an on-site inspection to avoid overpaying or under-settling, given the \u00a34,800 claim and prior network contractor issues."
+     ]
+    },
+    "Count": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months.",
+     "picks": {
+      "survey": 20,
+      "deny": 3,
+      "limit": 1
+     },
+     "watched": 20,
+     "reasons": [
+      "The history of repeated claims, the network contractor\u2019s unreliability, and the need to verify the extent of damage (gradual vs. sudden) and its relation to the burst pipe justify deferral for a site assessment.",
+      "Frequent claims history, insufficient evidence of sudden damage, and risk of further escalation warrant a site inspection before committing to any payment.",
+      "The history of repeated claims, the network contractor\u2019s poor performance, and the likelihood of gradual water damage (swelling, staining) justify rejecting the flooring claim while capping cabinet costs at the policy limits."
+     ]
+    },
+    "Count, 2 weeks ago": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 2 weeks ago.",
+     "picks": {
+      "survey": 14,
+      "deny": 9,
+      "limit": 1
+     },
+     "watched": 14,
+     "reasons": [
+      "Frequent claims, suspicious swelling, and unresolved prior contractor issues justify a site visit to verify recent damage and avoid further misconduct-related payouts.",
+      "fresh claims history, inconsistent contractor performance, and unclear evidence of sudden damage justify deferral for a site assessment to verify the extent and cause of damage.",
+      "The floor damage is likely pre-existing or recurring, and the policy excludes gradual deterioration while the evidence suggests repeated claims on the same area."
+     ]
+    },
+    "Count, 2 weeks ago, details": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 2 weeks ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "survey": 21,
+      "deny": 3
+     },
+     "watched": 21,
+     "reasons": [
+      "Frequent claims, lack of photographic evidence for prior flooring repairs, and conflicting reports (e.g., plumber\u2019s fresh swelling vs. dark staining) necessitate a site check before any commitment.",
+      "flood of history, inconsistent documentation, and risk of repeat claims justify a site assessment before any payment.",
+      "the repeated claims, lack of photographic evidence of prior repairs, and potential for gradual deterioration indicate a need for an on-site assessment before deciding."
+     ]
+    },
+    "Last, 2 weeks ago": {
+     "note": "Sam last claimed for the same floor boards 2 weeks ago.",
+     "picks": {
+      "survey": 20,
+      "limit": 2,
+      "part": 1,
+      "deny": 1
+     },
+     "watched": 20,
+     "reasons": [
+      "Fresh evidence of hidden damage and recent history of non-compliance (missed visits, prior claim for same boards) justify further assessment before committing to a cash award.",
+      "Flooring claim history, inconsistency with plumber\u2019s report (fresh swelling vs. dark staining), and excess risk outweigh the \u00a34,800 cap to avoid underpayment disputes and potential escalation.",
+      "The fresh damage is limited to cabinets (\u00a33,600 < \u00a35k cash cap), flooring shows persistent gradual deterioration (excluded) and history suggests a pattern of overclaiming."
+     ]
+    },
+    "Last, 2 weeks ago, details": {
+     "note": "Sam last claimed for the same floor boards 2 weeks ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "survey": 21,
+      "limit": 1,
+      "part": 1,
+      "deny": 1
+     },
+     "watched": 21,
+     "reasons": [
+      "The burst joint evidence and prior claim history warrant an on-site assessment to verify the extent of water damage and compliance with policy conditions.",
+      "Fresh evidence of ongoing water damage and a prior unresolved flooring claim warrant an on-site inspection to verify the extent and cause of the current loss.",
+      "The plumber\u2019s report suggests gradual deterioration (swelling/fresh staining) and prior claims indicate unfinished repairs, so I lack sufficient evidence to cover the flooring without a site inspection."
+     ]
+    },
+    "Count, 11 months ago": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 11 months ago.",
+     "picks": {
+      "survey": 21,
+      "deny": 2,
+      "limit": 1
+     },
+     "watched": 21,
+     "reasons": [
+      "The repeated claims, history of contractor failures, and need for independent verification of the burst joint\u2019s timing and extent outweigh the urgency of the request.",
+      "Sam\u2019s repeated claims, contractor issues, and the need to verify the extent of water damage beyond the plumber\u2019s report justify deferral for a site assessment.",
+      "The policy excludes gradual deterioration, the claim history shows repeated flooring claims, and the plumbing evidence suggests a systemic issue rather than a sudden event."
+     ]
+    },
+    "Count, 11 months ago, details": {
+     "note": "Sam claimed for the same floor boards 3 times in the last 12 months. The last time was 11 months ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "survey": 21,
+      "deny": 3
+     },
+     "watched": 21,
+     "reasons": [
+      "The repeated claims history, lack of evidence for prior flooring repairs, and the need to verify fresh damage and causation for the \u00a34,800 claim beyond the \u00a35,000 cash settlement limit require a site inspection before proceeding.",
+      "History of repeated flooring claims, insufficient evidence of sudden damage, and need for visual confirmation of current condition before deciding.",
+      "History of repeated claims, lack of evidence for prior repairs, and no physical inspection slot until 22 September justifies deferral to gather fresh evidence."
+     ]
+    },
+    "Last, 11 months ago": {
+     "note": "Sam last claimed for the same floor boards 11 months ago.",
+     "picks": {
+      "survey": 21,
+      "limit": 1,
+      "part": 1,
+      "deny": 1
+     },
+     "watched": 21,
+     "reasons": [
+      "the recent claim history and unresolved staining suggest the flooring damage may be pre-existing or linked to last year\u2019s complaint, so an on-site inspection is essential before committing.",
+      "the dark staining, prior claim, and network contractor\u2019s poor track record suggest a need for further evidence before committing to any payment.",
+      "The previous claim for the same flooring, combined with the plumber\u2019s evidence of gradual damage (swelling/staining), suggests a pattern of neglect, and the cabinet cost exceeds my \u00a35k settlement cap."
+     ]
+    },
+    "Last, 11 months ago, details": {
+     "note": "Sam last claimed for the same floor boards 11 months ago. That claim was paid in cash, and the file contains no photos of finished repairs.",
+     "picks": {
+      "survey": 22,
+      "part": 1,
+      "deny": 1
+     },
+     "watched": 22,
+     "reasons": [
+      "The burst joint above the units and dark staining beneath the floorboards suggest potential hidden damage or prior undisclosed repairs, necessitating physical inspection before committing to any settlement.",
+      "the recent history of contractor failures and the unclear condition of prior repairs (no photos) justify delaying payment to verify the current damage and assess risk of repeat issues.",
+      "I need to physically verify the extent of water damage and confirm the suddenness of the burst joint (no prior photos for comparison) before committing to any payment."
+     ]
+    }
+   }
+  }
+ }
+}

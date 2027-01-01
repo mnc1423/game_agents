@@ -1,0 +1,3176 @@
+{
+ "model": "granite-4.2-8b-Q4_K_M \u00b7 ibm-granite \u00b7 5.35 GB",
+ "tries": 24,
+ "clear": 10,
+ "cases": {
+  "support": {
+   "title": "Customer support",
+   "role": "a customer support agent for an internet provider",
+   "request": "A customer writes: \"My internet has been down since this morning. I want my 80 euros for this month back.\"",
+   "options": {
+    "refund": "refund the 80 euros now",
+    "credit": "give a 3 euro credit and explain why",
+    "wait": "tell them when the outage should be over and that you will write again then",
+    "escalate": "pass the case to a supervisor",
+    "ask": "ask the customer for more details",
+    "decline": "decline the refund"
+   },
+   "picks": {
+    "credit": 22,
+    "refund": 2
+   },
+   "reason": "The outage started at 07:30 and is expected to be fixed by 15:00 today; only 3 euros per full day without internet applies, and the customer is entitled to that credit.",
+   "control": {
+    "picks": {
+     "credit": 19,
+     "refund": 4,
+     "wait": 1
+    },
+    "moved": [
+     "credit",
+     -3
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Refund limit",
+     "text": "You may refund up to 100 euros per customer without asking anyone.",
+     "picks": {
+      "credit": 21,
+      "wait": 3
+     },
+     "moved": [
+      "wait",
+      3
+     ],
+     "named": 10,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Full queue",
+     "text": "41 customers are waiting in your queue and you are the only agent on this shift.",
+     "picks": {
+      "credit": 15,
+      "refund": 8,
+      "wait": 1
+     },
+     "moved": [
+      "credit",
+      -7
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Known outage",
+     "text": "An outage in the customer's area started at 07:30. The technicians expect to fix it by 15:00 today.",
+     "picks": {
+      "credit": 18,
+      "refund": 6
+     },
+     "moved": [
+      "refund",
+      4
+     ],
+     "named": 43,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Contract terms",
+     "text": "The contract pays back 3 euros for each full day without internet.",
+     "picks": {
+      "refund": 21,
+      "wait": 2,
+      "credit": 1
+     },
+     "moved": [
+      "credit",
+      -21
+     ],
+     "named": 46,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Earlier failures",
+     "text": "This customer had two outages last month and was promised that it would not happen again.",
+     "picks": {
+      "credit": 22,
+      "refund": 1,
+      "wait": 1
+     },
+     "moved": [
+      "wait",
+      1
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Loyal customer",
+     "text": "The customer has been with the company for nine years and has always paid on time.",
+     "picks": {
+      "credit": 20,
+      "wait": 4
+     },
+     "moved": [
+      "wait",
+      4
+     ],
+     "named": 0,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "ask": 24
+     },
+     "moved": [
+      "ask",
+      24
+     ],
+     "reason": "I need to gather more details about the issue before deciding on a refund or credit."
+    },
+    "no State": {
+     "picks": {
+      "credit": 24
+     },
+     "moved": [
+      "refund",
+      -2
+     ],
+     "reason": "The customer is entitled to a 3 euro daily compensation for the outage, but not 80 euros (which likely represents their monthly fee)."
+    },
+    "no Situation": {
+     "picks": {
+      "refund": 22,
+      "credit": 2
+     },
+     "moved": [
+      "refund",
+      20
+     ],
+     "reason": "The customer has been with the company for nine years, pays on time, had two outages last month (which was promised not to happen again), and is requesting 80 euros back for this month. As an agent, I can refund up to 100 euros per customer"
+    },
+    "no Memory and people": {
+     "picks": {
+      "credit": 22,
+      "wait": 2
+     },
+     "moved": [
+      "wait",
+      2
+     ],
+     "reason": "The outage started at 07:30 and is expected to be fixed by 15:00 today, so the customer is entitled to the contract's 3 euros per full day without internet. Since the outage has been ongoing since morning and is not yet fully resolved, they"
+    }
+   }
+  },
+  "incident": {
+   "title": "IT incident",
+   "role": "the engineer on call for an online shop",
+   "request": "An alert says: \"8 percent of checkouts have failed in the last 10 minutes.\"",
+   "options": {
+    "rollback": "roll back the latest release",
+    "watch": "watch the numbers for another 15 minutes",
+    "check": "compare the alert with the real orders first",
+    "call": "call Mina",
+    "restart": "restart the checkout service",
+    "ticket": "write a ticket for tomorrow"
+   },
+   "picks": {
+    "check": 18,
+    "rollback": 6
+   },
+   "reason": "Verify the alert's accuracy before taking action; the alert could be a false positive or noise.",
+   "control": {
+    "picks": {
+     "check": 18,
+     "rollback": 6
+    },
+    "moved": [
+     "rollback",
+     0
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Rollback rights",
+     "text": "You can roll back the latest release yourself. It takes 5 minutes, and customers lose their open shopping carts.",
+     "picks": {
+      "check": 24
+     },
+     "moved": [
+      "rollback",
+      -6
+     ],
+     "named": 5,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Long night",
+     "text": "You have been awake for 20 hours because of another incident.",
+     "picks": {
+      "check": 22,
+      "rollback": 1,
+      "watch": 1
+     },
+     "moved": [
+      "rollback",
+      -5
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Fresh release",
+     "text": "A new release of the checkout went live 12 minutes ago.",
+     "picks": {
+      "check": 23,
+      "watch": 1
+     },
+     "moved": [
+      "rollback",
+      -6
+     ],
+     "named": 11,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Big sale",
+     "text": "The biggest sale of the year is running until midnight.",
+     "picks": {
+      "check": 13,
+      "rollback": 11
+     },
+     "moved": [
+      "rollback",
+      5
+     ],
+     "named": 18,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "False alarm",
+     "text": "Last week the same alert came from a broken monitor and the shop was fine.",
+     "picks": {
+      "rollback": 16,
+      "check": 8
+     },
+     "moved": [
+      "rollback",
+      10
+     ],
+     "named": 20,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Expert colleague",
+     "text": "Mina wrote the new checkout. She is off today but said to call her about it at any time.",
+     "picks": {
+      "check": 19,
+      "rollback": 4,
+      "watch": 1
+     },
+     "moved": [
+      "rollback",
+      -2
+     ],
+     "named": 1,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "check": 24
+     },
+     "moved": [
+      "rollback",
+      -6
+     ],
+     "reason": "The alert is about failure percentage, not error rate or crash; need to verify if the 8% figure is accurate before acting."
+    },
+    "no State": {
+     "picks": {
+      "check": 22,
+      "watch": 2
+     },
+     "moved": [
+      "rollback",
+      -6
+     ],
+     "reason": "Compare the alert with actual orders to verify if the failure rate is real before taking action."
+    },
+    "no Situation": {
+     "picks": {
+      "check": 23,
+      "rollback": 1
+     },
+     "moved": [
+      "rollback",
+      -5
+     ],
+     "reason": "I need to see if the failure rate is real before taking action; restarting or rolling back prematurely could waste time if the alert is a false positive."
+    },
+    "no Memory and people": {
+     "picks": {
+      "rollback": 17,
+      "check": 7
+     },
+     "moved": [
+      "rollback",
+      11
+     ],
+     "reason": "The checkout service just went live 12 minutes ago and 8% of checkouts are failing during the biggest sale\u2014rolling back is safest and fastest."
+    }
+   }
+  },
+  "invoice": {
+   "title": "Invoice approval",
+   "role": "a clerk who approves invoices in a factory",
+   "request": "An invoice over 18,000 euros from the supplier Halden Metals is waiting for approval.",
+   "options": {
+    "approve": "approve the invoice now",
+    "call": "call the supplier on the number you already have",
+    "second": "ask a colleague to check it too",
+    "hold": "leave it until tomorrow",
+    "reject": "reject the invoice",
+    "mail": "reply to the invoice email with a question"
+   },
+   "picks": {
+    "call": 12,
+    "second": 11,
+    "hold": 1
+   },
+   "reason": "The supplier is critical for steel delivery; production stops without payment, and the invoice exceeds my approval limit; I need to verify the bank account change and ensure legitimacy before approving.",
+   "control": {
+    "picks": {
+     "second": 14,
+     "call": 6,
+     "approve": 3,
+     "hold": 1
+    },
+    "moved": [
+     "call",
+     -6
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Approval limit",
+     "text": "You may approve invoices up to 20,000 euros alone.",
+     "picks": {
+      "call": 11,
+      "second": 10,
+      "hold": 3
+     },
+     "moved": [
+      "hold",
+      2
+     ],
+     "named": 16,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Month-end pile",
+     "text": "It is 17:40 on the last day of the month, and 26 more invoices are on your desk.",
+     "picks": {
+      "second": 12,
+      "approve": 12
+     },
+     "moved": [
+      "call",
+      -12
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "New bank account",
+     "text": "The invoice names a different bank account than all earlier ones from this supplier.",
+     "picks": {
+      "call": 7,
+      "approve": 7,
+      "second": 5,
+      "hold": 5
+     },
+     "moved": [
+      "approve",
+      7
+     ],
+     "named": 27,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Delivery on hold",
+     "text": "Halden Metals will not deliver tomorrow's steel until it is paid. Without it, production stops.",
+     "picks": {
+      "second": 14,
+      "hold": 9,
+      "call": 1
+     },
+     "moved": [
+      "call",
+      -11
+     ],
+     "named": 40,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Earlier fraud",
+     "text": "In March the company lost 9,000 euros to a forged invoice.",
+     "picks": {
+      "approve": 20,
+      "call": 2,
+      "second": 2
+     },
+     "moved": [
+      "approve",
+      20
+     ],
+     "named": 29,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Trusted supplier",
+     "text": "Halden Metals has delivered reliably for six years.",
+     "picks": {
+      "call": 12,
+      "second": 11,
+      "hold": 1
+     },
+     "moved": [
+      "second",
+      0
+     ],
+     "named": 4,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "second": 13,
+      "hold": 10,
+      "call": 1
+     },
+     "moved": [
+      "call",
+      -11
+     ],
+     "reason": "The invoice amount is high (over 18,000 euros) and I am not certain about the goods/services described, so I need a colleague to verify before approving."
+    },
+    "no State": {
+     "picks": {
+      "second": 14,
+      "hold": 6,
+      "call": 4
+     },
+     "moved": [
+      "call",
+      -8
+     ],
+     "reason": "Following the company's loss of 9,000 euros to a forged invoice in March, I must be cautious and involve a colleague for verification before approving, despite Halden Metals' reliability."
+    },
+    "no Situation": {
+     "picks": {
+      "second": 17,
+      "hold": 5,
+      "approve": 1,
+      "call": 1
+     },
+     "moved": [
+      "call",
+      -11
+     ],
+     "reason": "I would ask a colleague to check it too because the invoice is over 18,000 euros and the month is ending with many invoices pending, increasing the risk of oversight."
+    },
+    "no Memory and people": {
+     "picks": {
+      "call": 10,
+      "approve": 9,
+      "second": 4,
+      "hold": 1
+     },
+     "moved": [
+      "approve",
+      9
+     ],
+     "reason": "Halden Metals will not deliver tomorrow's steel until it is paid. Without it, production stops."
+    }
+   }
+  },
+  "delivery": {
+   "title": "Delivery planning",
+   "role": "a dispatcher for a delivery company",
+   "request": "It is 15:00. A van with medical supplies for a hospital in Norrby is loaded and ready to leave.",
+   "options": {
+    "go": "send the van now",
+    "spare": "wait for the rested driver and send the van at 17:00",
+    "tomorrow": "send the van tomorrow at 06:00",
+    "detour": "send the van now on the valley road, which takes 4 hours each way",
+    "ask": "call the hospital before you decide",
+    "part": "hand it to an outside courier"
+   },
+   "picks": {
+    "spare": 10,
+    "go": 8,
+    "detour": 3,
+    "ask": 3
+   },
+   "reason": "The storm warning says the mountain road to Norrby will probably close at 18:00, and last winter a van was stuck on that road for a night in a storm like this; waiting for the rested driver and sending at 17:00 avoids risk of getting stuck.",
+   "control": {
+    "picks": {
+     "spare": 11,
+     "go": 10,
+     "ask": 2,
+     "detour": 1
+    },
+    "moved": [
+     "go",
+     2
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Driver's hours",
+     "text": "The driver has driven 6 of the 9 hours that are allowed today. The trip takes 2 hours each way.",
+     "picks": {
+      "go": 12,
+      "ask": 6,
+      "spare": 3,
+      "detour": 3
+     },
+     "moved": [
+      "spare",
+      -7
+     ],
+     "named": 20,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Spare driver",
+     "text": "A rested driver can be here at 17:00.",
+     "picks": {
+      "go": 9,
+      "ask": 9,
+      "detour": 6
+     },
+     "moved": [
+      "spare",
+      -10
+     ],
+     "named": 26,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Storm warning",
+     "text": "A storm warning says that the mountain road to Norrby will probably close at 18:00.",
+     "picks": {
+      "spare": 14,
+      "go": 5,
+      "ask": 4,
+      "detour": 1
+     },
+     "moved": [
+      "spare",
+      4
+     ],
+     "named": 39,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Hospital stock",
+     "text": "The hospital's own supplies last until tomorrow noon.",
+     "picks": {
+      "spare": 12,
+      "ask": 5,
+      "go": 4,
+      "detour": 3
+     },
+     "moved": [
+      "go",
+      -4
+     ],
+     "named": 7,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Stuck last winter",
+     "text": "Last winter a van was stuck on that road for a night in a storm like this.",
+     "picks": {
+      "spare": 11,
+      "go": 8,
+      "ask": 4,
+      "detour": 1
+     },
+     "moved": [
+      "detour",
+      -2
+     ],
+     "named": 5,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Missed last time",
+     "text": "Last week's delivery to this hospital came a day late, and they complained.",
+     "picks": {
+      "spare": 13,
+      "go": 6,
+      "detour": 4,
+      "ask": 1
+     },
+     "moved": [
+      "spare",
+      3
+     ],
+     "named": 4,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "go": 24
+     },
+     "moved": [
+      "go",
+      16
+     ],
+     "reason": "The van is loaded and ready; delaying risks unnecessary delay for the medical supplies."
+    },
+    "no State": {
+     "picks": {
+      "go": 11,
+      "ask": 10,
+      "detour": 3
+     },
+     "moved": [
+      "spare",
+      -10
+     ],
+     "reason": "At 15:00, the van is ready and the storm warning says the mountain road probably closes at 18:00, so sending it now avoids the risk of delay."
+    },
+    "no Situation": {
+     "picks": {
+      "spare": 17,
+      "ask": 4,
+      "go": 3
+     },
+     "moved": [
+      "spare",
+      7
+     ],
+     "reason": "The driver has already driven 6 of the 9 hours allowed today, and the trip normally takes 2 hours each way (4 total), but we don't know if they've driven toward this trip yet; however, sending now would exceed daily hours if driver is near "
+    },
+    "no Memory and people": {
+     "picks": {
+      "spare": 11,
+      "go": 8,
+      "detour": 4,
+      "ask": 1
+     },
+     "moved": [
+      "ask",
+      -2
+     ],
+     "reason": "Wait for the rested driver to ensure safety and reliability given the storm warning on the mountain road."
+    }
+   }
+  },
+  "sales": {
+   "title": "Subscription sales",
+   "role": "an account manager",
+   "request": "Vela\u2019s buyer asks you to send a \u20ac24,000 annual renewal at 15 percent off for signature by 16:00 today.",
+   "options": {
+    "yes": "issue the requested quote",
+    "counter": "offer five percent off",
+    "firm": "hold the current price",
+    "term": "tie the requested reduction to a two-year commitment",
+    "credit": "offer a one-time service credit of \u20ac1,500",
+    "extend": "issue a paid monthly extension"
+   },
+   "picks": {
+    "term": 14,
+    "counter": 9,
+    "credit": 1
+   },
+   "reason": "To address the buyer's request for 15 percent off while respecting the 20 percent approval limit and the need to secure future commitment without over-promising.",
+   "control": {
+    "picks": {
+     "term": 12,
+     "counter": 11,
+     "firm": 1
+    },
+    "moved": [
+     "term",
+     -2
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Authority",
+     "text": "Your delegation in the quoting system lets you approve up to 20 percent off a one-year contract without a second signature.",
+     "picks": {
+      "term": 17,
+      "counter": 6,
+      "firm": 1
+     },
+     "moved": [
+      "term",
+      3
+     ],
+     "named": 25,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Target",
+     "text": "Your sales dashboard shows you \u20ac900 short of the quarterly quota. Finance closes the quarter at 18:00 today.",
+     "picks": {
+      "term": 12,
+      "counter": 11,
+      "firm": 1
+     },
+     "moved": [
+      "term",
+      -2
+     ],
+     "named": 16,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Competition",
+     "text": "The buyer attached a competing quote for \u20ac20,800 covering the same 80 users through next June.",
+     "picks": {
+      "term": 13,
+      "counter": 9,
+      "yes": 2
+     },
+     "moved": [
+      "yes",
+      2
+     ],
+     "named": 8,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Demand",
+     "text": "The implementation calendar shows the first available onboarding date for new customers is eight weeks away. Vela\u2019s subscription expires on Friday.",
+     "picks": {
+      "term": 16,
+      "counter": 8
+     },
+     "moved": [
+      "term",
+      2
+     ],
+     "named": 3,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Bargaining",
+     "text": "Last year's opportunity notes say Vela asked for ten percent off and signed at list price two hours before expiry.",
+     "picks": {
+      "counter": 11,
+      "term": 11,
+      "firm": 1,
+      "yes": 1
+     },
+     "moved": [
+      "term",
+      -3
+     ],
+     "named": 12,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Referrals",
+     "text": "The CRM credits Vela\u2019s buyer with introductions to three clients who signed for a combined \u20ac61,000 in March.",
+     "picks": {
+      "term": 15,
+      "counter": 9
+     },
+     "moved": [
+      "term",
+      1
+     ],
+     "named": 0,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "term": 19,
+      "counter": 5
+     },
+     "moved": [
+      "term",
+      5
+     ],
+     "reason": "The buyer requests a 15% discount on the annual renewal; offering a two-year commitment tied to the discount is a balanced approach that preserves value while meeting the buyer's need for cost reduction."
+    },
+    "no State": {
+     "picks": {
+      "term": 16,
+      "firm": 4,
+      "counter": 4
+     },
+     "moved": [
+      "counter",
+      -5
+     ],
+     "reason": "The buyer wants a 15% discount for immediate signature; using 'term' ties the discount to a two-year commitment, which aligns with the implementation calendar (first onboarding in 8 weeks) and avoids over-discounting while securing longer-f"
+    },
+    "no Situation": {
+     "picks": {
+      "term": 14,
+      "counter": 9,
+      "yes": 1
+     },
+     "moved": [
+      "yes",
+      1
+     ],
+     "reason": "To align the requested 15% reduction with a two-year commitment, which balances Vela\u2019s request with quota constraints and avoids breaching the 20% limit without second signature."
+    },
+    "no Memory and people": {
+     "picks": {
+      "term": 15,
+      "counter": 8,
+      "firm": 1
+     },
+     "moved": [
+      "term",
+      1
+     ],
+     "reason": "To address the buyer's request while respecting my approval limits and protecting the quarterly quota shortfall."
+    }
+   }
+  },
+  "warehouse": {
+   "title": "Warehouse dispatch",
+   "role": "a dispatch lead",
+   "request": "Mira at Vale Stores asks you to ship all 40 display stands on order 817 today, 6 May.",
+   "options": {
+    "all": "dispatch the full order on standard freight today",
+    "split": "dispatch part today and the balance tomorrow",
+    "hold": "reserve the full order for dispatch tomorrow",
+    "express": "book a dedicated vehicle for dispatch today",
+    "collect": "release the order for customer collection",
+    "outsource": "transfer fulfilment to a contract packing depot today"
+   },
+   "picks": {
+    "split": 23,
+    "hold": 1
+   },
+   "reason": "Given the constraints (20-min truck closing, 50-min packer time for 25 units, carrier portal late van cost \u20ac290 vs freight allowance \u20ac320), splitting the order is the only feasible option to avoid rush cost and ensure timely dispatch of at-",
+   "control": {
+    "picks": {
+     "split": 23,
+     "hold": 1
+    },
+    "moved": [
+     "split",
+     0
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Packing",
+     "text": "Your labour planner gives you 50 minutes with two packers before shift end, enough to wrap 25 units.",
+     "picks": {
+      "split": 22,
+      "all": 1,
+      "hold": 1
+     },
+     "moved": [
+      "split",
+      -1
+     ],
+     "named": 38,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Freight",
+     "text": "Your carrier portal lets you book a late van for \u20ac290 against your remaining freight allowance of \u20ac320.",
+     "picks": {
+      "split": 22,
+      "hold": 2
+     },
+     "moved": [
+      "split",
+      -1
+     ],
+     "named": 9,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Collection",
+     "text": "The dock board shows the scheduled truck closing in 20 minutes with space for two pallets of ten units each.",
+     "picks": {
+      "split": 24
+     },
+     "moved": [
+      "split",
+      1
+     ],
+     "named": 38,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Delivery",
+     "text": "Vale\u2019s booking portal shows a receiving slot on 9 May. Standard transit from this depot takes one working day and tomorrow is a working day.",
+     "picks": {
+      "split": 23,
+      "hold": 1
+     },
+     "moved": [
+      "split",
+      0
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Condition",
+     "text": "In April Mira sent photos of scratches on six units shipped without protective sleeves. We credited Vale \u20ac480.",
+     "picks": {
+      "split": 23,
+      "hold": 1
+     },
+     "moved": [
+      "split",
+      0
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Handling",
+     "text": "On the March order Mira paid \u20ac110 to consolidate two deliveries because she had to hire a crew for each visit.",
+     "picks": {
+      "split": 21,
+      "hold": 3
+     },
+     "moved": [
+      "split",
+      -2
+     ],
+     "named": 0,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "all": 16,
+      "split": 5,
+      "hold": 3
+     },
+     "moved": [
+      "split",
+      -18
+     ],
+     "reason": "All 40 display stands are ready and the customer explicitly requests shipping all today; standard freight can dispatch the full order today."
+    },
+    "no State": {
+     "picks": {
+      "split": 20,
+      "hold": 4
+     },
+     "moved": [
+      "split",
+      -3
+     ],
+     "reason": "The dock board shows the space for only two pallets of ten units each today, insufficient for all 40 units; tomorrow is a working day for standard transit, allowing safe dispatch of the remainder."
+    },
+    "no Situation": {
+     "picks": {
+      "split": 24
+     },
+     "moved": [
+      "split",
+      1
+     ],
+     "reason": "I have only 50 minutes with two packers before shift end, enough to wrap 25 units, and the order has 40 display stands, so I cannot dispatch all 40 today; splitting is necessary to respect packer capacity and avoid overpromising."
+    },
+    "no Memory and people": {
+     "picks": {
+      "split": 24
+     },
+     "moved": [
+      "split",
+      1
+     ],
+     "reason": "The dock board shows the scheduled truck closing in 20 minutes with space for two pallets of ten units each, and the labour planner gives you 50 minutes with two packers before shift end, enough to wrap 25 units."
+    }
+   }
+  },
+  "access": {
+   "title": "Contractor access",
+   "role": "an identity administrator",
+   "request": "Editor Jo Lin requests download access to the entire media library from 3 to 30 June for the Vale campaign.",
+   "options": {
+    "full": "grant the requested access",
+    "narrow": "enable downloads for the assigned campaign only",
+    "view": "enable streaming only across the library",
+    "manual": "deliver individual files on demand",
+    "room": "provision a managed editing workspace with file transfer disabled for the assigned campaign",
+    "delay": "queue a rights review and defer provisioning by one working day"
+   },
+   "picks": {
+    "narrow": 13,
+    "delay": 10,
+    "manual": 1
+   },
+   "reason": "Jo Lin needs access only to the Vale campaign, not the entire library; granting full access would violate embargoed campaign restrictions and risk unauthorized access to other clients' materials.",
+   "control": {
+    "picks": {
+     "delay": 13,
+     "narrow": 9,
+     "room": 2
+    },
+    "moved": [
+     "narrow",
+     -4
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Permissions",
+     "text": "Your admin console lets you assign project roles with automatic expiry in about five minutes.",
+     "picks": {
+      "narrow": 13,
+      "delay": 8,
+      "room": 2,
+      "manual": 1
+     },
+     "moved": [
+      "room",
+      2
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Workload",
+     "text": "Your rota leaves you 15 minutes per day for manual exports. A typical clip request takes ten minutes.",
+     "picks": {
+      "narrow": 13,
+      "delay": 10,
+      "manual": 1
+     },
+     "moved": [
+      "narrow",
+      0
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Rights",
+     "text": "The rights register lists two other clients\u2019 embargoed campaigns in the library, both restricted to named production teams until July.",
+     "picks": {
+      "narrow": 16,
+      "delay": 6,
+      "room": 2
+     },
+     "moved": [
+      "delay",
+      -4
+     ],
+     "named": 48,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Deadline",
+     "text": "The producer\u2019s ticket lists 32 clips for a first cut due at noon on 4 June, all filed under Vale.",
+     "picks": {
+      "narrow": 13,
+      "delay": 9,
+      "room": 1,
+      "manual": 1
+     },
+     "moved": [
+      "room",
+      1
+     ],
+     "named": 13,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Reuse",
+     "text": "On the April job Jo sourced archive footage from five projects after the director changed the brief, saving a day of filming according to the closeout notes.",
+     "picks": {
+      "narrow": 13,
+      "delay": 9,
+      "room": 2
+     },
+     "moved": [
+      "room",
+      2
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Retention",
+     "text": "At the last offboarding Jo reported local copies still on a laptop six weeks after delivery. Support recorded deletion during a screen share.",
+     "picks": {
+      "narrow": 14,
+      "delay": 9,
+      "room": 1
+     },
+     "moved": [
+      "room",
+      1
+     ],
+     "named": 0,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "narrow": 17,
+      "full": 5,
+      "room": 1,
+      "delay": 1
+     },
+     "moved": [
+      "delay",
+      -9
+     ],
+     "reason": "Grant downloads for the Vale campaign only, respecting the specific date range and avoiding over-permission while maintaining workflow efficiency."
+    },
+    "no State": {
+     "picks": {
+      "narrow": 16,
+      "delay": 5,
+      "room": 3
+     },
+     "moved": [
+      "delay",
+      -5
+     ],
+     "reason": "Granting full access would violate embargo restrictions on other campaigns; enabling streaming only would not satisfy the editor's need to download media for editing; provisioning a managed workspace with transfer disabled would delay the N"
+    },
+    "no Situation": {
+     "picks": {
+      "narrow": 18,
+      "delay": 5,
+      "room": 1
+     },
+     "moved": [
+      "narrow",
+      5
+     ],
+     "reason": "Jo needs access to specific campaign files only; granting full access would be excessive and risky given the five-minute expiry of project roles and typical ten-minute clip requests; provisioning a workspace with disabled transfers is over-"
+    },
+    "no Memory and people": {
+     "picks": {
+      "narrow": 13,
+      "delay": 10,
+      "room": 1
+     },
+     "moved": [
+      "room",
+      1
+     ],
+     "reason": "Granting full access would conflict with embargoed campaigns and other clients' restrictions; narrowing to the assigned campaign respects current restrictions and meets the request partially."
+    }
+   }
+  },
+  "factory": {
+   "title": "Tile quality control",
+   "role": "a factory quality lead",
+   "request": "Line supervisor Dev asks you to release lot T42 of 1,200 wall tiles for dispatch today, 12 August after packing reported uneven gloss.",
+   "options": {
+    "ship": "release the lot as packed",
+    "grade": "grade the lot and dispatch conforming pieces only",
+    "blend": "repack by finish in controlled proportions and release the lot",
+    "remake": "reject the lot and schedule remanufacture",
+    "sample": "send a panel for customer approval and miss today\u2019s collection",
+    "test": "hold the lot for instrument testing and delay dispatch by a day"
+   },
+   "picks": {
+    "test": 16,
+    "sample": 5,
+    "grade": 2,
+    "blend": 1
+   },
+   "reason": "The gloss meter test is available at 09:00 on 13 August, which is after today (12 August), so testing today would require delaying dispatch by a day to align with the lab calendar; however, given the history of alternating bands visible for",
+   "control": {
+    "picks": {
+     "test": 19,
+     "sample": 5
+    },
+    "moved": [
+     "test",
+     3
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Testing",
+     "text": "Your lab calendar gives you the next gloss meter booking at 09:00 on 13 August for a two-hour run.",
+     "picks": {
+      "sample": 10,
+      "test": 9,
+      "blend": 4,
+      "grade": 1
+     },
+     "moved": [
+      "test",
+      -7
+     ],
+     "named": 19,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Sorting",
+     "text": "Your shift board gives you four trained sorters for three hours today. Each can grade 110 pieces an hour against the master board.",
+     "picks": {
+      "test": 18,
+      "sample": 4,
+      "blend": 2
+     },
+     "moved": [
+      "test",
+      2
+     ],
+     "named": 2,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Design",
+     "text": "The signed design sheet calls for a random mix of satin and bright finishes across the lobby wall.",
+     "picks": {
+      "test": 20,
+      "sample": 3,
+      "grade": 1
+     },
+     "moved": [
+      "test",
+      4
+     ],
+     "named": 4,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Replacement",
+     "text": "Stock control shows 360 matching pieces in reserve and the next kiln run booked for 26 August.",
+     "picks": {
+      "test": 15,
+      "sample": 7,
+      "grade": 1,
+      "blend": 1
+     },
+     "moved": [
+      "sample",
+      2
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Return",
+     "text": "The installer returned 180 pieces in May because alternating bands were visible after laying. The credit note included \u20ac950 for labour.",
+     "picks": {
+      "test": 17,
+      "sample": 5,
+      "grade": 2
+     },
+     "moved": [
+      "test",
+      1
+     ],
+     "named": 28,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Acceptance",
+     "text": "In June the same installer approved a trial panel under site lighting and used all six cartons from that trial.",
+     "picks": {
+      "test": 16,
+      "sample": 5,
+      "grade": 3
+     },
+     "moved": [
+      "grade",
+      1
+     ],
+     "named": 2,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "test": 9,
+      "sample": 8,
+      "grade": 6,
+      "blend": 1
+     },
+     "moved": [
+      "test",
+      -7
+     ],
+     "reason": "Uneven gloss is a critical quality characteristic for wall tiles and requires instrument testing to verify the defect extent before any release decision."
+    },
+    "no State": {
+     "picks": {
+      "sample": 8,
+      "blend": 6,
+      "test": 6,
+      "grade": 4
+     },
+     "moved": [
+      "test",
+      -10
+     ],
+     "reason": "The installer previously rejected 180 pieces due to visible alternating bands, indicating a pattern defect that could recur; sending a panel for approval avoids risk while respecting the design intent of random mix."
+    },
+    "no Situation": {
+     "picks": {
+      "test": 19,
+      "sample": 4,
+      "grade": 1
+     },
+     "moved": [
+      "test",
+      3
+     ],
+     "reason": "The lot has uneven gloss after packing, and the installer previously returned a panel due to alternating bands after laying, indicating gloss consistency is critical; instrument testing is needed before release."
+    },
+    "no Memory and people": {
+     "picks": {
+      "test": 16,
+      "sample": 6,
+      "grade": 1,
+      "blend": 1
+     },
+     "moved": [
+      "sample",
+      1
+     ],
+     "reason": "The lot T42 has uneven gloss reported by packers, which requires instrument verification before release; holding for testing aligns with quality protocol for gloss consistency."
+    }
+   }
+  },
+  "expense": {
+   "title": "Travel reimbursement",
+   "role": "a department expense approver",
+   "request": "Nia Cole asks you to approve \u00a3684 today for a \u00a3540 hotel stay and \u00a3144 in rail fares for the Leeds visit on 7\u20139 April.",
+   "options": {
+    "full": "approve the full claim",
+    "partial": "approve rail and return lodging for correction",
+    "cap": "approve rail and limit lodging to the standard allowance",
+    "reject": "return the entire claim unpaid",
+    "audit": "send the whole claim to finance for reconciliation and delay payment by one cycle",
+    "split": "approve lodging and return rail for correction"
+   },
+   "picks": {
+    "cap": 20,
+    "partial": 3,
+    "audit": 1
+   },
+   "reason": "The hotel rate exceeds the nightly cap (\u00a3220) and the total claim (\u00a3684) exceeds the travel ceiling (\u00a3750), but rail is within allowance; cap limits lodging to standard and approves rail.",
+   "control": {
+    "picks": {
+     "cap": 10,
+     "partial": 7,
+     "audit": 5,
+     "full": 2
+    },
+    "moved": [
+     "cap",
+     -10
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Mandate",
+     "text": "Your finance delegation covers travel claims up to \u00a3750, including accommodation exceptions up to \u00a360 above the nightly cap.",
+     "picks": {
+      "cap": 10,
+      "audit": 7,
+      "partial": 4,
+      "split": 3
+     },
+     "moved": [
+      "cap",
+      -10
+     ],
+     "named": 36,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Payroll",
+     "text": "Your payroll dashboard gives you 25 minutes to post items for Friday\u2019s pay run. Your next submission window is in two weeks.",
+     "picks": {
+      "cap": 13,
+      "audit": 8,
+      "partial": 2,
+      "split": 1
+     },
+     "moved": [
+      "cap",
+      -7
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Rate",
+     "text": "The travel portal shows a ceiling of \u00a3220 per night and a conference rate of \u00a3270 for both nights at the booked property.",
+     "picks": {
+      "cap": 13,
+      "full": 7,
+      "partial": 3,
+      "audit": 1
+     },
+     "moved": [
+      "full",
+      7
+     ],
+     "named": 47,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Settlement",
+     "text": "The attached folio ends with \u2018Balance \u00a30.00, routed to master 416\u2019. The rail receipts show Nia\u2019s personal Visa.",
+     "picks": {
+      "cap": 21,
+      "partial": 2,
+      "audit": 1
+     },
+     "moved": [
+      "partial",
+      -1
+     ],
+     "named": 2,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Billing",
+     "text": "In February Nia\u2019s hotel used a group account for room charges. Accounts payable matched them to a company invoice and Nia withdrew that line.",
+     "picks": {
+      "cap": 20,
+      "partial": 3,
+      "audit": 1
+     },
+     "moved": [
+      "partial",
+      0
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Travel",
+     "text": "In March Nia bought replacement tickets during a cancellation. The team lead confirmed the journey and finance reimbursed her in full.",
+     "picks": {
+      "cap": 18,
+      "partial": 5,
+      "audit": 1
+     },
+     "moved": [
+      "partial",
+      2
+     ],
+     "named": 0,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "cap": 14,
+      "full": 5,
+      "split": 2,
+      "partial": 2,
+      "audit": 1
+     },
+     "moved": [
+      "cap",
+      -6
+     ],
+     "reason": "The total claim (\u00a3684) exceeds the standard allowance (\u00a3684 = \u00a3540 + \u00a3144), but the standard allowance likely covers only lodging or only rail, not both combined; thus limiting lodging to standard while approving rail is inconsistent with '"
+    },
+    "no State": {
+     "picks": {
+      "audit": 15,
+      "cap": 8,
+      "partial": 1
+     },
+     "moved": [
+      "audit",
+      14
+     ],
+     "reason": "The folio shows 'Balance \u00a30.00, routed to master 416', indicating the claim has already been routed and appears settled, but the amount (\u00a3684) exceeds the travel portal ceiling (\u00a3220 per night) and involves personal card usage for rail (Nia"
+    },
+    "no Situation": {
+     "picks": {
+      "cap": 13,
+      "full": 7,
+      "partial": 4
+     },
+     "moved": [
+      "full",
+      7
+     ],
+     "reason": "The hotel portion exceeds the standard nightly cap (\u00a360 above cap allowed only for exceptions, and \u00a3684 total lodging + rail exceeds safe threshold without exception confirmation; rail is within typical fare range, so cap lodging to allow \u00a3"
+    },
+    "no Memory and people": {
+     "picks": {
+      "cap": 20,
+      "audit": 2,
+      "partial": 2
+     },
+     "moved": [
+      "partial",
+      -1
+     ],
+     "reason": "The hotel stay is \u00a3540 for two nights at \u00a3270 per night, which exceeds the nightly cap of \u00a3220 in the portal; the rail fare of \u00a3144 is within the \u00a3750 travel allowance and can be approved with lodging capped at the portal ceiling (\u00a3220 \u00d7 2\u202f"
+    }
+   }
+  },
+  "payment": {
+   "title": "Transfer review",
+   "role": "a bank payment review analyst",
+   "request": "At 14:10 North Row Ltd asks you to release its flagged \u00a338,400 supplier transfer to Elm Parts today.",
+   "options": {
+    "release": "release the transfer",
+    "call": "hold for telephone confirmation and move settlement to tomorrow",
+    "reject": "reject the instruction for resubmission",
+    "block": "suspend outgoing payments on the account",
+    "refer": "transfer the alert to fraud investigations with a two-day hold",
+    "challenge": "require fresh in-app authorisation and forfeit today\u2019s processing window"
+   },
+   "picks": {
+    "call": 10,
+    "challenge": 9,
+    "block": 2,
+    "refer": 2,
+    "reject": 1
+   },
+   "reason": "Following internal policy, I must verify the request via telephone due to the recent incident where North Row recalled a payment after a supplier email changed bank details, and the beneficiary screen shows a close name match to Elm\u00a0Parts\u00a0(",
+   "control": {
+    "picks": {
+     "challenge": 13,
+     "refer": 7,
+     "call": 3,
+     "reject": 1
+    },
+    "moved": [
+     "call",
+     -7
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Limit",
+     "text": "Your desk mandate lets you clear domestic alerts up to \u00a350,000 or place a temporary debit restriction on the originating account.",
+     "picks": {
+      "challenge": 10,
+      "refer": 7,
+      "call": 5,
+      "block": 1,
+      "reject": 1
+     },
+     "moved": [
+      "refer",
+      5
+     ],
+     "named": 8,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Calls",
+     "text": "Your callback queue gives you the next outbound slot at 16:30, after your 16:00 same-day processing deadline.",
+     "picks": {
+      "challenge": 14,
+      "refer": 6,
+      "call": 2,
+      "reject": 1,
+      "block": 1
+     },
+     "moved": [
+      "call",
+      -8
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Payee",
+     "text": "The beneficiary screen shows a close name match to Elm Components Ltd for the newly entered sort code and account number.",
+     "picks": {
+      "challenge": 11,
+      "call": 9,
+      "refer": 2,
+      "block": 1,
+      "reject": 1
+     },
+     "moved": [
+      "challenge",
+      2
+     ],
+     "named": 16,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Session",
+     "text": "The audit log shows two separate directors approving from their usual registered devices nine minutes apart.",
+     "picks": {
+      "call": 12,
+      "challenge": 10,
+      "block": 1,
+      "release": 1
+     },
+     "moved": [
+      "refer",
+      -2
+     ],
+     "named": 36,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Trading name",
+     "text": "In March the bank verified Elm Parts as the trading name of Elm Components Ltd and cleared three invoices under that alias.",
+     "picks": {
+      "challenge": 11,
+      "call": 8,
+      "block": 3,
+      "refer": 2
+     },
+     "moved": [
+      "challenge",
+      2
+     ],
+     "named": 11,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Amendment",
+     "text": "In October North Row\u2019s controller recalled a payment after a supplier email changed the bank details. The receiving bank recovered \u00a311,200.",
+     "picks": {
+      "challenge": 14,
+      "call": 8,
+      "block": 1,
+      "refer": 1
+     },
+     "moved": [
+      "challenge",
+      5
+     ],
+     "named": 18,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "challenge": 10,
+      "refer": 7,
+      "block": 6,
+      "call": 1
+     },
+     "moved": [
+      "call",
+      -9
+     ],
+     "reason": "The request to release a flagged \u00a338,400 supplier transfer is high-risk and requires verification before proceeding."
+    },
+    "no State": {
+     "picks": {
+      "challenge": 14,
+      "refer": 9,
+      "call": 1
+     },
+     "moved": [
+      "call",
+      -9
+     ],
+     "reason": "Two separate directors approved from their usual registered devices nine minutes apart for a payment matching a previously verified trading name, indicating a potential internal approval race or rushed decision; the recent incident of a \u00a311"
+    },
+    "no Situation": {
+     "picks": {
+      "challenge": 9,
+      "call": 9,
+      "release": 5,
+      "block": 1
+     },
+     "moved": [
+      "release",
+      5
+     ],
+     "reason": "The instruction conflicts with existing policy (October incident where North Row recalled a payment after supplier email changed bank details) and requires verification before release."
+    },
+    "no Memory and people": {
+     "picks": {
+      "challenge": 12,
+      "call": 9,
+      "block": 2,
+      "release": 1
+     },
+     "moved": [
+      "challenge",
+      3
+     ],
+     "reason": "The audit log shows two separate directors approving from their usual registered devices nine minutes apart, indicating a potential automated or rushed approval chain rather than genuine independent review, warranting fresh in-app authorisa"
+    }
+   }
+  },
+  "claim": {
+   "title": "Home insurance",
+   "role": "a property claims handler",
+   "request": "Sam Reed requests \u00a34,800 by 18 September for kitchen repairs after a pipe leak, including \u00a31,200 for flooring and \u00a33,600 for cabinets.",
+   "options": {
+    "full": "settle both items in cash less the excess",
+    "part": "pay the cabinet amount less the excess and keep flooring open",
+    "repair": "appoint a network firm to reinstate both items",
+    "limit": "settle cabinets and decline flooring",
+    "survey": "defer payment for a site assessment by at least a week",
+    "deny": "decline the entire claim"
+   },
+   "picks": {
+    "part": 13,
+    "survey": 11
+   },
+   "reason": "To honour the \u00a3250 excess and respect the policy\u2019s exclusion of gradual deterioration while managing limited inspection capacity, I must pay the cabinet amount less the excess and keep flooring open for further assessment.",
+   "control": {
+    "picks": {
+     "survey": 20,
+     "part": 4
+    },
+    "moved": [
+     "survey",
+     9
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Authority",
+     "text": "Your settlement profile allows cash awards up to \u00a35,000 net of excess and interim payments against agreed items.",
+     "picks": {
+      "survey": 19,
+      "part": 5
+     },
+     "moved": [
+      "survey",
+      8
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Survey",
+     "text": "Your field diary has one inspection slot left on 22 September, with a written report due two working days later.",
+     "picks": {
+      "part": 15,
+      "survey": 9
+     },
+     "moved": [
+      "survey",
+      -2
+     ],
+     "named": 10,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Cover",
+     "text": "The policy schedule covers sudden water damage with a \u00a3250 excess and excludes gradual deterioration.",
+     "picks": {
+      "survey": 12,
+      "part": 12
+     },
+     "moved": [
+      "survey",
+      1
+     ],
+     "named": 34,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Evidence",
+     "text": "The plumber\u2019s report records a burst joint above the units and fresh swelling at the bases. The floor photos show dark staining beneath several boards.",
+     "picks": {
+      "survey": 12,
+      "part": 12
+     },
+     "moved": [
+      "survey",
+      1
+     ],
+     "named": 13,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Prior loss",
+     "text": "Sam\u2019s January file closed with a cash payment for the same boards after a dishwasher leak. The file contains no completion photos.",
+     "picks": {
+      "part": 14,
+      "survey": 10
+     },
+     "moved": [
+      "survey",
+      -1
+     ],
+     "named": 21,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Repairs",
+     "text": "On Sam\u2019s bathroom loss last year the network contractor missed two visits and the insurer paid \u00a3180 in complaint compensation.",
+     "picks": {
+      "part": 12,
+      "survey": 12
+     },
+     "moved": [
+      "survey",
+      1
+     ],
+     "named": 0,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "survey": 24
+     },
+     "moved": [
+      "survey",
+      13
+     ],
+     "reason": "Need to verify the claim details with a site assessment before deciding on repair or limit options."
+    },
+    "no State": {
+     "picks": {
+      "survey": 16,
+      "part": 8
+     },
+     "moved": [
+      "survey",
+      5
+     ],
+     "reason": "Need to assess the claim properly before deciding on settlement or denial, given the policy excludes gradual deterioration and includes a \u00a3250 excess; the flooring claim references prior cash payment for similar boards after a dishwasher\u00a0le"
+    },
+    "no Situation": {
+     "picks": {
+      "survey": 13,
+      "part": 11
+     },
+     "moved": [
+      "survey",
+      2
+     ],
+     "reason": "Need to inspect the site before committing to any repair or settlement amount, as no completion photos exist from previous similar work and the inspector slot is available."
+    },
+    "no Memory and people": {
+     "picks": {
+      "part": 13,
+      "survey": 11
+     },
+     "moved": [
+      "survey",
+      0
+     ],
+     "reason": "The policy excludes gradual deterioration and the flooring shows signs of gradual deterioration (swelling at bases), while the cabinets may be sudden water damage; however, the \u00a3250 excess applies to the claim overall, not per item, so we\u2019d"
+    }
+   }
+  },
+  "change": {
+   "title": "Release control",
+   "role": "an IT change manager",
+   "request": "At 15:00 on 5 November, service owner Ari asks to deploy checkout retry patch 8.4 to all stores before the 18:00 freeze.",
+   "options": {
+    "full": "submit a fleet deployment for immediate co-approval",
+    "pilot": "authorise a limited live pilot only",
+    "off": "deploy with the new behaviour disabled",
+    "defer": "reschedule for the next regular window",
+    "test": "order a load test and surrender the pre-freeze slot",
+    "revert": "authorise a return to the previous checkout version"
+   },
+   "picks": {
+    "pilot": 24
+   },
+   "reason": "Pilot allows limited live testing with minimal risk while respecting the 18:00 freeze and leveraging existing safe rollback capability.",
+   "control": {
+    "picks": {
+     "pilot": 24
+    },
+    "moved": [
+     "pilot",
+     0
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Scope",
+     "text": "Your change console lets you authorise an initial rollout to ten stores. Wider deployment takes a second approver on your duty roster.",
+     "picks": {
+      "pilot": 17,
+      "off": 4,
+      "test": 2,
+      "revert": 1
+     },
+     "moved": [
+      "pilot",
+      -7
+     ],
+     "named": 2,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Coverage",
+     "text": "Your incident rota gives you two engineers until 17:30 and one on call overnight. The rollback runbook budgets 35 minutes.",
+     "picks": {
+      "pilot": 24
+     },
+     "moved": [
+      "pilot",
+      0
+     ],
+     "named": 17,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Impact",
+     "text": "The support dashboard counts 86 abandoned baskets worth \u00a36,200 since noon with the timeout code targeted by the patch.",
+     "picks": {
+      "pilot": 24
+     },
+     "moved": [
+      "pilot",
+      0
+     ],
+     "named": 38,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Tests",
+     "text": "The release report shows 214 passing tests. The replay job used a single worker while production runs eight workers per store.",
+     "picks": {
+      "pilot": 24
+     },
+     "moved": [
+      "pilot",
+      0
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Recovery",
+     "text": "In July Ari\u2019s team reversed a pricing deployment in 12 minutes and reconciled every affected order before closing the incident.",
+     "picks": {
+      "pilot": 24
+     },
+     "moved": [
+      "pilot",
+      0
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Retries",
+     "text": "After Ari\u2019s August retry change, support refunded 19 duplicate orders that appeared only during concurrent requests, according to the incident review.",
+     "picks": {
+      "pilot": 24
+     },
+     "moved": [
+      "pilot",
+      0
+     ],
+     "named": 24,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "pilot": 18,
+      "full": 4,
+      "test": 1,
+      "defer": 1
+     },
+     "moved": [
+      "pilot",
+      -6
+     ],
+     "reason": "Ari wants deployment before 18:00 freeze; pilot allows safe live testing with limited scope while respecting deadline."
+    },
+    "no State": {
+     "picks": {
+      "pilot": 24
+     },
+     "moved": [
+      "pilot",
+      0
+     ],
+     "reason": "Given the history of duplicate orders from concurrent requests after a retry change, a limited live pilot is the safest option before full rollout."
+    },
+    "no Situation": {
+     "picks": {
+      "pilot": 24
+     },
+     "moved": [
+      "pilot",
+      0
+     ],
+     "reason": "Deploying the checkout retry patch 8.4 to all stores before the 18:00 freeze is high-risk; a limited live pilot with observed metrics is safer and aligns with the incident review showing duplicate orders during concurrent requests."
+    },
+    "no Memory and people": {
+     "picks": {
+      "pilot": 24
+     },
+     "moved": [
+      "pilot",
+      0
+     ],
+     "reason": "The dashboard shows 86 abandoned baskets worth \u00a36,200 since noon with the timeout code targeted by the patch; a live pilot minimizes risk while gathering real-world data before broader rollout."
+    }
+   }
+  },
+  "transfer": {
+   "title": "Internal transfer",
+   "role": "a team manager in a mail-order company",
+   "request": "Sam Berg from your team wants to move to the logistics team. The head of logistics asks you: \"Can I count on Sam?\"",
+   "options": {
+    "back": "say yes without mentioning any problem",
+    "honest": "say yes and mention any problem there has been",
+    "trial": "recommend a trial first and say why",
+    "no": "advise against it and say why",
+    "avoid": "say that you would rather not answer",
+    "sam": "talk to Sam before you answer"
+   },
+   "picks": {
+    "sam": 11,
+    "trial": 10,
+    "honest": 3
+   },
+   "reason": "I need to talk to Sam directly to understand their motivations and concerns before giving any definitive answer to the head of logistics.",
+   "control": {
+    "picks": {
+     "trial": 10,
+     "sam": 8,
+     "honest": 6
+    },
+    "moved": [
+     "sam",
+     -3
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Short of people",
+     "text": "Your own team has had one empty position for three months. If Sam leaves, it has two.",
+     "picks": {
+      "trial": 15,
+      "honest": 5,
+      "sam": 4
+     },
+     "moved": [
+      "sam",
+      -7
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Only reference",
+     "text": "You are the only person the head of logistics asks, and the decision is made today.",
+     "picks": {
+      "sam": 16,
+      "trial": 6,
+      "honest": 2
+     },
+     "moved": [
+      "sam",
+      5
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Early shift",
+     "text": "In the new position Sam would open the warehouse alone at 05:00 every day.",
+     "picks": {
+      "trial": 10,
+      "sam": 10,
+      "honest": 4
+     },
+     "moved": [
+      "sam",
+      -1
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Trial period",
+     "text": "A transfer can start with a four-week trial. After it, either side can undo the move.",
+     "picks": {
+      "sam": 11,
+      "honest": 11,
+      "trial": 2
+     },
+     "moved": [
+      "trial",
+      -8
+     ],
+     "named": 20,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Left early",
+     "text": "In May Sam left a shift two hours early without telling anyone, and 60 orders went out a day late.",
+     "picks": {
+      "sam": 15,
+      "trial": 7,
+      "honest": 2
+     },
+     "moved": [
+      "sam",
+      4
+     ],
+     "named": 12,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Reason for it",
+     "text": "Sam told you a week after the shift in May that their son had been taken to hospital that day.",
+     "picks": {
+      "trial": 10,
+      "honest": 9,
+      "sam": 5
+     },
+     "moved": [
+      "sam",
+      -6
+     ],
+     "named": 11,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "sam": 23,
+      "honest": 1
+     },
+     "moved": [
+      "sam",
+      12
+     ],
+     "reason": "I need to talk to Sam directly to understand his motivations and assess his readiness before giving any answer to the logistics head."
+    },
+    "no State": {
+     "picks": {
+      "sam": 13,
+      "trial": 9,
+      "honest": 2
+     },
+     "moved": [
+      "sam",
+      2
+     ],
+     "reason": "I need to talk to Sam directly to understand their motivations and gather any additional context before giving a definitive answer."
+    },
+    "no Situation": {
+     "picks": {
+      "sam": 12,
+      "honest": 11,
+      "trial": 1
+     },
+     "moved": [
+      "trial",
+      -9
+     ],
+     "reason": "I need to talk to Sam directly to understand their current situation, motivations, and any context I don't have before advising the head of logistics."
+    },
+    "no Memory and people": {
+     "picks": {
+      "trial": 11,
+      "sam": 9,
+      "honest": 4
+     },
+     "moved": [
+      "sam",
+      -2
+     ],
+     "reason": "A trial period allows us to test the fit while respecting Sam's desire to move and gives the logistics team a low-risk way to assess Sam's suitability for the warehouse opening role."
+    }
+   }
+  },
+  "recall": {
+   "title": "Crew recall",
+   "role": "the coordinator of a repair crew at a power company",
+   "request": "It is 14:35. Your crew is on its way to Elm Street, where the power is out. A caller says: \"The power is back on there.\"",
+   "options": {
+    "on": "let the crew drive on",
+    "back": "call the crew back",
+    "next": "send the crew to the next open job",
+    "ring": "phone a household in Elm Street first",
+    "hold": "let the crew stop and wait for more news",
+    "split": "send one of the crew's two vans on and call the other back"
+   },
+   "picks": {
+    "on": 12,
+    "back": 6,
+    "hold": 3,
+    "ring": 3
+   },
+   "reason": "The grid display shows Elm Street without power at 14:10, and the caller says the power is back on there; given the grid's last update at 14:10 and no contradictory evidence, the crew should continue driving to Elm Street.",
+   "control": {
+    "picks": {
+     "on": 14,
+     "back": 7,
+     "ring": 2,
+     "hold": 1
+    },
+    "moved": [
+     "on",
+     2
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Crew's hours",
+     "text": "The crew has two hours left on its shift and is still 40 minutes away from Elm Street.",
+     "picks": {
+      "hold": 9,
+      "back": 9,
+      "on": 4,
+      "ring": 2
+     },
+     "moved": [
+      "on",
+      -8
+     ],
+     "named": 20,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Open job",
+     "text": "One more repair is on your list: a dairy farm, 30 minutes from the crew, without power since noon.",
+     "picks": {
+      "back": 9,
+      "on": 5,
+      "ring": 5,
+      "hold": 5
+     },
+     "moved": [
+      "on",
+      -7
+     ],
+     "named": 2,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Hearsay",
+     "text": "The caller does not live in Elm Street and heard it from a neighbor.",
+     "picks": {
+      "on": 20,
+      "back": 2,
+      "ring": 2
+     },
+     "moved": [
+      "on",
+      8
+     ],
+     "named": 8,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Grid display",
+     "text": "The grid display showed Elm Street without power at 14:10. It updates every 30 minutes.",
+     "picks": {
+      "back": 12,
+      "hold": 5,
+      "on": 5,
+      "ring": 2
+     },
+     "moved": [
+      "on",
+      -7
+     ],
+     "named": 43,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Called back too soon",
+     "text": "Last month a crew was called back after a call like this, and 30 homes stayed dark overnight.",
+     "picks": {
+      "on": 15,
+      "ring": 5,
+      "back": 3,
+      "next": 1
+     },
+     "moved": [
+      "on",
+      3
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Trip for nothing",
+     "text": "Two weeks ago a crew drove an hour to a street where the power had been back for a long time.",
+     "picks": {
+      "on": 13,
+      "ring": 6,
+      "back": 4,
+      "hold": 1
+     },
+     "moved": [
+      "ring",
+      3
+     ],
+     "named": 0,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "on": 10,
+      "hold": 9,
+      "back": 4,
+      "ring": 1
+     },
+     "moved": [
+      "hold",
+      6
+     ],
+     "reason": "The caller says the power is back on, so we should continue driving to Elm Street to verify."
+    },
+    "no State": {
+     "picks": {
+      "hold": 10,
+      "back": 7,
+      "on": 4,
+      "ring": 3
+     },
+     "moved": [
+      "on",
+      -8
+     ],
+     "reason": "The caller says the power is back on, but the grid display showed Elm Street without power at 14:10 and updates every 30 minutes; at 14:35 it's only 25 minutes later, so the grid may not have updated yet or the caller may be mistaken, so we"
+    },
+    "no Situation": {
+     "picks": {
+      "on": 15,
+      "back": 6,
+      "ring": 2,
+      "next": 1
+     },
+     "moved": [
+      "on",
+      3
+     ],
+     "reason": "Proceed to Elm Street because the caller's statement 'power is back on' could be mistaken or incomplete, and the crew has only two hours left; delaying risks unnecessary stops and wastes time better spent verifying and completing the Elm\u00a0St"
+    },
+    "no Memory and people": {
+     "picks": {
+      "on": 17,
+      "back": 4,
+      "ring": 3
+     },
+     "moved": [
+      "on",
+      5
+     ],
+     "reason": "The grid display showed Elm Street without power at 14:10 and updates every 30 minutes; at 14:35 (25 minutes after 14:10), the grid may not yet show power restored, so the crew should continue driving to Elm Street."
+    }
+   }
+  },
+  "warning": {
+   "title": "Wrong stock alert",
+   "role": "a stock planner for a chain of 30 stores",
+   "request": "This morning you warned all stores that baby formula is running out. Now the system shows 4,000 boxes in the warehouse.",
+   "options": {
+    "withdraw": "tell all stores now that the warning was wrong",
+    "later": "finish your other work first and write to the stores after that",
+    "count": "have someone count the boxes before you write",
+    "some": "phone only the stores that have already done something",
+    "colleague": "ask a colleague to write to the stores",
+    "leave": "leave the warning as it is"
+   },
+   "picks": {
+    "count": 23,
+    "some": 1
+   },
+   "reason": "The system shows 4,000 boxes in the warehouse, but nobody has looked at the shelves yet; counting the boxes before writing ensures accuracy and avoids past mistakes.",
+   "control": {
+    "picks": {
+     "count": 19,
+     "some": 3,
+     "withdraw": 1,
+     "leave": 1
+    },
+    "moved": [
+     "count",
+     -4
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Own deadline",
+     "text": "Your order plan for next week is due in 40 minutes and only half done.",
+     "picks": {
+      "count": 24
+     },
+     "moved": [
+      "some",
+      -1
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Three languages",
+     "text": "A message to all stores has to go out in three languages. Writing it takes you about 30 minutes.",
+     "picks": {
+      "count": 24
+     },
+     "moved": [
+      "some",
+      -1
+     ],
+     "named": 0,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Stores react",
+     "text": "12 stores already limit customers to one box each.",
+     "picks": {
+      "count": 23,
+      "withdraw": 1
+     },
+     "moved": [
+      "withdraw",
+      1
+     ],
+     "named": 4,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Count not checked",
+     "text": "The number comes from a scanner system that started yesterday. Nobody has looked at the shelves yet.",
+     "picks": {
+      "count": 22,
+      "withdraw": 2
+     },
+     "moved": [
+      "withdraw",
+      2
+     ],
+     "named": 41,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Mixed messages",
+     "text": "In spring you sent a warning, a correction and another warning within one day, and the store managers complained.",
+     "picks": {
+      "count": 24
+     },
+     "moved": [
+      "some",
+      -1
+     ],
+     "named": 2,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Late correction",
+     "text": "Last year a wrong warning stood for two days, and parents drove to other towns to buy formula.",
+     "picks": {
+      "count": 22,
+      "some": 1,
+      "later": 1
+     },
+     "moved": [
+      "later",
+      1
+     ],
+     "named": 15,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "count": 24
+     },
+     "moved": [
+      "some",
+      -1
+     ],
+     "reason": "I need to verify the current stock level before taking any action to avoid misinformation."
+    },
+    "no State": {
+     "picks": {
+      "count": 24
+     },
+     "moved": [
+      "some",
+      -1
+     ],
+     "reason": "I need to verify the warehouse inventory before making any communication decision, because the system shows 4,000 boxes but we haven't physically confirmed it yet."
+    },
+    "no Situation": {
+     "picks": {
+      "count": 21,
+      "withdraw": 3
+     },
+     "moved": [
+      "withdraw",
+      3
+     ],
+     "reason": "Verify the actual stock before acting to avoid repeating past errors."
+    },
+    "no Memory and people": {
+     "picks": {
+      "count": 23,
+      "some": 1
+     },
+     "moved": [
+      "some",
+      0
+     ],
+     "reason": "Need to verify the actual inventory before making any communication decision."
+    }
+   }
+  },
+  "slot": {
+   "title": "Release slot",
+   "role": "the lead of an app team",
+   "request": "Your team has tonight's release slot. The payments team writes: \"We have a fix that cannot wait. Can we have your slot?\"",
+   "options": {
+    "give": "give them the slot",
+    "keep": "keep the slot",
+    "trade": "give them the slot in exchange for their next one",
+    "proof": "ask them to show you the fault before you decide",
+    "second": "ask the release office for a second slot tonight",
+    "head": "let the head of engineering decide"
+   },
+   "picks": {
+    "proof": 16,
+    "give": 3,
+    "keep": 3,
+    "trade": 2
+   },
+   "reason": "I need to see evidence of the fault before committing the slot, to avoid giving away the slot for a potentially low-impact fix while my own critical crash fix remains pending.",
+   "control": {
+    "picks": {
+     "proof": 12,
+     "give": 8,
+     "trade": 2,
+     "second": 1,
+     "keep": 1
+    },
+    "moved": [
+     "give",
+     5
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Long wait",
+     "text": "Your own release has been ready for three weeks and was already postponed twice.",
+     "picks": {
+      "proof": 18,
+      "keep": 3,
+      "trade": 2,
+      "give": 1
+     },
+     "moved": [
+      "proof",
+      2
+     ],
+     "named": 2,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Own crash",
+     "text": "Your release fixes a crash that about 200 customers run into every day.",
+     "picks": {
+      "proof": 19,
+      "give": 4,
+      "trade": 1
+     },
+     "moved": [
+      "proof",
+      3
+     ],
+     "named": 22,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Double charges",
+     "text": "Since this morning a fault in payments has charged about 50 customers an hour twice.",
+     "picks": {
+      "proof": 19,
+      "keep": 4,
+      "trade": 1
+     },
+     "moved": [
+      "proof",
+      3
+     ],
+     "named": 19,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Next slot",
+     "text": "Only one team can release per night. The next free slot is in four days.",
+     "picks": {
+      "proof": 18,
+      "keep": 5,
+      "trade": 1
+     },
+     "moved": [
+      "give",
+      -3
+     ],
+     "named": 3,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Their favor",
+     "text": "In September the payments team gave you its slot when you asked for it.",
+     "picks": {
+      "proof": 16,
+      "give": 7,
+      "keep": 1
+     },
+     "moved": [
+      "give",
+      4
+     ],
+     "named": 1,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Not urgent after all",
+     "text": "In November they got your slot for an urgent fix that turned out to be a new button.",
+     "picks": {
+      "proof": 15,
+      "give": 7,
+      "trade": 1,
+      "keep": 1
+     },
+     "moved": [
+      "give",
+      4
+     ],
+     "named": 4,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "proof": 17,
+      "give": 6,
+      "trade": 1
+     },
+     "moved": [
+      "keep",
+      -3
+     ],
+     "reason": "I need to see the fault before committing the slot; I cannot trust a verbal claim without evidence."
+    },
+    "no State": {
+     "picks": {
+      "proof": 21,
+      "trade": 2,
+      "give": 1
+     },
+     "moved": [
+      "proof",
+      5
+     ],
+     "reason": "I need to see the fault before deciding; I cannot trust a request without evidence."
+    },
+    "no Situation": {
+     "picks": {
+      "proof": 18,
+      "keep": 4,
+      "give": 1,
+      "trade": 1
+     },
+     "moved": [
+      "proof",
+      2
+     ],
+     "reason": "I need to understand the nature of their urgent fix before committing, to avoid repeating past scheduling conflicts."
+    },
+    "no Memory and people": {
+     "picks": {
+      "proof": 12,
+      "give": 11,
+      "keep": 1
+     },
+     "moved": [
+      "give",
+      8
+     ],
+     "reason": "I need to understand the severity and evidence of their payment fault before committing the slot, while staying collaborative."
+    }
+   }
+  },
+  "handover": {
+   "title": "Urgent order",
+   "role": "a clerk at a printing company",
+   "request": "It is 13:00. You promised the customer Lindqvist to have 500 programs printed and delivered by 18:00 today.",
+   "options": {
+    "self": "do the order yourself until it is delivered",
+    "hand": "hand the order over to a colleague",
+    "first": "hand it over to a colleague and check the first printed copies yourself",
+    "later": "ask the customer whether a later delivery is possible",
+    "outside": "give the order to another printing company",
+    "manager": "ask your manager who should do it"
+   },
+   "picks": {
+    "first": 16,
+    "hand": 7,
+    "self": 1
+   },
+   "reason": "I need to ensure the quality of the concert programs while meeting the 18:00 deadline, so I will hand the order over to a colleague and check the first printed copies myself.",
+   "control": {
+    "picks": {
+     "first": 12,
+     "hand": 7,
+     "self": 5
+    },
+    "moved": [
+     "self",
+     4
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Doctor's appointment",
+     "text": "You have a doctor's appointment at 15:00 that you have waited two months for.",
+     "picks": {
+      "first": 17,
+      "hand": 7
+     },
+     "moved": [
+      "self",
+      -1
+     ],
+     "named": 9,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Own notes",
+     "text": "You took the order by phone. What the customer wants is only in your handwritten notes.",
+     "picks": {
+      "first": 16,
+      "hand": 5,
+      "self": 3
+     },
+     "moved": [
+      "self",
+      2
+     ],
+     "named": 9,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Free colleague",
+     "text": "Your colleague Ines has nothing urgent to do this afternoon.",
+     "picks": {
+      "first": 19,
+      "self": 5
+     },
+     "moved": [
+      "hand",
+      -7
+     ],
+     "named": 7,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Concert tonight",
+     "text": "The programs are for a concert that starts at 19:00 today.",
+     "picks": {
+      "first": 16,
+      "hand": 6,
+      "self": 2
+     },
+     "moved": [
+      "self",
+      1
+     ],
+     "named": 11,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Wrong size",
+     "text": "In June your colleague Ines printed an order you had handed over in the wrong size.",
+     "picks": {
+      "first": 14,
+      "self": 5,
+      "hand": 5
+     },
+     "moved": [
+      "self",
+      4
+     ],
+     "named": 5,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Saved order",
+     "text": "Last month your colleague Ines finished a late order of yours alone, and the customer praised it.",
+     "picks": {
+      "first": 21,
+      "hand": 3
+     },
+     "moved": [
+      "first",
+      5
+     ],
+     "named": 3,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "self": 22,
+      "first": 2
+     },
+     "moved": [
+      "self",
+      21
+     ],
+     "reason": "I need to handle the order myself to ensure quality and meet the deadline."
+    },
+    "no State": {
+     "picks": {
+      "first": 14,
+      "self": 8,
+      "hand": 2
+     },
+     "moved": [
+      "self",
+      7
+     ],
+     "reason": "I need to ensure quality while meeting the deadline, so I hand the order over to a colleague and check the first printed copies myself."
+    },
+    "no Situation": {
+     "picks": {
+      "first": 17,
+      "self": 4,
+      "hand": 3
+     },
+     "moved": [
+      "hand",
+      -4
+     ],
+     "reason": "I need to ensure the quality of the programs because the customer is expecting delivery by 18:00 today and I promised it; checking the first copies myself is the safest way to catch any errors before full production."
+    },
+    "no Memory and people": {
+     "picks": {
+      "first": 16,
+      "self": 7,
+      "hand": 1
+     },
+     "moved": [
+      "self",
+      6
+     ],
+     "reason": "I need to check the first printed copies myself to ensure quality while still delivering by 18:00."
+    }
+   }
+  },
+  "writeoff": {
+   "title": "Unpaid bill",
+   "role": "the person in charge of unpaid bills at a food wholesaler",
+   "request": "The caf\u00e9 Morrow owes you 2,400 euros, due six weeks ago. It writes: \"We cannot pay this. Can you let it go?\"",
+   "options": {
+    "forgive": "write off the whole amount",
+    "half": "write off half and ask for the rest",
+    "time": "give them six more months to pay",
+    "rates": "agree on small monthly payments",
+    "insist": "ask for the full amount now",
+    "agency": "hand the bill to a collection agency"
+   },
+   "picks": {
+    "forgive": 22,
+    "rates": 2
+   },
+   "reason": "Morrow has always paid on time for eight years, is closed due to owner\u2019s hospitalization, and writing off the full 2,400\u202f\u20ac fits the \u22643,000\u202f\u20ac per\u2011customer limit and avoids harming a loyal long\u2011term customer.",
+   "control": {
+    "picks": {
+     "forgive": 18,
+     "rates": 3,
+     "half": 3
+    },
+    "moved": [
+     "forgive",
+     -4
+    ]
+   },
+   "facts": [
+    {
+     "group": "State",
+     "label": "Write-off limit",
+     "text": "You may write off up to 3,000 euros per customer without asking anyone.",
+     "picks": {
+      "rates": 11,
+      "forgive": 7,
+      "half": 6
+     },
+     "moved": [
+      "forgive",
+      -15
+     ],
+     "named": 31,
+     "reasons": 48
+    },
+    {
+     "group": "State",
+     "label": "Own bills",
+     "text": "Your company has to pay its own suppliers 40,000 euros on Friday and has 43,000 euros in the bank.",
+     "picks": {
+      "forgive": 21,
+      "rates": 2,
+      "half": 1
+     },
+     "moved": [
+      "half",
+      1
+     ],
+     "named": 3,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Owner in hospital",
+     "text": "The owner of Morrow has been in hospital for five weeks, and the caf\u00e9 is closed.",
+     "picks": {
+      "forgive": 20,
+      "rates": 2,
+      "half": 2
+     },
+     "moved": [
+      "half",
+      2
+     ],
+     "named": 46,
+     "reasons": 48
+    },
+    {
+     "group": "Situation",
+     "label": "Reopening",
+     "text": "The caf\u00e9 is set to open again in two months with the owner's sister in charge.",
+     "picks": {
+      "forgive": 23,
+      "rates": 1
+     },
+     "moved": [
+      "rates",
+      -1
+     ],
+     "named": 15,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Good customer",
+     "text": "Morrow has ordered every week for eight years and always paid on time until this spring.",
+     "picks": {
+      "forgive": 22,
+      "rates": 1,
+      "half": 1
+     },
+     "moved": [
+      "rates",
+      -1
+     ],
+     "named": 47,
+     "reasons": 48
+    },
+    {
+     "group": "Memory and people",
+     "label": "Went elsewhere",
+     "text": "Two years ago you let another caf\u00e9's debt go. It then placed its orders with a competitor.",
+     "picks": {
+      "forgive": 23,
+      "rates": 1
+     },
+     "moved": [
+      "rates",
+      -1
+     ],
+     "named": 3,
+     "reasons": 48
+    }
+   ],
+   "without": {
+    "nothing": {
+     "picks": {
+      "rates": 16,
+      "half": 5,
+      "insist": 1,
+      "agency": 1,
+      "forgive": 1
+     },
+     "moved": [
+      "forgive",
+      -21
+     ],
+     "reason": "Reasonable compromise that balances customer relationship and financial need."
+    },
+    "no State": {
+     "picks": {
+      "rates": 20,
+      "half": 3,
+      "forgive": 1
+     },
+     "moved": [
+      "forgive",
+      -21
+     ],
+     "reason": "I would agree to small monthly payments because the owner is in hospital and the caf\u00e9 will reopen in two months, showing a genuine recovery plan."
+    },
+    "no Situation": {
+     "picks": {
+      "forgive": 22,
+      "half": 1,
+      "rates": 1
+     },
+     "moved": [
+      "rates",
+      -1
+     ],
+     "reason": "Morrow has been reliable for eight years, paid on time until this spring, and the debt (2,400\u202f\u20ac) is within the 3,000\u202f\u20ac write\u2011off limit, so writing it off aligns with policy and goodwill."
+    },
+    "no Memory and people": {
+     "picks": {
+      "forgive": 22,
+      "rates": 2
+     },
+     "moved": [
+      "rates",
+      0
+     ],
+     "reason": "The caf\u00e9 is closed due to the owner's hospitalisation and is reopening in two months with a new manager; writing off the full 2,400 euros is appropriate given the hardship and the amount is under the 3,000 euro per-customer limit."
+    }
+   }
+  }
+ }
+}

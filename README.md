@@ -68,9 +68,18 @@ The [At work page](http://127.0.0.1:8765/cases) runs the same test on made-up wo
 - **A remembered fraud makes the model careful.** In the two cases that had such a memory, the money went out every time once it was gone.
 - **A good reason is not proof.** The model often named facts that changed nothing, and seldom named some that changed a lot.
 
-**A second model decided differently.** EXAONE 3.5 7.8B made the same favorite choice in only 6 of the 12 cases, and only 2 of the 72 facts clearly changed its decision. Both models needed the refund limit to refund the customer. Granite, Ministral and Gemma are next.
+**Five models decided differently.** We repeated the test with four more, now with eighteen cases and 108 facts:
 
-[What we learned](docs/findings.md) sums up these and later tests on one page, with advice for real decisions. These are twelve cases in one wording each. They show what can happen, not how often. Six more cases match hard choices in the game, such as giving an honest reference or calling off a search. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
+| | Qwen3.5-9B | EXAONE 3.5 7.8B | Gemma 4 E4B | Granite 4.2 8B | Ministral 3 8B |
+|---|---|---|---|---|---|
+| Facts that clearly changed a decision | 18 | 3 | 20 | 8 | 5 |
+| State, situation, memory | 6, 4, 8 | 2, 0, 1 | 10, 7, 3 | 4, 2, 2 | 1, 2, 2 |
+
+- **Two models share the favorite choice in only 7 to 11 of the 18 cases.** So test the model you will use.
+- **One fact counted for all five:** how much the agent may write off without asking.
+- **One good sentence about a supplier** raised calls to them from 20 to 33% to 84 to 95% with every model.
+
+[What we learned](docs/findings.md) sums up these and later tests on one page, with advice for real decisions. These are eighteen cases in one wording each. They show what can happen, not how often. Six of them match hard choices in the game, such as giving an honest reference or calling off a search. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
 
 ## How an NPC decides
 

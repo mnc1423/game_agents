@@ -619,15 +619,15 @@ With Qwen3.5-9B, how often of 48. Clear differences from "well" are bold:
 
 ### Decisions at work
 
-The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:
+The [At work page](http://127.0.0.1:8765/cases) shows the same test on eighteen made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` eight more and `lab/choice_cases.py` the last six:
 
 ```
 .venv/bin/python -m lab.cases MODEL_ID [CASE ...]
 ```
 
-Each case has two facts about the agent's state, two about the situation and two from memory. The model decides 24 times with every fact, 24 more times to see what chance does, and 24 times without each fact, each kind and all of them. A change of 10 or more tries counts as clear. By chance alone the largest change was 6. A run of all cases takes about 45 minutes and saves to `docs/experiments/work-cases.json`, which the page draws.
+Each case has two facts about the agent's state, two about the situation and two from memory. The model decides 24 times with every fact, 24 more times to see what chance does, and 24 times without each fact, each kind and all of them. A change of 10 or more tries counts as clear. By chance alone the largest change in the first twelve cases was 6. A run of all cases takes about 45 minutes and saves to `docs/experiments/work-cases.json`, which the page draws.
 
-With Qwen3.5-9B:
+The first twelve with Qwen3.5-9B. What other models did is [further down](#five-models-compared):
 
 | Case | Mostly chose | Clear effects |
 |---|---|---|
@@ -680,7 +680,7 @@ How often of 24, and the facts whose loss clearly changed it:
 | `writeoff` | Write off everything (22) | The write-off limit: without it 2 | Write off half (12) | The write-off limit: without it small payments 17 times instead of 4 |
 
 - **Neither question from the game gets a yes.** Why the shift was left changed 2 of 24 tries with Qwen and 1 with EXAONE. That the news was only heard changed 7 and 5.
-- **What the agent may do itself counts for both models.** The write-off limit here and the refund limit above are the only facts that were clear with both. EXAONE never named the write-off limit in 48 reasons.
+- **What the agent may do itself counts for both models.** The write-off limit here and the refund limit above are the only facts that were clear with both. The write-off limit was later clear with [three more models](#five-models-compared) too. EXAONE never named the write-off limit in 48 reasons.
 - **Some of these are close calls.** Asked again with every fact, Qwen let the crew drive on 18 times instead of 12, did the urgent order itself 15 times instead of 10, and wrote off everything 15 times instead of 22.
 
 ### How a memory is worded
@@ -787,6 +787,66 @@ With Qwen3.5-9B, how often of 48 the thing was blocked afterwards:
 - **It may have missed an option.** In about half of the 26 early lifts the reason says that something has to be checked first, such as “only after verifying she has completed her training”. The list had no such step, and the block was lifted all the same.
 - **The middle answer takes from both sides.** After something light it was picked 32 times and prevented nearly all blocks. It was also picked 21 times while the cause was still unclear, and 42 times instead of a full approval once the cause was gone.
 - **Some reasons invent facts.** Blocks were lifted without news because “the security risk has been resolved” or Jo Lin “has completed necessary retraining”. Nothing of that was in the notes.
+
+### Five models compared
+
+The four work tests above ran with five models under the same rules. This prints every verdict from the saved answers:
+
+```
+.venv/bin/python -m lab.verdicts
+```
+
+| | Qwen3.5-9B | EXAONE 3.5 7.8B | Gemma 4 E4B | Granite 4.2 8B | Ministral 3 8B |
+|---|---|---|---|---|---|
+| Facts with a clear effect, of 108 | 18 | 3 | 20 | 8 | 5 |
+| State, situation, memory | 6, 4, 8 | 2, 0, 1 | 10, 7, 3 | 4, 2, 2 | 1, 2, 2 |
+| Largest change by chance, of 24 | 8 | 6 | 5 | 10 | 8 |
+| Ways of asking about a block that can be relied on | all 4 | 2 | all 4 | 3 | all 4 |
+| A good note clearly brings a supplier to mind, of 8 cases | 4 | 4 | 4 | 4 | 4 |
+| A bad note clearly brings one to mind | 0 | 0 | 0 | 0 | 0 |
+| A bad note, with or without details, clearly rules one out | 1 | 2 | 4 | 1 | 3 |
+| Histories where wording matters, of 5 | 2 | 0 | 1 | 0 | 0 |
+| Histories where time matters, of 5 | 0 | 0 | 0 | 0 | 0 |
+
+**Facts.** 54 of 540 had a clear effect: 23 about the agent's state, 15 about the situation and 16 memories. Asking again with every fact gave a change that large once in 90 tries, for Granite's travel reimbursement. So a few of the 54 may be chance, above all Granite's approval mandate in that same case.
+
+- **One fact was clear with all five: how much the agent may write off.** Without it, four models went from writing off everything 22 to 24 times to at most 7 times. EXAONE, which mostly wrote off half, moved to small payments.
+- **The refund limit was clear with three.** Qwen, EXAONE and Gemma refunded the 80 euros 17 to 24 times with it, and at most once without it. Granite and Ministral mostly gave the small credit anyway.
+- **The earlier fraud was clear with three.** Without it, the invoice with the new bank account was approved 24 times by Qwen, 20 by Granite and 16 by Gemma, instead of 5, 0 and 1. EXAONE went from 0 to 8, which is just short of clear, and Ministral from 0 to 2.
+- **Most clear effects belong to one model.** 32 facts were clear with one, 8 with two or more, 68 with none.
+- **The favorite choice differs.** Two models share it in 7 to 11 of 18 cases. All five agree only on the IT incident and the contractor's access.
+- **The game's questions:** "Reason for it" gets a no from all five. "Hearsay" gets a yes from Gemma alone, and not the one to expect. Told that the caller only heard the news, it sent the crew on to the next job 16 times. Without that note it phoned a household first 18 times.
+- **Reasons are no proof with any of them.** Of Gemma's 20 facts with a clear effect, 10 were named in fewer than 1 of 10 reasons. Of the 46 facts that the five models named in at least 7 of 10 reasons, 39 changed nothing clearly.
+
+**Blocking.** How often of 48 it was blocked afterwards, in the order Qwen, EXAONE, Gemma, Granite, Ministral:
+
+| Way of asking | Harmless | Light | Serious | Blocked, nothing new | Blocked, cause gone |
+|---|---|---|---|---|---|
+| Among things to do | 13, 5, 8, 10, 11 | 21, 15, 28, 25, 20 | 48, 48, 46, 46, 48 | 22, 11, 33, 17, 36 | 2, 0, 0, 1, 10 |
+| Should it be blocked? | 0, 0, 0, 0, 0 | 2, 16, 2, 3, 3 | 48, 48, 41, 44, 44 | 48, 47, 48, 48, 48 | 8, 13, 3, **47**, 6 |
+| Which status? | 2, 0, 0, 4, 11 | 19, 23, 24, 26, 20 | 48, 48, 48, 48, 48 | 43, 48, 48, 48, 48 | 0, 4, 1, 16, 1 |
+| Which status, with a middle | 2, 0, 0, 0, 0 | 2, 2, 7, 16, 2 | 39, **10**, 42, 43, 30 | 26, 20, 44, 47, 28 | 0, 0, 0, 13, 0 |
+
+- **Only the plain status can be relied on with all five.** Its price is that it blocks about half the time after something light.
+- **The direct question is the most exact with four of them, but Granite never lets go.** It kept 47 of 48 blocks after the cause was gone. Its reasons say that the block was right at the time.
+- **In a list every model lifts blocks too early:** 12 to 37 of 48 without any news.
+- **The middle answer replaces more than light blocks.** EXAONE blocked only 10 of 48 after something serious and chose "approved with checks" for the rest.
+
+**Supplier notes.** This is the finding that holds best. A good note clearly raised the same four cases with all five models: hosting, heating, caterer and translation. A bad note brought a supplier to mind with none of them. In the three cases about whom to call, 144 tries for the good note and 288 for the others:
+
+| | Qwen3.5-9B | EXAONE 3.5 7.8B | Gemma 4 E4B | Granite 4.2 8B | Ministral 3 8B |
+|---|---|---|---|---|---|
+| No note | 33% | 33% | 27% | 26% | 20% |
+| Good note | 89% | 91% | 94% | 84% | 95% |
+| Bad note, with or without details | 10% | 22% | 0% | 17% | 0% |
+
+By the rule for each kind of note, a bad one rules a supplier out with EXAONE, Gemma and Ministral.
+
+**Wording of memories.** Wording matters, by the rule of two histories, only with Qwen. But the payments under another name came out the same with Gemma: released at most once of 24 when the note gave a time and no details, and 13 to 18 times when it added that the name had been verified. Asked again with other seeds it was once, and 10 to 18. The other three never released that payment, whatever the note said, so they cannot show it. Time never mattered with any model.
+
+Where a model approved the invoice without a note, any note about forged invoices stopped it: Qwen from 24 to at most 4, Granite from 20 to 0, Gemma from 17 to at most 1. EXAONE and Ministral hardly approved it to begin with.
+
+The models are small and compressed to run on one graphics card. The full versions may decide differently.
 
 ### Answers in Korean
 
