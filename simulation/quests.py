@@ -326,7 +326,7 @@ def described(db, actor, minute):
         if get(db).get("phase") == "out":
             return [f"You are out with {names(n for n in group['members'] if n != actor)} to {quest.aim}."]
         with_whom = names(n for n in group["members"] if n != actor and (actor == group["leader"] or n == group["leader"]))
-        return [f"You agreed to set out {leaving(group, minute)} with {with_whom} to {quest.aim}. {facts(quest)} Being tired, hurt or asleep then means staying behind."]
+        return [f"You agreed to set out {leaving(group, minute)} with {with_whom} to {quest.aim}. {facts(quest)} Anyone asleep or too weak for the way cannot come then."]
     if not key:
         return []
     _, posted, kind = key.split(":")
