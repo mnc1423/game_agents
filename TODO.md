@@ -58,7 +58,7 @@ Results of other models go to a folder of their own in `docs/experiments`. Only 
 - [ ] **Gemma 4 E4B (Q4_1)** — Which findings hold for a second maker?
 - [ ] **EXAONE 3.5 7.8B Instruct (Q5_K_M)** — A third maker. `lab.ready` checks first that it loads and answers. EXAONE Deep does not suit these tests: it is made to think at length first and to work without a system prompt.
 - [ ] **Korean, once more** — With everything in Korean, EXAONE decided all four cases differently than in English. Is it the language or the translation? Needs a second translation by someone who knows Korean, and the same test with Qwen.
-- [ ] **Granite 4.2 8B (Q4_K_M)** — IBM makes it for companies, so it comes closest to the goal. *The downloaded file is damaged by the crash of 2027-01-02 and has to be downloaded again.*
+- [ ] **Granite 4.2 8B (Q4_K_M)** — IBM makes it for companies, so it comes closest to the goal.
 - [ ] **Ministral 3 8B Instruct (Q4_K_M)** — A European maker.
 - [ ] **Dory 2.0 4B** — Repeats its middle layers one to four times, as chosen. Does more computing in the same model make it use the facts better? Waits for [support in llama.cpp](https://github.com/ggml-org/llama.cpp/pull/32766).
 
