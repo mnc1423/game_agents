@@ -92,6 +92,9 @@ def move(db, view, event):
         absence.saw(db, view.actor, [n for n in occupants if n != view.actor], view.minute, place)
         for name in occupants:
             if name != view.actor:
+                from . import recall
+                recall.meet(db, name, view.actor, view.minute, place)
+                recall.meet(db, view.actor, name, view.minute, place)
                 noticing.meet(db, view.actor, name, view.minute)
                 noticing.meet(db, name, view.actor, view.minute)
             if name != view.actor and not asleep(db, name):
@@ -123,9 +126,9 @@ def move(db, view, event):
                                              "whereabouts", name, None, place, whereabouts(name, place)))
 
 
-def tell(db, teller, listener, observation_id):
+def tell(db, teller, listener, observation_id, mind=None):
     row = db.execute("""
-        SELECT event_id,minute,kind,subject,other,place,fact FROM observations
+        SELECT event_id,minute,kind,subject,other,place,fact,source FROM observations
         WHERE observer=? AND id=?
     """, (teller, observation_id)).fetchone()
     if not row or row[2] == "starved" or row[2] not in KINDS or teller == listener or not db.execute("""
@@ -134,7 +137,12 @@ def tell(db, teller, listener, observation_id):
         WHERE a.name=? AND b.name=?
     """, (teller, listener)).fetchone():
         raise ValueError("cannot share observation")
-    observation = Observation(*row[:2], f"told:{teller}", *row[2:])
+    observation = Observation(*row[:2], f"told:{teller}", *row[2:7])
+    if observation.kind in ("returned", "rescued") and not db.execute(
+            "SELECT 1 FROM observations WHERE observer=? AND event_id=? AND kind=?",
+            (listener, observation.event_id, observation.kind)).fetchone():
+        from . import recall
+        recall.hear(db, listener, observation.subject, teller, row[7] in ("self", "seen"), observation.event_id, mind)
     if save(db, listener, observation):
         reviews.news(db, listener, teller, observation)
         if observation.kind == "attended":

@@ -68,6 +68,8 @@ Without a model, NPCs who know about the clouds are keener to gather food, and p
 
 Without a model, compassion, friendship and the hours apart decide whether someone searches.
 
+**Report them back** sends a passer-by to one searcher while someone is missing. This can also happen by chance. Friends and passers-by say whether they saw the friend at camp or heard the news from someone else. The listener can stop, keep searching or go to camp to check. If the friend is absent, the listener remembers who gave them the wrong news. Anyone who stops can notice the absence again after eight waking hours. When the two meet again, the lost friend can learn who stopped looking.
+
 **Start a food shortage** spoils half of the camp stores. For three days, gathering brings back 1 portion instead of 3, and the market has half its usual food at 4 coins a portion.
 
 - **Finding out:** NPCs learn of the poor harvest by gathering, and of the prices by visiting town. They can tell each other. They go on believing it until they see or hear that it is over.

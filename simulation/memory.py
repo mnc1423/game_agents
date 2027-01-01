@@ -4,6 +4,10 @@ from dataclasses import dataclass
 
 KINDS = {
     "shortshift": (40, -1, "{fact}", None),
+    "report": (40, 0, "{fact}", None),
+    "checked": (65, -1, "{fact}", None),
+    "learned": (75, -1, "{fact}", None),
+    "stopped": (70, 0, "{fact}", None),
     "reference": (50, 0, "{fact}", None),
     "betrayed": (90, -1, "{b} betrayed {a}", ("You keep betraying {person}", "{person} keeps betraying you")),
     "struck": (90, -1, "{b} slapped {a}", ("You keep hitting {person}", "{person} keeps hitting you")),

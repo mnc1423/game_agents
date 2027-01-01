@@ -67,7 +67,7 @@ Each idea is a hard choice in the game and the same choice at a company. The wor
 | | The choice | The same at a company | Still to build |
 | --- | --- | --- | --- |
 | **Honest reference** | The innkeeper asks whether to hire a friend who once left work undone. Back the friend, or be honest? Does it matter why the work was left? | A manager is asked about an internal transfer | Comparison of the two |
-| **Call off the search** | Someone says the missing friend is back. Stop looking, or go on? Does it matter whether they saw it or only heard it? | A crew is called back after someone reports that the power is on | Game |
+| **Call off the search** | Someone says the missing friend is back. Stop looking, or go on? Does it matter whether they saw it or only heard it? | A crew is called back after someone reports that the power is on | Comparison of the two |
 | **Correct a false alarm** | You warned everyone about a shortage that isn't real. Go and tell them, or keep your own plans? | Withdrawing a wrong stock alert | Game |
 | **Give up your turn** | You're in pain and waiting for the healer, and a friend arrives who is worse off | Giving another team your release slot | Game |
 | **Find a stand-in** | Do a promised errand yourself with a storm coming, or trust a friend with it? | Handing over an urgent order | Game |

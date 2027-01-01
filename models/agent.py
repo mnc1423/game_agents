@@ -385,6 +385,15 @@ def invite(model, db, actor, offer, options, *, base, token=None, seed=7):
     return party_choice(model, actor, system, options, base, token, seed, spoken=True)
 
 
+def recall(model, db, actor, question, options, *, base, token=None, seed=7):
+    _, opening = notes(db, actor)
+    system = (opening.rstrip() + "\nNews: " + question + "\n\nDecide what you do.\n"
+              "choice: the ID of your choice.\n"
+              "thought: your honest private reason for exactly that choice in one short sentence, using only your notes.\n"
+              "say: one short line in your own voice to the one who brought the news.")
+    return party_choice(model, actor, system, options, base, token, seed, spoken=True)
+
+
 def reference(model, db, actor, question, options, *, base, token=None, seed=7):
     _, opening = notes(db, actor)
     system = (opening + question + "\nDecide how you answer the innkeeper.\n"
@@ -487,6 +496,9 @@ class Mind:
 
     def intend(self, db, actor, keys):
         return self.ask(intend, db, actor, ":plan", keys)
+
+    def recall(self, db, actor, question, options):
+        return self.ask(recall, db, actor, ":recall", question, options)
 
     def reference(self, db, actor, question, options):
         return self.ask(reference, db, actor, ":reference", question, options)

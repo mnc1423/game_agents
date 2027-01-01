@@ -1,6 +1,6 @@
 // Draws one decision of a model as a tree, for the Why page and the live page.
 const names = ['Wizard','Knight','Cleric','Ranger']
-const intro = {decide:'', aim:'Goal: ', intend:'Plan: ', muster:'Setting out: ', moment:'On the quest: ', reference:'Reference: ', invite:'To the innkeeper: ', turn:'In a chat: '}
+const intro = {decide:'', aim:'Goal: ', intend:'Plan: ', muster:'Setting out: ', moment:'On the quest: ', recall:'Call off the search? ', reference:'Reference: ', invite:'To the innkeeper: ', turn:'In a chat: '}
 const pad = n => String(n).padStart(2,'0')
 const time = m => 'Day '+(1+Math.floor(m/1440))+' '+pad(Math.floor(m/60)%24)+':'+pad(m%60)
 // The option without its details.

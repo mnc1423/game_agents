@@ -133,6 +133,7 @@ details .row{margin-top:10px;gap:6px}
 <div class="row">
 <button id="storm">Bring a storm</button>
 <button id="sickness">Make someone ill</button>
+<button id="report">Report them back</button>
 <button id="missing">Someone goes missing</button>
 <button id="shortage">Start a food shortage</button>
 <button id="theft">Send a thief</button>
@@ -375,6 +376,7 @@ function render(state) {
   byId('weather').textContent = (weathers[state.weather] || 'Clear sky.')+(state.missing ? ' '+state.missing+' is lost in the deep forest, and nobody else knows.' : '')+(state.attack === 'tracks' ? ' '+(state.foe === 'wolves' ? 'Wolves' : 'Bandits')+' are on their way to camp. Only someone in the forest can see their tracks.' : state.attack ? ' The camp is under attack!' : '')+(state.festival === null ? '' : state.minute < state.festival ? ' A festival opens in town on '+time(state.festival,' ')+'.' : ' The festival in town is on.')+state.characters.filter(c => c.grief).map(c => ' '+c.name+' is grieving over a letter from home.').join('')+(state.traveler ? ' A traveler is at the inn.' : '')+(state.job ? ' A job is on offer at the inn.' : '')+(state.quest ? ' '+state.quest.text : '')+(state.shortage ? ' Food is short: the forest yields little and the market charges double.' : '')
   byId('storm').disabled = !!state.weather
   byId('sickness').disabled = state.characters.some(c => c.illness)
+  byId('report').disabled = !state.missing
   byId('missing').disabled = !!state.missing || state.weather === 'storm'
   byId('shortage').disabled = state.shortage
   byId('theft').disabled = state.theft
@@ -473,6 +475,7 @@ function look(name, who) {
 byId('next').onclick = () => request('/sim/advance',{to:'next',...mind()})
 byId('storm').onclick = () => request('/sim/event',{kind:'storm'})
 byId('sickness').onclick = () => request('/sim/event',{kind:'sickness'})
+byId('report').onclick = () => request('/sim/event',{kind:'report',...mind()})
 byId('missing').onclick = () => request('/sim/event',{kind:'missing'})
 byId('shortage').onclick = () => request('/sim/event',{kind:'shortage'})
 byId('theft').onclick = () => request('/sim/event',{kind:'theft'})

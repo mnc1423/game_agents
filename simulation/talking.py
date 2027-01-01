@@ -379,7 +379,7 @@ def understood(db, t, line, invitation, minute, place):
     return t.next()
 
 
-def spread(db, t, minute, place):
+def spread(db, t, minute, place, mind):
     """Write down what was said. The other now knows whatever news it held."""
     stamp = clock_text(minute)
     for name, words in t.spoken:
@@ -390,7 +390,7 @@ def spread(db, t, minute, place):
     for name, words in t.spoken:
         heard |= {(name, key) for key in mentioned(db, name, t.partner(name), minute, words)}
     for name, observation in sorted(heard):
-        share(db, name, t.partner(name), observation, minute, place)
+        share(db, name, t.partner(name), observation, minute, place, mind)
     for charge, name, partner, person in t.about_theft:
         if charge == "suspect":
             theft.suspect(db, name, partner, person, minute, place)
@@ -489,7 +489,7 @@ def chat(db, actor, other, mind, reason="", aid=None, invitation=None, apologize
             break
 
     key = f"talk:{actor}:{minute}:{other}"
-    spread(db, t, minute, place)
+    spread(db, t, minute, place, mind)
     settle(db, t, minute, place, key)
     if t.declined:
         record(db, Event(key, minute, "refused", actor, place, other))

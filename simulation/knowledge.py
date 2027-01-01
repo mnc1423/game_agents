@@ -164,6 +164,6 @@ def mentioned(db, actor, other, minute, words):
             if all(name in words for name in {e.subject, e.other} - {actor, None}) and re.search(NEWSWORTHY[e.kind], words, re.I)}
 
 
-def share(db, actor, other, observation, minute, place):
-    tell(db, actor, other, observation)
+def share(db, actor, other, observation, minute, place, mind=None):
+    tell(db, actor, other, observation, mind)
     save(db, actor, Observation(f"told:{observation}:{other}", minute, "self", "told", actor, other, place, str(observation)))

@@ -23,6 +23,8 @@ ATTACKS = 20
 GUESTS = 8
 QUESTS = 9
 TIDINGS = 15
+# One chance per hour while someone is lost.
+REPORT = 36
 # How often a thief checks an occupied camp, how long they bother, and the chance that someone outdoors sees them run.
 PROWL = 30
 PATIENCE = 2 * 1440
@@ -42,7 +44,7 @@ def random_events(db):
 def set_random(db, on):
     db.execute("INSERT OR REPLACE INTO meta VALUES ('events',?)", (str(int(on)),))
     if not on:
-        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks','guest','offer','reference','fair','post','notice') AND done=0", (WORLD,))
+        db.execute("UPDATE events SET done=1 WHERE actor=? AND kind IN ('clouds','sick','lost','spoil','prowl','tracks','guest','offer','report','reference','fair','post','notice') AND done=0", (WORLD,))
 
 
 def queue(db, kind, minute):
@@ -50,8 +52,14 @@ def queue(db, kind, minute):
 
 
 def daily(db, minute):
-    """At dawn, decide whether something will happen at some point that day."""
-    if minute % 1440 != DAWN or not random_events(db) or absence.missing(db):
+    """Plan events at dawn. During a search a passer-by can arrive any hour."""
+    if not random_events(db):
+        return
+    if absence.missing(db):
+        if roll(db, "report", minute) % REPORT == 0:
+            queue(db, "report", minute+1)
+        return
+    if minute % 1440 != DAWN:
         return
     if not weather.now(db) and roll(db, "storm", minute) % STORMS == 0:
         queue(db, "clouds", minute + 1 + roll(db, "hour", minute) % (12*60))
@@ -117,6 +125,9 @@ def grieving_now(db):
 
 def trigger(db, kind, mind=None):
     """Start something now, at the player's request."""
+    if kind == "report":
+        from . import recall
+        return recall.report(db, Clock(db).minute, mind, manual=True)
     if kind == "reference":
         from . import references
         return references.ask(db, Clock(db).minute, mind, manual=True)
@@ -518,6 +529,10 @@ def look_around(db, event):
 def happen(db, event, mind=None):
     """Apply one world event. Return the NPCs it left with nothing to do."""
     db.execute("UPDATE events SET done=1 WHERE event_id=?", (event.event_id,))
+    if event.kind == "report":
+        from . import recall
+        recall.report(db, event.minute, mind)
+        return ()
     if event.kind == "reference":
         from . import references
         references.ask(db, event.minute, mind)
