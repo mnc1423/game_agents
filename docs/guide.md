@@ -324,13 +324,13 @@ The count alone changed little in total, though Knight said yes 9 times instead 
 
 ### Decisions at work
 
-The [At work page](http://127.0.0.1:8765/cases) shows the same test on four made-up cases from everyday jobs: a refund request, an IT alert, an invoice and a delivery. `lab/cases.py` holds the cases and measures them:
+The [At work page](http://127.0.0.1:8765/cases) shows the same test on twelve made-up cases from everyday jobs, such as a refund request, an invoice, a bank transfer and an insurance claim. `lab/cases.py` measures them and holds the first four, `lab/work_cases.py` the other eight:
 
 ```
 .venv/bin/python -m lab.cases MODEL_ID [CASE ...]
 ```
 
-Each case has two facts about the agent's state, two about the situation and two from memory. The model decides 24 times with every fact, 24 more times to see what chance does, and 24 times without each fact, each kind and all of them. A change of 10 or more tries counts as clear. By chance alone the largest change was 6. A run takes about 15 minutes and saves to `docs/experiments/work-cases.json`, which the page draws.
+Each case has two facts about the agent's state, two about the situation and two from memory. The model decides 24 times with every fact, 24 more times to see what chance does, and 24 times without each fact, each kind and all of them. A change of 10 or more tries counts as clear. By chance alone the largest change was 6. A run of all cases takes about 45 minutes and saves to `docs/experiments/work-cases.json`, which the page draws.
 
 With Qwen3.5-9B:
 
@@ -340,11 +340,21 @@ With Qwen3.5-9B:
 | IT incident | Compare the alert with the orders (23) | None. It chose the same with no facts at all |
 | Invoice approval | Call the supplier (17) | Without the earlier fraud it approved the invoice with the new bank account 24 of 24 times instead of 5. Without any memory 18 |
 | Delivery planning | Call the hospital (15) | No single fact. With no facts at all it sent the van 20 of 24 times instead of 7 |
+| Subscription sales | Ask for a longer term (11) | No single fact. Without any state it held the price 12 times instead of 2 |
+| Warehouse dispatch | Send a part today (15) | Without the packers' time 3. It then sent everything 12 times instead of 2 |
+| Contractor access | Narrow rights (15), but a closed workspace when asked again (11) | No single fact. With no facts at all it gave full rights 13 times instead of 0 |
+| Tile quality control | Hold the lot for a test (15) | Without the time of the next test 2. Without any state it blended the lot 18 times instead of 3 |
+| Travel reimbursement | Pay up to the cap (9) | None |
+| Transfer review | Release the transfer (14) | Without the desk limit 2, the matching payee 2, the two approvals 3 or the known trading name 1. Without the earlier scam 24 |
+| Home insurance | Send a surveyor (21) | Without the earlier claim for the same floor 10. Without any memory 7 |
+| Release control | Release to everyone (17) | Without the abandoned baskets it chose a small pilot 17 times instead of 6 |
 
 - **Memory can matter more than the warning sign.** The new bank account was named in 90 percent of the reasons, but removing it changed 8 tries. The earlier fraud was named in 42 percent and changed 19.
-- **Reasons are not proof.** In the IT case the false alarm was named in 71 percent of the reasons and changed nothing.
+- **A remembered fraud makes the model careful.** Without it, the invoice and the transfer went through 24 of 24 times. For the transfer this is the weaker finding: asked again with every fact it released 18, so chance may explain part of it.
+- **It is not one kind of fact.** Of 24 facts of each kind, 5 memories, 4 about the agent's state and 3 about the situation had a clear effect. In the game, memories had almost none.
+- **Reasons are not proof.** In the IT case the false alarm was named in 71 percent of the reasons and changed nothing. For the expenses, the approver's mandate was named in 92 percent without a clear effect. The time of the next test decided the tile case and was named once in 48 reasons.
 
-These are four cases, one model and one wording each, so they show what can happen, not how often.
+These are twelve cases, one model and one wording each, so they show what can happen, not how often.
 
 ## Compare two runs
 

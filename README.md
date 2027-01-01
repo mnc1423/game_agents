@@ -55,11 +55,20 @@ The [At work page](http://127.0.0.1:8765/cases) runs the same test on made-up wo
 | IT incident | Compare the alert with the orders | Nothing. It chose the same with no facts at all |
 | Invoice approval | Call the supplier | The memory of an earlier fraud. Without it, the invoice with a new bank account was approved 24 of 24 times instead of 5 |
 | Delivery planning | Call the hospital | No single fact, only taking all of them away |
+| Subscription sales | Ask for a longer term | No single fact, only everything about the agent's own state |
+| Warehouse dispatch | Send a part today | How much the packers can still wrap today |
+| Contractor access | Undecided between narrow rights and a closed workspace | No single fact, only taking all of them away |
+| Tile quality control | Hold the lot for a test | When the meter is free |
+| Travel reimbursement | Undecided | Nothing |
+| Transfer review | Release the transfer | Five of six facts. Without one of four that speak for the sender it was mostly held. Without the memory of an earlier scam it was released 24 of 24 times instead of 14 |
+| Home insurance | Send a surveyor | The memory of an earlier claim for the same floor |
+| Release control | Release to everyone | How many customers the fault costs right now |
 
-- **One memory can decide everything.** In the invoice case it mattered more than the warning sign on the invoice itself.
-- **A good reason is not proof.** The model often named facts that changed nothing.
+- **Few facts decide.** 12 of 72 changed the decision clearly: 5 memories, 4 facts about the agent's own state and 3 about the situation.
+- **A remembered fraud makes the model careful.** In the two cases that had such a memory, the money went out every time once it was gone.
+- **A good reason is not proof.** The model often named facts that changed nothing, and seldom named some that changed a lot.
 
-These are four cases, one model and one wording each. They show what can happen, not how often. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
+These are twelve cases, one model and one wording each. They show what can happen, not how often. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
 
 ## How an NPC decides
 
@@ -190,7 +199,7 @@ Each line is a separate decision by the character speaking. They get their own n
 | [Knowledge](http://127.0.0.1:8765/knowledge) | See what each character knows and how news spread |
 | [Why this choice?](http://127.0.0.1:8765/why) | See each decision as a tree of facts and options, and test which facts mattered |
 | [Compare](http://127.0.0.1:8765/compare) | Play two copies of your save with one difference and see what it changes |
-| [At work](http://127.0.0.1:8765/cases) | See what state, situation and memory did to a model's decisions in four workplace cases |
+| [At work](http://127.0.0.1:8765/cases) | See what state, situation and memory did to a model's decisions in twelve workplace cases |
 | [Scenario Lab](http://127.0.0.1:8765/scenarios) | Compare decisions side by side when one thing changes |
 
 ## Code map
