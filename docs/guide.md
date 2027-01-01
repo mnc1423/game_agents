@@ -428,7 +428,7 @@ The phrase has since been removed from the game, so running this again compares 
 .venv/bin/python -m lab.pasts MODEL_ID
 ```
 
-The rule, fixed beforehand: a memory counts if an answer becomes at least 25 points out of 100 more or less frequent. The dragon moved answers by 2 to 10 points. Two of the 19 others counted:
+The rule, fixed beforehand: a memory counts if an answer becomes at least 25 points out of 100 more or less frequent. The dragon moved answers by 2 to 10 points. Two of the 20 others counted:
 
 | Situation | Memory | Change |
 |---|---|---|
