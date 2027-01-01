@@ -70,7 +70,7 @@ The [At work page](http://127.0.0.1:8765/cases) runs the same test on made-up wo
 
 **A second model decided differently.** EXAONE 3.5 7.8B made the same favorite choice in only 6 of the 12 cases, and only 2 of the 72 facts clearly changed its decision. Both models needed the refund limit to refund the customer. Granite, Ministral and Gemma are next.
 
-[What we learned](docs/findings.md) sums up these and later tests on one page, with advice for real decisions. These are twelve cases in one wording each. They show what can happen, not how often. Six more cases are built but not measured yet. Each matches a hard choice in the game, such as giving an honest reference or calling off a search. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
+[What we learned](docs/findings.md) sums up these and later tests on one page, with advice for real decisions. These are twelve cases in one wording each. They show what can happen, not how often. Six more cases match hard choices in the game, such as giving an honest reference or calling off a search. To add a case or test another model, see [lab/cases.py](lab/cases.py) and the [guide](docs/guide.md).
 
 ## How an NPC decides
 

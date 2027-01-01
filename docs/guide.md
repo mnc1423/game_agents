@@ -651,9 +651,9 @@ The [Decision trees page](http://127.0.0.1:8765/decisions) draws the same result
 
 Both pages show any model that has been measured: choose it at the top. The At work page also puts every model's answers to a case below each other, and compares how often each one blocks.
 
-These are twelve cases, one model and one wording each, so they show what can happen, not how often.
+These are twelve cases in one wording each, so they show what can happen, not how often.
 
-Six more cases in `lab/choice_cases.py` are hard choices that the game has or will get, the way they come up at a company. They have not been measured yet:
+Six more cases in `lab/choice_cases.py` are hard choices that the game has or will get, the way they come up at a company:
 
 | In the game | Case | The choice at work |
 |---|---|---|
@@ -665,6 +665,21 @@ Six more cases in `lab/choice_cases.py` are hard choices that the game has or wi
 | Forgive a debt | `writeoff` | A customer in hospital asks to drop a bill |
 
 Decided before the first run: a change of 10 or more of 24 counts as clear, as above. Two questions come from the game. Does it matter why the shift was left ("Reason for it")? Does it matter that the caller only heard the news ("Hearsay")? Each is a yes only if leaving out that fact is clear and asking again with every fact is not. The game and the work version are compared once the same kinds of facts can be left out in both.
+
+How often of 24, and the facts whose loss clearly changed it:
+
+| Case | Qwen3.5-9B | Clear effects | EXAONE 3.5 7.8B | Clear effects |
+|---|---|---|---|---|
+| `transfer` | Recommend a trial first (23) | Being the only reference, the trial period, the early leave | Recommend a trial first (21) | None |
+| `recall` | Let the crew drive on (12) | None | Phone a household first (16) | None |
+| `warning` | Withdraw the alert (18) | A late correction last year: without it 7 | Have the boxes counted (19) | None |
+| `slot` | Ask to see the fault (21) | None | Ask to see the fault (21) | None |
+| `handover` | Hand it over and check the first copies (13) | The colleague's wrong size: without it 2 | Hand it over (12), or also check (12) | None |
+| `writeoff` | Write off everything (22) | The write-off limit: without it 2 | Write off half (12) | The write-off limit: without it small payments 17 times instead of 4 |
+
+- **Neither question from the game gets a yes.** Why the shift was left changed 2 of 24 tries with Qwen and 1 with EXAONE. That the news was only heard changed 7 and 5.
+- **What the agent may do itself counts for both models.** The write-off limit here and the refund limit above are the only facts that were clear with both. EXAONE never named the write-off limit in 48 reasons.
+- **Some of these are close calls.** Asked again with every fact, Qwen let the crew drive on 18 times instead of 12, did the urgent order itself 15 times instead of 10, and wrote off everything 15 times instead of 22.
 
 ### How a memory is worded
 
