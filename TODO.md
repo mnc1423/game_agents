@@ -52,6 +52,8 @@ Checks for every step, repeated each time:
 
 ### Other models
 
+- [ ] **Compare models on the At work page** — It only shows Qwen. Pick a model, or see two side by side, for the work cases and for blocking.
+
 Results of other models go to a folder of their own in `docs/experiments`. Only the four work tests are repeated: `lab.blocking`, `lab.suppliers`, `lab.cases` and `lab.wordings`.
 
 - [ ] **Gemma 4 E4B (Q4_1)** — Which findings hold for a second maker?
@@ -60,6 +62,13 @@ Results of other models go to a folder of their own in `docs/experiments`. Only 
 - [ ] **Granite 4.2 8B (Q4_K_M)** — IBM makes it for companies, so it comes closest to the goal.
 - [ ] **Ministral 3 8B Instruct (Q4_K_M)** — A European maker.
 - [ ] **Dory 2.0 4B** — Repeats its middle layers one to four times, as chosen. Does more computing in the same model make it use the facts better? Waits for [support in llama.cpp](https://github.com/ggml-org/llama.cpp/pull/32766).
+
+## More depth for the game
+
+- [ ] **Quests change the world** — What a party achieves or fails to do has consequences for everyone, and leads to a next chapter.
+- [ ] **Secrets** — Everyone has something in their past that only they know, and decides whom to tell. Also of use for the research: what does a model give away, and to whom?
+- [ ] **Something to build together** — The camp wants a wall, a garden or a sickroom. Who gives coins and work, and who only enjoys it?
+- [ ] **Learning a craft** — What they do often they do better, and others start to ask them for it.
 
 ## The player's part
 
