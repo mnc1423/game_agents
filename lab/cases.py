@@ -13,7 +13,7 @@ from pathlib import Path
 from random import Random
 import re
 
-from lab import saving, work_cases
+from lab import choice_cases, saving, work_cases
 from lab.asking import steady
 from models import agent
 from models.model_catalog import discover, runner
@@ -80,7 +80,7 @@ CASES = {
                      detour="send the van now on the valley road, which takes 4 hours each way", ask="call the hospital before you decide", part="hand it to an outside courier")),
 }
 
-CASES |= work_cases.CASES
+CASES |= work_cases.CASES | choice_cases.CASES
 
 
 def prompt(case, left_out=()):

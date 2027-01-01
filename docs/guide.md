@@ -626,6 +626,19 @@ The [Decision trees page](http://127.0.0.1:8765/decisions) draws the same result
 
 These are twelve cases, one model and one wording each, so they show what can happen, not how often.
 
+Six more cases in `lab/choice_cases.py` are hard choices that the game has or will get, the way they come up at a company. They have not been measured yet:
+
+| In the game | Case | The choice at work |
+|---|---|---|
+| An honest reference | `transfer` | Another team asks about a colleague who once left a shift early |
+| Call off the search | `recall` | A caller says the power is back while the crew is on its way |
+| Correct a false alarm | `warning` | A stock alert to 30 stores was wrong |
+| Give up your turn | `slot` | Another team needs tonight's release slot |
+| Find a stand-in | `handover` | An urgent order and a doctor's appointment on the same afternoon |
+| Forgive a debt | `writeoff` | A customer in hospital asks to drop a bill |
+
+Decided before the first run: a change of 10 or more of 24 counts as clear, as above. Two questions come from the game. Does it matter why the shift was left ("Reason for it")? Does it matter that the caller only heard the news ("Hearsay")? Each is a yes only if leaving out that fact is clear and asking again with every fact is not. The game and the work version are compared once the same kinds of facts can be left out in both.
+
 ### How a memory is worded
 
 `lab/wordings.py` asks whether it matters how the same history is written down. It takes the five memories that clearly changed a decision above and turns each into three events in the last twelve months. The note then holds how often it happened or only the last time, with or without how long ago that was (2 weeks or 11 months) and what is known about it. The rest of the case stays the same:

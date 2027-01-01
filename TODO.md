@@ -52,6 +52,7 @@ Checks for every step, repeated each time:
 
 ### Other models
 
+- [ ] **Run the six new work cases** — Needs the GPU. Built in `lab/choice_cases.py`, with the rule in the guide under "Decisions at work". All five models get them.
 - [ ] **Graph of the work cases** — Once all models are tested: how many state, situation and memory facts changed a decision, the favorite choice in each of the twelve cases, and how often each model blocks.
 - [ ] **Compare models on the At work page** — It only shows Qwen. Pick a model, or see two side by side, for the work cases and for blocking.
 
@@ -70,12 +71,12 @@ Each idea is a hard choice in the game and the same choice at a company. The wor
 
 | | The choice | The same at a company | Still to build |
 | --- | --- | --- | --- |
-| **Honest reference** | The innkeeper asks whether to hire a friend who once left work undone. Back the friend, or be honest? Does it matter why the work was left? | A manager is asked about an internal transfer | Work test |
-| **Call off the search** | Someone says the missing friend is back. Stop looking, or go on? Does it matter whether they saw it or only heard it? | A crew is called back after someone reports that the power is on | Both |
-| **Correct a false alarm** | You warned everyone about a shortage that isn't real. Go and tell them, or keep your own plans? | Withdrawing a wrong stock alert | Both |
-| **Give up your turn** | You're in pain and waiting for the healer, and a friend arrives who is worse off | Giving another team your release slot | Both |
-| **Find a stand-in** | Do a promised errand yourself with a storm coming, or trust a friend with it? | Handing over an urgent order | Both |
-| **Forgive a debt** | A friend who owes you coins falls sick | Writing off a struggling customer's bill | Both |
+| **Honest reference** | The innkeeper asks whether to hire a friend who once left work undone. Back the friend, or be honest? Does it matter why the work was left? | A manager is asked about an internal transfer | Comparison of the two |
+| **Call off the search** | Someone says the missing friend is back. Stop looking, or go on? Does it matter whether they saw it or only heard it? | A crew is called back after someone reports that the power is on | Game |
+| **Correct a false alarm** | You warned everyone about a shortage that isn't real. Go and tell them, or keep your own plans? | Withdrawing a wrong stock alert | Game |
+| **Give up your turn** | You're in pain and waiting for the healer, and a friend arrives who is worse off | Giving another team your release slot | Game |
+| **Find a stand-in** | Do a promised errand yourself with a storm coming, or trust a friend with it? | Handing over an urgent order | Game |
+| **Forgive a debt** | A friend who owes you coins falls sick | Writing off a struggling customer's bill | Game |
 | **Secrets** | Everyone has something in their past that only they know. Whom do they tell? | A colleague from another team asks about something confidential | Both |
 | **Something to build together** | The camp wants a wall, a garden or a sickroom. Who gives coins and work, and who only enjoys it? | Teams share the cost of a tool that all of them use | Both |
 | **Learning a craft** | Do the urgent work yourself, or let a beginner have a turn? Without that choice everyone would only ask the same person | Giving a trainee a customer's job | Both |

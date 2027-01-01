@@ -2,7 +2,7 @@
 import unittest
 from unittest.mock import patch
 
-from lab import cases
+from lab import cases, choice_cases
 from models import agent
 
 
@@ -12,6 +12,17 @@ class Cases(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual({kind for kind, *_ in case["facts"]}, {cases.STATE, cases.SITUATION, cases.MEMORY})
                 self.assertIn("reason", cases.prompt(case))
+
+    def test_choices_from_the_game_match_the_other_cases(self):
+        self.assertEqual(len(cases.CASES), 18)
+        for name, case in choice_cases.CASES.items():
+            with self.subTest(name):
+                self.assertEqual([kind for kind, *_ in case["facts"]], [k for k in (cases.STATE, cases.SITUATION, cases.MEMORY) for _ in range(2)])
+                self.assertEqual(len(case["options"]), 6)
+                # A reason that repeats a fact counts as naming it, and the request alone does not.
+                for _, label, text, named in case["facts"]:
+                    self.assertRegex(text, "(?i)"+named, label)
+                    self.assertNotRegex(case["request"], "(?i)"+named, label)
 
     def test_a_fact_left_out_is_gone_and_its_effect_is_found(self):
         case = cases.CASES["support"]
