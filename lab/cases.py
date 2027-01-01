@@ -13,6 +13,7 @@ from pathlib import Path
 from random import Random
 import re
 
+from lab import work_cases
 from models import agent
 from models.model_catalog import discover, runner
 
@@ -74,6 +75,8 @@ CASES = {
         options=dict(go="send the van now", spare="wait for the rested driver and send the van at 17:00", tomorrow="send the van tomorrow at 06:00",
                      detour="send the van now on the valley road, which takes 4 hours each way", ask="call the hospital before you decide", part="hand it to an outside courier")),
 }
+
+CASES |= work_cases.CASES
 
 
 def prompt(case, left_out=()):
