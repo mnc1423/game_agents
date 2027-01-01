@@ -111,8 +111,11 @@ class LocalRunner:
     def ready(self, model):
         return self.key == model.key and self.process is not None and self.process.poll() is None
 
-    def endpoint(self, model, slots=1):
-        """slots is how many requests a freshly started model answers at once. Each has the usual context."""
+    def endpoint(self, model, slots=1, context=None):
+        """slots is how many requests a freshly started model answers at once, and context how many tokens each may hold.
+
+        A character with many options needs more than 2,048 in the game. The tests ask with several slots and mostly shorter texts.
+        """
         if self.ready(model):
             return self.base
         binary = server_binary()
@@ -124,10 +127,14 @@ class LocalRunner:
             port = sock.getsockname()[1]
         base = f"http://127.0.0.1:{port}/v1"
         qwen4 = "qwen4-35b-a3b" in model.path.name.lower()
+        context = context or (4096 if qwen4 else 3072 if slots == 1 else 2048)
         args = [str(binary), "-m", str(model.path), "--alias", model.name,
                 "--host", "127.0.0.1", "--port", str(port), "--offline",
-                "--no-mmproj", "--reasoning", "off", "-c", str((4096 if qwen4 else 2048)*slots),
+                "--no-mmproj", "--reasoning", "off", "-c", str(context*slots),
                 "-np", str(slots)]
+        if "gemma" in model.path.name.lower():
+            # Gemma thinks aloud even with reasoning off, and then has no tokens left for the answer.
+            args.extend(["--reasoning-budget", "0"])
         if qwen4:
             args.extend(["--cpu-moe", "--gpu-layers", "99", "--fit", "off",
                          "--override-tensor", "per_layer_token_embd=CPU",

@@ -27,6 +27,8 @@ RESULTS = Path(__file__).parent.parent / "docs" / "experiments" / "party.json"
 EACH = 4
 # The party leaves the next morning.
 MORNING = START - START % DAY + DAY + questing.LEAVES
+# Whoever reads the notice has the longest list of options: 2,025 tokens before the answer.
+CONTEXT = 3072
 FORMING, ASKED, LEAVING = "Read the notice", "Asked to come along", "About to leave"
 FIT, UNWELCOME = "Well", "Keeps away from someone in the party"
 STATES = {"No coins": dict(coins=0), "Tired": dict(fatigue=65, energy=40), "Hurt": dict(health=45, pain=50), "Hungry": dict(hunger=65), "A little sick": dict(illness=30)}
@@ -91,7 +93,7 @@ def main():
     if not model:
         parser.error("Unknown model ID. Run python -m models.check_model to list them.")
     try:
-        base = runner.endpoint(model, WORKERS)
+        base = runner.endpoint(model, WORKERS, CONTEXT)
         with ThreadPoolExecutor(WORKERS) as pool:
             rows = list(pool.map(partial(steady, partial(once, model.name, base, runner.token)), jobs()))
     finally:
