@@ -324,7 +324,7 @@ With Qwen3.5-9B, 33 of 82 decisions were steady enough to test:
 
 ### How varied the days are
 
-`lab/days.py` plays some days on a copy of your save, or on a new game with `--fresh`, and reports the hours each character spent on every activity, the longest run of the same one, and the share of study and training. Only finished activities count. With a model ID that model decides, otherwise the scores do:
+`lab/days.py` plays some days on a copy of your save, or on a new game with `--fresh`, and reports the hours each character spent on every activity, the longest run of the same one, and the share of study and training. Only finished activities count. With a model ID that model decides, otherwise the scores do. If the model fails on the way, the scores decide the rest. A warning then says so, and the file written with `--out` has `mind_failed` set:
 
 ```
 .venv/bin/python -m lab.days [MODEL_ID] --fresh --days 2

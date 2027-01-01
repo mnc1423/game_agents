@@ -69,6 +69,7 @@ def main():
         parser.error("Expected at least one day.")
     if args.out and args.save.exists() and args.out.exists() and args.out.samefile(args.save):
         parser.error("Choose an output file separate from the save.")
+    mind = None
     with closing(game(None if args.fresh else args.save)) as db:
         if args.model:
             model = discover().get(args.model)
@@ -87,7 +88,12 @@ def main():
         print(f"{name}: {row['different']} activities, longest run {row['longest']}, "
               f"study + training {row['study_train']:.1%} of waking hours, sleep {row['sleep']:.2f} h")
         print("  Hours:", hours)
+    if mind and mind.failed:
+        print(f"WARNING: The model failed after {mind.calls} requests and the scores decided the rest. "
+              "These days do not show what the model does.", file=sys.stderr)
     if args.out:
+        if mind:
+            result |= dict(decisions=mind.calls, mind_failed=mind.failed)
         args.out.write_text(json.dumps(result, indent=2)+"\n")
 
 

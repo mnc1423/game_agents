@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from io import StringIO
 from pathlib import Path
 from unittest.mock import Mock, patch
 
@@ -32,6 +33,18 @@ class Days(unittest.TestCase):
                 days.main()
             self.assertEqual(before, save.read_bytes())
             self.assertTrue(json.loads(out.read_text())["Everyone"]["hours"])
+
+    def test_a_failed_model_is_reported(self):
+        for failed in (True, False):
+            with tempfile.TemporaryDirectory() as folder:
+                out = Path(folder)/"days.json"
+                mind = Mock(calls=12, failed=failed)
+                with patch("sys.argv", ["days", "local", "--fresh", "--out", str(out)]), patch.object(days, "runner"), \
+                        patch.object(days, "discover", return_value={"local": Mock()}), patch.object(days, "Mind", return_value=mind), \
+                        patch.object(days, "play", return_value={}), patch("signal.signal"), patch("sys.stderr", StringIO()) as errors:
+                    days.main()
+                self.assertEqual("WARNING: The model failed after 12 requests" in errors.getvalue(), failed)
+                self.assertEqual(json.loads(out.read_text()), dict(decisions=12, mind_failed=failed))
 
     def test_interrupt(self):
         with patch("sys.argv", ["days", "local", "--fresh"]), patch.object(days, "discover", return_value={"local": Mock()}), \
