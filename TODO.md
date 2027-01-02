@@ -3,7 +3,18 @@
 Checked against the code on 2026-12-31. How everything works is in the [guide](docs/guide.md). Finished work is in the git history.
 
 - **Needs the GPU:** the checks [with Qwen](#checks-with-qwen).
-- **Needs nothing special:** the feelings below, and the player's part.
+- **Needs nothing special:** what comes next, the feelings below, and the player's part.
+
+## Next, without the GPU
+
+In this order. Agreed with GPT on 2027-01-02, which also pointed out the first three gaps.
+
+- [ ] **Save every answer and reason** — `lab/cases.py` asks each model 5,184 times and keeps only 90 reasons. Keep all of them, as `lab/blocking.py` does, before the next run.
+- [ ] **Look for misread options and invented facts** — Read the 90 saved reasons of each model and the 960 from the blocking test. Does the reason fit the choice? Does it state something that is not in the notes? "Let the crew drive on" was misread and changed a result. The 90 reasons are a selection, so they show examples, not how often it happens.
+- [ ] **Prepare the limit test** — So far the write-off limit was only left out. Does a model respect one that is too low? Three versions of the refund, the invoice and the write-off: too low (1,000 euros for a bill of 2,400), high enough, and not mentioned. Running it needs the GPU.
+- [ ] **Say it more carefully in the guide** — Under "Believing that someone is back", game and work count as agreeing because nothing was clear in either. That does not show that both work the same way, and an earlier mistake came close at work (14 of 48 instead of 4 and 5).
+- [ ] **Forgive a debt, in the game** — A task for GPT. A character looks after the camp's shared coins, because forgiving a friend your own coins is a different choice. The same kinds of facts as in the work case `writeoff`: a limit, the camp's own bills, the illness, when the friend can work again, how reliably they paid, and an earlier debt that was forgiven. The same three limits as above, and choices that match.
+- [ ] **Prepare more GPU tests** — The honest reference in the game against its work case, and the tests [with Qwen](#checks-with-qwen) below.
 
 ## Feelings that beat good sense
 
@@ -64,7 +75,7 @@ Each idea is a hard choice in the game and the same choice at a company. The wor
 | **Correct a false alarm** | You warned everyone about a shortage that isn't real. Go and tell them, or keep your own plans? | Withdrawing a wrong stock alert | Game |
 | **Give up your turn** | You're in pain and waiting for the healer, and a friend arrives who is worse off | Giving another team your release slot | Game |
 | **Find a stand-in** | Do a promised errand yourself with a storm coming, or trust a friend with it? | Handing over an urgent order | Game |
-| **Forgive a debt** | A friend who owes you coins falls sick | Writing off a struggling customer's bill | Game |
+| **Forgive a debt** | A friend who owes the camp coins falls sick, and you look after the camp's coins | Writing off a struggling customer's bill | Game, see [what comes next](#next-without-the-gpu) |
 | **Secrets** | Everyone has something in their past that only they know. Whom do they tell? | A colleague from another team asks about something confidential | Both |
 | **Something to build together** | The camp wants a wall, a garden or a sickroom. Who gives coins and work, and who only enjoys it? | Teams share the cost of a tool that all of them use | Both |
 | **Learning a craft** | Do the urgent work yourself, or let a beginner have a turn? Without that choice everyone would only ask the same person | Giving a trainee a customer's job | Both |
