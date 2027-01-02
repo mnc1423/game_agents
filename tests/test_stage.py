@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 import threading
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest.mock import patch
 
@@ -16,6 +17,9 @@ import world
 WINDOWS = Path("/mnt/c/Program Files/Google/Chrome/Application/chrome.exe")
 CHROME = next((path for name in ("google-chrome", "chromium", "chromium-browser", "chrome") if (path := shutil.which(name))),
               str(WINDOWS) if WINDOWS.is_file() and shutil.which("cmd.exe") else None)
+
+# One page with every case takes more than a minute on a slow computer.
+PAGES = 4
 
 PAGE = """<!DOCTYPE html><canvas width=1800 height=1452></canvas><pre id=result>nothing</pre>
 <script src=/words.js></script><script src=/scene.js></script><script src=/effects.js></script><script src=/spells.js></script>
@@ -273,7 +277,9 @@ const CASES={
 }
 addEventListener('load',async()=>{
  await spellsReady
- for(const [name,run] of Object.entries(CASES))try{found[name]=run()}catch(e){found[name]={error:e.stack}}
+ // Each of several pages runs its share of the cases.
+ const [share,pages]=location.search.slice(1).split('/').map(Number)
+ for(const [name,run] of Object.entries(CASES).filter((_,i)=>i%pages===share))try{found[name]=run()}catch(e){found[name]={error:e.stack}}
  result.textContent='RESULT'+btoa(JSON.stringify(found))+'END'
 })
 </script>"""
@@ -342,7 +348,7 @@ class Handler(dashboard.Handler):
             return self.reply(INVITE.encode())
         if self.path == "/narrow":
             return self.reply(NARROW.encode())
-        return self.reply(PAGE.encode()) if self.path == "/test" else super().do_GET()
+        return self.reply(PAGE.encode()) if self.path.startswith("/test?") else super().do_GET()
 
     def log_message(self, *_):
         pass
@@ -374,7 +380,7 @@ def load(path):
             with tempfile.TemporaryDirectory(dir=profile_folder(), ignore_cleanup_errors=True) as folder:
                 page = subprocess.run([CHROME, "--headless=new", "--disable-gpu", "--no-first-run", "--user-data-dir="+windows(folder),
                                        "--virtual-time-budget=20000", "--dump-dom", f"http://127.0.0.1:{server.server_port}{path}"],
-                                      capture_output=True, text=True, errors="replace", timeout=60).stdout
+                                      capture_output=True, text=True, errors="replace", timeout=120).stdout
     finally:
         server.shutdown()
         server.server_close()
@@ -410,11 +416,13 @@ class SimulationPage(unittest.TestCase):
 class Stage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        page = load("/test")
-        found = re.search("RESULT(.*?)END", page)
-        if not found:
-            raise AssertionError("The page did not finish: " + page[-500:])
-        cls.found = json.loads(base64.b64decode(found[1]))
+        cls.found = {}
+        with ThreadPoolExecutor(PAGES) as pool:
+            for page in pool.map(load, [f"/test?{i}/{PAGES}" for i in range(PAGES)]):
+                found = re.search("RESULT(.*?)END", page)
+                if not found:
+                    raise AssertionError("The page did not finish: " + page[-500:])
+                cls.found |= json.loads(base64.b64decode(found[1]))
 
     def result(self, name):
         found = self.found[name]
