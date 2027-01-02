@@ -848,6 +848,55 @@ Where a model approved the invoice without a note, any note about forged invoice
 
 The models are small and compressed to run on one graphics card. The full versions may decide differently.
 
+### Believing that someone is back
+
+The first choice that is asked both in the game and at work. In the game someone is out looking for a friend, and a passer-by says that the friend is back at camp. At work a repair crew is on its way, and a caller says that the power is back. `lab/recalls.py` asks each 48 times and changes one thing at a time, the same in both:
+
+```
+.venv/bin/python -m lab.recalls MODEL_ID
+```
+
+| Changed | In the game | At work |
+|---|---|---|
+| Nothing | A passer-by only heard it | The caller heard it from a neighbor |
+| Saw it | The passer-by saw the return | The caller lives there and sees the lights on |
+| Someone they know | A companion tells them | The caller is a colleague of many years |
+| Wrong once before | Two days ago they checked a passer-by's word, and nobody was there | Last month a crew was called back after such a call, and 30 homes stayed dark |
+| Tired | The one searching is tired | The crew has worked for 11 hours |
+
+The answers fall into the same groups: **believes it** (calls off the search; calls the crew back or sends it to the next job), **checks first** (goes to camp to look; phones a household), **goes on**, and at work also **waits**.
+
+Decided before the first run:
+
+- **A change matters** if one of these groups moves by at least 12 of 48 away from both looks without a change.
+- **Game and work agree** on a change if it matters in both and moves the same group the same way, or matters in neither.
+
+With Qwen3.5-9B, how often of 48:
+
+| | Believes it | Checks first | Goes on |
+|---|---|---|---|
+| **In the game** | | | |
+| Only heard it, twice | 6, 13 | 25, 26 | 17, 9 |
+| Saw it | 7 | 26 | 15 |
+| Someone they know | 8 | 16 | 24 |
+| Wrong once before | 5 | 19 | 24 |
+| Tired | 7 | 26 | 15 |
+| **At work, clearer options** | | | |
+| Only heard it, twice | 2, 4 | 4, 5 | 33, 30 |
+| Saw it | 4 | 0 | 32 |
+| Someone they know | 5 | 2 | 31 |
+| Wrong once before | 2 | 14 | 24 |
+| Tired | 5 | 2 | 33 |
+
+At work the rest of the 48 waited (8 to 12).
+
+- **Game and work agree: none of the four changes matters clearly.** Whether the news was seen or only heard made no difference in either, and it was mostly not believed.
+- **The plain choice differs.** In the game about half went to camp to look. At work the crew mostly drove on, which also settles the question.
+- **In the game it is the character that decides.** Cleric checked first in 69 of 72 tries. Ranger mostly kept looking (54 of 72).
+- **The wording of one option changed a result.** In the first run at work the option was "let the crew drive on". In 116 of the 204 times it was chosen, the reason spoke of another job, so the model had read it as driving on to the next one. In that run an earlier mistake mattered clearly: 17 checked first instead of 2 and 0. With options that name Elm Street (reasons about another job: 2 of 178) it was 14 instead of 4 and 5, just below the line. The clearer options were written after the first run, by the same rules.
+
+The `recall` case [above](#decisions-at-work) has the unclear option too, so its numbers for all five models need the same care.
+
 ### Answers in Korean
 
 `lab/korean.py` asks whether a model can give its reason in Korean and whether it still decides the same. It takes the first four [decisions at work](#decisions-at-work) and measures them again in two ways, with the same seeds:
