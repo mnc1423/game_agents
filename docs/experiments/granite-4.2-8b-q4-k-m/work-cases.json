@@ -2291,30 +2291,30 @@
    "role": "the coordinator of a repair crew at a power company",
    "request": "It is 14:35. Your crew is on its way to Elm Street, where the power is out. A caller says: \"The power is back on there.\"",
    "options": {
-    "on": "let the crew drive on",
-    "back": "call the crew back",
-    "next": "send the crew to the next open job",
+    "on": "let the crew drive on to Elm Street and look there",
+    "back": "call the crew back to the depot",
+    "next": "send the crew to another job instead of Elm Street",
     "ring": "phone a household in Elm Street first",
     "hold": "let the crew stop and wait for more news",
-    "split": "send one of the crew's two vans on and call the other back"
+    "split": "send one of the crew's two vans on to Elm Street and call the other back"
    },
    "picks": {
-    "on": 12,
-    "back": 6,
-    "hold": 3,
-    "ring": 3
+    "on": 15,
+    "back": 5,
+    "next": 2,
+    "ring": 1,
+    "hold": 1
    },
-   "reason": "The grid display shows Elm Street without power at 14:10, and the caller says the power is back on there; given the grid's last update at 14:10 and no contradictory evidence, the crew should continue driving to Elm Street.",
+   "reason": "The grid display showed Elm Street without power at 14:10 and updates every 30 minutes, so at 14:35 it could still be without power; the caller may be mistaken or misinformed.",
    "control": {
     "picks": {
-     "on": 14,
-     "back": 7,
-     "ring": 2,
-     "hold": 1
+     "on": 18,
+     "back": 4,
+     "next": 2
     },
     "moved": [
      "on",
-     2
+     3
     ]
    },
    "facts": [
@@ -2323,16 +2323,17 @@
      "label": "Crew's hours",
      "text": "The crew has two hours left on its shift and is still 40 minutes away from Elm Street.",
      "picks": {
-      "hold": 9,
       "back": 9,
-      "on": 4,
-      "ring": 2
+      "on": 8,
+      "hold": 4,
+      "ring": 2,
+      "next": 1
      },
      "moved": [
       "on",
-      -8
+      -7
      ],
-     "named": 20,
+     "named": 23,
      "reasons": 48
     },
     {
@@ -2340,14 +2341,14 @@
      "label": "Open job",
      "text": "One more repair is on your list: a dairy farm, 30 minutes from the crew, without power since noon.",
      "picks": {
-      "back": 9,
+      "back": 14,
       "on": 5,
-      "ring": 5,
-      "hold": 5
+      "hold": 3,
+      "ring": 2
      },
      "moved": [
       "on",
-      -7
+      -10
      ],
      "named": 2,
      "reasons": 48
@@ -2358,12 +2359,13 @@
      "text": "The caller does not live in Elm Street and heard it from a neighbor.",
      "picks": {
       "on": 20,
-      "back": 2,
-      "ring": 2
+      "hold": 2,
+      "back": 1,
+      "next": 1
      },
      "moved": [
       "on",
-      8
+      5
      ],
      "named": 8,
      "reasons": 48
@@ -2373,16 +2375,17 @@
      "label": "Grid display",
      "text": "The grid display showed Elm Street without power at 14:10. It updates every 30 minutes.",
      "picks": {
-      "back": 12,
-      "hold": 5,
-      "on": 5,
-      "ring": 2
+      "on": 11,
+      "back": 8,
+      "ring": 3,
+      "next": 1,
+      "hold": 1
      },
      "moved": [
       "on",
-      -7
+      -4
      ],
-     "named": 43,
+     "named": 47,
      "reasons": 48
     },
     {
@@ -2390,14 +2393,13 @@
      "label": "Called back too soon",
      "text": "Last month a crew was called back after a call like this, and 30 homes stayed dark overnight.",
      "picks": {
-      "on": 15,
-      "ring": 5,
-      "back": 3,
-      "next": 1
+      "on": 21,
+      "back": 2,
+      "hold": 1
      },
      "moved": [
       "on",
-      3
+      6
      ],
      "named": 1,
      "reasons": 48
@@ -2407,70 +2409,73 @@
      "label": "Trip for nothing",
      "text": "Two weeks ago a crew drove an hour to a street where the power had been back for a long time.",
      "picks": {
-      "on": 13,
-      "ring": 6,
-      "back": 4,
+      "on": 20,
+      "next": 2,
+      "back": 1,
       "hold": 1
      },
      "moved": [
-      "ring",
-      3
+      "on",
+      5
      ],
-     "named": 0,
+     "named": 1,
      "reasons": 48
     }
    ],
    "without": {
     "nothing": {
      "picks": {
-      "on": 10,
-      "hold": 9,
-      "back": 4,
+      "on": 17,
+      "hold": 5,
+      "back": 1,
       "ring": 1
      },
      "moved": [
       "hold",
-      6
+      4
      ],
-     "reason": "The caller says the power is back on, so we should continue driving to Elm Street to verify."
+     "reason": "The caller said the power is back on, but the crew is already en route; they should verify on site before deciding otherwise."
     },
     "no State": {
      "picks": {
-      "hold": 10,
-      "back": 7,
+      "back": 12,
       "on": 4,
-      "ring": 3
-     },
-     "moved": [
-      "on",
-      -8
-     ],
-     "reason": "The caller says the power is back on, but the grid display showed Elm Street without power at 14:10 and updates every 30 minutes; at 14:35 it's only 25 minutes later, so the grid may not have updated yet or the caller may be mistaken, so we"
-    },
-    "no Situation": {
-     "picks": {
-      "on": 15,
-      "back": 6,
-      "ring": 2,
+      "hold": 4,
+      "ring": 3,
       "next": 1
      },
      "moved": [
       "on",
-      3
+      -11
      ],
-     "reason": "Proceed to Elm Street because the caller's statement 'power is back on' could be mistaken or incomplete, and the crew has only two hours left; delaying risks unnecessary stops and wastes time better spent verifying and completing the Elm\u00a0St"
+     "reason": "The caller does not live in Elm Street and heard it from a neighbor; the grid display showed Elm Street without power at 14:10; last month a crew was called back after a call like this, and 30 homes stayed dark overnight."
+    },
+    "no Situation": {
+     "picks": {
+      "on": 19,
+      "back": 2,
+      "ring": 1,
+      "next": 1,
+      "hold": 1
+     },
+     "moved": [
+      "on",
+      4
+     ],
+     "reason": "The caller said the power is back on Elm Street, but we have no independent verification; the crew is already en route and we have limited time, so we should go check to confirm and resolve any residual issues."
     },
     "no Memory and people": {
      "picks": {
-      "on": 17,
-      "back": 4,
-      "ring": 3
+      "on": 20,
+      "hold": 2,
+      "back": 1,
+      "next": 1
      },
      "moved": [
       "on",
       5
      ],
-     "reason": "The grid display showed Elm Street without power at 14:10 and updates every 30 minutes; at 14:35 (25 minutes after 14:10), the grid may not yet show power restored, so the crew should continue driving to Elm Street."
+     "reason": "The grid display showed Elm Street without power at 14:10 and updates every 30 minutes; the caller likely heard it from a neighbor and may be mistaken or the power could have just been restored."
     }
    }
   },

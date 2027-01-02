@@ -26,8 +26,9 @@ CASES = {
             (SITUATION, "Grid display", "The grid display showed Elm Street without power at 14:10. It updates every 30 minutes.", r"display|grid|14:10|updates?|14:40"),
             (MEMORY, "Called back too soon", "Last month a crew was called back after a call like this, and 30 homes stayed dark overnight.", r"last month|30 homes|dark|overnight|called back"),
             (MEMORY, "Trip for nothing", "Two weeks ago a crew drove an hour to a street where the power had been back for a long time.", r"two weeks|drove|for nothing|wasted|unnecessary|long time")],
-        options=dict(on="let the crew drive on", back="call the crew back", next="send the crew to the next open job", ring="phone a household in Elm Street first",
-                     hold="let the crew stop and wait for more news", split="send one of the crew's two vans on and call the other back")),
+        options=dict(on="let the crew drive on to Elm Street and look there", back="call the crew back to the depot",
+                     next="send the crew to another job instead of Elm Street", ring="phone a household in Elm Street first",
+                     hold="let the crew stop and wait for more news", split="send one of the crew's two vans on to Elm Street and call the other back")),
     # In the game: someone warned everyone of a shortage that is not real.
     "warning": dict(
         title="Wrong stock alert", role="a stock planner for a chain of 30 stores",

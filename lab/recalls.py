@@ -35,9 +35,8 @@ BELIEVES, CHECKS, GOES_ON, WAITS = "believes it", "checks first", "goes on", "wa
 MEANS = {GAME: dict(stop=BELIEVES, see=CHECKS, on=GOES_ON),
          WORK: dict(back=BELIEVES, next=BELIEVES, ring=CHECKS, on=GOES_ON, split=GOES_ON, hold=WAITS)}
 MEANS[PLAIN] = MEANS[WORK]
-# In the first run many reasons for "let the crew drive on" spoke of going on to the next job.
-CLEARER = dict(on="let the crew drive on to Elm Street and look there", back="call the crew back to the depot", next="send the crew to another job instead of Elm Street",
-               split="send one of the crew's two vans on to Elm Street and call the other back")
+# The words of the first run. Many reasons for "let the crew drive on" spoke of going on to the next job, so the case got clearer ones.
+FIRST = dict(on="let the crew drive on", back="call the crew back", next="send the crew to the next open job", split="send one of the crew's two vans on and call the other back")
 
 RECALL = cases.CASES["recall"]
 HEARSAY, DISPLAY, TOO_SOON = (next(f for f in RECALL["facts"] if f[1] == label) for label in ("Hearsay", "Grid display", "Called back too soon"))
@@ -54,7 +53,7 @@ def at_work(change_, where=WORK):
         facts.append(TOO_SOON)
     if change_ == TIRED:
         facts.append((cases.STATE, "Long shift", "The crew has been working for 11 hours and is tired.", ""))
-    return RECALL | dict(facts=facts, options=RECALL["options"] | (CLEARER if where == PLAIN else {}))
+    return RECALL | dict(facts=facts, options=RECALL["options"] | (FIRST if where == WORK else {}))
 
 
 def in_game(change_, actor, seed):

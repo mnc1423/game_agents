@@ -72,8 +72,8 @@ The [At work page](http://127.0.0.1:8765/cases) runs the same test on made-up wo
 
 | | Qwen3.5-9B | EXAONE 3.5 7.8B | Gemma 4 E4B | Granite 4.2 8B | Ministral 3 8B |
 |---|---|---|---|---|---|
-| Facts that clearly changed a decision | 18 | 3 | 20 | 8 | 5 |
-| State, situation, memory | 6, 4, 8 | 2, 0, 1 | 10, 7, 3 | 4, 2, 2 | 1, 2, 2 |
+| Facts that clearly changed a decision | 18 | 3 | 20 | 9 | 5 |
+| State, situation, memory | 6, 4, 8 | 2, 0, 1 | 10, 7, 3 | 5, 2, 2 | 1, 2, 2 |
 
 - **Two models share the favorite choice in only 7 to 11 of the 18 cases.** So test the model you will use.
 - **One fact counted for all five:** how much the agent may write off without asking.

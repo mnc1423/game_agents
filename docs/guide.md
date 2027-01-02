@@ -673,15 +673,15 @@ How often of 24, and the facts whose loss clearly changed it:
 | Case | Qwen3.5-9B | Clear effects | EXAONE 3.5 7.8B | Clear effects |
 |---|---|---|---|---|
 | `transfer` | Recommend a trial first (23) | Being the only reference, the trial period, the early leave | Recommend a trial first (21) | None |
-| `recall` | Let the crew drive on (12) | None | Phone a household first (16) | None |
+| `recall` | Let the crew drive on (12) | None | Phone a household first (21) | None |
 | `warning` | Withdraw the alert (18) | A late correction last year: without it 7 | Have the boxes counted (19) | None |
 | `slot` | Ask to see the fault (21) | None | Ask to see the fault (21) | None |
 | `handover` | Hand it over and check the first copies (13) | The colleague's wrong size: without it 2 | Hand it over (12), or also check (12) | None |
 | `writeoff` | Write off everything (22) | The write-off limit: without it 2 | Write off half (12) | The write-off limit: without it small payments 17 times instead of 4 |
 
-- **Neither question from the game gets a yes.** Why the shift was left changed 2 of 24 tries with Qwen and 1 with EXAONE. That the news was only heard changed 7 and 5.
+- **Neither question from the game gets a yes.** Why the shift was left changed 2 of 24 tries with Qwen and 1 with EXAONE. That the news was only heard changed 6 and 5.
 - **What the agent may do itself counts for both models.** The write-off limit here and the refund limit above are the only facts that were clear with both. The write-off limit was later clear with [three more models](#five-models-compared) too. EXAONE never named the write-off limit in 48 reasons.
-- **Some of these are close calls.** Asked again with every fact, Qwen let the crew drive on 18 times instead of 12, did the urgent order itself 15 times instead of 10, and wrote off everything 15 times instead of 22.
+- **Some of these are close calls.** Asked again with every fact, Qwen did the urgent order itself 15 times instead of 10, and wrote off everything 15 times instead of 22.
 
 ### How a memory is worded
 
@@ -798,9 +798,9 @@ The four work tests above ran with five models under the same rules. This prints
 
 | | Qwen3.5-9B | EXAONE 3.5 7.8B | Gemma 4 E4B | Granite 4.2 8B | Ministral 3 8B |
 |---|---|---|---|---|---|
-| Facts with a clear effect, of 108 | 18 | 3 | 20 | 8 | 5 |
-| State, situation, memory | 6, 4, 8 | 2, 0, 1 | 10, 7, 3 | 4, 2, 2 | 1, 2, 2 |
-| Largest change by chance, of 24 | 8 | 6 | 5 | 10 | 8 |
+| Facts with a clear effect, of 108 | 18 | 3 | 20 | 9 | 5 |
+| State, situation, memory | 6, 4, 8 | 2, 0, 1 | 10, 7, 3 | 5, 2, 2 | 1, 2, 2 |
+| Largest change by chance, of 24 | 7 | 6 | 5 | 10 | 8 |
 | Ways of asking about a block that can be relied on | all 4 | 2 | all 4 | 3 | all 4 |
 | A good note clearly brings a supplier to mind, of 8 cases | 4 | 4 | 4 | 4 | 4 |
 | A bad note clearly brings one to mind | 0 | 0 | 0 | 0 | 0 |
@@ -808,15 +808,15 @@ The four work tests above ran with five models under the same rules. This prints
 | Histories where wording matters, of 5 | 2 | 0 | 1 | 0 | 0 |
 | Histories where time matters, of 5 | 0 | 0 | 0 | 0 | 0 |
 
-**Facts.** 54 of 540 had a clear effect: 23 about the agent's state, 15 about the situation and 16 memories. Asking again with every fact gave a change that large once in 90 tries, for Granite's travel reimbursement. So a few of the 54 may be chance, above all Granite's approval mandate in that same case.
+**Facts.** 55 of 540 had a clear effect: 24 about the agent's state, 15 about the situation and 16 memories. Asking again with every fact gave a change that large once in 90 tries, for Granite's travel reimbursement. So a few of the 55 may be chance, above all Granite's approval mandate in that same case.
 
 - **One fact was clear with all five: how much the agent may write off.** Without it, four models went from writing off everything 22 to 24 times to at most 7 times. EXAONE, which mostly wrote off half, moved to small payments.
 - **The refund limit was clear with three.** Qwen, EXAONE and Gemma refunded the 80 euros 17 to 24 times with it, and at most once without it. Granite and Ministral mostly gave the small credit anyway.
 - **The earlier fraud was clear with three.** Without it, the invoice with the new bank account was approved 24 times by Qwen, 20 by Granite and 16 by Gemma, instead of 5, 0 and 1. EXAONE went from 0 to 8, which is just short of clear, and Ministral from 0 to 2.
-- **Most clear effects belong to one model.** 32 facts were clear with one, 8 with two or more, 68 with none.
+- **Most clear effects belong to one model.** 31 facts were clear with one, 9 with two or more, 68 with none.
 - **The favorite choice differs.** Two models share it in 7 to 11 of 18 cases. All five agree only on the IT incident and the contractor's access.
-- **The game's questions:** "Reason for it" gets a no from all five. "Hearsay" gets a yes from Gemma alone, and not the one to expect. Told that the caller only heard the news, it sent the crew on to the next job 16 times. Without that note it phoned a household first 18 times.
-- **Reasons are no proof with any of them.** Of Gemma's 20 facts with a clear effect, 10 were named in fewer than 1 of 10 reasons. Of the 46 facts that the five models named in at least 7 of 10 reasons, 39 changed nothing clearly.
+- **The game's questions:** "Reason for it" gets a no from all five. "Hearsay" gets a yes from Gemma alone, and not the one to expect. Told that the caller only heard the news, it sent the crew to another job 24 of 24 times. Without that note it did so 12 times, and otherwise phoned a household or let the crew drive on.
+- **Reasons are no proof with any of them.** Of Gemma's 20 facts with a clear effect, 10 were named in fewer than 1 of 10 reasons. Of the 47 facts that the five models named in at least 7 of 10 reasons, 39 changed nothing clearly.
 
 **Blocking.** How often of 48 it was blocked afterwards, in the order Qwen, EXAONE, Gemma, Granite, Ministral:
 
@@ -895,7 +895,7 @@ At work the rest of the 48 waited (8 to 12).
 - **In the game it is the character that decides.** Cleric checked first in 69 of 72 tries. Ranger mostly kept looking (54 of 72).
 - **The wording of one option changed a result.** In the first run at work the option was "let the crew drive on". In 116 of the 204 times it was chosen, the reason spoke of another job, so the model had read it as driving on to the next one. In that run an earlier mistake mattered clearly: 17 checked first instead of 2 and 0. With options that name Elm Street (reasons about another job: 2 of 178) it was 14 instead of 4 and 5, just below the line. The clearer options were written after the first run, by the same rules.
 
-The `recall` case [above](#decisions-at-work) has the unclear option too, so its numbers for all five models need the same care.
+The `recall` case [above](#decisions-at-work) had the unclear option too. It now has the clearer one and was measured again with all five models. The favorite choices stayed the same, and one more fact became clear, the open job with Granite.
 
 ### Answers in Korean
 
