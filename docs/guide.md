@@ -625,7 +625,7 @@ The [At work page](http://127.0.0.1:8765/cases) shows the same test on eighteen 
 .venv/bin/python -m lab.cases MODEL_ID [CASE ...]
 ```
 
-Each case has two facts about the agent's state, two about the situation and two from memory. The model decides 24 times with every fact, 24 more times to see what chance does, and 24 times without each fact, each kind and all of them. A change of 10 or more tries counts as clear. By chance alone the largest change in the first twelve cases was 6. A run of all cases takes about 45 minutes and saves to `docs/experiments/work-cases.json`, which the page draws.
+Each case has two facts about the agent's state, two about the situation and two from memory. The model decides 24 times with every fact, 24 more times to see what chance does, and 24 times without each fact, each kind and all of them. A change of 10 or more tries counts as clear. By chance alone the largest change in the first twelve cases was 6. A run of all cases takes about 45 minutes and saves to `docs/experiments/work-cases.json`, which the page draws. All 5,184 answers go to `work-answers.json` beside it, each with its choice, reason and seed, so that misread options and invented facts can be looked for. The runs so far were made before that, and only 90 reasons of each were kept.
 
 The first twelve with Qwen3.5-9B. What other models did is [further down](#five-models-compared):
 

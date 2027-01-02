@@ -19,6 +19,8 @@ from models import agent
 from models.model_catalog import discover, runner
 
 RESULTS = Path(__file__).parent.parent / "docs" / "experiments" / "work-cases.json"
+# Every single answer, beside the results. The pages do not need them.
+ANSWERS = "work-answers.json"
 TRIES = 24
 # At least this many tries must change. Asking the same thing twice should stay below it.
 CLEAR = 10
@@ -92,14 +94,14 @@ def prompt(case, left_out=()):
 
 
 def ask(model, base, token, case, left_out, seed):
-    """One decision. The options come in another order every time, so that their place does not count."""
+    """One decision, with the seed that gave it. The options come in another order every time, so that their place does not count."""
     order = sorted(case["options"])
     Random(seed).shuffle(order)
     words = case.get("words", WORDS)
     user = case["request"]+f"\n\n{words['can']}\n"+"\n".join(f"- {key}: {case['options'][key]}" for key in order)
     schema = dict(type="object", additionalProperties=False, required=["choice", "reason"], properties=dict(
         choice=dict(type="string", enum=order), reason=dict(type="string", maxLength=240)))
-    return steady(lambda job: agent.request(model, prompt(case, left_out), user, schema, base, token, job[0], .6, words["tokens"]), (seed,))
+    return steady(lambda job: agent.request(model, prompt(case, left_out), user, schema, base, token, job[0], .6, words["tokens"]) | dict(seed=job[0]), (seed,))
 
 
 def moved(before, after):
@@ -135,6 +137,18 @@ def measure(model, base, token, case, heard=None):
     return result
 
 
+def save(path, model, name, found, heard):
+    """Results and answers of one case. The other cases in both files stay as they are."""
+    labels = [label for _, label, *_ in CASES[name]["facts"]]
+    answers = {f"no {labels[key]}" if isinstance(key, int) else key: replies for key, replies in heard.items()}
+    # The answers first, so that there are never results without them.
+    for file, part in ((path.with_name(ANSWERS), answers), (path, found)):
+        saved = json.loads(file.read_text()) if file.exists() else {}
+        saved |= dict(model=model.label, tries=TRIES, clear=CLEAR)
+        saved.setdefault("cases", {})[name] = part
+        file.write_text(json.dumps(saved, indent=1)+"\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("model", help="Model ID, listed by python -m models.check_model")
@@ -144,14 +158,12 @@ def main():
     if not model:
         parser.error("Unknown model ID. Run python -m models.check_model to list them.")
     saved = saving.place(RESULTS, model)
-    results = json.loads(saved.read_text()) if saved.exists() else {}
-    results |= dict(model=model.label, tries=TRIES, clear=CLEAR)
-    results.setdefault("cases", {})
     try:
         base = runner.endpoint(model, WORKERS)
         for name in args.cases or CASES:
-            found = results["cases"][name] = measure(model.name, base, runner.token, CASES[name])
-            saved.write_text(json.dumps(results, indent=1)+"\n")
+            heard = {}
+            found = measure(model.name, base, runner.token, CASES[name], heard)
+            save(saved, model, name, found, heard)
             print(name, found["picks"], "| again", found["control"]["picks"], flush=True)
             for fact in found["facts"]:
                 print("  without", fact["label"], fact["moved"], f"named {fact['named']}/{fact['reasons']}", flush=True)

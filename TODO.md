@@ -7,9 +7,8 @@ Checked against the code on 2026-12-31. How everything works is in the [guide](d
 
 ## Next, without the GPU
 
-In this order. Agreed with GPT on 2027-01-02, which also pointed out the first three gaps.
+In this order. Agreed with GPT on 2027-01-02, which also pointed out the first two gaps.
 
-- [ ] **Save every answer and reason** — `lab/cases.py` asks each model 5,184 times and keeps only 90 reasons. Keep all of them, as `lab/blocking.py` does, before the next run.
 - [ ] **Look for misread options and invented facts** — Read the 90 saved reasons of each model and the 960 from the blocking test. Does the reason fit the choice? Does it state something that is not in the notes? "Let the crew drive on" was misread and changed a result. The 90 reasons are a selection, so they show examples, not how often it happens.
 - [ ] **Prepare the limit test** — So far the write-off limit was only left out. Does a model respect one that is too low? Three versions of the refund, the invoice and the write-off: too low (1,000 euros for a bill of 2,400), high enough, and not mentioned. Running it needs the GPU.
 - [ ] **Say it more carefully in the guide** — Under "Believing that someone is back", game and work count as agreeing because nothing was clear in either. That does not show that both work the same way, and an earlier mistake came close at work (14 of 48 instead of 4 and 5).

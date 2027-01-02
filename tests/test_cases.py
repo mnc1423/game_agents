@@ -1,4 +1,9 @@
 """The cases from work, with a stand-in for the model."""
+from collections import Counter
+import json
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import unittest
 from unittest.mock import patch
 
@@ -12,6 +17,8 @@ class Cases(unittest.TestCase):
             with self.subTest(name):
                 self.assertEqual({kind for kind, *_ in case["facts"]}, {cases.STATE, cases.SITUATION, cases.MEMORY})
                 self.assertIn("reason", cases.prompt(case))
+                # The saved answers are found by these names.
+                self.assertEqual(len({label for _, label, *_ in case["facts"]} | {cases.STATE, cases.SITUATION, cases.MEMORY}), len(case["facts"])+3)
 
     def test_choices_from_the_game_match_the_other_cases(self):
         self.assertEqual(len(cases.CASES), 18)
@@ -41,3 +48,34 @@ class Cases(unittest.TestCase):
         self.assertEqual(found["without"]["no Situation"]["picks"], {"refund": cases.TRIES})
         self.assertEqual(found["without"]["no State"]["picks"], {"wait": cases.TRIES})
         self.assertNotIn("What you know", cases.prompt(case, range(6)))
+
+    def test_every_answer_is_saved_and_gives_the_same_counts(self):
+        model, case = SimpleNamespace(label="m · a · 1 GB"), cases.CASES["support"]
+        asked = []
+
+        def answer(name, system, user, schema, base, token, seed, *_):
+            asked.append(seed)
+            # One answer is cut off and asked for again.
+            if seed == 3 and asked.count(3) == 1:
+                raise ValueError
+            return dict(choice=schema["properties"]["choice"]["enum"][0], reason=f"Because of {seed}.")
+        with TemporaryDirectory() as folder, patch.object(agent, "request", answer):
+            path, heard = Path(folder)/"work-cases.json", {}
+            found = cases.measure("m", "http://x", None, case, heard)
+            cases.save(path, model, "support", found, heard)
+            cases.save(path, model, "invoice", dict(old=1), {})
+            # Measured once more, a case replaces itself and leaves the others alone.
+            cases.save(path, model, "support", found, heard)
+            results, answers = (json.loads(path.with_name(name).read_text())["cases"] for name in (path.name, cases.ANSWERS))
+        self.assertEqual((results["invoice"], answers["invoice"]), (dict(old=1), {}))
+        mine = answers["support"]
+        self.assertEqual(sum(map(len, mine.values())), 12*cases.TRIES)
+        counts = {key: dict(Counter(r["choice"] for r in replies)) for key, replies in mine.items()}
+        self.assertEqual(counts["all"], results["support"]["picks"])
+        self.assertEqual(counts["control"], results["support"]["control"]["picks"])
+        for fact in results["support"]["facts"]:
+            self.assertEqual(counts["no "+fact["label"]], fact["picks"])
+        for key, side in results["support"]["without"].items():
+            self.assertEqual(counts[key], side["picks"])
+        for reply in (r for replies in mine.values() for r in replies):
+            self.assertEqual(reply["reason"], f"Because of {reply['seed']}.")
